@@ -64,7 +64,8 @@ const instances = {
   once: scrollMorph('#once', { to: ZIGZAG, once: true }),
 };
 
-const round = (n) => Math.round(n * 1000) / 1000;
+// `+ 0` turns a rounded -0 into 0: Firefox reports a box corner at -0, and toEqual tells them apart.
+const round = (n) => Math.round(n * 1000) / 1000 + 0;
 
 /** The outline the browser draws, from its own geometry: points evenly along it. */
 function geom(sel, n = 96) {
