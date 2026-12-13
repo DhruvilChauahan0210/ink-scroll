@@ -1,6 +1,6 @@
 # X week plan — 16 to 22 November 2026
 
-Account @CoDhruvil82870. Three posts a day at **10:00, 18:00 and 22:30 IST** (22:30 IST is US morning).
+Account @dhruvildraws (was @CoDhruvil82870 until 26 Nov 2026; old post links redirect). Three posts a day at **10:00, 18:00 and 22:30 IST** (22:30 IST is US morning).
 The story goes from the idea (a line that draws itself) to everything built on it, and ends where the
 project is today: blocks, scrollfx and the benchmark. Each day has one theme.
 
