@@ -1,6 +1,6 @@
 # Posts on X
 
-Account @CoDhruvil82870, posted from the personal laptop's Chrome, each one approved by the owner first.
+Account @dhruvildraws (was @CoDhruvil82870 until 26 Nov 2026; old post links redirect), posted from the personal laptop's Chrome, each one approved by the owner first.
 
 | Date | Post | What | Notes |
 |---|---|---|---|
