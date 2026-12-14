@@ -164,6 +164,21 @@
       "write": [
         "./dist/write/index.d.ts"
       ],
+      "write/pen": [
+        "./dist/write/pen/index.d.ts"
+      ],
+      "write/fonts/gothic": [
+        "./dist/write/fonts/gothic/index.d.ts"
+      ],
+      "write/fonts/sans": [
+        "./dist/write/fonts/sans/index.d.ts"
+      ],
+      "write/fonts/formal": [
+        "./dist/write/fonts/formal/index.d.ts"
+      ],
+      "write/fonts/serif": [
+        "./dist/write/fonts/serif/index.d.ts"
+      ],
       "follow": [
         "./dist/follow/index.d.ts"
       ],
@@ -415,6 +430,56 @@
       "require": {
         "types": "./dist/write/index.d.ts",
         "default": "./dist/write/index.cjs"
+      }
+    },
+    "./write/pen": {
+      "import": {
+        "types": "./dist/write/pen/index.d.mts",
+        "default": "./dist/write/pen/index.mjs"
+      },
+      "require": {
+        "types": "./dist/write/pen/index.d.ts",
+        "default": "./dist/write/pen/index.cjs"
+      }
+    },
+    "./write/fonts/gothic": {
+      "import": {
+        "types": "./dist/write/fonts/gothic/index.d.mts",
+        "default": "./dist/write/fonts/gothic/index.mjs"
+      },
+      "require": {
+        "types": "./dist/write/fonts/gothic/index.d.ts",
+        "default": "./dist/write/fonts/gothic/index.cjs"
+      }
+    },
+    "./write/fonts/sans": {
+      "import": {
+        "types": "./dist/write/fonts/sans/index.d.mts",
+        "default": "./dist/write/fonts/sans/index.mjs"
+      },
+      "require": {
+        "types": "./dist/write/fonts/sans/index.d.ts",
+        "default": "./dist/write/fonts/sans/index.cjs"
+      }
+    },
+    "./write/fonts/formal": {
+      "import": {
+        "types": "./dist/write/fonts/formal/index.d.mts",
+        "default": "./dist/write/fonts/formal/index.mjs"
+      },
+      "require": {
+        "types": "./dist/write/fonts/formal/index.d.ts",
+        "default": "./dist/write/fonts/formal/index.cjs"
+      }
+    },
+    "./write/fonts/serif": {
+      "import": {
+        "types": "./dist/write/fonts/serif/index.d.mts",
+        "default": "./dist/write/fonts/serif/index.mjs"
+      },
+      "require": {
+        "types": "./dist/write/fonts/serif/index.d.ts",
+        "default": "./dist/write/fonts/serif/index.cjs"
       }
     },
     "./follow": {

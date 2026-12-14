@@ -17,7 +17,10 @@
  * does not need, and the draw engine carries none of this either, so the main
  * entry stays its size. Scrolling back unwrites it.
  *
- * An entry of its own: the two fonts are most of its weight. No DOM at import.
+ * Several lines (`\n`, `width` wrapping, `align`), more faces and a pen tip
+ * arrive as data and modules of their own (./fonts/*, ./pen), so the entry
+ * carries only the layout. An entry of its own: the two built-in fonts are most
+ * of its weight. No DOM at import.
  */
 import { finishWhenReduced } from '../core/motion-live';
 import { parseTrigger, computeProgress, computeTriggers } from '../core/trigger';
@@ -34,13 +37,34 @@ const clamp = (n: number) => Math.min(1, Math.max(0, n));
 // ── Layout (pure) ─────────────────────────────────────────────────────────────
 
 /** `script` joins up; `roman` is upright print; `italic` is roman slanted. */
-export type WriteFont = 'script' | 'roman' | 'italic';
+export type WriteBuiltIn = 'script' | 'roman' | 'italic';
+
+/**
+ * A typeface: 95 glyph strings from ASCII 32 to 126 in the format ./hershey.ts
+ * documents. The faces in `svg-scroll-draw/write/fonts/*` are these; each is
+ * its own entry, so it costs only the page that imports it.
+ */
+export interface WriteFace {
+  glyphs: readonly string[];
+  /** x moved right per unit up from the baseline: 0.21 slants it as `italic` does. Default 0. */
+  slant?: number;
+}
+
+export type WriteFont = WriteBuiltIn | WriteFace;
+
+export type WriteAlign = 'left' | 'center' | 'right';
 
 export interface WriteLayoutOptions {
-  /** Default `'script'`. */
+  /** A built-in face by name, or a `WriteFace` imported from `svg-scroll-draw/write/fonts/…`. Default `'script'`. */
   font?: WriteFont;
   /** Pixels to the em (Hershey's 32 units). Default 64. */
   size?: number;
+  /** Wrap lines at this width, in px, at spaces. A word wider than it keeps its own line. Default: no wrapping. */
+  width?: number;
+  /** Where each line sits in the block. Default `'left'`. */
+  align?: WriteAlign;
+  /** Distance between baselines, in em. Default 1.4. */
+  lineHeight?: number;
 }
 
 export interface WriteStroke {
@@ -48,22 +72,26 @@ export interface WriteStroke {
   d: string;
   /** The pen's travel along it, in px. */
   length: number;
-  /** Which letter it belongs to (spaces do not count), from 0. */
+  /** Which letter it belongs to (spaces do not count), from 0, counting on through the lines. */
   letter: number;
-  /** Which word, from 0. */
+  /** Which word, from 0, counting on through the lines. */
   word: number;
+  /** Which line, from 0. */
+  line: number;
 }
 
 export interface WriteLayout {
-  /** The text as set: characters the fonts have no glyph for are left out. */
+  /** The text as set, lines joined by `\n`: characters the fonts have no glyph for are left out. */
   text: string;
-  /** Every stroke, in writing order. */
+  /** The lines as set. */
+  lines: string[];
+  /** Every stroke, in writing order: line by line, left to right. */
   strokes: WriteStroke[];
-  /** The line's advance width, in px. */
+  /** The block's width, in px: its widest line, or `width` when the lines are centred or right-aligned. */
   width: number;
-  /** One em, in px: the line's box runs from the em's top to its bottom. */
+  /** The block's height, in px: the first line's em box and a `lineHeight` for each line after. */
   height: number;
-  /** The baseline's distance from the top, in px. */
+  /** The first line's baseline's distance from the top, in px. */
   baseline: number;
   /** Characters left out. */
   missing: string[];
@@ -73,11 +101,11 @@ export interface WriteLayout {
 const EM = 32;
 const BASELINE = 9;
 
-const FACE: Record<WriteFont, [HersheyFont, number]> = {
-  script: ['script', 0],
-  roman: ['roman', 0],
+const FACE: Record<WriteBuiltIn, WriteFace> = {
+  script: { glyphs: HERSHEY.script },
+  roman: { glyphs: HERSHEY.roman },
   // x moved right per unit up, pivoting on the baseline.
-  italic: ['roman', 0.21],
+  italic: { glyphs: HERSHEY.roman, slant: 0.21 },
 };
 
 /** Typographic characters a writer is likely to use, as the ASCII the fonts have. */
@@ -127,61 +155,106 @@ function strokeD(pts: number[][]): string {
 }
 
 /**
- * `text` set on one line in a Hershey single-stroke font: every stroke's path
- * data, in writing order (letter by letter, and within a letter as Dr. Hershey
- * drew it). Accents are dropped (é → e), curly quotes and dashes straightened,
- * runs of whitespace become one space, and any other character outside ASCII
- * 32–126 is left out and listed in `missing`. Pure: no DOM, so it runs on a
- * server to render the SVG there.
+ * `text` set in a Hershey single-stroke font: every stroke's path data, in
+ * writing order (line by line, letter by letter, and within a letter as Dr.
+ * Hershey drew it). `\n` starts a new line and `width` wraps at spaces. Accents
+ * are dropped (é → e), curly quotes and dashes straightened, runs of spaces
+ * and tabs become one space, and any other character outside ASCII 32–126 is
+ * left out and listed in `missing`. A text of one line is set as it is, spaces
+ * at its ends included; with more, each line is trimmed. Pure: no DOM, so it
+ * runs on a server to render the SVG there.
  */
 export function writePaths(text: string, options: WriteLayoutOptions = {}): WriteLayout {
-  const [font, slant] = FACE[options.font ?? 'script'] ?? FACE.script;
+  const font = options.font ?? 'script';
+  const { glyphs, slant = 0 } = (typeof font === 'object' ? font : FACE[font]) ?? FACE.script;
   const k = (options.size ?? 64) / EM;
+  const align = options.align ?? 'left';
+  const pitch = (options.lineHeight ?? 1.4) * EM;
   const missing = new Set<string>();
-  let set = '';
-  for (const ch of text.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/\s+/g, ' ')) {
-    for (const c of ASCII_FOR[ch] ?? ch) {
-      const code = c.charCodeAt(0);
-      if (code >= 32 && code <= 126) set += c;
-      else missing.add(c);
+  const v = (g: string, i: number) => g.charCodeAt(i) - 82;
+  // A line's advance width, in units.
+  const span = (s: string) => {
+    let n = 0;
+    for (const ch of s) {
+      const g = glyphs[ch.charCodeAt(0) - 32];
+      n += v(g, 1) - v(g, 0);
     }
+    return n;
+  };
+  const paragraphs = text.split(/\r\n?|\n/).map((para) => {
+    let set = '';
+    for (const ch of para.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/\s+/g, ' ')) {
+      for (const c of ASCII_FOR[ch] ?? ch) {
+        const code = c.charCodeAt(0);
+        if (code >= 32 && code <= 126) set += c;
+        else missing.add(c);
+      }
+    }
+    return set;
+  });
+  const max = options.width ? options.width / k : 0;
+  // One line is set as given; several, or a wrapped one, are trimmed.
+  const trim = paragraphs.length > 1 || max > 0;
+  const lines: string[] = [];
+  for (const para of paragraphs) {
+    if (!trim) {
+      lines.push(para);
+      continue;
+    }
+    const [first, ...rest] = para.trim().split(' ');
+    let line = first;
+    // Greedy: a word goes on the line while the line still fits.
+    for (const word of rest) {
+      if (max && span(`${line} ${word}`) > max) {
+        lines.push(line);
+        line = word;
+      } else line += ` ${word}`;
+    }
+    lines.push(line);
   }
+  const widths = lines.map(span);
+  const block = Math.max(...widths, align === 'left' ? 0 : max);
   const strokes: WriteStroke[] = [];
-  let x = 0;
   let letter = -1;
   let word = 0;
   let inWord = false;
-  for (const ch of set) {
-    const g = HERSHEY[font][ch.charCodeAt(0) - 32];
-    const v = (i: number) => g.charCodeAt(i) - 82;
-    if (ch === ' ') {
-      if (inWord) word += 1;
-      inWord = false;
-    } else {
-      inWord = true;
-      // A glyph with no strokes of its own is not a letter the pen writes.
-      if (g.length > 2) letter += 1;
-    }
-    const ox = x - v(0);
-    for (const run of g.slice(2).split(' R')) {
-      if (!run) continue;
-      const pts: number[][] = [];
-      let length = 0;
-      for (let i = 0; i < run.length; i += 2) {
-        const gy = run.charCodeAt(i + 1) - 82;
-        pts.push([(ox + run.charCodeAt(i) - 82 + (BASELINE - gy) * slant) * k, (gy + EM / 2) * k]);
-        const n = pts.length - 1;
-        if (n) length += Math.hypot(pts[n][0] - pts[n - 1][0], pts[n][1] - pts[n - 1][1]);
+  lines.forEach((line, row) => {
+    let x = (block - widths[row]) * (align === 'center' ? 0.5 : +(align === 'right'));
+    // A line break ends a word, as a space does.
+    if (inWord) word += 1;
+    inWord = false;
+    for (const ch of line) {
+      const g = glyphs[ch.charCodeAt(0) - 32];
+      if (ch === ' ') {
+        if (inWord) word += 1;
+        inWord = false;
+      } else {
+        inWord = true;
+        // A glyph with no strokes of its own is not a letter the pen writes.
+        if (g.length > 2) letter += 1;
       }
-      strokes.push({ d: strokeD(pts), length, letter, word });
+      const ox = x - v(g, 0);
+      for (const run of g.slice(2).split(' R')) {
+        if (!run) continue;
+        const pts: number[][] = [];
+        let length = 0;
+        for (let i = 0; i < run.length; i += 2) {
+          const gy = run.charCodeAt(i + 1) - 82;
+          pts.push([(ox + run.charCodeAt(i) - 82 + (BASELINE - gy) * slant) * k, (gy + EM / 2 + row * pitch) * k]);
+          const n = pts.length - 1;
+          if (n) length += Math.hypot(pts[n][0] - pts[n - 1][0], pts[n][1] - pts[n - 1][1]);
+        }
+        strokes.push({ d: strokeD(pts), length, letter, word, line: row });
+      }
+      x += v(g, 1) - v(g, 0);
     }
-    x += v(1) - v(0);
-  }
+  });
   return {
-    text: set,
+    text: lines.join('\n'),
+    lines,
     strokes,
-    width: x * k,
-    height: EM * k,
+    width: block * k,
+    height: (EM + (lines.length - 1) * pitch) * k,
     baseline: (BASELINE + EM / 2) * k,
     missing: [...missing],
   };
@@ -189,20 +262,23 @@ export function writePaths(text: string, options: WriteLayoutOptions = {}): Writ
 
 /**
  * When each stroke starts and ends, as fractions of the whole run, for a pen
- * at one speed that lifts for `letterPause` em of travel between letters and
- * `wordPause` em at a space. Exported for the tests.
+ * at one speed that lifts for `letterPause` em of travel between letters,
+ * `wordPause` em at a space and `linePause` em (default: `wordPause`) between
+ * lines. Exported for the tests.
  */
 export function penTimes(
   strokes: readonly WriteStroke[],
   size: number,
   letterPause: number,
   wordPause: number,
+  linePause = wordPause,
 ): Array<[number, number]> {
   const spans: Array<[number, number]> = [];
   let t = 0;
   strokes.forEach((s, i) => {
     const prev = strokes[i - 1];
-    if (prev && s.word !== prev.word) t += wordPause;
+    if (prev && s.line !== prev.line) t += linePause;
+    else if (prev && s.word !== prev.word) t += wordPause;
     else if (prev && s.letter !== prev.letter) t += letterPause;
     const from = t;
     t += s.length / size;
@@ -221,7 +297,7 @@ export interface ScrollWriteOptions extends WriteLayoutOptions {
    * written capitals about as tall as the type they replace.
    */
   size?: number;
-  /** Line width in px. Default: size / 28. */
+  /** Stroke width in px. Default: size / 28. */
   strokeWidth?: number;
   /** Ink colour. Default `currentColor`, so the text's own colour. */
   color?: string;
@@ -232,6 +308,14 @@ export interface ScrollWriteOptions extends WriteLayoutOptions {
   letterPause?: number;
   /** How long it lifts at a space, in the same em. Default 2. */
   wordPause?: number;
+  /** How long it lifts between lines, in the same em. Default: `wordPause`. */
+  lineBreakPause?: number;
+  /**
+   * A pen tip that rides the stroke being written: `pen: writePen()` from
+   * `svg-scroll-draw/write/pen`, an entry of its own so the code is only on
+   * pages that use it. Not with reduced motion, where the text is written at once.
+   */
+  pen?: WritePen;
   /**
    * The scroll window, on the written line. Default: from its top 85% down
    * the window to its top 35% down, where the last stroke lands.
@@ -243,6 +327,17 @@ export interface ScrollWriteOptions extends WriteLayoutOptions {
   /** Write `--scroll-draw-progress` on the <svg> every frame. Default true. */
   progressVar?: boolean;
 }
+
+/**
+ * What `writePen()` makes: called with the <svg>, its strokes' paths and when
+ * the pen is at each (penTimes), it puts a tip in the <svg>. `move(alpha)`
+ * places it for `alpha` of the run; `destroy()` takes it out.
+ */
+export type WritePen = (
+  svg: SVGSVGElement,
+  paths: readonly SVGPathElement[],
+  spans: ReadonlyArray<[number, number]>,
+) => { move: (alpha: number) => void; destroy: () => void };
 
 const NOOP: ScrollDrawInstance = {
   destroy: () => {}, replay: () => {}, pause: () => {},
@@ -278,15 +373,18 @@ function buildWrite(el: HTMLElement, options: ScrollWriteOptions, reduced: boole
     // 'Ada Lovelace' (16.7 em of line): 0.28 and 1.95 em.
     letterPause = 0.3,
     wordPause = 2,
+    lineBreakPause = wordPause,
     trigger = {},
     once = false,
     onComplete,
     progressVar,
   } = options;
   const originalHTML = el.innerHTML;
-  const text = (options.text ?? el.textContent ?? '').replace(/\s+/g, ' ').trim();
+  // A text given by the caller keeps its line breaks; the element's own text
+  // is HTML, where a newline is only a space.
+  const text = (options.text ?? el.textContent ?? '').replace(options.text == null ? /\s+/g : /[^\S\n]+/g, ' ').trim();
   const size = options.size ?? (parseFloat(getComputedStyle(el).fontSize) * 1.5 || 48);
-  const laid = writePaths(text, { font: options.font, size });
+  const laid = writePaths(text, { font: options.font, size, width: options.width, align: options.align, lineHeight: options.lineHeight });
   if (laid.missing.length) warn('scrollWrite: no glyph for', laid.missing.join(' '));
 
   const svg = document.createElementNS(SVG, 'svg');
@@ -318,7 +416,7 @@ function buildWrite(el: HTMLElement, options: ScrollWriteOptions, reduced: boole
   // For screen readers, which skip the aria-hidden <svg>. Visually hidden, not
   // selectable (scrollText's readable()).
   const sr = el.appendChild(document.createElement('span'));
-  sr.textContent = text;
+  sr.textContent = text.replace(/\s*\n\s*/g, ' ');
   sr.style.cssText = 'position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;user-select:none';
 
   const restore = () => { el.innerHTML = originalHTML; };
@@ -328,8 +426,9 @@ function buildWrite(el: HTMLElement, options: ScrollWriteOptions, reduced: boole
     return { ...NOOP, destroy: restore, getProgress: () => 1 };
   }
 
-  const spans = penTimes(laid.strokes, size, letterPause, wordPause);
+  const spans = penTimes(laid.strokes, size, letterPause, wordPause, lineBreakPause);
   const paths = Array.from(svg.children) as SVGPathElement[];
+  const tip = options.pen?.(svg, paths, spans);
   const startConfig = parseTrigger(trigger.start || 'top 85%');
   const endConfig = parseTrigger(trigger.end || 'top 35%');
   let lengths: number[] = [];
@@ -353,6 +452,7 @@ function buildWrite(el: HTMLElement, options: ScrollWriteOptions, reduced: boole
   /** The pen at `alpha` of the run: strokes before it written, the one under it part way. */
   function apply(alpha: number): void {
     if (progressVar !== false) svg.style.setProperty('--scroll-draw-progress', String(alpha));
+    tip?.move(alpha);
     paths.forEach((p, i) => {
       const [from, to] = spans[i];
       const off = lengths[i] * (1 - clamp(to > from ? (alpha - from) / (to - from) : +(alpha >= to)));
@@ -388,6 +488,7 @@ function buildWrite(el: HTMLElement, options: ScrollWriteOptions, reduced: boole
     destroy() {
       gate.off();
       _unregister(svg);
+      tip?.destroy();
       restore();
     },
     replay() {

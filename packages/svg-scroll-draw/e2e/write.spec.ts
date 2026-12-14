@@ -2,7 +2,8 @@ import { test, expect, type Page } from '@playwright/test';
 import { openFixture, collectErrors, scrollToY, call, settle } from './helpers';
 
 /**
- * `svg-scroll-draw/write` in a real browser (fixtures/write.html): real stroke
+ * `svg-scroll-draw/write` in a real browser (fixtures/write.html): two lines in
+ * a face of their own, written in order with a pen tip that rides the ink, real stroke
  * lengths and dashes, the pen's order and pace against penTimes, a jump past
  * the window, scrolling back, `once`, a parent narrower than the line, what a
  * screen reader gets, destroy(), and a page loaded under reduced motion.
@@ -31,6 +32,72 @@ function inWritingOrder(fractions: number[]): boolean {
   if (first < 0) return true;
   return fractions.slice(0, first).every((f) => f >= 0.999) && fractions.slice(first + 1).every((f) => f <= 0.001);
 }
+
+test.describe('svg-scroll-draw/write, two lines with a pen', () => {
+  let errors: string[];
+  test.beforeEach(async ({ page }) => {
+    errors = collectErrors(page);
+    await openFixture(page, 'write.html');
+  });
+  test.afterEach(() => expect(errors).toEqual([]));
+
+  test('the second line is written after the first, in order, at the pen speed with the line lift', async ({ page }) => {
+    const rows = await call<number[][]>(page, 'lines', '#two');
+    // Two lines of ink: the strokes' boxes fall into an upper and a lower group, in that order.
+    const mid = (rows[0][0] + rows[rows.length - 1][1]) / 2;
+    const upper = rows.filter((r) => (r[0] + r[1]) / 2 < mid).length;
+    expect(upper).toBeGreaterThan(5);
+    expect(upper).toBeLessThan(rows.length - 5);
+    rows.forEach((r, i) => expect((r[0] + r[1]) / 2 < mid, `stroke ${i}`).toBe(i < upper));
+    for (const p of [0.1, 0.3, 0.45, 0.5, 0.55, 0.7, 0.9, 1]) {
+      const got = await readAt(page, '#two', p);
+      expect(inWritingOrder(got), `p ${p}: ${got}`).toBe(true);
+      // Strokes here are a few tenths of a percent of the run, so what is expected is worked out at
+      // the progress the page really reached (a sub-pixel off the p asked for), not at p.
+      near(got, await call<number[]>(page, 'expected', '#two', await call<number>(page, 'progress', '#two')));
+      // The lower line has not begun while any stroke of the upper line is unwritten.
+      if (got.slice(0, upper).some((f) => f < 0.999)) expect(got.slice(upper).every((f) => f <= 0.001)).toBe(true);
+    }
+  });
+
+  test('align: center sets each line in the middle of its box', async ({ page }) => {
+    const { width, strokes } = await call<{ width: number; strokes: number[][] }>(page, 'inkX', '#two');
+    const rows = await call<number[][]>(page, 'lines', '#two');
+    const mid = (rows[0][0] + rows[rows.length - 1][1]) / 2;
+    const centre = (group: number[][]) => (Math.min(...group.map((r) => r[0])) + Math.max(...group.map((r) => r[1]))) / 2;
+    const first = strokes.filter((_, i) => (rows[i][0] + rows[i][1]) / 2 < mid);
+    const second = strokes.filter((_, i) => (rows[i][0] + rows[i][1]) / 2 >= mid);
+    expect(width).toBe(400);
+    // Ink sits a few pixels off its advance box (a comma, a round bowl); left-aligned, the shorter line would be 20 or more off.
+    expect(Math.abs(centre(first) - width / 2)).toBeLessThan(10);
+    expect(Math.abs(centre(second) - width / 2)).toBeLessThan(10);
+  });
+
+  test('the pen tip rides the stroke being written, and is hidden before and after', async ({ page }) => {
+    const before = await readAt(page, '#two', -0.2);
+    expect(before.every((f) => f <= 0.001)).toBe(true);
+    expect(await call<{ visible: boolean }>(page, 'tip', '#two')).toMatchObject({ visible: false, hidden: 'true' });
+    let measured = 0;
+    for (let p = 0.04; p < 1; p += 0.03) {
+      await readAt(page, '#two', p);
+      const tip = await call<{ visible: boolean; gap: number | null; hidden: string }>(page, 'tip', '#two');
+      expect(tip.visible, `p ${p}`).toBe(true);
+      if (tip.gap !== null) {
+        measured++;
+        expect(tip.gap, `p ${p}`).toBeLessThanOrEqual(2);
+      }
+    }
+    expect(measured).toBeGreaterThan(15);
+    await readAt(page, '#two', 1.2);
+    expect(await call<{ visible: boolean }>(page, 'tip', '#two')).toMatchObject({ visible: false });
+  });
+
+  test('without a pen there is none; destroy() removes the pen with the rest', async ({ page }) => {
+    expect(await call(page, 'plain')).toBe(true);
+    await readAt(page, '#two', 0.5);
+    expect(await call(page, 'destroyTwo')).toEqual({ tip: false, svg: false });
+  });
+});
 
 test.describe('svg-scroll-draw/write', () => {
   let errors: string[];
