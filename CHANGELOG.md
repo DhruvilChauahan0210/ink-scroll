@@ -38,6 +38,28 @@ All notable changes to `svg-scroll-draw` are documented here.
   `scripts/mutation-check.mjs` (`write/line-pause`, `write/align`,
   `write/pen-tip`, `write/pen-hidden`).
 
+- **`svg-scroll-draw/hatch`: plotter-style fills for any closed shape.**
+  `hatchFill('#heart', { mode: 'cross', spacing: 5, hideFill: true })` fills a
+  `<path>`, any basic shape or a `<g>` with hatching, cross-hatching or contour
+  rings and draws the strokes one after another as the page scrolls, on a
+  `<g data-scroll-draw-hatch aria-hidden="true">` after the shape. Lines are
+  clipped even-odd (a hole stays empty), spaced on one grid, wobbled by
+  `jitter` from a `seed` and stopped `inset` short of the outline; `contour`
+  offsets the outline inward ring by ring and stops a ring where it would
+  cross itself (it does not split a shape at a neck). Options `mode`, `angle`,
+  `spacing`, `jitter`, `seed`, `inset`, `strokeWidth`, `color`, `order`
+  (`'sweep'` or `'together'`), `hideFill`, `maxStrokes` (default 2000: the
+  spacing widens, with a warning, rather than drawing half a fill), `tolerance`,
+  `trigger`, `once`, `onProgress`, `onComplete`, `progressVar`; the usual
+  instance plus `refresh()`, and `destroy()` removes the group exactly. Reduced
+  motion shows every stroke at once.
+  `hatchLines(shape, options)` is the same geometry as pure path data, with no
+  DOM, for a server render or plain `scrollDraw`. 6.9 KB gzipped, its own entry:
+  the main entry and every other entry build to the same size. Docs: both
+  READMEs and `/docs#hatch`. Tests: `hatch.test.ts`, `ssr.test.ts`,
+  `e2e/hatch.spec.ts` (Chromium and WebKit), mutations `hatch/even-odd`,
+  `hatch/inset`, `hatch/sweep` and `hatch/restore`.
+
 ### Changed
 
 - `writePaths` now reads a newline in its text as a line break; before, it was

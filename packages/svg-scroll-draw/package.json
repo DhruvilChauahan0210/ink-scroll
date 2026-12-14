@@ -185,6 +185,9 @@
       "morph": [
         "./dist/morph/index.d.ts"
       ],
+      "hatch": [
+        "./dist/hatch/index.d.ts"
+      ],
       "reveal": [
         "./dist/reveal/index.d.ts"
       ],
@@ -500,6 +503,16 @@
       "require": {
         "types": "./dist/morph/index.d.ts",
         "default": "./dist/morph/index.cjs"
+      }
+    },
+    "./hatch": {
+      "import": {
+        "types": "./dist/hatch/index.d.mts",
+        "default": "./dist/hatch/index.mjs"
+      },
+      "require": {
+        "types": "./dist/hatch/index.d.ts",
+        "default": "./dist/hatch/index.cjs"
       }
     },
     "./reveal": {
