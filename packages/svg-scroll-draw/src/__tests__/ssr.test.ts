@@ -78,6 +78,11 @@ describe('SSR — no window, no document', () => {
       '../lenis',
       '../subpaths',
       '../write',
+      '../write/pen',
+      '../write/fonts/gothic',
+      '../write/fonts/sans',
+      '../write/fonts/formal',
+      '../write/fonts/serif',
       '../follow',
       '../morph',
       '../devtools',
@@ -105,6 +110,17 @@ describe('SSR — no window, no document', () => {
     const { scrollWrite, writePaths } = await import('../write');
     expect(scrollWrite('#sig').getProgress()).toBe(0);
     expect(writePaths('Hi').strokes.length).toBeGreaterThan(0);
+  });
+
+  it('writePaths lays several lines out with a face and a pen needs no DOM to import', async () => {
+    const { writePaths, scrollWrite } = await import('../write');
+    const { writePen } = await import('../write/pen');
+    const { gothic } = await import('../write/fonts/gothic');
+    const laid = writePaths('Dear Ada,\nwrite soon', { font: gothic, width: 400, align: 'center' });
+    expect(laid.lines.length).toBeGreaterThanOrEqual(2);
+    expect(new Set(laid.strokes.map((s) => s.line)).size).toBe(laid.lines.length);
+    expect(laid.width).toBe(400);
+    expect(scrollWrite('#sig', { pen: writePen() }).getProgress()).toBe(0);
   });
 
   it('scrollFollow is inert', async () => {

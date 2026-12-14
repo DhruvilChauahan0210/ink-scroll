@@ -802,27 +802,75 @@ scrollDrawTimeline('#chart', {
 
 ## scrollWrite — handwriting on scroll
 
-`svg-scroll-draw/write` (2.31.0) writes a line of text with a pen as the page scrolls: one stroke
-after another in writing order, the pen moving at one speed, lifting between letters and longer at a
-space. Scrolling back unwrites it.
+`svg-scroll-draw/write` (2.31.0) writes text with a pen as the page scrolls: one stroke after another
+in writing order, the pen moving at one speed, lifting between letters, longer at a space and between
+lines. Scrolling back unwrites it. Unreleased: it also sets several lines, word-wraps, aligns,
+loads more faces and can ride a pen tip along the ink.
 
 ```js
 import { scrollWrite } from 'svg-scroll-draw/write';
 
 scrollWrite('#signature');                                  // writes the element's own text
 scrollWrite('#hello', { text: 'Hello', font: 'roman', once: true });
+scrollWrite('#letter', { text: 'Dear Ada,\nthank you', align: 'center' });   // two lines
+scrollWrite('#note', { text: 'A longer note that wraps at four hundred pixels', width: 400 });
 ```
 
 The text is set in a Hershey single-stroke font, so every path is the pen's centre line, drawn once.
 An outline font's letters are filled shapes: a line-drawing animation traces their edges, both sides
-of every stroke, and the word comes out as a double line. Three faces: `script` (joined up, the
-default), `roman` (upright print) and `italic` (roman slanted). ASCII only: accents are dropped
-(é → e), curly quotes and dashes straightened, anything else left out with a warning in development.
+of every stroke, and the word comes out as a double line. Three faces come with the entry: `script`
+(joined up, the default), `roman` (upright print) and `italic` (roman slanted). ASCII only: accents
+are dropped (é → e), curly quotes and dashes straightened, anything else left out with a warning in
+development.
 
-The element's content becomes an `<svg>` the size of the line, in `currentColor`, which scales down
+**Several lines.** A `\n` in `text` starts a line, and `width` (px) wraps at spaces, greedily; a word
+wider than `width` keeps a line of its own. `align` sets each line in the block (`'left'`, the
+default, `'center'` or `'right'`; with a `width`, the block is that wide), and `lineHeight` is the
+distance between baselines in em (default 1.4). The pen goes line by line and lifts for
+`lineBreakPause` between them. An element's own text is HTML, where a newline is just a space, so
+give `text` to break lines.
+
+**More faces, each its own import.** A face is data (95 glyphs), so it costs only the page that loads
+it. Import it and pass it as `font`:
+
+```js
+import { scrollWrite } from 'svg-scroll-draw/write';
+import { gothic } from 'svg-scroll-draw/write/fonts/gothic';
+
+scrollWrite('#title', { text: 'Ada Lovelace', font: gothic });
+```
+
+| Import | Face | Gzipped |
+|---|---|---|
+| `svg-scroll-draw/write/fonts/gothic` | `gothic`: English blackletter | **3.9 KB** |
+| `svg-scroll-draw/write/fonts/sans` | `sans`: Futura-light geometric sans | **1.6 KB** |
+| `svg-scroll-draw/write/fonts/formal` | `formal`: a copperplate hand, ornate next to `script` | **2.6 KB** |
+| `svg-scroll-draw/write/fonts/serif` | `serif`: Times roman | **2.1 KB** |
+
+A face is `{ glyphs, slant? }`, so `{ ...sans, slant: 0.2 }` slants one and you can bring your own
+(`writePaths` and `scrollWrite` take it the same way).
+
+**A pen tip.** `pen: writePen()` puts a small marker in the `<svg>` that rides the stroke being
+written. It glides from stroke to stroke while the pen is lifted, is hidden before the first stroke
+and after the last, is `aria-hidden`, and goes with `destroy()`:
+
+```js
+import { writePen } from 'svg-scroll-draw/write/pen';
+
+scrollWrite('#title', { pen: writePen() });                        // a dot in the ink's colour
+scrollWrite('#title', { pen: writePen({ radius: 5, color: '#c2410c' }) });
+scrollWrite('#title', { pen: writePen({ marker: nibElement }) });   // an SVG element, copied; its (0, 0) is the tip
+```
+
+The pen is its own import (`svg-scroll-draw/write/pen`, 0.6 KB), so a page that does not ask for
+one does not load it. It places the marker with `getPointAtLength` in the line's own units, not with
+`scrollFollow`, which would add its whole engine (4 KB) to move one circle. With reduced motion the
+text is written at once and there is no pen.
+
+The element's content becomes an `<svg>` the size of the block, in `currentColor`, which scales down
 in a narrower parent. The `<svg>` is `aria-hidden` and the text stays readable in a visually hidden
 span, as with `scrollText`; `destroy()` puts the element's content back exactly. Under
-`prefers-reduced-motion: reduce` the line is written at once.
+`prefers-reduced-motion: reduce` the text is written at once.
 
 It replaces the element's content, so in React, Vue or another framework call it on an element the
 framework renders empty and pass `text`:
@@ -838,28 +886,42 @@ function Signature() {
 }
 ```
 
+(There is no `<ScrollWrite>` component: it would have to import the whole entry, 7.4 KB, into
+`svg-scroll-draw/react` and `/vue`, which would grow them by that much for everyone.)
+
 | Option | Type | Default | Description |
 |---|---|---|---|
-| `text` | `string` | the element's text | What to write |
-| `font` | `"script" \| "roman" \| "italic"` | `"script"` | The face |
+| `text` | `string` | the element's text | What to write; `\n` starts a new line |
+| `font` | `"script" \| "roman" \| "italic" \| WriteFace` | `"script"` | The face: a built-in name, or one imported from `svg-scroll-draw/write/fonts/…` |
 | `size` | `number` | 1.5 × the element's font size | Pixels to the em; at 1.5× the capitals are about as tall as the type they replace |
+| `width` | `number` | — | Wrap lines at this width in px (and the block's width when `align` is not `"left"`) |
+| `align` | `"left" \| "center" \| "right"` | `"left"` | Where each line sits in the block |
+| `lineHeight` | `number` | `1.4` | Distance between baselines, in em |
 | `strokeWidth` | `number` | `size / 28` | Line width in px |
 | `color` | `string` | `"currentColor"` | Ink colour |
 | `letterPause` | `number` | `0.3` | How long the pen lifts between letters, as the scroll it takes to write that many em of line |
 | `wordPause` | `number` | `2` | How long it lifts at a space, in the same em |
-| `trigger` | `TriggerConfig` | `{ start: 'top 85%', end: 'top 35%' }` | The window, on the written line: the last stroke lands at its end |
+| `lineBreakPause` | `number` | `wordPause` | How long it lifts between lines, in the same em |
+| `pen` | `WritePen` | — | A pen tip: `writePen()` from `svg-scroll-draw/write/pen` |
+| `trigger` | `TriggerConfig` | `{ start: 'top 85%', end: 'top 35%' }` | The window, on the written block: the last stroke lands at its end |
 | `once` | `boolean` | `false` | Stay written once written |
 | `onComplete` | `() => void` | — | Fires when the last stroke is written |
 | `progressVar` | `boolean` | `true` | Write `--scroll-draw-progress` on the `<svg>` |
 
-It returns the usual instance (`pause`, `resume`, `seek`, `replay`, `getProgress`, `destroy`).
-`writePaths(text, { font, size })` is the layout on its own, with no DOM: every stroke's path data and
-length in writing order, the line's width, height and baseline. Use it to render the `<svg>` on a
-server, or to draw it with `scrollDraw` yourself.
+`writePen` takes `{ marker?, radius?, color? }`: `marker` an SVG element (copied, its `(0, 0)` at the
+tip), `radius` the built-in dot's (default 1.5 × the stroke width) and `color` its fill (default the
+ink's).
 
-The entry is 7.0 KB gzipped, most of it the two fonts, and the main entry carries none of it. The
-Hershey fonts were created by Dr. A. V. Hershey at the U.S. National Bureau of Standards; the data
-format is James Hurt's (Cognition, Inc.). Both acknowledgements ship with the font data.
+It returns the usual instance (`pause`, `resume`, `seek`, `replay`, `getProgress`, `destroy`).
+`writePaths(text, { font, size, width, align, lineHeight })` is the layout on its own, with no DOM:
+`strokes` in reading order, each with its path data, `length`, and its `letter`, `word` and `line`;
+`lines`, the block's `width` and `height`, and the first line's `baseline`. Use it to render the `<svg>`
+on a server, or to draw it with `scrollDraw` yourself.
+
+The entry is 7.4 KB gzipped (7.0 KB before it set lines), the fonts of `script` and `roman` most
+of it, and the main entry carries none of it. The Hershey fonts were created by Dr. A. V. Hershey at
+the U.S. National Bureau of Standards; the data format is James Hurt's (Cognition, Inc.). Both
+acknowledgements ship with every face's data.
 
 ---
 
@@ -1199,7 +1261,7 @@ outgrows its budget.
 | `dist/cdn/svg-scroll-draw.global.js` | 31.6 KB | **11.8 KB** |
 | `svg-scroll-draw/group`              | 29.7 KB | **10.5 KB** |
 | `svg-scroll-draw/web-component`      | 21.5 KB | **8.3 KB** |
-| `svg-scroll-draw/write`              | 14.8 KB | **7.0 KB** |
+| `svg-scroll-draw/write`              | 15.6 KB | **7.4 KB** |
 | `svg-scroll-draw/morph`              | 14.9 KB | **7.0 KB** |
 | `svg-scroll-draw/reveal`             | 14.4 KB | **6.1 KB** |
 | `svg-scroll-draw/horizontal`         | 14.7 KB | **6.0 KB** |
@@ -1213,16 +1275,21 @@ outgrows its budget.
 | `svg-scroll-draw/follow`             | 8.5 KB | **4.0 KB** |
 | `svg-scroll-draw/text`               | 8.8 KB | **3.9 KB** |
 | `dist/cdn/vivus.global.js`           | 11.1 KB | **3.9 KB** |
+| `svg-scroll-draw/write/fonts/gothic` | 8.5 KB | **3.9 KB** |
 | `svg-scroll-draw/cinematic`          | 8.2 KB | **3.7 KB** |
 | `svg-scroll-draw/aos/react`          | 9.2 KB | **3.4 KB** |
 | `svg-scroll-draw/video`              | 7.1 KB | **3.3 KB** |
 | `svg-scroll-draw/aos`                | 8.9 KB | **3.2 KB** |
 | `dist/cdn/aos.global.js`             | 8.7 KB | **3.2 KB** |
 | `svg-scroll-draw/progress`           | 6.2 KB | **2.9 KB** |
+| `svg-scroll-draw/write/fonts/formal` | 5.1 KB | **2.6 KB** |
 | `svg-scroll-draw/snap`               | 5.1 KB | **2.5 KB** |
+| `svg-scroll-draw/write/fonts/serif`  | 4.1 KB | **2.1 KB** |
 | `svg-scroll-draw/devtools`           | 4.0 KB | **1.8 KB** |
+| `svg-scroll-draw/write/fonts/sans`   | 3.1 KB | **1.6 KB** |
 | `svg-scroll-draw/pin`                | 3.7 KB | **1.6 KB** |
 | `svg-scroll-draw/subpaths`           | 1.5 KB | **0.8 KB** |
+| `svg-scroll-draw/write/pen`          | 1.1 KB | **0.6 KB** |
 | `svg-scroll-draw/lenis`              | 0.5 KB | **0.3 KB** |
 
 Entries share code through chunks instead of each carrying its own copy, so `svg-scroll-draw` + `svg-scroll-draw/react` together is **17.0 KB**, not 11.9 KB + 15.4 KB.

@@ -5,6 +5,8 @@ import { Children, useState, useEffect, useLayoutEffect, useRef } from 'react';
 import { ScrollDraw } from 'svg-scroll-draw/react';
 import { splitSubpaths, joinSubpaths } from 'svg-scroll-draw/subpaths';
 import { scrollWrite } from 'svg-scroll-draw/write';
+import { writePen } from 'svg-scroll-draw/write/pen';
+import { formal } from 'svg-scroll-draw/write/fonts/formal';
 import { scrollFollow } from 'svg-scroll-draw/follow';
 import { scrollMorph } from 'svg-scroll-draw/morph';
 import Link from 'next/link';
@@ -293,17 +295,27 @@ function SubpathsDemo() {
 }
 
 /**
- * Two lines written as the page scrolls: script, the default, and roman.
+ * Three samples written as the page scrolls: script, the default, roman, and
+ * a two-line letter in the formal face with a pen tip riding the ink.
  * scrollWrite replaces the element's content, so it runs on spans React
  * renders empty, with the text passed in; destroy() empties them again.
  */
 function WriteDemo() {
   const script = useRef<HTMLSpanElement>(null);
   const roman = useRef<HTMLSpanElement>(null);
+  const letter = useRef<HTMLSpanElement>(null);
   useEffect(() => {
     const a = scrollWrite(script.current!, { text: 'Ada Lovelace', size: 64 });
     const b = scrollWrite(roman.current!, { text: 'Hello, world', font: 'roman', size: 48 });
-    return () => { a.destroy(); b.destroy(); };
+    const c = scrollWrite(letter.current!, {
+      text: 'Dear Ada,\nthank you for the notes.',
+      font: formal,
+      size: 44,
+      width: 480,
+      align: 'center',
+      pen: writePen({ radius: 4, color: '#c2410c' }),
+    });
+    return () => { a.destroy(); b.destroy(); c.destroy(); };
   }, []);
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
@@ -317,6 +329,14 @@ function WriteDemo() {
         <span ref={roman} className="block" />
         <figcaption className="mt-3 text-[12px] text-graphite-border">
           <code className="font-mono text-pitch-black">{"font: 'roman'"}</code>: upright print
+        </figcaption>
+      </figure>
+      <figure className="border border-graphite-border/30 p-4 m-0 text-pitch-black sm:col-span-2">
+        <span ref={letter} className="block text-center" />
+        <figcaption className="mt-3 text-[12px] text-graphite-border">
+          Two lines, <code className="font-mono text-pitch-black">{"align: 'center'"}</code>, in the{' '}
+          <code className="font-mono text-pitch-black">formal</code> face, with a{' '}
+          <code className="font-mono text-pitch-black">{'pen: writePen()'}</code> tip riding the ink
         </figcaption>
       </figure>
     </div>
@@ -987,9 +1007,10 @@ export function Drawing() {
             <p className="text-sm text-graphite-border leading-relaxed mb-4">
               <code className="font-mono text-pitch-black">svg-scroll-draw/write</code> writes a line of text
               with a pen as the page scrolls: one stroke after another in writing order, the pen moving at one
-              speed, lifting between letters and longer at a space. The text is set in a Hershey single-stroke
-              font, so every path is the pen’s centre line, drawn once; an outline font’s letters would come out
-              as double lines, both edges of every stroke. Scroll the two below; scrolling back unwrites them.
+              speed, lifting between letters, longer at a space and between lines. The text is set in a Hershey
+              single-stroke font, so every path is the pen’s centre line, drawn once; an outline font’s letters
+              would come out as double lines, both edges of every stroke. Scroll the three below; scrolling back
+              unwrites them. The last is two lines in another face, with a pen tip riding the ink.
             </p>
             <WriteDemo />
             <CodeBlock file="signature.js">
@@ -999,13 +1020,32 @@ export function Drawing() {
 scrollWrite('#signature');
 
 // Or say what, in which face, and keep it written.
-scrollWrite('#hello', { text: 'Hello, world', font: 'roman', once: true });`}
+scrollWrite('#hello', { text: 'Hello, world', font: 'roman', once: true });
+
+// Several lines: \\n breaks one, width wraps, align places each in the block.
+scrollWrite('#letter', { text: 'Dear Ada,\\nthank you', align: 'center', width: 480 });
+
+// More faces are separate imports, so a page pays only for the ones it uses;
+// and the pen tip is one too.
+import { gothic } from 'svg-scroll-draw/write/fonts/gothic';
+import { writePen } from 'svg-scroll-draw/write/pen';
+scrollWrite('#title', { text: 'Ada Lovelace', font: gothic, pen: writePen() });`}
             </CodeBlock>
             <OptGroup>
               <Opt name="text" type="string" defaultVal="the element's text">What to write.</Opt>
-              <Opt name="font" type="'script' | 'roman' | 'italic'" defaultVal="'script'">
-                Joined-up script, upright roman, or roman slanted.
+              <Opt name="font" type="'script' | 'roman' | 'italic' | WriteFace" defaultVal="'script'">
+                Joined-up script, upright roman, roman slanted, or a face imported from{' '}
+                <code className="font-mono">svg-scroll-draw/write/fonts/gothic</code>, <code className="font-mono">sans</code>,{' '}
+                <code className="font-mono">formal</code> or <code className="font-mono">serif</code> (3.9, 1.6,
+                2.6 and 2.1 KB gzipped, each only when imported). A face is{' '}
+                <code className="font-mono">{'{ glyphs, slant? }'}</code>.
               </Opt>
+              <Opt name="width" type="number">
+                Wrap lines at this width in px, at spaces. A word wider than it keeps its own line. With{' '}
+                <code className="font-mono">align</code> other than left it is also the block’s width.
+              </Opt>
+              <Opt name="align" type="'left' | 'center' | 'right'" defaultVal="'left'">Where each line sits in the block.</Opt>
+              <Opt name="lineHeight" type="number" defaultVal="1.4">Distance between baselines, in em. A <code className="font-mono">{'\\n'}</code> in <code className="font-mono">text</code> starts a line.</Opt>
               <Opt name="size" type="number" defaultVal="1.5 × font size">
                 Pixels to the em. At 1.5 × the element’s font size the capitals are about as tall as the type
                 they replace.
@@ -1016,6 +1056,14 @@ scrollWrite('#hello', { text: 'Hello, world', font: 'roman', once: true });`}
                 How long the pen lifts between letters, as the scroll it takes to write that many em of line.
               </Opt>
               <Opt name="wordPause" type="number" defaultVal="2">How long it lifts at a space, in the same em.</Opt>
+              <Opt name="lineBreakPause" type="number" defaultVal="wordPause">How long it lifts between lines, in the same em.</Opt>
+              <Opt name="pen" type="WritePen">
+                A pen tip that rides the stroke being written: <code className="font-mono">writePen()</code> from{' '}
+                <code className="font-mono">svg-scroll-draw/write/pen</code> (0.6 KB). It takes{' '}
+                <code className="font-mono">{'{ marker, radius, color }'}</code>: an SVG element of your own, copied, with its (0, 0)
+                on the tip, or a dot. It glides while the pen is lifted, is hidden before the first stroke and
+                after the last, and is <code className="font-mono">aria-hidden</code>. Not with reduced motion.
+              </Opt>
               <Opt name="trigger" type="TriggerConfig" defaultVal="top 85% → top 35%">
                 The window, on the written line. The last stroke lands at its end.
               </Opt>
@@ -1031,14 +1079,17 @@ scrollWrite('#hello', { text: 'Hello, world', font: 'roman', once: true });`}
               <code className="font-mono text-pitch-black">scrollText</code>;{' '}
               <code className="font-mono text-pitch-black">destroy()</code> puts the content back exactly. Under
               reduced motion the line is written at once. ASCII only: accents are dropped and curly quotes
-              straightened. <code className="font-mono text-pitch-black">writePaths(text, {'{ font, size }'})</code>{' '}
-              is the layout alone, with no DOM, to render the{' '}
+              straightened. <code className="font-mono text-pitch-black">writePaths(text, {'{ font, size, width, align, lineHeight }'})</code>{' '}
+              is the layout alone, with no DOM: strokes in reading order, each with its line, letter and word, and the
+              block’s size. Use it to render the{' '}
               <code className="font-mono text-pitch-black">{'<svg>'}</code> on a server.
             </p>
             <Note>
               It replaces the element’s content, so in React, Vue or another framework call it on an element the
               framework renders empty, and pass <code className="font-mono">text</code>, as the demo above does.
-              The entry is 7.0 KB gzipped, most of it the two fonts; the main entry carries none of it.
+              The entry is 7.4 KB gzipped, most of it the two built-in fonts; the main entry carries none of it.
+              There is no <code className="font-mono">{'<ScrollWrite>'}</code> component: it would pull that whole entry into{' '}
+              <code className="font-mono">svg-scroll-draw/react</code> and <code className="font-mono">/vue</code> for everyone.
             </Note>
           </DocSection>
 

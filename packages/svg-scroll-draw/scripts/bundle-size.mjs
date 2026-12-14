@@ -92,11 +92,16 @@ export function findEntries(dist = DIST) {
     if (!statSync(sub).isDirectory()) continue;
     const file = entryFile(name, dist);
     if (file) entries.set(name, file);
-    // Nested entries, e.g. aos/react.
-    for (const child of readdirSync(sub)) {
-      const nested = entryFile(`${name}/${child}`, dist);
-      if (nested) entries.set(`${name}/${child}`, nested);
-    }
+    // Nested entries, e.g. aos/react, write/fonts/gothic.
+    const nest = (dir, base) => {
+      for (const child of readdirSync(dir)) {
+        if (!statSync(join(dir, child)).isDirectory()) continue;
+        const nested = entryFile(`${base}/${child}`, dist);
+        if (nested) entries.set(`${base}/${child}`, nested);
+        nest(join(dir, child), `${base}/${child}`);
+      }
+    };
+    nest(sub, name);
   }
 
   for (const [name, file] of Object.entries(CDN)) {

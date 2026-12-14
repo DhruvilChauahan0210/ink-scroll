@@ -12,6 +12,7 @@
   .tail { height: 3000px; }
   h2 { font: 40px/1.2 serif; margin: 0; color: #123; }
   #narrow-box { width: 180px; }
+  #two-box { width: 520px; }
 </style>
 </head>
 <body>
@@ -29,10 +30,16 @@
 <div id="narrow-box"><h2 id="narrow">Signature line</h2></div>
 <div class="gap"></div>
 <h2 id="kept">Sign <b>here</b></h2>
+<div class="gap"></div>
+<div id="two-box"><h2 id="two">ignored</h2></div>
+<div class="gap"></div>
+<h2 id="other">Ada</h2>
 <div class="tail"></div>
 
 <script type="module">
 import { scrollWrite, writePaths } from '/dist/write/index.mjs';
+import { writePen } from '/dist/write/pen/index.mjs';
+import { serif } from '/dist/write/fonts/serif/index.mjs';
 import { drawnFraction, publish } from './_probe.mjs';
 
 const $ = (sel) => document.querySelector(sel);
@@ -43,6 +50,13 @@ const instances = {
   once: scrollWrite('#once', { font: 'roman', size: 48, once: true }),
   narrow: scrollWrite('#narrow', { font: 'italic' }),
   kept: scrollWrite('#kept'),
+  // Two lines, centred in a box, in a face of its own, with a pen.
+  two: scrollWrite('#two', {
+    text: 'Dear Ada,\nwrite soon', font: serif, size: 44, align: 'center', width: 400,
+    strokeWidth: 2, pen: writePen({ radius: 4 }),
+  }),
+  // No pen: nothing of the pen's is in the page.
+  other: scrollWrite('#other', { size: 40 }),
 };
 
 const round = (n) => Math.round(n * 1000) / 1000;
@@ -59,14 +73,18 @@ publish({
    */
   expected: (sel, p) => {
     const svg = svgOf(sel);
-    const size = +svg.getAttribute('height');
-    const text = $(`${sel} span`).textContent;
+    const size = sel === '#two' ? 44 : +svg.getAttribute('height');
+    // The screen-reader copy reads the lines as one; the two-line text is written out here.
+    const text = sel === '#two' ? 'Dear Ada,\nwrite soon' : $(`${sel} span`).textContent;
     const font = sel === '#once' ? 'roman' : sel === '#narrow' ? 'italic' : 'script';
-    const strokes = writePaths(text, { font, size }).strokes;
+    const two = sel === '#two';
+    const strokes = two
+      ? writePaths(text, { font: serif, size: 44, align: 'center', width: 400 }).strokes
+      : writePaths(text, { font, size }).strokes;
     let t = 0;
     const spans = strokes.map((s, i) => {
       const prev = strokes[i - 1];
-      if (prev) t += s.word !== prev.word ? 2 : s.letter !== prev.letter ? 0.3 : 0;
+      if (prev) t += s.line !== prev.line || s.word !== prev.word ? 2 : s.letter !== prev.letter ? 0.3 : 0;
       const a = t;
       t += s.length / size;
       return [a, t];
@@ -83,6 +101,50 @@ publish({
     return { w: round(r.width), h: round(r.height), parent: round($(sel).getBoundingClientRect().width) };
   },
   size: (sel) => +svgOf(sel).getAttribute('height'),
+  /** The progress the library wrote on the <svg> this frame. */
+  progress: (sel) => +svgOf(sel).style.getPropertyValue('--scroll-draw-progress'),
+  /**
+   * Where the pen tip is, on screen, against where the ink ends: the stroke
+   * that is part way written, its end worked out from the dash on the path
+   * itself (not from the library's own pen maths) and mapped through the real
+   * screen matrix. `gap` is null while no stroke is part way (the pen is lifted).
+   */
+  tip: (sel) => {
+    const svg = svgOf(sel);
+    const g = svg.querySelector('[data-write-pen]');
+    if (!g) return null;
+    const c = g.getBoundingClientRect();
+    const at = { x: c.left + c.width / 2, y: c.top + c.height / 2 };
+    const paths = Array.from(svg.querySelectorAll('path'));
+    const part = paths.find((p) => { const f = drawnFraction(p); return f > 0.02 && f < 0.98; });
+    let gap = null;
+    if (part) {
+      const pt = svg.createSVGPoint();
+      const L = part.getTotalLength();
+      const q = part.getPointAtLength(drawnFraction(part) * L);
+      pt.x = q.x;
+      pt.y = q.y;
+      const m = part.getScreenCTM();
+      const end = pt.matrixTransform(m);
+      gap = round(Math.hypot(end.x - at.x, end.y - at.y));
+    }
+    return { visible: getComputedStyle(g).visibility !== 'hidden', gap, hidden: g.getAttribute('aria-hidden'), x: round(at.x), y: round(at.y) };
+  },
+  lines: (sel) => {
+    // Each line's ink, by the strokes' own line order: the lowest and highest y of the stroke boxes.
+    const paths = Array.from(svgOf(sel).querySelectorAll('path'));
+    return paths.map((p) => { const b = p.getBBox(); return [round(b.y), round(b.y + b.height)]; });
+  },
+  /** Each stroke's horizontal extent, [left, right], in the <svg>'s units, and the <svg>'s width. */
+  inkX: (sel) => ({
+    width: +svgOf(sel).getAttribute('width'),
+    strokes: Array.from(svgOf(sel).querySelectorAll('path')).map((p) => { const b = p.getBBox(); return [round(b.x), round(b.x + b.width)]; }),
+  }),
+  destroyTwo: () => {
+    instances.two.destroy();
+    return { tip: !!document.querySelector('#two-box [data-write-pen]'), svg: !!document.querySelector('#two-box svg') };
+  },
+  plain: () => !document.querySelector('#other [data-write-pen]'),
   completed: () => ({ ...completed }),
   maxScroll: () => document.documentElement.scrollHeight - innerHeight,
   destroyKept: () => {
