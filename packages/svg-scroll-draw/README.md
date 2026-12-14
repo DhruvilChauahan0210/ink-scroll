@@ -529,7 +529,7 @@ import { ScrollText } from 'svg-scroll-draw/react';
 
 `svg-scroll-draw/write` (2.31.0) writes text with a pen as the page scrolls: one stroke after another
 in writing order, the pen moving at one speed, lifting between letters, longer at a space and between
-lines. Scrolling back unwrites it. Unreleased: it also sets several lines, word-wraps, aligns,
+lines. Scrolling back unwrites it. (2.33.0) It also sets several lines, word-wraps, aligns,
 loads more faces and can ride a pen tip along the ink.
 
 ```js
@@ -1231,7 +1231,7 @@ devtools.highlight('#my-element'); // outline for 2 seconds
 | `svg-scroll-draw/write` | `scrollWrite`, `writePaths` (2.31.0) |
 | `svg-scroll-draw/follow` | `scrollFollow` (2.32.0) |
 | `svg-scroll-draw/morph` | `scrollMorph`, `interpolatePaths`, `shapeToPath` (2.32.0) |
-| `svg-scroll-draw/hatch` | `hatchFill`, `hatchLines` (unreleased) |
+| `svg-scroll-draw/hatch` | `hatchFill`, `hatchLines` (2.33.0) |
 | `svg-scroll-draw/aos` | `AOS` (default), `init`, `refresh`, `refreshHard`, `destroy` |
 | `svg-scroll-draw/scrollreveal` | `ScrollReveal` (default and named) |
 | `svg-scroll-draw/vivus` | `Vivus` (default and named) |

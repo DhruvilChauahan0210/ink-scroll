@@ -1283,7 +1283,7 @@ path.setAttribute('d', at(0.25)); // halfway from the circle to the star`}
           </DocSection>
 
           {/* ── Hatching ─────────────────────────────────────── */}
-          <DocSection id="hatch" tag="Unreleased" heading="Plotter fills: hatchFill">
+          <DocSection id="hatch" tag="v2.33.0" heading="Plotter fills: hatchFill">
             <p className="text-sm text-graphite-border leading-relaxed mb-4">
               <code className="font-mono text-pitch-black">svg-scroll-draw/hatch</code> fills any closed shape with
               pen strokes (parallel hatching, cross-hatching or contour rings) and draws them one after another as
