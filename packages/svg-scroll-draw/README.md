@@ -527,27 +527,75 @@ import { ScrollText } from 'svg-scroll-draw/react';
 
 ## scrollWrite — handwriting on scroll
 
-`svg-scroll-draw/write` (2.31.0) writes a line of text with a pen as the page scrolls: one stroke
-after another in writing order, the pen moving at one speed, lifting between letters and longer at a
-space. Scrolling back unwrites it.
+`svg-scroll-draw/write` (2.31.0) writes text with a pen as the page scrolls: one stroke after another
+in writing order, the pen moving at one speed, lifting between letters, longer at a space and between
+lines. Scrolling back unwrites it. (2.33.0) It also sets several lines, word-wraps, aligns,
+loads more faces and can ride a pen tip along the ink.
 
 ```js
 import { scrollWrite } from 'svg-scroll-draw/write';
 
 scrollWrite('#signature');                                  // writes the element's own text
 scrollWrite('#hello', { text: 'Hello', font: 'roman', once: true });
+scrollWrite('#letter', { text: 'Dear Ada,\nthank you', align: 'center' });   // two lines
+scrollWrite('#note', { text: 'A longer note that wraps at four hundred pixels', width: 400 });
 ```
 
 The text is set in a Hershey single-stroke font, so every path is the pen's centre line, drawn once.
 An outline font's letters are filled shapes: a line-drawing animation traces their edges, both sides
-of every stroke, and the word comes out as a double line. Three faces: `script` (joined up, the
-default), `roman` (upright print) and `italic` (roman slanted). ASCII only: accents are dropped
-(é → e), curly quotes and dashes straightened, anything else left out with a warning in development.
+of every stroke, and the word comes out as a double line. Three faces come with the entry: `script`
+(joined up, the default), `roman` (upright print) and `italic` (roman slanted). ASCII only: accents
+are dropped (é → e), curly quotes and dashes straightened, anything else left out with a warning in
+development.
 
-The element's content becomes an `<svg>` the size of the line, in `currentColor`, which scales down
+**Several lines.** A `\n` in `text` starts a line, and `width` (px) wraps at spaces, greedily; a word
+wider than `width` keeps a line of its own. `align` sets each line in the block (`'left'`, the
+default, `'center'` or `'right'`; with a `width`, the block is that wide), and `lineHeight` is the
+distance between baselines in em (default 1.4). The pen goes line by line and lifts for
+`lineBreakPause` between them. An element's own text is HTML, where a newline is just a space, so
+give `text` to break lines.
+
+**More faces, each its own import.** A face is data (95 glyphs), so it costs only the page that loads
+it. Import it and pass it as `font`:
+
+```js
+import { scrollWrite } from 'svg-scroll-draw/write';
+import { gothic } from 'svg-scroll-draw/write/fonts/gothic';
+
+scrollWrite('#title', { text: 'Ada Lovelace', font: gothic });
+```
+
+| Import | Face | Gzipped |
+|---|---|---|
+| `svg-scroll-draw/write/fonts/gothic` | `gothic`: English blackletter | **3.9 KB** |
+| `svg-scroll-draw/write/fonts/sans` | `sans`: Futura-light geometric sans | **1.6 KB** |
+| `svg-scroll-draw/write/fonts/formal` | `formal`: a copperplate hand, ornate next to `script` | **2.6 KB** |
+| `svg-scroll-draw/write/fonts/serif` | `serif`: Times roman | **2.1 KB** |
+
+A face is `{ glyphs, slant? }`, so `{ ...sans, slant: 0.2 }` slants one and you can bring your own
+(`writePaths` and `scrollWrite` take it the same way).
+
+**A pen tip.** `pen: writePen()` puts a small marker in the `<svg>` that rides the stroke being
+written. It glides from stroke to stroke while the pen is lifted, is hidden before the first stroke
+and after the last, is `aria-hidden`, and goes with `destroy()`:
+
+```js
+import { writePen } from 'svg-scroll-draw/write/pen';
+
+scrollWrite('#title', { pen: writePen() });                        // a dot in the ink's colour
+scrollWrite('#title', { pen: writePen({ radius: 5, color: '#c2410c' }) });
+scrollWrite('#title', { pen: writePen({ marker: nibElement }) });   // an SVG element, copied; its (0, 0) is the tip
+```
+
+The pen is its own import (`svg-scroll-draw/write/pen`, 0.6 KB), so a page that does not ask for
+one does not load it. It places the marker with `getPointAtLength` in the line's own units, not with
+`scrollFollow`, which would add its whole engine (4 KB) to move one circle. With reduced motion the
+text is written at once and there is no pen.
+
+The element's content becomes an `<svg>` the size of the block, in `currentColor`, which scales down
 in a narrower parent. The `<svg>` is `aria-hidden` and the text stays readable in a visually hidden
 span, as with `scrollText`; `destroy()` puts the element's content back exactly. Under
-`prefers-reduced-motion: reduce` the line is written at once.
+`prefers-reduced-motion: reduce` the text is written at once.
 
 It replaces the element's content, so in React, Vue or another framework call it on an element the
 framework renders empty and pass `text`:
@@ -563,28 +611,42 @@ function Signature() {
 }
 ```
 
+(There is no `<ScrollWrite>` component: it would have to import the whole entry, 7.4 KB, into
+`svg-scroll-draw/react` and `/vue`, which would grow them by that much for everyone.)
+
 | Option | Type | Default | Description |
 |---|---|---|---|
-| `text` | `string` | the element's text | What to write |
-| `font` | `"script" \| "roman" \| "italic"` | `"script"` | The face |
+| `text` | `string` | the element's text | What to write; `\n` starts a new line |
+| `font` | `"script" \| "roman" \| "italic" \| WriteFace` | `"script"` | The face: a built-in name, or one imported from `svg-scroll-draw/write/fonts/…` |
 | `size` | `number` | 1.5 × the element's font size | Pixels to the em; at 1.5× the capitals are about as tall as the type they replace |
+| `width` | `number` | — | Wrap lines at this width in px (and the block's width when `align` is not `"left"`) |
+| `align` | `"left" \| "center" \| "right"` | `"left"` | Where each line sits in the block |
+| `lineHeight` | `number` | `1.4` | Distance between baselines, in em |
 | `strokeWidth` | `number` | `size / 28` | Line width in px |
 | `color` | `string` | `"currentColor"` | Ink colour |
 | `letterPause` | `number` | `0.3` | How long the pen lifts between letters, as the scroll it takes to write that many em of line |
 | `wordPause` | `number` | `2` | How long it lifts at a space, in the same em |
-| `trigger` | `TriggerConfig` | `{ start: 'top 85%', end: 'top 35%' }` | The window, on the written line: the last stroke lands at its end |
+| `lineBreakPause` | `number` | `wordPause` | How long it lifts between lines, in the same em |
+| `pen` | `WritePen` | — | A pen tip: `writePen()` from `svg-scroll-draw/write/pen` |
+| `trigger` | `TriggerConfig` | `{ start: 'top 85%', end: 'top 35%' }` | The window, on the written block: the last stroke lands at its end |
 | `once` | `boolean` | `false` | Stay written once written |
 | `onComplete` | `() => void` | — | Fires when the last stroke is written |
 | `progressVar` | `boolean` | `true` | Write `--scroll-draw-progress` on the `<svg>` |
 
-It returns the usual instance (`pause`, `resume`, `seek`, `replay`, `getProgress`, `destroy`).
-`writePaths(text, { font, size })` is the layout on its own, with no DOM: every stroke's path data and
-length in writing order, the line's width, height and baseline. Use it to render the `<svg>` on a
-server, or to draw it with `scrollDraw` yourself.
+`writePen` takes `{ marker?, radius?, color? }`: `marker` an SVG element (copied, its `(0, 0)` at the
+tip), `radius` the built-in dot's (default 1.5 × the stroke width) and `color` its fill (default the
+ink's).
 
-The entry is 7.0 KB gzipped, most of it the two fonts, and the main entry carries none of it. The
-Hershey fonts were created by Dr. A. V. Hershey at the U.S. National Bureau of Standards; the data
-format is James Hurt's (Cognition, Inc.). Both acknowledgements ship with the font data.
+It returns the usual instance (`pause`, `resume`, `seek`, `replay`, `getProgress`, `destroy`).
+`writePaths(text, { font, size, width, align, lineHeight })` is the layout on its own, with no DOM:
+`strokes` in reading order, each with its path data, `length`, and its `letter`, `word` and `line`;
+`lines`, the block's `width` and `height`, and the first line's `baseline`. Use it to render the `<svg>`
+on a server, or to draw it with `scrollDraw` yourself.
+
+The entry is 7.4 KB gzipped (7.0 KB before it set lines), the fonts of `script` and `roman` most
+of it, and the main entry carries none of it. The Hershey fonts were created by Dr. A. V. Hershey at
+the U.S. National Bureau of Standards; the data format is James Hurt's (Cognition, Inc.). Both
+acknowledgements ship with every face's data.
 
 ---
 
@@ -714,6 +776,77 @@ function MorphingIcon() {
 ```
 
 The entry is 7.0 KB gzipped, and the main entry carries none of it.
+
+---
+
+## hatchFill — plotter hatching on scroll
+
+`svg-scroll-draw/hatch` fills any closed SVG shape with pen strokes — parallel hatching, cross-hatching
+or contour rings — and draws them one after another as the page scrolls, so a flat icon or
+illustration becomes plotter art.
+
+```js
+import { hatchFill } from 'svg-scroll-draw/hatch';
+
+hatchFill('#heart', { spacing: 5, angle: 45 });                       // hatching
+hatchFill('#letter', { mode: 'cross', spacing: 6, hideFill: true });  // cross-hatching, the fill hidden
+hatchFill('#moon', { mode: 'contour', spacing: 4 });                  // rings, outline inward
+```
+
+The strokes go in a `<g data-scroll-draw-hatch aria-hidden="true">` right after the shape, in the
+shape's own coordinates (its `transform` is copied onto the group). The shape stays as it was.
+
+- **Any outline.** A `<path>` with any command (arcs and curves included), `<rect>` (rounded too),
+  `<circle>`, `<ellipse>`, `<polygon>`, `<polyline>`, or a `<g>` of them with each child's own
+  `transform` applied. Curves are flattened to straight pieces no further than `tolerance` from them.
+- **Holes stay empty.** Lines are clipped even-odd, so the hole of an A or an O is not hatched,
+  whichever way its ring is wound.
+- **A hand, not a ruler.** Lines sit on one grid across the page (two shapes hatched alike line up),
+  the pen runs along one and back along the next, and `jitter` makes spacing and line ends wander a
+  little, from `seed` — the same seed draws the same fill on every visit and on the server.
+- **`inset`** stops every stroke short of the outline, further where a line meets it at a shallow
+  angle, so the outline drawn round the fill stands free.
+- **`contour`** moves the outline inward by `spacing` again and again, each corner mitred. A ring stops
+  when it would cross itself or its neighbour, turn inside out or shrink away, and a hole's rings grow
+  into the material until they meet the outer ones. It does not split a ring where a shape pinches: a
+  dumbbell is ringed as far as its neck, and a long thin arm gets no rings beyond where it is narrower
+  than twice the spacing. Hatch and cross have no such limit.
+
+| Option | Type | Default | Description |
+|---|---|---|---|
+| `mode` | `'hatch' \| 'cross' \| 'contour'` | `'hatch'` | Parallel lines; a second set across them; or the outline offset inward ring by ring |
+| `angle` | `number` | `45` | Direction of the lines in degrees: 0 runs across, 90 up the page (`cross` adds `angle + 90`) |
+| `spacing` | `number` | `6` | Distance between lines, in the shape's own units |
+| `jitter` | `number` | `0.25` | 0–1: how far spacing, line ends and rings wander, from `seed` |
+| `seed` | `number` | `1` | The same seed always draws the same strokes |
+| `inset` | `number` | `1` | How far strokes stop short of the outline |
+| `strokeWidth` | `number` | `spacing / 5` | Pen width |
+| `color` | `string` | `'currentColor'` | Ink |
+| `order` | `'sweep' \| 'together'` | `'sweep'` | One stroke after another at one pen speed, in the order they were generated; or all at once |
+| `hideFill` | `boolean` | `false` | Set the shape's own fill to none while the hatch draws; put back on `destroy()` |
+| `maxStrokes` | `number` | `2000` | Past it the spacing widens to fit, with a warning, so a fill is never drawn half |
+| `tolerance` | `number` | `0.2` | How closely curves are followed |
+| `trigger` | `TriggerConfig` | `{ start: 'top 85%', end: 'center center' }` | The window, on the shape |
+| `once` | `boolean` | `false` | Stay drawn once drawn |
+| `onProgress` | `(progress: number) => void` | — | Every frame the progress through the window changes |
+| `onComplete` | `() => void` | — | When the last stroke is drawn |
+| `progressVar` | `boolean` | `true` | Write `--scroll-draw-progress` on the generated group |
+
+It returns the usual instance (`pause`, `resume`, `seek`, `replay`, `getProgress`, `destroy`, and
+`refresh`). `destroy()` removes the generated group exactly and puts back any fill `hideFill` hid.
+Under `prefers-reduced-motion: reduce` every stroke shows at once. Without a DOM it does nothing.
+
+The geometry is exported on its own, with no DOM and no scroll, for a server render or to draw the
+strokes with plain `scrollDraw`:
+
+```js
+import { hatchLines } from 'svg-scroll-draw/hatch';
+
+const d = hatchLines('M10 50a40 40 0 1 0 80 0a40 40 0 1 0 -80 0Z', { angle: 30, spacing: 5, seed: 4 });
+// 'M…L…M…L…': one line per stroke; a contour ring is a closed polygon
+```
+
+The entry is 6.9 KB gzipped, and the main entry carries none of it.
 
 ---
 
@@ -1098,6 +1231,7 @@ devtools.highlight('#my-element'); // outline for 2 seconds
 | `svg-scroll-draw/write` | `scrollWrite`, `writePaths` (2.31.0) |
 | `svg-scroll-draw/follow` | `scrollFollow` (2.32.0) |
 | `svg-scroll-draw/morph` | `scrollMorph`, `interpolatePaths`, `shapeToPath` (2.32.0) |
+| `svg-scroll-draw/hatch` | `hatchFill`, `hatchLines` (2.33.0) |
 | `svg-scroll-draw/aos` | `AOS` (default), `init`, `refresh`, `refreshHard`, `destroy` |
 | `svg-scroll-draw/scrollreveal` | `ScrollReveal` (default and named) |
 | `svg-scroll-draw/vivus` | `Vivus` (default and named) |

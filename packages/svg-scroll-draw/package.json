@@ -1,6 +1,6 @@
 {
   "name": "svg-scroll-draw",
-  "version": "2.32.0",
+  "version": "2.33.0",
   "description": "SVG line drawing on scroll, on the browser's own scroll timeline (CSS animation-timeline, JS fallback). Drop-in for AOS, ScrollReveal and vivus. Plus reveal, pin, snap, text, video and image-sequence scrub. Zero dependencies. React, Vue, Svelte, Solid, Angular, Astro, vanilla JS",
   "keywords": [
     "svg",
@@ -164,11 +164,29 @@
       "write": [
         "./dist/write/index.d.ts"
       ],
+      "write/pen": [
+        "./dist/write/pen/index.d.ts"
+      ],
+      "write/fonts/gothic": [
+        "./dist/write/fonts/gothic/index.d.ts"
+      ],
+      "write/fonts/sans": [
+        "./dist/write/fonts/sans/index.d.ts"
+      ],
+      "write/fonts/formal": [
+        "./dist/write/fonts/formal/index.d.ts"
+      ],
+      "write/fonts/serif": [
+        "./dist/write/fonts/serif/index.d.ts"
+      ],
       "follow": [
         "./dist/follow/index.d.ts"
       ],
       "morph": [
         "./dist/morph/index.d.ts"
+      ],
+      "hatch": [
+        "./dist/hatch/index.d.ts"
       ],
       "reveal": [
         "./dist/reveal/index.d.ts"
@@ -417,6 +435,56 @@
         "default": "./dist/write/index.cjs"
       }
     },
+    "./write/pen": {
+      "import": {
+        "types": "./dist/write/pen/index.d.mts",
+        "default": "./dist/write/pen/index.mjs"
+      },
+      "require": {
+        "types": "./dist/write/pen/index.d.ts",
+        "default": "./dist/write/pen/index.cjs"
+      }
+    },
+    "./write/fonts/gothic": {
+      "import": {
+        "types": "./dist/write/fonts/gothic/index.d.mts",
+        "default": "./dist/write/fonts/gothic/index.mjs"
+      },
+      "require": {
+        "types": "./dist/write/fonts/gothic/index.d.ts",
+        "default": "./dist/write/fonts/gothic/index.cjs"
+      }
+    },
+    "./write/fonts/sans": {
+      "import": {
+        "types": "./dist/write/fonts/sans/index.d.mts",
+        "default": "./dist/write/fonts/sans/index.mjs"
+      },
+      "require": {
+        "types": "./dist/write/fonts/sans/index.d.ts",
+        "default": "./dist/write/fonts/sans/index.cjs"
+      }
+    },
+    "./write/fonts/formal": {
+      "import": {
+        "types": "./dist/write/fonts/formal/index.d.mts",
+        "default": "./dist/write/fonts/formal/index.mjs"
+      },
+      "require": {
+        "types": "./dist/write/fonts/formal/index.d.ts",
+        "default": "./dist/write/fonts/formal/index.cjs"
+      }
+    },
+    "./write/fonts/serif": {
+      "import": {
+        "types": "./dist/write/fonts/serif/index.d.mts",
+        "default": "./dist/write/fonts/serif/index.mjs"
+      },
+      "require": {
+        "types": "./dist/write/fonts/serif/index.d.ts",
+        "default": "./dist/write/fonts/serif/index.cjs"
+      }
+    },
     "./follow": {
       "import": {
         "types": "./dist/follow/index.d.mts",
@@ -435,6 +503,16 @@
       "require": {
         "types": "./dist/morph/index.d.ts",
         "default": "./dist/morph/index.cjs"
+      }
+    },
+    "./hatch": {
+      "import": {
+        "types": "./dist/hatch/index.d.mts",
+        "default": "./dist/hatch/index.mjs"
+      },
+      "require": {
+        "types": "./dist/hatch/index.d.ts",
+        "default": "./dist/hatch/index.cjs"
       }
     },
     "./reveal": {

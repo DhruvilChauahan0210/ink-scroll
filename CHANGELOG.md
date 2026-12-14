@@ -1248,6 +1248,72 @@ All notable changes to `svg-scroll-draw` are documented here.
 
 ---
 
+## [2.33.0] — 2026-12-14
+
+### Added
+
+- **`svg-scroll-draw/write` sets several lines.** A `\n` in `text` starts a
+  line, `width` (px) wraps at spaces, `align` (`'left'`, `'center'`,
+  `'right'`) places each line in the block and `lineHeight` (em, default 1.4)
+  spaces them. The pen goes line by line and lifts for `lineBreakPause` (em of
+  travel, default `wordPause`) between them. `writePaths` returns the lines:
+  each stroke has its `line`, and the layout has `lines`, the block's `width`
+  and `height` and the first line's `baseline`. A one-line text is laid out as
+  before, to the byte; the entry grew from 7.0 to 7.4 KB gzipped.
+- **Four more Hershey faces, each its own import.** `svg-scroll-draw/write/fonts/gothic`
+  (3.9 KB gzipped), `/sans` (1.6), `/formal` (2.6, a copperplate hand) and `/serif`
+  (2.1) export a `WriteFace` that goes in `font`. A page pays only for
+  the faces it imports; the default `write` entry carries none of them. The
+  data is Kamal Mostafa's public-domain `hershey-fonts` (gothiceng, futural,
+  scriptc, timesr) with the same cleanup as the first two faces (strokes that
+  only thicken another are taken out), and the Hershey/Hurt acknowledgement
+  ships with each. `font` also takes any `{ glyphs, slant? }` of your own.
+- **A pen tip for `scrollWrite`.** `pen: writePen()` from
+  `svg-scroll-draw/write/pen` (0.6 KB gzipped, its own entry) puts a dot, or an SVG
+  element of your own, on the stroke being written. It glides while the pen is
+  lifted, is hidden before the first stroke and after the last, is
+  `aria-hidden` and goes with `destroy()`. It places the marker with
+  `getPointAtLength` in the line's own units rather than through `scrollFollow`,
+  which would add its engine to move one circle.
+- **Tests.** Unit tests for the multi-line layout, wrapping, alignment, the
+  faces and the pen; an SSR test; browser tests (two lines written in order
+  with the line lift, centred lines, the pen tip within 2 px of the ink on
+  every frame, hidden before and after); four mutations in
+  `scripts/mutation-check.mjs` (`write/line-pause`, `write/align`,
+  `write/pen-tip`, `write/pen-hidden`).
+
+- **`svg-scroll-draw/hatch`: plotter-style fills for any closed shape.**
+  `hatchFill('#heart', { mode: 'cross', spacing: 5, hideFill: true })` fills a
+  `<path>`, any basic shape or a `<g>` with hatching, cross-hatching or contour
+  rings and draws the strokes one after another as the page scrolls, on a
+  `<g data-scroll-draw-hatch aria-hidden="true">` after the shape. Lines are
+  clipped even-odd (a hole stays empty), spaced on one grid, wobbled by
+  `jitter` from a `seed` and stopped `inset` short of the outline; `contour`
+  offsets the outline inward ring by ring and stops a ring where it would
+  cross itself (it does not split a shape at a neck). Options `mode`, `angle`,
+  `spacing`, `jitter`, `seed`, `inset`, `strokeWidth`, `color`, `order`
+  (`'sweep'` or `'together'`), `hideFill`, `maxStrokes` (default 2000: the
+  spacing widens, with a warning, rather than drawing half a fill), `tolerance`,
+  `trigger`, `once`, `onProgress`, `onComplete`, `progressVar`; the usual
+  instance plus `refresh()`, and `destroy()` removes the group exactly. Reduced
+  motion shows every stroke at once.
+  `hatchLines(shape, options)` is the same geometry as pure path data, with no
+  DOM, for a server render or plain `scrollDraw`. 6.9 KB gzipped, its own entry:
+  the main entry and every other entry build to the same size. Docs: both
+  READMEs and `/docs#hatch`. Tests: `hatch.test.ts`, `ssr.test.ts`,
+  `e2e/hatch.spec.ts` (Chromium and WebKit), mutations `hatch/even-odd`,
+  `hatch/inset`, `hatch/sweep` and `hatch/restore`.
+
+### Changed
+
+- `writePaths` now reads a newline in its text as a line break; before, it was
+  collapsed to a space like any whitespace. `scrollWrite` on an element still
+  reads the element's own text as HTML, where a newline is a space; pass `text`
+  to break lines. `WriteStroke` has a `line`, `WriteLayout` has `lines`, and `penTimes`
+  takes an optional fifth argument, the pause between lines.
+- `scripts/bundle-size.mjs` finds entries two folders deep
+  (`write/fonts/gothic`).
+
 ## [2.32.0] — 2026-11-27
 
 ### Added

@@ -55,6 +55,18 @@ const KINDS: { k: Kind; label: string }[] = [
  */
 const RELEASES: Release[] = [
   {
+    version: '2.33.0',
+    title: 'Handwriting in lines, and plotter fills',
+    date: '2026-12-14',
+    items: [
+      { type: 'new', text: "svg-scroll-draw/hatch (6.9 KB, its own entry): hatchFill(shape, options) generates hatching, cross-hatching or contour fills inside any closed SVG shape and draws them as pen strokes on scroll, with holes left empty and the same fill from the same seed. hatchLines() returns the strokes as path data with no DOM, so it renders on a server." },
+      { type: 'new', text: "scrollWrite sets several lines: a newline or a width wraps the text, align centres or right-aligns it, and the pen lifts between lines. Four opt-in faces (gothic, sans, formal, serif) are separate imports, so the default entry stays small, and writePen() adds a marker that rides the stroke being written." },
+      { type: 'fix', text: "writePaths read a newline as a space; it now breaks the line. An element's own text still reads newlines as spaces: pass text to break lines." },
+      { type: 'test', text: 'Unit tests for the fill geometry (holes, concave shapes, seeds) and the multi-line layout; browser tests of stroke order, every stroke inside the shape, the pen within 2 px of the ink, jumps, destroy and reduced motion; eight new mutations, each caught.' },
+      { type: 'site', text: '/docs#hatch and a third scrollWrite demo, two lines in the formal face with a pen.' },
+    ],
+  },
+  {
     version: '2.32.0',
     title: 'Motion along a path, and morphing any shape',
     date: '2026-11-27',

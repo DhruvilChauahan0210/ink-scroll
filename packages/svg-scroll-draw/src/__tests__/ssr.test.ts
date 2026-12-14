@@ -78,8 +78,14 @@ describe('SSR — no window, no document', () => {
       '../lenis',
       '../subpaths',
       '../write',
+      '../write/pen',
+      '../write/fonts/gothic',
+      '../write/fonts/sans',
+      '../write/fonts/formal',
+      '../write/fonts/serif',
       '../follow',
       '../morph',
+      '../hatch',
       '../devtools',
       '../aos',
       '../scrollreveal',
@@ -107,6 +113,17 @@ describe('SSR — no window, no document', () => {
     expect(writePaths('Hi').strokes.length).toBeGreaterThan(0);
   });
 
+  it('writePaths lays several lines out with a face and a pen needs no DOM to import', async () => {
+    const { writePaths, scrollWrite } = await import('../write');
+    const { writePen } = await import('../write/pen');
+    const { gothic } = await import('../write/fonts/gothic');
+    const laid = writePaths('Dear Ada,\nwrite soon', { font: gothic, width: 400, align: 'center' });
+    expect(laid.lines.length).toBeGreaterThanOrEqual(2);
+    expect(new Set(laid.strokes.map((s) => s.line)).size).toBe(laid.lines.length);
+    expect(laid.width).toBe(400);
+    expect(scrollWrite('#sig', { pen: writePen() }).getProgress()).toBe(0);
+  });
+
   it('scrollFollow is inert', async () => {
     const { scrollFollow } = await import('../follow');
     const inst = scrollFollow('#plane', '#route', { rotate: true, draw: true });
@@ -118,6 +135,12 @@ describe('SSR — no window, no document', () => {
     const { scrollMorph, interpolatePaths } = await import('../morph');
     expectInertInstance(scrollMorph('#icon', { to: 'M0 0H10V10Z' }), 'scrollMorph');
     expect(interpolatePaths('M0 0H10V10H0Z', 'M5 0L10 10H0Z')(0.5)).toMatch(/^M[\d.]+ [\d.]+C/);
+  });
+
+  it('hatchFill is inert and hatchLines still draws', async () => {
+    const { hatchFill, hatchLines } = await import('../hatch');
+    expectInertInstance(hatchFill('#icon'), 'hatchFill');
+    expect(hatchLines('M0 0H20V20H0Z', { spacing: 5 })).toMatch(/^M[\d.]+ [\d.]+L/);
   });
 
   it('the core APIs return inert instances rather than throwing', async () => {

@@ -188,7 +188,18 @@ const BUDGETS_KB = {
   // Its own frame loop rather than scrollDrawTimeline, which made it 9.8.
   // The chunks it splits cost frames 12 bytes, angular 15 and nuxt 14 (each
   // rounds up 0.1 KB, within budget), the main entry 3. Rounded up with 0.1 KB more.
-  write:             7.1,
+  // Unreleased: several lines (wrap, align, a pause between lines) took it
+  // 7.0 -> 7.4 KB (built 7.40), and 7.1 -> 7.5. The pen and the faces are entries
+  // of their own, so none of their code is in the 7.4: the pen is 0.6 KB (it
+  // places its marker with getPointAtLength; going through scrollFollow would add
+  // its 4 KB engine), and each face is only its glyph data: gothic 3.9, sans 1.6,
+  // formal 2.6, serif 2.1. A page pays for the ones it imports.
+  write:             7.5,
+  'write/pen':       0.7,
+  'write/fonts/gothic': 4.0,
+  'write/fonts/sans':   1.7,
+  'write/fonts/formal': 2.7,
+  'write/fonts/serif':  2.2,
   // scrollFollow: an element along a path as the page scrolls, 4.0 KB (4,087
   // bytes) at its first build, most of it the shared trigger, frame-gate,
   // easing and reduced-motion files. Built with and without it, no other entry
@@ -201,6 +212,12 @@ const BUDGETS_KB = {
   // every other entry, the main one included, built to the byte as before it.
   // Rounded up with 0.1 KB more.
   morph:             7.1,
+  // hatchFill and hatchLines: 6.9 KB at its first build, its own code about 4.8 of
+  // it (a path flattener with arcs, even-odd scanline clipping, contour offset
+  // with its crossing guards), the shared trigger, frame-gate and reduced-motion
+  // chunks the rest. An entry of its own; its geometry is not shared with morph's
+  // so neither entry's chunks move. Rounded up with 0.1 KB more.
+  hatch:             7.0,
 };
 
 /*

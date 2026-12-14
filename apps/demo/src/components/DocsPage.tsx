@@ -5,8 +5,11 @@ import { Children, useState, useEffect, useLayoutEffect, useRef } from 'react';
 import { ScrollDraw } from 'svg-scroll-draw/react';
 import { splitSubpaths, joinSubpaths } from 'svg-scroll-draw/subpaths';
 import { scrollWrite } from 'svg-scroll-draw/write';
+import { writePen } from 'svg-scroll-draw/write/pen';
+import { formal } from 'svg-scroll-draw/write/fonts/formal';
 import { scrollFollow } from 'svg-scroll-draw/follow';
 import { scrollMorph } from 'svg-scroll-draw/morph';
+import { hatchFill } from 'svg-scroll-draw/hatch';
 import Link from 'next/link';
 import { CopyButton } from './CopyButton';
 import { CopyCommand } from './home/CopyCommand';
@@ -39,6 +42,7 @@ const NAV_GROUPS = [
       { id: 'write',                    label: 'Handwriting' },
       { id: 'follow',                   label: 'Along a path' },
       { id: 'morph',                    label: 'Morphing' },
+      { id: 'hatch',                    label: 'Hatching' },
     ],
   },
   {
@@ -293,17 +297,27 @@ function SubpathsDemo() {
 }
 
 /**
- * Two lines written as the page scrolls: script, the default, and roman.
+ * Three samples written as the page scrolls: script, the default, roman, and
+ * a two-line letter in the formal face with a pen tip riding the ink.
  * scrollWrite replaces the element's content, so it runs on spans React
  * renders empty, with the text passed in; destroy() empties them again.
  */
 function WriteDemo() {
   const script = useRef<HTMLSpanElement>(null);
   const roman = useRef<HTMLSpanElement>(null);
+  const letter = useRef<HTMLSpanElement>(null);
   useEffect(() => {
     const a = scrollWrite(script.current!, { text: 'Ada Lovelace', size: 64 });
     const b = scrollWrite(roman.current!, { text: 'Hello, world', font: 'roman', size: 48 });
-    return () => { a.destroy(); b.destroy(); };
+    const c = scrollWrite(letter.current!, {
+      text: 'Dear Ada,\nthank you for the notes.',
+      font: formal,
+      size: 44,
+      width: 480,
+      align: 'center',
+      pen: writePen({ radius: 4, color: '#c2410c' }),
+    });
+    return () => { a.destroy(); b.destroy(); c.destroy(); };
   }, []);
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
@@ -317,6 +331,14 @@ function WriteDemo() {
         <span ref={roman} className="block" />
         <figcaption className="mt-3 text-[12px] text-graphite-border">
           <code className="font-mono text-pitch-black">{"font: 'roman'"}</code>: upright print
+        </figcaption>
+      </figure>
+      <figure className="border border-graphite-border/30 p-4 m-0 text-pitch-black sm:col-span-2">
+        <span ref={letter} className="block text-center" />
+        <figcaption className="mt-3 text-[12px] text-graphite-border">
+          Two lines, <code className="font-mono text-pitch-black">{"align: 'center'"}</code>, in the{' '}
+          <code className="font-mono text-pitch-black">formal</code> face, with a{' '}
+          <code className="font-mono text-pitch-black">{'pen: writePen()'}</code> tip riding the ink
         </figcaption>
       </figure>
     </div>
@@ -402,6 +424,60 @@ function MorphDemo() {
         </svg>
         <figcaption className="mt-3 text-[12px] text-graphite-border">
           Three open lines into two: the third joins the arm nearest it
+        </figcaption>
+      </figure>
+    </div>
+  );
+}
+
+/** The shapes the hatch demo fills, in a 100 × 100 box: a circle, an A with a hole, a concave L. */
+const HATCH_CIRCLE = 'M10 50a40 40 0 1 0 80 0a40 40 0 1 0 -80 0Z';
+const HATCH_A = 'M50 5L90 95H72L63 74H37L28 95H10ZM50 30L42 58H58Z';
+const HATCH_L = 'M12 6H42V66H90V94H12Z';
+
+/**
+ * Three plotter fills as the page scrolls: hatching, cross-hatching with a
+ * hole left empty, and contour rings round a concave shape. The shapes are
+ * outlines only, so the pen strokes are all there is to see. React renders the
+ * <path>s; hatchFill adds its <g> after each and destroy() removes it.
+ */
+function HatchDemo() {
+  const a = useRef<SVGPathElement>(null);
+  const b = useRef<SVGPathElement>(null);
+  const c = useRef<SVGPathElement>(null);
+  useEffect(() => {
+    const all = [
+      hatchFill(a.current!, { spacing: 5, angle: 35, seed: 3 }),
+      hatchFill(b.current!, { mode: 'cross', spacing: 6, angle: 45, seed: 5 }),
+      hatchFill(c.current!, { mode: 'contour', spacing: 5, seed: 2 }),
+    ];
+    return () => all.forEach((i) => i.destroy());
+  }, []);
+  const outline = { fill: 'none', stroke: 'currentColor', strokeWidth: 1, strokeLinejoin: 'round' as const };
+  return (
+    <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-4">
+      <figure className="border border-graphite-border/30 p-4 m-0 text-pitch-black">
+        <svg viewBox="0 0 100 100" className="block w-32 h-32 mx-auto" aria-hidden="true">
+          <path ref={a} d={HATCH_CIRCLE} {...outline} />
+        </svg>
+        <figcaption className="mt-3 text-[12px] text-graphite-border">
+          <code className="font-mono text-pitch-black">hatch</code> at 35°, a circle
+        </figcaption>
+      </figure>
+      <figure className="border border-graphite-border/30 p-4 m-0 text-pitch-black">
+        <svg viewBox="0 0 100 100" className="block w-32 h-32 mx-auto" aria-hidden="true">
+          <path ref={b} d={HATCH_A} {...outline} />
+        </svg>
+        <figcaption className="mt-3 text-[12px] text-graphite-border">
+          <code className="font-mono text-pitch-black">cross</code>: an A, its hole left empty
+        </figcaption>
+      </figure>
+      <figure className="border border-graphite-border/30 p-4 m-0 text-pitch-black">
+        <svg viewBox="0 0 100 100" className="block w-32 h-32 mx-auto" aria-hidden="true">
+          <path ref={c} d={HATCH_L} {...outline} />
+        </svg>
+        <figcaption className="mt-3 text-[12px] text-graphite-border">
+          <code className="font-mono text-pitch-black">contour</code>: rings inward round a concave L
         </figcaption>
       </figure>
     </div>
@@ -987,9 +1063,10 @@ export function Drawing() {
             <p className="text-sm text-graphite-border leading-relaxed mb-4">
               <code className="font-mono text-pitch-black">svg-scroll-draw/write</code> writes a line of text
               with a pen as the page scrolls: one stroke after another in writing order, the pen moving at one
-              speed, lifting between letters and longer at a space. The text is set in a Hershey single-stroke
-              font, so every path is the pen’s centre line, drawn once; an outline font’s letters would come out
-              as double lines, both edges of every stroke. Scroll the two below; scrolling back unwrites them.
+              speed, lifting between letters, longer at a space and between lines. The text is set in a Hershey
+              single-stroke font, so every path is the pen’s centre line, drawn once; an outline font’s letters
+              would come out as double lines, both edges of every stroke. Scroll the three below; scrolling back
+              unwrites them. The last is two lines in another face, with a pen tip riding the ink.
             </p>
             <WriteDemo />
             <CodeBlock file="signature.js">
@@ -999,13 +1076,32 @@ export function Drawing() {
 scrollWrite('#signature');
 
 // Or say what, in which face, and keep it written.
-scrollWrite('#hello', { text: 'Hello, world', font: 'roman', once: true });`}
+scrollWrite('#hello', { text: 'Hello, world', font: 'roman', once: true });
+
+// Several lines: \\n breaks one, width wraps, align places each in the block.
+scrollWrite('#letter', { text: 'Dear Ada,\\nthank you', align: 'center', width: 480 });
+
+// More faces are separate imports, so a page pays only for the ones it uses;
+// and the pen tip is one too.
+import { gothic } from 'svg-scroll-draw/write/fonts/gothic';
+import { writePen } from 'svg-scroll-draw/write/pen';
+scrollWrite('#title', { text: 'Ada Lovelace', font: gothic, pen: writePen() });`}
             </CodeBlock>
             <OptGroup>
               <Opt name="text" type="string" defaultVal="the element's text">What to write.</Opt>
-              <Opt name="font" type="'script' | 'roman' | 'italic'" defaultVal="'script'">
-                Joined-up script, upright roman, or roman slanted.
+              <Opt name="font" type="'script' | 'roman' | 'italic' | WriteFace" defaultVal="'script'">
+                Joined-up script, upright roman, roman slanted, or a face imported from{' '}
+                <code className="font-mono">svg-scroll-draw/write/fonts/gothic</code>, <code className="font-mono">sans</code>,{' '}
+                <code className="font-mono">formal</code> or <code className="font-mono">serif</code> (3.9, 1.6,
+                2.6 and 2.1 KB gzipped, each only when imported). A face is{' '}
+                <code className="font-mono">{'{ glyphs, slant? }'}</code>.
               </Opt>
+              <Opt name="width" type="number">
+                Wrap lines at this width in px, at spaces. A word wider than it keeps its own line. With{' '}
+                <code className="font-mono">align</code> other than left it is also the block’s width.
+              </Opt>
+              <Opt name="align" type="'left' | 'center' | 'right'" defaultVal="'left'">Where each line sits in the block.</Opt>
+              <Opt name="lineHeight" type="number" defaultVal="1.4">Distance between baselines, in em. A <code className="font-mono">{'\\n'}</code> in <code className="font-mono">text</code> starts a line.</Opt>
               <Opt name="size" type="number" defaultVal="1.5 × font size">
                 Pixels to the em. At 1.5 × the element’s font size the capitals are about as tall as the type
                 they replace.
@@ -1016,6 +1112,14 @@ scrollWrite('#hello', { text: 'Hello, world', font: 'roman', once: true });`}
                 How long the pen lifts between letters, as the scroll it takes to write that many em of line.
               </Opt>
               <Opt name="wordPause" type="number" defaultVal="2">How long it lifts at a space, in the same em.</Opt>
+              <Opt name="lineBreakPause" type="number" defaultVal="wordPause">How long it lifts between lines, in the same em.</Opt>
+              <Opt name="pen" type="WritePen">
+                A pen tip that rides the stroke being written: <code className="font-mono">writePen()</code> from{' '}
+                <code className="font-mono">svg-scroll-draw/write/pen</code> (0.6 KB). It takes{' '}
+                <code className="font-mono">{'{ marker, radius, color }'}</code>: an SVG element of your own, copied, with its (0, 0)
+                on the tip, or a dot. It glides while the pen is lifted, is hidden before the first stroke and
+                after the last, and is <code className="font-mono">aria-hidden</code>. Not with reduced motion.
+              </Opt>
               <Opt name="trigger" type="TriggerConfig" defaultVal="top 85% → top 35%">
                 The window, on the written line. The last stroke lands at its end.
               </Opt>
@@ -1031,14 +1135,17 @@ scrollWrite('#hello', { text: 'Hello, world', font: 'roman', once: true });`}
               <code className="font-mono text-pitch-black">scrollText</code>;{' '}
               <code className="font-mono text-pitch-black">destroy()</code> puts the content back exactly. Under
               reduced motion the line is written at once. ASCII only: accents are dropped and curly quotes
-              straightened. <code className="font-mono text-pitch-black">writePaths(text, {'{ font, size }'})</code>{' '}
-              is the layout alone, with no DOM, to render the{' '}
+              straightened. <code className="font-mono text-pitch-black">writePaths(text, {'{ font, size, width, align, lineHeight }'})</code>{' '}
+              is the layout alone, with no DOM: strokes in reading order, each with its line, letter and word, and the
+              block’s size. Use it to render the{' '}
               <code className="font-mono text-pitch-black">{'<svg>'}</code> on a server.
             </p>
             <Note>
               It replaces the element’s content, so in React, Vue or another framework call it on an element the
               framework renders empty, and pass <code className="font-mono">text</code>, as the demo above does.
-              The entry is 7.0 KB gzipped, most of it the two fonts; the main entry carries none of it.
+              The entry is 7.4 KB gzipped, most of it the two built-in fonts; the main entry carries none of it.
+              There is no <code className="font-mono">{'<ScrollWrite>'}</code> component: it would pull that whole entry into{' '}
+              <code className="font-mono">svg-scroll-draw/react</code> and <code className="font-mono">/vue</code> for everyone.
             </Note>
           </DocSection>
 
@@ -1172,6 +1279,60 @@ path.setAttribute('d', at(0.25)); // halfway from the circle to the star`}
               back on <code className="font-mono">destroy()</code>; in React or Vue render a{' '}
               <code className="font-mono">{'<path>'}</code>, as the demo does. Under reduced motion the last shape
               shows at once. The entry is 7.0 KB gzipped; the main entry carries none of it.
+            </Note>
+          </DocSection>
+
+          {/* ── Hatching ─────────────────────────────────────── */}
+          <DocSection id="hatch" tag="v2.33.0" heading="Plotter fills: hatchFill">
+            <p className="text-sm text-graphite-border leading-relaxed mb-4">
+              <code className="font-mono text-pitch-black">svg-scroll-draw/hatch</code> fills any closed shape with
+              pen strokes (parallel hatching, cross-hatching or contour rings) and draws them one after another as
+              the page scrolls. Holes stay empty, and a seed draws the same fill every time. Scroll the three below.
+            </p>
+            <HatchDemo />
+            <CodeBlock file="hatch.js">
+{`import { hatchFill, hatchLines } from 'svg-scroll-draw/hatch';
+
+hatchFill('#heart', { spacing: 5, angle: 45 });
+hatchFill('#letter', { mode: 'cross', spacing: 6, hideFill: true });
+hatchFill('#moon', { mode: 'contour', spacing: 4 });
+
+// The same strokes as path data: no DOM, no scroll. Render it on a server,
+// or draw it yourself with scrollDraw. Takes path data or an element.
+const d = hatchLines('M0 0H100V100H0Z', { angle: 30, seed: 7 });`}
+            </CodeBlock>
+            <OptGroup>
+              <Opt name="mode" type="'hatch' | 'cross' | 'contour'" defaultVal="'hatch'">
+                Parallel lines; a second set across them; or the outline moved inward ring by ring.
+              </Opt>
+              <Opt name="angle" type="number" defaultVal="45">Direction of the lines in degrees: 0 runs across, 90 up the page.</Opt>
+              <Opt name="spacing" type="number" defaultVal="6">Distance between lines, in the shape’s own units.</Opt>
+              <Opt name="jitter" type="number" defaultVal="0.25">0–1: how far spacing, line ends and rings wander, from the seed.</Opt>
+              <Opt name="seed" type="number" defaultVal="1">The same seed always draws the same strokes.</Opt>
+              <Opt name="inset" type="number" defaultVal="1">How far strokes stop short of the outline.</Opt>
+              <Opt name="strokeWidth" type="number" defaultVal="spacing / 5">Pen width.</Opt>
+              <Opt name="color" type="string" defaultVal="'currentColor'">Ink.</Opt>
+              <Opt name="order" type="'sweep' | 'together'" defaultVal="'sweep'">
+                One stroke after another at one pen speed, or all at once.
+              </Opt>
+              <Opt name="hideFill" type="boolean" defaultVal="false">
+                Set the shape’s own fill to none while the hatch draws; put back on <code className="font-mono">destroy()</code>.
+              </Opt>
+              <Opt name="maxStrokes" type="number" defaultVal="2000">
+                Past it the spacing widens to fit, with a warning, so a fill is never drawn half.
+              </Opt>
+              <Opt name="trigger" type="TriggerConfig" defaultVal="top 85% → center center">The window, on the shape.</Opt>
+              <Opt name="once" type="boolean" defaultVal="false">Stay drawn once drawn.</Opt>
+              <Opt name="onProgress" type="(progress) => void">Every frame the progress changes.</Opt>
+              <Opt name="onComplete" type="() => void">When the last stroke is drawn.</Opt>
+            </OptGroup>
+            <Note>
+              The strokes go in a <code className="font-mono">{'<g data-scroll-draw-hatch aria-hidden="true">'}</code>{' '}
+              after the shape, in its coordinates; <code className="font-mono">destroy()</code> removes it exactly.
+              A <code className="font-mono">{'<path>'}</code> with any command, a basic shape or a{' '}
+              <code className="font-mono">{'<g>'}</code> of them can be filled. Contour rings stop where a shape pinches
+              (a dumbbell is ringed up to its neck). Under reduced motion every stroke shows at once. The entry is
+              6.9 KB gzipped; the main entry carries none of it.
             </Note>
           </DocSection>
 
