@@ -201,6 +201,12 @@ const BUDGETS_KB = {
   // every other entry, the main one included, built to the byte as before it.
   // Rounded up with 0.1 KB more.
   morph:             7.1,
+  // hatchFill and hatchLines: 6.9 KB at its first build, its own code about 4.8 of
+  // it (a path flattener with arcs, even-odd scanline clipping, contour offset
+  // with its crossing guards), the shared trigger, frame-gate and reduced-motion
+  // chunks the rest. An entry of its own; its geometry is not shared with morph's
+  // so neither entry's chunks move. Rounded up with 0.1 KB more.
+  hatch:             7.0,
 };
 
 /*

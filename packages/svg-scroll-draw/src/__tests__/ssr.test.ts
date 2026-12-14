@@ -80,6 +80,7 @@ describe('SSR — no window, no document', () => {
       '../write',
       '../follow',
       '../morph',
+      '../hatch',
       '../devtools',
       '../aos',
       '../scrollreveal',
@@ -118,6 +119,12 @@ describe('SSR — no window, no document', () => {
     const { scrollMorph, interpolatePaths } = await import('../morph');
     expectInertInstance(scrollMorph('#icon', { to: 'M0 0H10V10Z' }), 'scrollMorph');
     expect(interpolatePaths('M0 0H10V10H0Z', 'M5 0L10 10H0Z')(0.5)).toMatch(/^M[\d.]+ [\d.]+C/);
+  });
+
+  it('hatchFill is inert and hatchLines still draws', async () => {
+    const { hatchFill, hatchLines } = await import('../hatch');
+    expectInertInstance(hatchFill('#icon'), 'hatchFill');
+    expect(hatchLines('M0 0H20V20H0Z', { spacing: 5 })).toMatch(/^M[\d.]+ [\d.]+L/);
   });
 
   it('the core APIs return inert instances rather than throwing', async () => {

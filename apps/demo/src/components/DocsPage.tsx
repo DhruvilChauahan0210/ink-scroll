@@ -7,6 +7,7 @@ import { splitSubpaths, joinSubpaths } from 'svg-scroll-draw/subpaths';
 import { scrollWrite } from 'svg-scroll-draw/write';
 import { scrollFollow } from 'svg-scroll-draw/follow';
 import { scrollMorph } from 'svg-scroll-draw/morph';
+import { hatchFill } from 'svg-scroll-draw/hatch';
 import Link from 'next/link';
 import { CopyButton } from './CopyButton';
 import { CopyCommand } from './home/CopyCommand';
@@ -39,6 +40,7 @@ const NAV_GROUPS = [
       { id: 'write',                    label: 'Handwriting' },
       { id: 'follow',                   label: 'Along a path' },
       { id: 'morph',                    label: 'Morphing' },
+      { id: 'hatch',                    label: 'Hatching' },
     ],
   },
   {
@@ -402,6 +404,60 @@ function MorphDemo() {
         </svg>
         <figcaption className="mt-3 text-[12px] text-graphite-border">
           Three open lines into two: the third joins the arm nearest it
+        </figcaption>
+      </figure>
+    </div>
+  );
+}
+
+/** The shapes the hatch demo fills, in a 100 × 100 box: a circle, an A with a hole, a concave L. */
+const HATCH_CIRCLE = 'M10 50a40 40 0 1 0 80 0a40 40 0 1 0 -80 0Z';
+const HATCH_A = 'M50 5L90 95H72L63 74H37L28 95H10ZM50 30L42 58H58Z';
+const HATCH_L = 'M12 6H42V66H90V94H12Z';
+
+/**
+ * Three plotter fills as the page scrolls: hatching, cross-hatching with a
+ * hole left empty, and contour rings round a concave shape. The shapes are
+ * outlines only, so the pen strokes are all there is to see. React renders the
+ * <path>s; hatchFill adds its <g> after each and destroy() removes it.
+ */
+function HatchDemo() {
+  const a = useRef<SVGPathElement>(null);
+  const b = useRef<SVGPathElement>(null);
+  const c = useRef<SVGPathElement>(null);
+  useEffect(() => {
+    const all = [
+      hatchFill(a.current!, { spacing: 5, angle: 35, seed: 3 }),
+      hatchFill(b.current!, { mode: 'cross', spacing: 6, angle: 45, seed: 5 }),
+      hatchFill(c.current!, { mode: 'contour', spacing: 5, seed: 2 }),
+    ];
+    return () => all.forEach((i) => i.destroy());
+  }, []);
+  const outline = { fill: 'none', stroke: 'currentColor', strokeWidth: 1, strokeLinejoin: 'round' as const };
+  return (
+    <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-4">
+      <figure className="border border-graphite-border/30 p-4 m-0 text-pitch-black">
+        <svg viewBox="0 0 100 100" className="block w-32 h-32 mx-auto" aria-hidden="true">
+          <path ref={a} d={HATCH_CIRCLE} {...outline} />
+        </svg>
+        <figcaption className="mt-3 text-[12px] text-graphite-border">
+          <code className="font-mono text-pitch-black">hatch</code> at 35°, a circle
+        </figcaption>
+      </figure>
+      <figure className="border border-graphite-border/30 p-4 m-0 text-pitch-black">
+        <svg viewBox="0 0 100 100" className="block w-32 h-32 mx-auto" aria-hidden="true">
+          <path ref={b} d={HATCH_A} {...outline} />
+        </svg>
+        <figcaption className="mt-3 text-[12px] text-graphite-border">
+          <code className="font-mono text-pitch-black">cross</code>: an A, its hole left empty
+        </figcaption>
+      </figure>
+      <figure className="border border-graphite-border/30 p-4 m-0 text-pitch-black">
+        <svg viewBox="0 0 100 100" className="block w-32 h-32 mx-auto" aria-hidden="true">
+          <path ref={c} d={HATCH_L} {...outline} />
+        </svg>
+        <figcaption className="mt-3 text-[12px] text-graphite-border">
+          <code className="font-mono text-pitch-black">contour</code>: rings inward round a concave L
         </figcaption>
       </figure>
     </div>
@@ -1172,6 +1228,60 @@ path.setAttribute('d', at(0.25)); // halfway from the circle to the star`}
               back on <code className="font-mono">destroy()</code>; in React or Vue render a{' '}
               <code className="font-mono">{'<path>'}</code>, as the demo does. Under reduced motion the last shape
               shows at once. The entry is 7.0 KB gzipped; the main entry carries none of it.
+            </Note>
+          </DocSection>
+
+          {/* ── Hatching ─────────────────────────────────────── */}
+          <DocSection id="hatch" tag="Unreleased" heading="Plotter fills: hatchFill">
+            <p className="text-sm text-graphite-border leading-relaxed mb-4">
+              <code className="font-mono text-pitch-black">svg-scroll-draw/hatch</code> fills any closed shape with
+              pen strokes (parallel hatching, cross-hatching or contour rings) and draws them one after another as
+              the page scrolls. Holes stay empty, and a seed draws the same fill every time. Scroll the three below.
+            </p>
+            <HatchDemo />
+            <CodeBlock file="hatch.js">
+{`import { hatchFill, hatchLines } from 'svg-scroll-draw/hatch';
+
+hatchFill('#heart', { spacing: 5, angle: 45 });
+hatchFill('#letter', { mode: 'cross', spacing: 6, hideFill: true });
+hatchFill('#moon', { mode: 'contour', spacing: 4 });
+
+// The same strokes as path data: no DOM, no scroll. Render it on a server,
+// or draw it yourself with scrollDraw. Takes path data or an element.
+const d = hatchLines('M0 0H100V100H0Z', { angle: 30, seed: 7 });`}
+            </CodeBlock>
+            <OptGroup>
+              <Opt name="mode" type="'hatch' | 'cross' | 'contour'" defaultVal="'hatch'">
+                Parallel lines; a second set across them; or the outline moved inward ring by ring.
+              </Opt>
+              <Opt name="angle" type="number" defaultVal="45">Direction of the lines in degrees: 0 runs across, 90 up the page.</Opt>
+              <Opt name="spacing" type="number" defaultVal="6">Distance between lines, in the shape’s own units.</Opt>
+              <Opt name="jitter" type="number" defaultVal="0.25">0–1: how far spacing, line ends and rings wander, from the seed.</Opt>
+              <Opt name="seed" type="number" defaultVal="1">The same seed always draws the same strokes.</Opt>
+              <Opt name="inset" type="number" defaultVal="1">How far strokes stop short of the outline.</Opt>
+              <Opt name="strokeWidth" type="number" defaultVal="spacing / 5">Pen width.</Opt>
+              <Opt name="color" type="string" defaultVal="'currentColor'">Ink.</Opt>
+              <Opt name="order" type="'sweep' | 'together'" defaultVal="'sweep'">
+                One stroke after another at one pen speed, or all at once.
+              </Opt>
+              <Opt name="hideFill" type="boolean" defaultVal="false">
+                Set the shape’s own fill to none while the hatch draws; put back on <code className="font-mono">destroy()</code>.
+              </Opt>
+              <Opt name="maxStrokes" type="number" defaultVal="2000">
+                Past it the spacing widens to fit, with a warning, so a fill is never drawn half.
+              </Opt>
+              <Opt name="trigger" type="TriggerConfig" defaultVal="top 85% → center center">The window, on the shape.</Opt>
+              <Opt name="once" type="boolean" defaultVal="false">Stay drawn once drawn.</Opt>
+              <Opt name="onProgress" type="(progress) => void">Every frame the progress changes.</Opt>
+              <Opt name="onComplete" type="() => void">When the last stroke is drawn.</Opt>
+            </OptGroup>
+            <Note>
+              The strokes go in a <code className="font-mono">{'<g data-scroll-draw-hatch aria-hidden="true">'}</code>{' '}
+              after the shape, in its coordinates; <code className="font-mono">destroy()</code> removes it exactly.
+              A <code className="font-mono">{'<path>'}</code> with any command, a basic shape or a{' '}
+              <code className="font-mono">{'<g>'}</code> of them can be filled. Contour rings stop where a shape pinches
+              (a dumbbell is ringed up to its neck). Under reduced motion every stroke shows at once. The entry is
+              6.9 KB gzipped; the main entry carries none of it.
             </Note>
           </DocSection>
 

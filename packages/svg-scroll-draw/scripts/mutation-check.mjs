@@ -1741,6 +1741,43 @@ const MUTATIONS = [
     spec: 'e2e/scroll-morph.spec.ts',
     grep: 'destroy\\(\\) puts the <circle> back',
   },
+  // svg-scroll-draw/hatch (hatch.spec).
+  {
+    id: 'hatch/even-odd',
+    what: 'a line is drawn from its first crossing to its last, across any hole',
+    file: 'src/hatch/geometry.ts',
+    from: '    hits.sort((p, q) => p[0] - q[0]);',
+    to: '    hits.sort((p, q) => p[0] - q[0]); hits.splice(1, Math.max(0, hits.length - 2));',
+    spec: 'e2e/hatch.spec.ts',
+    grep: 'the strokes lie inside the shape',
+  },
+  {
+    id: 'hatch/inset',
+    what: 'strokes run right up to the outline, whatever the inset',
+    file: 'src/hatch/geometry.ts',
+    from: '          hits.push([along, inset / Math.max(sin, 0.3)]);',
+    to: '          hits.push([along, 0 * sin]);',
+    spec: 'e2e/hatch.spec.ts',
+    grep: 'the strokes lie inside the shape',
+  },
+  {
+    id: 'hatch/sweep',
+    what: 'every stroke is drawn at once instead of one after another in sweep order',
+    file: 'src/hatch/index.ts',
+    from: "    spans.push(order === 'together' || !total ? [0, 1] : [run / total, (run += s.length) / total]);",
+    to: '    spans.push([0, 1]);',
+    spec: 'e2e/hatch.spec.ts',
+    grep: 'one after another, in sweep order',
+  },
+  {
+    id: 'hatch/restore',
+    what: 'destroy() leaves the generated group behind',
+    file: 'src/hatch/index.ts',
+    from: '    group.remove();',
+    to: '    if (false as boolean) group.remove();',
+    spec: 'e2e/hatch.spec.ts',
+    grep: 'destroy\\(\\) removes the group',
+  },
 ];
 
 const args = process.argv.slice(2);

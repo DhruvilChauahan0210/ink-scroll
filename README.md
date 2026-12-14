@@ -65,6 +65,7 @@ If this saves you time, a ⭐ [on GitHub](https://github.com/DhruvilChauahan0210
 - **Handwriting** — `scrollWrite('#signature')` writes a line of text stroke by stroke in a single-stroke font as the page scrolls, the pen at one speed. [Details](#scrollwrite--handwriting-on-scroll)
 - **Motion along a path** — `scrollFollow('#plane', '#route', { rotate: true })` moves any element, HTML or SVG, along an SVG path as the page scrolls, turned to its direction, optionally drawing the path behind it. [Details](#scrollfollow--an-element-along-a-path)
 - **Morph any shape into any other** — `scrollMorph('#icon', { to: '#star' })`: a circle into a star into a letter with a hole, whatever commands each is drawn with, corners kept at both ends. [Details](#scrollmorph--any-shape-into-any-other)
+- **Plotter fills** — `hatchFill('#heart', { mode: 'cross' })` fills any closed shape with hatching, cross-hatching or contour rings and draws them stroke by stroke as the page scrolls; holes stay empty and a seed makes it repeatable. [Details](#hatchfill--plotter-hatching-on-scroll)
 - **Reduced motion, followed live** — under `prefers-reduced-motion: reduce` every effect shows its finished state instead of animating, and a reader who turns the setting on while the page is open sees everything still moving finish at once. Scrubbing that moves only with the reader's own scroll (the horizontal strip, a timeline's scroll pass) keeps working, because holding it would hide content
 - **Full playback API** — `pause`, `resume`, `seek`, `replay`, `getProgress`, `destroy`
 - **Presets** — `{ preset: 'reveal' }` for instant one-liner setup; five named presets: `sketch`, `reveal`, `typewriter`, `cinematic`, `spring`
@@ -92,6 +93,7 @@ If this saves you time, a ⭐ [on GitHub](https://github.com/DhruvilChauahan0210
 - [scrollWrite — handwriting](#scrollwrite--handwriting-on-scroll)
 - [scrollFollow — motion along a path](#scrollfollow--an-element-along-a-path)
 - [scrollMorph — any shape into any other](#scrollmorph--any-shape-into-any-other)
+- [hatchFill — plotter hatching](#hatchfill--plotter-hatching-on-scroll)
 - [useScrollDrawProgress](#usescrolldrawprogress-react)
 - [Bundle sizes](#bundle-sizes)
 - [Browser support](#browser-support)
@@ -992,6 +994,77 @@ The entry is 7.0 KB gzipped, and the main entry carries none of it.
 
 ---
 
+## hatchFill — plotter hatching on scroll
+
+`svg-scroll-draw/hatch` fills any closed SVG shape with pen strokes — parallel hatching, cross-hatching
+or contour rings — and draws them one after another as the page scrolls, so a flat icon or
+illustration becomes plotter art.
+
+```js
+import { hatchFill } from 'svg-scroll-draw/hatch';
+
+hatchFill('#heart', { spacing: 5, angle: 45 });                       // hatching
+hatchFill('#letter', { mode: 'cross', spacing: 6, hideFill: true });  // cross-hatching, the fill hidden
+hatchFill('#moon', { mode: 'contour', spacing: 4 });                  // rings, outline inward
+```
+
+The strokes go in a `<g data-scroll-draw-hatch aria-hidden="true">` right after the shape, in the
+shape's own coordinates (its `transform` is copied onto the group). The shape stays as it was.
+
+- **Any outline.** A `<path>` with any command (arcs and curves included), `<rect>` (rounded too),
+  `<circle>`, `<ellipse>`, `<polygon>`, `<polyline>`, or a `<g>` of them with each child's own
+  `transform` applied. Curves are flattened to straight pieces no further than `tolerance` from them.
+- **Holes stay empty.** Lines are clipped even-odd, so the hole of an A or an O is not hatched,
+  whichever way its ring is wound.
+- **A hand, not a ruler.** Lines sit on one grid across the page (two shapes hatched alike line up),
+  the pen runs along one and back along the next, and `jitter` makes spacing and line ends wander a
+  little, from `seed` — the same seed draws the same fill on every visit and on the server.
+- **`inset`** stops every stroke short of the outline, further where a line meets it at a shallow
+  angle, so the outline drawn round the fill stands free.
+- **`contour`** moves the outline inward by `spacing` again and again, each corner mitred. A ring stops
+  when it would cross itself or its neighbour, turn inside out or shrink away, and a hole's rings grow
+  into the material until they meet the outer ones. It does not split a ring where a shape pinches: a
+  dumbbell is ringed as far as its neck, and a long thin arm gets no rings beyond where it is narrower
+  than twice the spacing. Hatch and cross have no such limit.
+
+| Option | Type | Default | Description |
+|---|---|---|---|
+| `mode` | `'hatch' \| 'cross' \| 'contour'` | `'hatch'` | Parallel lines; a second set across them; or the outline offset inward ring by ring |
+| `angle` | `number` | `45` | Direction of the lines in degrees: 0 runs across, 90 up the page (`cross` adds `angle + 90`) |
+| `spacing` | `number` | `6` | Distance between lines, in the shape's own units |
+| `jitter` | `number` | `0.25` | 0–1: how far spacing, line ends and rings wander, from `seed` |
+| `seed` | `number` | `1` | The same seed always draws the same strokes |
+| `inset` | `number` | `1` | How far strokes stop short of the outline |
+| `strokeWidth` | `number` | `spacing / 5` | Pen width |
+| `color` | `string` | `'currentColor'` | Ink |
+| `order` | `'sweep' \| 'together'` | `'sweep'` | One stroke after another at one pen speed, in the order they were generated; or all at once |
+| `hideFill` | `boolean` | `false` | Set the shape's own fill to none while the hatch draws; put back on `destroy()` |
+| `maxStrokes` | `number` | `2000` | Past it the spacing widens to fit, with a warning, so a fill is never drawn half |
+| `tolerance` | `number` | `0.2` | How closely curves are followed |
+| `trigger` | `TriggerConfig` | `{ start: 'top 85%', end: 'center center' }` | The window, on the shape |
+| `once` | `boolean` | `false` | Stay drawn once drawn |
+| `onProgress` | `(progress: number) => void` | — | Every frame the progress through the window changes |
+| `onComplete` | `() => void` | — | When the last stroke is drawn |
+| `progressVar` | `boolean` | `true` | Write `--scroll-draw-progress` on the generated group |
+
+It returns the usual instance (`pause`, `resume`, `seek`, `replay`, `getProgress`, `destroy`, and
+`refresh`). `destroy()` removes the generated group exactly and puts back any fill `hideFill` hid.
+Under `prefers-reduced-motion: reduce` every stroke shows at once. Without a DOM it does nothing.
+
+The geometry is exported on its own, with no DOM and no scroll, for a server render or to draw the
+strokes with plain `scrollDraw`:
+
+```js
+import { hatchLines } from 'svg-scroll-draw/hatch';
+
+const d = hatchLines('M10 50a40 40 0 1 0 80 0a40 40 0 1 0 -80 0Z', { angle: 30, spacing: 5, seed: 4 });
+// 'M…L…M…L…': one line per stroke; a contour ring is a closed polygon
+```
+
+The entry is 6.9 KB gzipped, and the main entry carries none of it.
+
+---
+
 ## useScrollDrawProgress (React)
 
 A hook that exposes reactive scroll progress (0–1) for any element — use it to drive any animation alongside or independent of an SVG draw:
@@ -1201,6 +1274,7 @@ outgrows its budget.
 | `svg-scroll-draw/web-component`      | 21.5 KB | **8.3 KB** |
 | `svg-scroll-draw/write`              | 14.8 KB | **7.0 KB** |
 | `svg-scroll-draw/morph`              | 14.9 KB | **7.0 KB** |
+| `svg-scroll-draw/hatch`              | 14.9 KB | **6.9 KB** |
 | `svg-scroll-draw/reveal`             | 14.4 KB | **6.1 KB** |
 | `svg-scroll-draw/horizontal`         | 14.7 KB | **6.0 KB** |
 | `svg-scroll-draw/scrollreveal/react` | 12.3 KB | **4.8 KB** |
