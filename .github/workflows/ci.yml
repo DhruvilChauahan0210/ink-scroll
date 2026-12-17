@@ -50,6 +50,12 @@ jobs:
       - name: Build library
         run: npm run build:lib
 
+      # The site imports svg-scroll-draw-icons (packages/icons) through its
+      # dist/, which only exists after this build: 2,199 icon modules generated
+      # from the pinned Lucide.
+      - name: Build icons package
+        run: npm run build:icons
+
       - name: Type check demo
         run: npx tsc --noEmit
         working-directory: apps/demo
@@ -65,6 +71,11 @@ jobs:
 
       - name: Run tests (all workspaces)
         run: npx vitest run
+
+      # Its own suite, outside the root workspace: check:claims reads that
+      # one's count as the library's.
+      - name: Icons package tests
+        run: npm run test:icons
 
       - name: Check coverage thresholds
         run: npm run test:coverage
@@ -180,6 +191,14 @@ jobs:
 
       # The React blocks run on /blocks itself: build the site, serve it and
       # scroll through each block in Chromium.
+      - name: Build icons package
+        run: npm run build:icons
+
+      # Icons drawn in real browsers: order on scroll and hover, reduced
+      # motion, every icon's geometry against Lucide's, each framework.
+      - name: Icons package browser tests
+        run: npm run test:e2e -w packages/icons -- --project=chromium --project=webkit
+
       - name: Build the demo
         run: npm run build -w demo
 

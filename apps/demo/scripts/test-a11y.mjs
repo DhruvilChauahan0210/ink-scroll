@@ -15,6 +15,7 @@
  */
 import { createRequire } from 'node:module';
 import { chromium } from 'playwright';
+import { sampleIconPages } from './icon-page-sample.mjs';
 
 const BASE = (process.env.BASE_URL ?? 'http://localhost:3000').replace(/\/$/, '');
 const REPORT = process.argv.includes('--report');
@@ -28,11 +29,12 @@ const AXE = require.resolve('axe-core/axe.min.js');
 const SKIP_RULES = {};
 
 const sitemap = await (await fetch(`${BASE}/sitemap.xml`)).text();
-const pages = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => new URL(m[1]).pathname);
-if (!pages.length) {
+const listed = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => new URL(m[1]).pathname);
+if (!listed.length) {
   console.error(`✗ test-a11y: no URLs in ${BASE}/sitemap.xml`);
   process.exit(1);
 }
+const { pages, skipped } = sampleIconPages(listed);
 
 const browser = await chromium.launch();
 // Reduced motion: the library then shows every element in its final state, which
@@ -136,6 +138,7 @@ const broken = [];
 const htmlCache = new Map();
 for (const [target, from] of links) {
   const [pathname, hash = ''] = target.split('#');
+  if (skipped(pathname)) continue;
   if (!htmlCache.has(pathname)) {
     const r = await fetch(BASE + pathname, { redirect: 'follow' });
     htmlCache.set(pathname, { status: r.status, html: r.ok && (r.headers.get('content-type') ?? '').includes('html') ? await r.text() : '' });
