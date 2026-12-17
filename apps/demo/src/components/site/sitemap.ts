@@ -77,6 +77,7 @@ const ALL_TOOL_LINKS: SiteLink[] = [
 ];
 
 const RESOURCES: SiteLink[] = [
+  { href: '/icons', label: 'Animated icons' },
   { href: '/playground', label: 'Playground' },
   { href: '/verify', label: 'Verify' },
   { href: '/changelog', label: 'Changelog' },

@@ -1,0 +1,110 @@
+{
+  "name": "svg-scroll-draw-icons",
+  "version": "0.1.0",
+  "description": "Lucide-compatible icons that draw themselves: on scroll, hover, click, mount or in a loop. Same names and props as lucide-react, built on svg-scroll-draw. React, Vue, Svelte, vanilla JS and a web component.",
+  "keywords": [
+    "icons",
+    "lucide",
+    "lucide-react",
+    "animated-icons",
+    "svg-icons",
+    "svg-animation",
+    "draw-on-scroll",
+    "scroll-animation",
+    "react",
+    "vue",
+    "svelte",
+    "web-component"
+  ],
+  "homepage": "https://svg-scroll-draw.vercel.app",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/DhruvilChauahan0210/ink-scroll.git",
+    "directory": "packages/icons"
+  },
+  "license": "MIT AND ISC",
+  "type": "module",
+  "sideEffects": [
+    "./dist/element/define.js",
+    "./dist/all.js"
+  ],
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./all": {
+      "types": "./dist/all.d.ts",
+      "default": "./dist/all.js"
+    },
+    "./react": {
+      "types": "./dist/react/index.d.ts",
+      "default": "./dist/react/index.js"
+    },
+    "./vue": {
+      "types": "./dist/vue/index.d.ts",
+      "default": "./dist/vue/index.js"
+    },
+    "./svelte": {
+      "types": "./dist/svelte/index.d.ts",
+      "svelte": "./dist/svelte/index.js",
+      "default": "./dist/svelte/index.js"
+    },
+    "./element": {
+      "types": "./dist/element/define.d.ts",
+      "default": "./dist/element/define.js"
+    },
+    "./icons/*": {
+      "types": "./dist/icons/*.d.ts",
+      "default": "./dist/icons/*.js"
+    },
+    "./meta.json": "./dist/meta.json",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "LICENSE",
+    "LICENSE-LUCIDE",
+    "README.md"
+  ],
+  "scripts": {
+    "generate": "node scripts/generate.mjs",
+    "build": "tsc -p tsconfig.json && node scripts/generate.mjs",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run",
+    "test:e2e": "playwright test --config e2e/playwright.config.ts",
+    "size": "node scripts/size.mjs",
+    "storyboard": "node scripts/storyboard.mjs",
+    "rename": "node scripts/rename.mjs",
+    "prepublishOnly": "npm run build && npm test"
+  },
+  "dependencies": {
+    "svg-scroll-draw": "^2.33.0"
+  },
+  "peerDependencies": {
+    "react": ">=17",
+    "svelte": ">=5",
+    "vue": ">=3"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    },
+    "svelte": {
+      "optional": true
+    },
+    "vue": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "lucide-react": "1.94.0",
+    "lucide-static": "1.94.0"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

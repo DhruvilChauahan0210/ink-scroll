@@ -1,0 +1,20 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>icons grid</title>
+<link rel="stylesheet" href="./build/no-flash.css">
+<style>
+  body { margin: 0; font: 13px system-ui; color: #18181b; }
+  .spacer { height: 900px; }
+  #grid { display: grid; grid-template-columns: repeat(6, 120px); gap: 18px 24px; padding: 32px; }
+  #grid figure { margin: 0; display: grid; justify-items: center; gap: 6px; }
+  #grid figcaption { font-size: 11px; color: #71717a; }
+  .buttons { display: flex; gap: 12px; padding: 32px; }
+  button { display: inline-flex; gap: 8px; align-items: center; padding: 8px 14px; border: 1px solid #d4d4d8; border-radius: 8px; background: #fff; font: inherit; }
+  .bottom { height: 120px; }
+</style>
+<div class="spacer" id="top"></div>
+<section id="grid"></section>
+<div class="buttons" id="buttons"></div>
+<div class="spacer"></div>
+<div class="bottom" id="footer"></div>
+<script type="module" src="./build/grid.js"></script>

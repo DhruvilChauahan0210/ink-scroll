@@ -10,14 +10,17 @@
     "build:lib": "npm run build --workspace=packages/svg-scroll-draw",
     "build:demo": "npm run build --workspace=apps/demo",
     "build:lib:lowmem": "npm run build:lowmem --workspace=packages/svg-scroll-draw",
-    "vercel-build": "npm run build:lib:lowmem && npm run build:demo",
+    "vercel-build": "npm run build:lib:lowmem && npm run build:icons && npm run build:demo",
     "test": "vitest run",
     "typecheck": "npm run typecheck --workspace=packages/svg-scroll-draw && tsc --noEmit --project apps/demo",
     "size": "npm run size --workspace=packages/svg-scroll-draw --",
     "check:claims": "node scripts/check-claims.mjs",
     "report:numbers": "node scripts/report-numbers.mjs",
     "bench:gsap": "npm run build:lib && npm run bench:gsap --workspace=apps/demo --",
-    "verify": "npm run typecheck --workspace=packages/svg-scroll-draw && npm run build:lib && tsc --noEmit --project apps/demo && npm run lint --workspace=apps/demo -- --max-warnings=0 && node apps/demo/scripts/check-jsx-text.mjs && node apps/demo/scripts/check-nav.mjs && node apps/demo/scripts/check-bench.mjs && node apps/demo/scripts/build-registry.mjs --check && node apps/demo/scripts/refresh-sitemap-dates.mjs --check && npm run test && node packages/svg-scroll-draw/scripts/mutation-check.mjs --anchors && node scripts/release-dist-tag.mjs --self-test && npm run size --workspace=packages/svg-scroll-draw -- --check && npm run check:claims && node scripts/check-playwright-image.mjs",
-    "test:e2e": "npm run test:e2e --workspace=packages/svg-scroll-draw"
+    "verify": "npm run typecheck --workspace=packages/svg-scroll-draw && npm run build:lib && npm run build:icons && tsc --noEmit --project apps/demo && npm run lint --workspace=apps/demo -- --max-warnings=0 && node apps/demo/scripts/check-jsx-text.mjs && node apps/demo/scripts/check-nav.mjs && node apps/demo/scripts/check-bench.mjs && node apps/demo/scripts/build-registry.mjs --check && node apps/demo/scripts/refresh-sitemap-dates.mjs --check && npm run test && node packages/svg-scroll-draw/scripts/mutation-check.mjs --anchors && node scripts/release-dist-tag.mjs --self-test && npm run size --workspace=packages/svg-scroll-draw -- --check && npm run check:claims && node scripts/check-playwright-image.mjs",
+    "test:e2e": "npm run test:e2e --workspace=packages/svg-scroll-draw",
+    "build:icons": "npm run build --workspace=packages/icons",
+    "test:icons": "npm run test --workspace=packages/icons",
+    "test:e2e:icons": "npm run test:e2e --workspace=packages/icons"
   }
 }

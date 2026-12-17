@@ -46,6 +46,7 @@ const ALSO = {
   '/blog/horizontal-scroll-sections': ['components/recipes', 'recipes/horizontal-scroll-sections'],
   // The page renders the results file and prints the scenario setups.
   '/benchmarks/gsap-vs-svg-scroll-draw': ['data/bench-gsap.json', 'data/bench-gsap.ts', '../public/benchmarks/gsap'],
+  '/icons': ['components/icons', '../../../packages/icons/data'],
 };
 
 /** Map a sitemap URL path to the source files that render it. */
@@ -105,6 +106,8 @@ const groups = {
   // The recipes are printed on their example pages (components/recipes).
   EXAMPLE_PAGES_DATE: ['app/examples/[slug]/page.tsx', 'components/ExampleDetail.tsx', 'data/examples-seo.ts', 'components/recipes', 'recipes'],
   GUIDE_PAGES_DATE: ['app/guides/[slug]/page.tsx', 'components/GuidePage.tsx', 'data/guides.ts'],
+  // The template, its pieces, and the icon package's draw orders and names.
+  ICON_PAGES_DATE: ['app/icons/[name]/page.tsx', 'components/icons', 'data/icons.ts', '../../../packages/icons/data', '../../../packages/icons/scripts/lib'],
 };
 
 let final = next;
