@@ -102,6 +102,10 @@ export default async function IconPage({ params }: Props) {
         <div className="gd-body" style={{ display: 'block' }}>
           <IconPlayground icon={icon} pkg={ICONS_PKG} />
           <CodeBox file="terminal">{`npm install ${ICONS_PKG}`}</CodeBox>
+          <p className="gd-p">
+            Draw any SVG like this, not just icons, with <Link href="/docs" className="underline">svg-scroll-draw</Link>,
+            the library these icons are built on: logos, illustrations, charts and handwriting, on scroll.
+          </p>
         </div>
 
         <div className="gd-body">
