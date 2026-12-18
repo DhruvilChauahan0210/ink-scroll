@@ -6,6 +6,13 @@ All notable changes to `svg-scroll-draw` are documented here.
 
 ## [Unreleased]
 
+### Site
+
+- The comparison pages' "Last publish" for svg-scroll-draw read 2026-08-14
+  through every release since August; it is 2026-12-18 (2.34.0) now, and
+  `check-competitors` fails when it differs from the current version's
+  CHANGELOG date.
+
 ### CI
 
 - The icons release workflow reads its release notes with

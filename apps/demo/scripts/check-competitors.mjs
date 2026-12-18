@@ -76,6 +76,23 @@ if (!selfVersion) {
   console.log(`✓ the site shows the package's version, ${pkgVersion}`);
 }
 
+// SELF.lastPublish is the "Last publish" every comparison page prints. It was
+// set once (2026-08-14) and never moved, so it must be the date of the
+// package version's own CHANGELOG heading: "## [2.34.0] — 2026-12-18".
+const changelogFile = resolve(here, '../../../CHANGELOG.md');
+const selfLastPublish = src.match(/export const SELF[\s\S]*?\n  lastPublish: '([^']+)'/)?.[1];
+const escaped = String(pkgVersion).replace(/[.]/g, '\\.');
+const releaseDate = readFileSync(changelogFile, 'utf8').match(new RegExp(`^## \\[${escaped}\\][^\\n]*?(\\d{4}-\\d{2}-\\d{2})`, 'm'))?.[1];
+if (!selfLastPublish) {
+  failures.push('competitors.ts: could not read SELF.lastPublish.');
+} else if (!releaseDate) {
+  failures.push(`CHANGELOG.md: no dated "## [${pkgVersion}] — YYYY-MM-DD" heading, so SELF.lastPublish cannot be checked. Cut the version's section first.`);
+} else if (selfLastPublish !== releaseDate) {
+  failures.push(`competitors.ts: SELF.lastPublish is ${selfLastPublish}, but CHANGELOG.md dates ${pkgVersion} ${releaseDate}. Every comparison page prints it as "Last publish": set it to ${releaseDate}.`);
+} else {
+  console.log(`✓ the site's "Last publish" is ${pkgVersion}'s release date, ${releaseDate}`);
+}
+
 // Claims we know were wrong before. If any reappears anywhere under src/app, fail.
 const BANNED = [
   { re: /Club GreenSock/i, why: 'GSAP has been free for everyone since 2025 (CLAIMS-AUDIT A1).' },
