@@ -9,7 +9,7 @@
 
 ---
 
-## Icons (`packages/icons`, svg-scroll-draw-icons 0.2.0 prepared on branch `claude/icons-0-2-0-f85941`; 0.1.0 on npm since 2026-12-18)
+## Icons (`packages/icons`, svg-scroll-draw-icons 0.3.0 prepared on branch `claude/icons-0-3-0-16544a`; 0.2.0 on npm with provenance since 2026-12-18)
 
 - [x] Pipeline: `scripts/generate.mjs` reads lucide-react / lucide-static 1.94.0 (pinned devDependencies) and writes 2,199 icon modules + React, Vue, Svelte modules + `meta.json`
 - [x] Draw order: auto rules (`scripts/lib/plan.mjs`) + 9 overrides; top 200 reviewed (`data/`)
@@ -17,14 +17,19 @@
 - [x] Default trigger `view` (0.2.0, breaking; was `scroll`)
 - [x] Morph pairs (0.2.0): 20 pairs in `data/morphs.mjs`, matched at build time on the library's morph geometry (`scripts/lib/morph.mjs`), runtime `src/morph/runtime.ts`; `morphTo` / `active` / `onActiveChange` in React, Vue, Svelte, `createIcon` (from `/morph`) and `<draw-icon morph-to>`; click / hover / scroll / view / mount / loop / none; `npm run storyboard:morphs`
 - [x] Entries: `.`, `/react`, `/vue`, `/svelte`, `/element`, `/all`, `/icons/*`; `/morph`, `/morph/icons/*`, `/react/morph`, `/vue/morph`, `/svelte/morph`
-- [x] Tests: 64 unit (`npm run test:icons`), 19 browser per engine (Chromium and WebKit here; Firefox does not start on the Windows laptop, CI's release runs all three)
+- [x] Solid (0.3.0): `/solid`, `/solid/morph`; lucide-solid's names, props and classes; runtime functions, no JSX, so `renderToString` and `hydrate` work without a compiler step (`src/solid/`)
+- [x] Angular (0.3.0): `/angular`, `/angular/morph`; @lucide/angular's standalone `svg[lucideCheck]` components, `svg[lucideIcon]`, `provideLucideIcons`, `provideLucideConfig`, and lucide-angular's `LucideAngularModule.pick()` / `<lucide-icon name>`; ngc partial compilation (`tsconfig.angular.json`), one component per icon stamped from `src/angular/sample/` (`scripts/lib/angular.mjs`); SSR and hydration
+- [x] Script tag (0.3.0): `dist/cdn/draw-icons.global.js` (every icon, morphs included) and `draw-icons.top200.global.js`; `unpkg` / `jsdelivr` fields; `window.DrawIcons` (`scripts/lib/cdn.mjs`)
+- [x] Tests: 78 unit (`npm run test:icons`; the Angular file needs the build), 31 browser per engine (Chromium and WebKit here; Firefox does not start on the Windows laptop, CI's release runs all three)
 - [x] Size: 5.3 KB gzip runtime, ~75 B gzip per further icon, unchanged by morph; first morph icon +2.8 KB gzip (React), a pair's data 141–720 B gzip
 - [x] Site: `/icons` gallery (`apps/demo/src/app/icons`, `components/icons/IconGallery.tsx`)
 - [x] Site: `/icons/[name]`, one page per icon (`apps/demo/src/app/icons/[name]`, `data/icons.ts`, `components/icons/IconPlayground.tsx`)
 - [x] Name decided (`svg-scroll-draw-icons`), in CI (unit tests and Chromium/WebKit browser tests), 0.1.0 on npm (2026-12-18, published by hand, no provenance)
 - [x] Site: morph pairs on `/icons` (`components/icons/MorphGallery.tsx`) and on the 32 pair icons' pages (`MorphPairs.tsx`, lazy-loaded)
+- [x] Site: Solid, Angular and HTML (script tag) code tabs on `/icons` and `/icons/[name]` (`components/icons/snippets.ts`); the module-based `<draw-icon>` tab is now "Element"
 - [x] Release path from CI with provenance: `.github/workflows/release-icons.yml` on `icons-v*` tags (dry run by hand); `release.yml` unchanged
-- [ ] Owner: add the trusted publisher for `svg-scroll-draw-icons` on npmjs.com (repository `DhruvilChauahan0210/ink-scroll`, workflow `release-icons.yml`), merge 0.2.0, then `git tag icons-v0.2.0 <sha> && git push origin icons-v0.2.0`
+- [x] Owner: trusted publisher added on npmjs.com, 0.2.0 merged and released from CI with provenance (2026-12-18)
+- [ ] Owner: review and merge 0.3.0 (branch `claude/icons-0-3-0-16544a`), then `git tag icons-v0.3.0 <merge sha> && git push origin icons-v0.3.0`; the site's HTML tab points at `https://unpkg.com/svg-scroll-draw-icons@latest`, which serves the script-tag build only from 0.3.0
 
 ## rough-notation drop-in (`svg-scroll-draw/annotate`, branch `claude/annotate-1b4375`, 2026-12-18)
 

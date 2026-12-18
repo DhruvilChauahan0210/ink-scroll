@@ -44,6 +44,9 @@ describe('server rendering', () => {
     await import('../src/morph/create');
     await import('../src/react/morph-runtime');
     await import('../src/vue/morph-runtime');
+    // Solid: its server build, as Node resolves solid-js. Angular is imported with no DOM in angular.test.ts.
+    await import('../src/solid/runtime');
+    await import('../src/solid/morph-runtime');
     const el = await import('../src/element/define');
     expect(el.DrawIconElement).toBeTypeOf('function');
   });

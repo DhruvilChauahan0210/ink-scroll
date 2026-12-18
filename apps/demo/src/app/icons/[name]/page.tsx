@@ -131,7 +131,7 @@ export default async function IconPage({ params }: Props) {
               <h2 className="gd-h2" id="morph">{P} morphs into {list(pairs.map(([, b]) => pascal(b)), 'and')}</h2>
               <p className="gd-p">
                 Stroke by stroke, along a correspondence set by hand when the package is built. Import {P} from
-                {' '}<code>{ICONS_PKG}/react/morph</code> (or <code>/vue/morph</code>, <code>/svelte/morph</code>, <code>/morph</code>) and give
+                {' '}<code>{ICONS_PKG}/react/morph</code> (or <code>/vue/morph</code>, <code>/svelte/morph</code>, <code>/solid/morph</code>, <code>/angular/morph</code>, <code>/morph</code>) and give
                 it <code>morphTo</code>; <code>active</code> drives it from your own state, or a click toggles it. At rest it is
                 Lucide’s static SVG, on the server too. <Link href="/icons#morph" className="underline">Every morph pair</Link>.
               </p>

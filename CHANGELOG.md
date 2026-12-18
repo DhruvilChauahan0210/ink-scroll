@@ -26,6 +26,93 @@ All notable changes to `svg-scroll-draw` are documented here.
   and a live demo, linked where the other drop-ins are; `/docs#annotate`
   with the seven types drawing as they scroll in.
 
+### `svg-scroll-draw-icons` 0.3.0 (`packages/icons`, prepared 2026-12-18)
+
+- **Solid: `svg-scroll-draw-icons/solid` and `/solid/morph`.** Every name
+  lucide-solid exports (each icon as `Check`, `CheckIcon` and `LucideCheck`,
+  the old aliases, `Icon`, `LucideProvider`, `LucideContext` and the `icons`
+  namespace), its props (`size`, `color`, `strokeWidth`,
+  `absoluteStrokeWidth`, `nonScalingStroke`, `class`, `width`, `height`, any
+  SVG attribute) and its classes (`lucide lucide-check lucide-icon`), so
+  switching is a search-and-replace; plus the draw props and
+  `onDrawComplete`. From `/solid/morph`, `<Menu morphTo="x" active={open()} />`
+  with `onActiveChange`. The components use Solid's runtime functions
+  (`createComponent`, `Dynamic`), not JSX, so no compiler step is needed:
+  `renderToString` writes Lucide's markup on the server (marked for
+  `no-flash.css` when the icon starts empty) and `hydrate` takes it over.
+  Solid 1.6 and later, an optional peer; Solid 2 is not supported yet, as by
+  lucide-solid. One difference: lucide-solid also writes its data's `key` on
+  each element as an attribute; these icons do not.
+- **Angular: `svg-scroll-draw-icons/angular` and `/angular/morph`.** Both of
+  Lucide's Angular APIs, drawing. @lucide/angular's: a standalone component
+  per icon with its name and selector (`LucideCheck`, `<svg lucideCheck>`;
+  aliases such as `LucideEdit` are the same class), `<svg lucideIcon="check">`
+  with `provideLucideIcons()`, `provideLucideConfig()` (which also takes the
+  draw defaults), and its inputs (`size`, `color`, `strokeWidth`,
+  `absoluteStrokeWidth`, `nonScalingStroke`, `class`, `title`,
+  `aria-hidden`) plus the draw's, a `drawComplete` output, and `play()`,
+  `seek()`, `progress()`. lucide-angular's: `LucideAngularModule.pick({ Check })`,
+  `<lucide-icon name="check">` (and `lucide-angular`, `i-lucide`,
+  `span-lucide`, `[img]`), `LucideIconConfig`, `LucideIconProvider`, and the
+  icon data under lucide-react's names. Signal inputs, `OnPush`, zoneless;
+  shipped as Angular's partial compilation (built with Angular 21.2) for the
+  app's build to link, each icon's elements written into its own template.
+  The server (`@angular/platform-server`) renders the icon; the draw starts
+  after the first render, in the browser only, and hydration keeps the
+  server's markup. `LUCIDE_ICONS` is a multi provider, as lucide-angular's is,
+  so several `provideLucideIcons()` and `pick()`s in one providers array add
+  up. From `/angular/morph`, `<svg lucideMenu morphTo="x" [(active)]="open">`.
+  Angular 17.3 and later, an optional peer (tested with 21). Small
+  differences from Lucide's packages are listed in the README.
+- **Fix: a finished icon keeps no dash.** At progress 1 a stroke's own
+  progress is `(total - start) / width`, which floating point left a hair
+  under 1 for 857 elements of Lucide 1.94.0 (circle-check's tick among them),
+  so they kept `stroke-dasharray` and `stroke-dashoffset`: on an icon with
+  `trigger="scroll"` past its window, and at the end of every timed draw. It
+  looked whole, but the markup at rest was not Lucide's. The painter now
+  shows every stroke whole at progress 1. Tested over every icon (unit) and on
+  scroll in the browser.
+- **Script tag: `dist/cdn/draw-icons.global.js`.** One file, no bundler: it
+  defines `<draw-icon>`, registers every icon (the 32 that come in morph
+  pairs from `/morph`, so `<draw-icon name="menu" morph-to="x">` morphs) and
+  sets `window.DrawIcons` (`createIcon` with `morphTo`, `createIcons` for
+  Lucide's `<i data-lucide>` placeholders, `toSvg`, `registerIcons`,
+  `drawIcon`, `icons`, `MORPH_PAIRS`). The package's `unpkg` and
+  `jsdelivr` fields point at it, so
+  `<script src="https://unpkg.com/svg-scroll-draw-icons@0.3.0"></script>` is
+  the whole install. `dist/cdn/draw-icons.top200.global.js` has the 200
+  most-used icons and every icon that morphs (203). `exports` has `./cdn/*`.
+- **Sizes** (`npm run size`: esbuild, minified, production; gzip): Solid
+  `<Check />` 5.61 kB, a further icon about 80 B, `<Menu morphTo="x" />` from
+  `/solid/morph` 8.32 kB; Angular `<svg lucideCheck>` 6.63 kB after the
+  Angular linker, a further icon about 0.24 kB (each is its own component),
+  `<lucide-icon>` with `pick({ Check })` 8.11 kB, `<svg lucideMenu morphTo>`
+  9.49 kB; the script tag 158 kB gzip, 128 kB brotli (every icon), the top-200
+  file 27.8 kB gzip. The other entries grow by about 10 B with the dash fix.
+- **Tests:** 78 unit (was 64). Solid: its export names against lucide-solid's,
+  its server output for the top 200 against lucide-static, the pending marker,
+  props and provider, every morph pair both ways in both states. Angular
+  (from the built entry, rendered by @angular/platform-server): its names
+  against @lucide/angular's (every one) and lucide-angular's, the top 200
+  against lucide-static, the markup attribute for attribute against
+  @lucide/angular itself, `lucideIcon` with two providers, `<lucide-icon>`
+  with `pick()`, every morph state; and no dash left on any icon at
+  progress 1. 31 browser tests per engine (was 19):
+  Solid and Angular pages rendered on the server and hydrated in the browser
+  (the Angular one linked by the Angular linker): no mismatch, draw on mount,
+  hover, a click morph and a state-driven one, Solid's markup against
+  lucide-solid's on the same page; the script-tag builds from plain HTML
+  files; no dash styles on scroll icons past their window.
+- **Build:** `npm run build` runs ngc (`tsconfig.angular.json`, partial
+  compilation) between tsc and the generator; `npm run typecheck` checks the
+  Angular sources too. devDependencies: solid-js, lucide-solid 1.94.0,
+  @lucide/angular 1.94.0, Angular 21.2 (core, common, compiler, compiler-cli,
+  platform-browser, platform-server), rxjs, @babel/core (the Angular linker
+  in the browser tests and `npm run size`), esbuild.
+- **Site:** Solid, Angular and HTML (script tag) code tabs on `/icons` and
+  every `/icons/[name]` page, next to React, Vue and Svelte; the
+  module-based `<draw-icon>` tab is now "Element".
+
 ### `svg-scroll-draw-icons` 0.2.0 (`packages/icons`, prepared 2026-12-18)
 
 - **Breaking: the default trigger is `view`, not `scroll`.** An icon with no

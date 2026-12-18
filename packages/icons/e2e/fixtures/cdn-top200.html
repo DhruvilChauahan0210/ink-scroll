@@ -1,0 +1,15 @@
+<!doctype html>
+<!-- The smaller script-tag build: the 200 most-used icons and every icon that morphs. -->
+<meta charset="utf-8">
+<title>svg-scroll-draw-icons top 200 from a script tag</title>
+<script src="../../dist/cdn/draw-icons.top200.global.js"></script>
+<script>
+  window.events = [];
+  document.addEventListener('drawcomplete', (e) => e.target.id === 't-check' && events.push('check'), true);
+</script>
+<draw-icon name="check" trigger="mount" id="t-check"></draw-icon>
+<button id="t-menu-btn"><draw-icon name="menu" morph-to="x" id="t-menu"></draw-icon></button>
+<draw-icon name="a-arrow-down" trigger="none" id="t-rare"></draw-icon>
+<script>
+  window.ready = true;
+</script>

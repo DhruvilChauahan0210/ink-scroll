@@ -24,7 +24,7 @@ export const metadata: Metadata = {
   description: DESCRIPTION,
   keywords: [
     'animated icons', 'animated lucide icons', 'lucide react animated', 'animated svg icons',
-    'icons draw on scroll', 'hover animated icons react', 'animated icons vue', 'animated icons svelte',
+    'icons draw on scroll', 'hover animated icons react', 'animated icons vue', 'animated icons svelte', 'animated icons solid', 'animated icons angular',
     'morphing icons', 'hamburger menu animation', 'menu to x animation', 'play pause icon animation', 'animated menu icon react',
   ],
   alternates: { canonical: '/icons' },
@@ -94,6 +94,9 @@ const FRAMEWORKS: [string, string][] = [
   ['App.jsx', `import { Check, Bell } from '${NAME}/react';\n\n<Check />\n<button><Bell trigger="hover" /> Alerts</button>`],
   ['App.vue', `<script setup>\nimport { Check, Bell } from '${NAME}/vue';\n</script>\n\n<template>\n  <Check />\n  <button><Bell trigger="hover" /> Alerts</button>\n</template>`],
   ['App.svelte', `<script>\n  import { Check, Bell } from '${NAME}/svelte';\n</script>\n\n<Check />\n<button><Bell trigger="hover" /> Alerts</button>`],
+  ['App.jsx · Solid', `import { Check, Bell } from '${NAME}/solid';\n\n<Check />\n<button><Bell trigger="hover" /> Alerts</button>`],
+  ['app.component.ts', `import { Component } from '@angular/core';\nimport { LucideCheck, LucideBell } from '${NAME}/angular';\n\n@Component({\n  selector: 'app-root',\n  imports: [LucideCheck, LucideBell],\n  template: \`\n    <svg lucideCheck></svg>\n    <button><svg lucideBell trigger="hover"></svg> Alerts</button>\n  \`,\n})\nexport class App {}`],
+  ['index.html · no build', `<script src="https://unpkg.com/${NAME}@latest"></script>\n\n<draw-icon name="check"></draw-icon>\n<button><draw-icon name="bell" trigger="hover"></draw-icon> Alerts</button>`],
   ['main.js', `import { createIcon, createIcons, Check, Bell } from '${NAME}';\n\ncreateIcon(Check, document.querySelector('#done'), { trigger: 'mount' });\n\n// Lucide's placeholders work as they are: <i data-lucide="bell" data-trigger="hover"></i>\ncreateIcons({ icons: { Check, Bell } });`],
 ];
 
@@ -114,13 +117,13 @@ export default function IconsPage() {
         <header className="pg-head">
           <p className="pg-kicker">
             <span>icons / {COUNT} <b>Lucide-compatible</b></span>
-            <span>React · Vue · Svelte · HTML</span>
+            <span>React · Vue · Svelte · Solid · Angular · HTML</span>
           </p>
           <h1 className="pg-title">Icons that draw themselves</h1>
           <p className="pg-lede">
             Every Lucide icon, drawn stroke by stroke as it scrolls into view, when it is hovered, clicked or loaded, and
             {' '}<a href="#morph" className="underline">{MORPHS} pairs that morph</a> into each other: menu into x, play into pause, sun into moon.
-            Same names and props as lucide-react, so switching is a search-and-replace. Built on <Link href="/docs" className="underline">svg-scroll-draw</Link>.
+            Same names and props as lucide-react, lucide-solid and @lucide/angular, so switching is a search-and-replace. Built on <Link href="/docs" className="underline">svg-scroll-draw</Link>.
           </p>
           <dl className="pg-facts">
             <div><dt>Icons</dt><dd>{COUNT}</dd></div>
@@ -214,12 +217,12 @@ export default function IconsPage() {
 
             <section className="gd-sec" aria-labelledby="frameworks">
               <p className="pg-kicker"><span>06 / frameworks</span></p>
-              <h2 className="gd-h2" id="frameworks">React, Vue, Svelte, or none</h2>
+              <h2 className="gd-h2" id="frameworks">React, Vue, Svelte, Solid, Angular, or none</h2>
               <p className="gd-p">
                 Each icon is its own module, so a bundle carries only the icons it imports. Icons render on the server as
                 plain SVG; the ones that start empty are marked for <code>svg-scroll-draw/no-flash.css</code>, so they never
                 flash whole before their first frame. A <code>&lt;draw-icon name=&quot;check&quot;&gt;</code> element covers
-                any other page.
+                any other page, and one <code>&lt;script&gt;</code> tag brings it with every icon, no build step needed.
               </p>
               {FRAMEWORKS.map(([file, code]) => (
                 <CodeBox key={file} file={file}>{code}</CodeBox>

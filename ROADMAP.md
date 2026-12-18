@@ -19,7 +19,10 @@
 - [ ] More pairs (bookmark ↔ bookmark-check, heart ↔ heart-off, mail ↔ mail-open, toggle-left ↔ toggle-right, align-left ↔ align-center, …), and any icon into any other through `svg-scroll-draw/morph` at runtime
 - [ ] Animated SVG export of a pair (SMIL or CSS `d` keyframes) for Figma, Webflow and README use
 - [ ] Plotted / hand-drawn style (scrollfx's wobble)
-- [ ] Solid and Angular entries; CJS build if asked for
+- [x] Solid and Angular entries (0.3.0): `/solid`, `/solid/morph` with lucide-solid's names; `/angular`, `/angular/morph` with @lucide/angular's components and lucide-angular's `LucideAngularModule.pick()`
+- [x] Script-tag build (0.3.0): `dist/cdn/draw-icons.global.js` and a top-200 subset, the `unpkg` / `jsdelivr` target
+- [ ] Solid 2 support (once lucide-solid has it, or before); Angular tested on 17–20 as well as 21; a CJS build if asked for
+- [ ] A per-icon script-tag file (`dist/cdn/icons/check.js` registering one icon) if people ask for smaller no-build pages than the top-200 file
 - [x] CI: build the library, then `npm run test:icons` and the icons browser suite (in `ci.yml` since 0.1.0)
 
 ## Shipped ✓
