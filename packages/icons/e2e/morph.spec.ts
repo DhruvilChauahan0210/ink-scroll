@@ -164,11 +164,19 @@ test.describe('morph pairs', () => {
 
   test('scroll maps the morph to the scroll position', async ({ page }) => {
     await open(page);
+    // Scroll until the icon sits where asked: the fixture's framework apps can
+    // still be settling (CI's Chromium measured 0.804 at 0.8 once), so one
+    // scrollTo from a stale top can land a few dozen pixels off.
     const place = (frac: number) =>
       page.evaluate(async (frac) => {
-        const top = document.getElementById('scroll-sun')!.getBoundingClientRect().top + scrollY;
-        scrollTo(0, top - innerHeight * frac);
-        await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+        const el = document.getElementById('scroll-sun')!;
+        const frame = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+        for (let i = 0; i < 6; i++) {
+          const want = el.getBoundingClientRect().top + scrollY - innerHeight * frac;
+          scrollTo(0, want);
+          await frame();
+          if (Math.abs(el.getBoundingClientRect().top - innerHeight * frac) < 1) break;
+        }
         return (window as any).morph.scroll.progress();
       }, frac);
     expect(await place(1.1)).toBe(0);
