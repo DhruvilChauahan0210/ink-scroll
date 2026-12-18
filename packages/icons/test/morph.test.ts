@@ -1,10 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createRequire } from 'node:module';
 import { icon, morphIcon, morphPairs } from './helpers';
-import { elementPath } from '../scripts/lib/morph.mjs';
+import { elementPath, resolveTracks } from '../scripts/lib/morph.mjs';
 import { flattenPath } from '../scripts/lib/path.mjs';
 import specs from '../data/morphs.mjs';
-import { orient, trackPath, trackOpacity, morphIcon as runMorph } from '../src/morph/runtime';
+import { findPair, orient, trackDrawn, trackPath, trackOpacity, morphIcon as runMorph } from '../src/morph/runtime';
 import { createIcon } from '../src/morph/create';
 import { registerIcons } from '../src/core/registry';
 import '../src/element/define';
@@ -13,12 +13,46 @@ import type { MorphTrack } from '../src/core/types';
 const require = createRequire(import.meta.url);
 const staticNodes = require('lucide-static/icon-nodes.json') as Record<string, [string, Record<string, string>][]>;
 
-/** The 20 pairs the release promises, in data/morphs.mjs order. */
+/** The 105 pairs the release promises, in data/morphs.mjs order (Lucide's current names). */
 const PAIRS = [
+  // 0.2.0
   'menu x', 'play pause', 'sun moon', 'eye eye-off', 'plus minus', 'plus x', 'chevron-down chevron-up', 'check x',
-  'copy check', 'arrow-right check', 'search x', 'menu arrow-left', 'volume-2 volume-x', 'lock lock-open', 'bell bell-off',
-  'mic mic-off', 'maximize minimize', 'list layout-grid', 'wifi wifi-off', 'chevron-right chevron-down',
+  'copy check', 'arrow-right check', 'search x', 'menu arrow-left', 'volume-2 volume-x', 'lock lock-open',
+  'bell bell-off', 'mic mic-off', 'maximize minimize', 'list layout-grid', 'wifi wifi-off', 'chevron-right chevron-down',
+  // 0.4.0: menus and panels
+  'chevron-down x', 'ellipsis ellipsis-vertical', 'ellipsis x', 'ellipsis-vertical x',
+  'panel-left-close panel-left-open', 'panel-right-close panel-right-open', 'log-in log-out',
+  // arrows and chevrons
+  'chevron-left chevron-right', 'arrow-up arrow-down', 'arrow-left arrow-right', 'chevrons-up-down chevrons-down-up',
+  'chevrons-left chevrons-right', 'arrow-up-down arrow-up', 'arrow-up-down arrow-down',
+  'arrow-up-narrow-wide arrow-down-wide-narrow', 'trending-up trending-down',
+  // media and calls
+  'play square', 'circle-play circle-pause', 'circle square', 'repeat repeat-1', 'volume volume-1', 'volume-1 volume-2',
+  'volume-1 volume-x', 'video video-off', 'camera camera-off', 'screen-share screen-share-off', 'phone phone-off',
+  'phone phone-call',
+  // feedback and status
+  'check check-check', 'copy copy-check', 'clipboard clipboard-check', 'download check', 'upload check',
+  'cloud-upload cloud-check', 'send check', 'plus check', 'refresh-cw circle-check', 'loader-circle circle-check',
+  'loader-circle circle-x', 'circle-exclamation-point circle-check', 'circle-check circle-x', 'pencil check',
+  'bookmark bookmark-check', 'bookmark-plus bookmark-check', 'face-slightly-smiling face-slightly-frowning',
+  'user-plus user-check', 'user-plus user-minus', 'mail mail-open', 'mail mail-check', 'bell bell-ring', 'bell bell-dot',
+  'badge badge-check', 'shield shield-check', 'calendar calendar-check', 'file file-check', 'folder folder-open',
+  'circle-plus circle-minus', 'circle-plus circle-check',
+  // toggles
+  'eye eye-closed', 'lock-keyhole lock-keyhole-open', 'bluetooth bluetooth-off', 'cloud cloud-off',
+  'lightbulb lightbulb-off', 'power power-off', 'link link-broken', 'pin pin-off', 'image image-off',
+  'monitor monitor-off', 'heart heart-off', 'star star-off', 'funnel funnel-x', 'toggle-left toggle-right',
+  'square square-check', 'circle circle-check', 'circle circle-dot', 'square-check square-minus',
+  'square-plus square-minus', 'moon monitor', 'sun monitor',
+  // layout and view
+  'layout-grid layout-list', 'rows-2 columns-2', 'maximize-2 minimize-2', 'zoom-in zoom-out',
+  'text-align-start text-align-center', 'text-align-center text-align-end',
 ];
+
+/** Each pair's tracks as data/morphs.mjs writes them, with `auto: true` worked out (resolveTracks). */
+type SpecTrack = { a: unknown; b: unknown; at?: number[]; draw?: boolean; reverse?: boolean };
+let resolved: Promise<SpecTrack[][]> | null = null;
+const tracksOf = () => (resolved ??= morphPairs().then((pairs) => pairs.map((p, k) => resolveTracks(p.a, p.b, specs[k]) as SpecTrack[])));
 
 // ── Geometry helpers ──────────────────────────────────────────────────────────
 
@@ -65,7 +99,7 @@ const index = (ref: unknown): number | null => (ref == null ? null : typeof ref 
 const ends = (t: MorphTrack) => ({ from: t[0], to: turned(t[1] || t[0], t[2]?.r ?? 0, t[2]?.c) });
 
 describe('morph pairs: the correspondence, worked out at build time', () => {
-  it('has the 20 pairs, each once, every element of both icons in a track', async () => {
+  it('has the 105 pairs, each once, every element of both icons in a track', async () => {
     // generateMorphs throws on a missing icon, a pair twice, or an element in no track.
     const pairs = await morphPairs();
     expect(pairs.map((p) => `${p.a.name} ${p.b.name}`)).toEqual(PAIRS);
@@ -82,14 +116,17 @@ describe('morph pairs: the correspondence, worked out at build time', () => {
 
   it("starts on A's strokes and lands on B's: every point within 0.03 of its stroke", async () => {
     const pairs = await morphPairs();
+    const all = await tracksOf();
     for (const [k, p] of pairs.entries()) {
-      const spec = specs[k];
+      const spec = { tracks: all[k] };
       p.tracks.forEach((t, i) => {
         const where = `${p.a.name}→${p.b.name} track ${i}`;
         const { from, to } = ends(t);
         for (const [pts, ref, iconData, at] of [[from, spec.tracks[i].a, p.a], [to, spec.tracks[i].b, p.b]] as const) {
           const el = index(ref);
           const samples = cubics(pts).flatMap((c) => [0, 0.25, 0.5, 0.75, 1].map((u) => bez(c, u)));
+          // A stroke that draws itself in or out is its own stroke at both ends, hidden at the empty one.
+          if (el == null && spec.tracks[i].draw) continue;
           if (el == null) {
             // A stroke that grows from or shrinks to a point: all of it at that point.
             const [x, y] = samples[0];
@@ -106,8 +143,9 @@ describe('morph pairs: the correspondence, worked out at build time', () => {
 
   it('covers every element whole, so nothing jumps when the morph starts or lands', async () => {
     const pairs = await morphPairs();
+    const all = await tracksOf();
     for (const [k, p] of pairs.entries()) {
-      const spec = specs[k];
+      const spec = { tracks: all[k] };
       for (const [side, iconData] of [['a', p.a], ['b', p.b]] as const) {
         iconData.node.forEach((el, e) => {
           const own = outlineLength(outline(el));
@@ -136,18 +174,69 @@ describe('morph pairs: the correspondence, worked out at build time', () => {
           const b = trackPath(forward.tracks[i], 1 - t).match(/-?[\d.]+/g)!.map(Number);
           a.forEach((v, n) => expect(Math.abs(v - b[n]), `${p.b.name}→${p.a.name} at ${t}`).toBeLessThanOrEqual(0.011));
           expect(trackOpacity(tr.f, t)).toBeCloseTo(trackOpacity(forward.tracks[i].f, 1 - t), 6);
+          if (tr.w) expect(trackDrawn(tr.w, t)).toBeCloseTo(trackDrawn(forward.tracks[i].w, 1 - t), 6);
         });
       }
     }
   });
 
   it('fades only the strokes that grow from or shrink to a point', async () => {
+    const all = await tracksOf();
     for (const [k, p] of (await morphPairs()).entries()) {
       p.tracks.forEach((t, i) => {
-        const s = specs[k].tracks[i];
-        expect(t[2]?.f ?? 0, `${p.a.name} track ${i}`).toBe(s.a == null ? 2 : s.b == null ? 1 : 0);
+        const s = all[k][i];
+        expect(t[2]?.f ?? 0, `${p.a.name} track ${i}`).toBe(s.draw ? 0 : s.a == null ? 2 : s.b == null ? 1 : 0);
       });
     }
+  });
+
+  it('draws in only the strokes that appear, as long as they are', async () => {
+    const all = await tracksOf();
+    let drawn = 0;
+    for (const [k, p] of (await morphPairs()).entries()) {
+      p.tracks.forEach((t, i) => {
+        const s = all[k][i];
+        const where = `${p.a.name}→${p.b.name} track ${i}`;
+        expect(t[2]?.w ?? 0, where).toBe(s.draw ? (s.a == null ? 2 : 1) : 0);
+        if (!s.draw) return;
+        drawn++;
+        // The stroke stays put while it draws; its length rounded up, so the dash never falls short.
+        expect(t[1], where).toBe(0);
+        const own = outlineLength(outline((s.a == null ? p.b : p.a).node[index(s.a ?? s.b)!]));
+        expect(t[2]!.l! - own, where).toBeGreaterThanOrEqual(-0.01);
+        expect(t[2]!.l! - own, where).toBeLessThan(0.1);
+      });
+    }
+    expect(drawn).toBeGreaterThan(50);
+  });
+
+  it('works out auto tracks: same strokes stay, moved ones slide, broken ones share out, the rest draw in', async () => {
+    const all = await tracksOf();
+    const at = (name: string) => all[PAIRS.indexOf(name)];
+    // A check added to a square: the square stays, the check draws in from its short arm (its end).
+    expect(at('square square-check')).toEqual([{ a: 0, b: 0 }, { a: null, b: 1, draw: true, reverse: true }]);
+    // shield-check's check is written short arm first: drawn from its start.
+    expect(at('shield shield-check')).toEqual([{ a: 0, b: 0 }, { a: null, b: 1, draw: true }]);
+    // The knob of a toggle slides across.
+    expect(at('toggle-left toggle-right')).toEqual([{ a: 1, b: 1 }, { a: 0, b: 0 }]);
+    // heart-off: two pieces of the heart, and the slash draws in.
+    expect(at('heart heart-off')).toEqual([{ a: [0, 'auto'], b: 0 }, { a: [0, 'auto'], b: 1 }, { a: null, b: 2, draw: true }]);
+    // A radio button's dot grows from its centre.
+    expect(at('circle circle-dot')).toEqual([{ a: 0, b: 1 }, { a: null, b: 0, at: [12, 12] }]);
+  });
+});
+
+describe('morph names', () => {
+  it("finds a pair by the other icon's old names too: smile, frown, circle-alert, unlink", async () => {
+    const Smile = await morphIcon('face-slightly-smiling');
+    // The test helper keys pairs by current name; the generated modules add the old ones (checked below).
+    expect(findPair(Smile, 'face-slightly-frowning')).toBeDefined();
+    const pairs = await morphPairs();
+    const names = pairs.map((p) => `${p.a.name} ${p.b.name}`);
+    // data/morphs.mjs writes smile/frown, circle-alert and unlink; they resolve to Lucide's current names.
+    expect(names).toContain('face-slightly-smiling face-slightly-frowning');
+    expect(names).toContain('circle-exclamation-point circle-check');
+    expect(names).toContain('link link-broken');
   });
 });
 
@@ -231,6 +320,52 @@ describe('morph runtime', () => {
     expect(ds).toEqual(tracks.map((t) => trackPath(t, 0.5)));
     m.seek(1);
     expect(own(m.element)).toEqual(staticNodes.x);
+  });
+
+  it("runs every pair both ways and lands on Lucide's elements exactly", async () => {
+    let runs = 0;
+    for (const p of await morphPairs()) {
+      for (const [self, other] of [[p.a, p.b], [p.b, p.a]]) {
+        const where = `${self.name}→${other.name}`;
+        const m = createIcon(await morphIcon(self.name), document.body, { morphTo: other.name, trigger: 'none' });
+        expect(own(m.element), where).toEqual(staticNodes[self.name]);
+        m.seek(0.5);
+        expect(overlay(m.element)!.children, where).toHaveLength(p.tracks.length);
+        m.seek(1);
+        expect(own(m.element), where).toEqual(staticNodes[other.name]);
+        expect(m.element.classList.contains(`lucide-${other.name}`), where).toBe(true);
+        expect(m.element.innerHTML, where).not.toContain('style');
+        m.seek(0);
+        expect(own(m.element), where).toEqual(staticNodes[self.name]);
+        m.element.remove();
+        runs++;
+      }
+    }
+    expect(runs).toBe(PAIRS.length * 2);
+  });
+
+  it('draws a stroke in along its length: a dash as long as it has got, hidden before it starts', async () => {
+    const Copy = await morphIcon('copy');
+    const m = createIcon(Copy, document.body, { morphTo: 'copy-check', trigger: 'none' });
+    const { tracks } = orient(Copy, Copy.morphs!['copy-check']);
+    const k = tracks.findIndex((t) => t.w === 2);
+    const path = () => overlay(m.element)!.children[k];
+    m.seek(0.001);
+    expect(path().getAttribute('opacity')).toBe('0');
+    m.seek(0.5);
+    const [dash, gap] = path().getAttribute('stroke-dasharray')!.split(' ').map(Number);
+    expect(dash).toBeCloseTo(tracks[k].l / 2, 1);
+    expect(gap).toBeCloseTo(tracks[k].l, 1);
+    expect(path().getAttribute('opacity')).toBe('1');
+    // Backwards it draws out: copy-check to copy at 0.25 shows three quarters of the check.
+    const CopyCheck = await morphIcon('copy-check');
+    const back = createIcon(CopyCheck, document.body, { morphTo: 'copy', trigger: 'none' });
+    back.seek(0.25);
+    const bt = orient(CopyCheck, CopyCheck.morphs!.copy).tracks;
+    const bk = bt.findIndex((t) => t.w === 1);
+    expect(Number(overlay(back.element)!.children[bk].getAttribute('stroke-dasharray')!.split(' ')[0])).toBeCloseTo(bt[bk].l * 0.75, 1);
+    back.seek(1);
+    expect(own(back.element)).toEqual(staticNodes.copy);
   });
 
   it('morphs while hovered, and back on leaving', async () => {

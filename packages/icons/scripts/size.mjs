@@ -79,7 +79,10 @@ for (const [label, code] of cases) {
 // The script-tag builds, as they ship (one file each, no imports).
 for (const file of ['draw-icons.global.js', 'draw-icons.top200.global.js']) {
   const b = readFileSync(join(root, 'dist/cdn', file));
-  const label = `script tag: \`dist/cdn/${file}\` (${file.includes('top200') ? '203 icons' : 'every icon'}, morphs included)`;
+  const meta = JSON.parse(readFileSync(join(root, 'dist/meta.json'), 'utf8'));
+  const morphing = new Set(meta.morphs.flat());
+  const top = meta.icons.filter((i) => i.tuned || morphing.has(i.name)).length;
+  const label = `script tag: \`dist/cdn/${file}\` (${file.includes('top200') ? `${top} icons` : 'every icon'}, morphs included)`;
   res[label] = { min: b.length, gz: gzipSync(b, { level: 9 }).length, br: brotliCompressSync(b).length };
   out.push(row(label, res[label]));
 }

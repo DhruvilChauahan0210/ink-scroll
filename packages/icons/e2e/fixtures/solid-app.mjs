@@ -5,7 +5,7 @@
 import { createComponent, createSignal } from 'solid-js';
 import { Dynamic } from 'solid-js/web';
 import { Check, Bell, LucideProvider } from '../../dist/solid/index.js';
-import { Menu, Copy } from '../../dist/solid/morph/index.js';
+import { Menu, Copy, LoaderCircle } from '../../dist/solid/morph/index.js';
 
 const el = (component, props) => createComponent(Dynamic, { component, ...props });
 const log = (what) => () => typeof window !== 'undefined' && window.events.push(what);
@@ -26,6 +26,7 @@ export function App() {
           },
         }),
         createComponent(Copy, { morphTo: 'check', get active() { return copied(); }, size: 40, id: 'sd-copy' }),
+        el('button', { id: 'sd-new-btn', get children() { return [createComponent(LoaderCircle, { morphTo: 'circle-check', size: 40, id: 'sd-new' }), '0.4']; } }),
       ];
     },
   });

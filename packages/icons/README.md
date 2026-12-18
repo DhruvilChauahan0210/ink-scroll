@@ -1,6 +1,6 @@
 # svg-scroll-draw-icons
 
-Lucide-compatible icons that draw themselves: as they come into view, on scroll, on hover, on click, on mount, or in a loop. All 2,199 Lucide icons, with the same names and props as `lucide-react`, `lucide-solid` and `@lucide/angular`, so switching is a search-and-replace. And 20 [morph pairs](#morph-pairs): `<Menu morphTo="x" />`, play into pause, sun into moon, copy into check. Built on [svg-scroll-draw](https://www.npmjs.com/package/svg-scroll-draw). React, Vue, Svelte, Solid, Angular, plain JavaScript, a `<draw-icon>` web component, and a [script-tag build](#script-tag-no-build-step) that needs no bundler.
+Lucide-compatible icons that draw themselves: as they come into view, on scroll, on hover, on click, on mount, or in a loop. All 2,199 Lucide icons, with the same names and props as `lucide-react`, `lucide-solid` and `@lucide/angular`, so switching is a search-and-replace. And 105 [morph pairs](#morph-pairs): `<Menu morphTo="x" />`, play into pause, sun into moon, copy into check, a spinner into a check, a checkbox ticking itself. Built on [svg-scroll-draw](https://www.npmjs.com/package/svg-scroll-draw). React, Vue, Svelte, Solid, Angular, plain JavaScript, a `<draw-icon>` web component, and a [script-tag build](#script-tag-no-build-step) that needs no bundler.
 
 ```diff
 - import { Check, Menu, ArrowRight } from 'lucide-react';
@@ -174,7 +174,7 @@ One file defines `<draw-icon>` with every icon registered (and the morph pairs),
 <script>DrawIcons.createIcons();</script>
 ```
 
-The bare URL serves `dist/cdn/draw-icons.global.js` (the package's `unpkg` and `jsdelivr` fields). It is every icon, so it is large ([Sizes](#sizes)); `dist/cdn/draw-icons.top200.global.js` has the 200 most-used icons and every icon that morphs, at about a ninth of the size:
+The bare URL serves `dist/cdn/draw-icons.global.js` (the package's `unpkg` and `jsdelivr` fields). It is every icon, so it is large ([Sizes](#sizes)); `dist/cdn/draw-icons.top200.global.js` has the 200 most-used icons and every icon that morphs (265 icons, 105 pairs), at under a third of the size:
 
 ```html
 <script src="https://unpkg.com/svg-scroll-draw-icons@0.3.0/dist/cdn/draw-icons.top200.global.js"></script>
@@ -192,15 +192,16 @@ toSvg(Check, { trigger: 'hover' });               // marked to draw: call create
 
 ## Morph pairs
 
-Twenty pairs of icons that morph into each other, stroke by stroke:
+105 pairs of icons that morph into each other, stroke by stroke, in six groups:
 
-| | | | |
-|---|---|---|---|
-| menu ↔ x | play ↔ pause | sun ↔ moon | eye ↔ eye-off |
-| plus ↔ minus | plus ↔ x | chevron-down ↔ chevron-up | check ↔ x |
-| copy ↔ check | arrow-right ↔ check | search ↔ x | menu ↔ arrow-left |
-| volume-2 ↔ volume-x | lock ↔ lock-open | bell ↔ bell-off | mic ↔ mic-off |
-| maximize ↔ minimize | list ↔ layout-grid | wifi ↔ wifi-off | chevron-right ↔ chevron-down |
+- **Menus and panels** (12): menu ↔ x · plus ↔ minus · plus ↔ x · search ↔ x · menu ↔ arrow-left · chevron-down ↔ x · ellipsis ↔ ellipsis-vertical · ellipsis ↔ x · ellipsis-vertical ↔ x · panel-left-close ↔ panel-left-open · panel-right-close ↔ panel-right-open · log-in ↔ log-out
+- **Arrows and chevrons** (11): chevron-down ↔ chevron-up · chevron-right ↔ chevron-down · chevron-left ↔ chevron-right · arrow-up ↔ arrow-down · arrow-left ↔ arrow-right · chevrons-up-down ↔ chevrons-down-up · chevrons-left ↔ chevrons-right · arrow-up-down ↔ arrow-up · arrow-up-down ↔ arrow-down · arrow-up-narrow-wide ↔ arrow-down-wide-narrow · trending-up ↔ trending-down
+- **Media and calls** (15): play ↔ pause · volume-2 ↔ volume-x · mic ↔ mic-off · play ↔ square · circle-play ↔ circle-pause · circle ↔ square · repeat ↔ repeat-1 · volume ↔ volume-1 · volume-1 ↔ volume-2 · volume-1 ↔ volume-x · video ↔ video-off · camera ↔ camera-off · screen-share ↔ screen-share-off · phone ↔ phone-off · phone ↔ phone-call
+- **Feedback and status** (33): check ↔ x · copy ↔ check · arrow-right ↔ check · check ↔ check-check · copy ↔ copy-check · clipboard ↔ clipboard-check · download ↔ check · upload ↔ check · cloud-upload ↔ cloud-check · send ↔ check · plus ↔ check · refresh-cw ↔ circle-check · loader-circle ↔ circle-check · loader-circle ↔ circle-x · circle-exclamation-point ↔ circle-check · circle-check ↔ circle-x · pencil ↔ check · bookmark ↔ bookmark-check · bookmark-plus ↔ bookmark-check · face-slightly-smiling ↔ face-slightly-frowning · user-plus ↔ user-check · user-plus ↔ user-minus · mail ↔ mail-open · mail ↔ mail-check · bell ↔ bell-ring · bell ↔ bell-dot · badge ↔ badge-check · shield ↔ shield-check · calendar ↔ calendar-check · file ↔ file-check · folder ↔ folder-open · circle-plus ↔ circle-minus · circle-plus ↔ circle-check
+- **Toggles** (26): sun ↔ moon · eye ↔ eye-off · lock ↔ lock-open · bell ↔ bell-off · wifi ↔ wifi-off · eye ↔ eye-closed · lock-keyhole ↔ lock-keyhole-open · bluetooth ↔ bluetooth-off · cloud ↔ cloud-off · lightbulb ↔ lightbulb-off · power ↔ power-off · link ↔ link-broken · pin ↔ pin-off · image ↔ image-off · monitor ↔ monitor-off · heart ↔ heart-off · star ↔ star-off · funnel ↔ funnel-x · toggle-left ↔ toggle-right · square ↔ square-check · circle ↔ circle-check · circle ↔ circle-dot · square-check ↔ square-minus · square-plus ↔ square-minus · moon ↔ monitor · sun ↔ monitor
+- **Layout and view** (8): maximize ↔ minimize · list ↔ layout-grid · layout-grid ↔ layout-list · rows-2 ↔ columns-2 · maximize-2 ↔ minimize-2 · zoom-in ↔ zoom-out · text-align-start ↔ text-align-center · text-align-center ↔ text-align-end
+
+Names are Lucide's current ones; the old ones work too, as imports and as `morphTo` (`<Smile morphTo="frown" />` is face-slightly-smiling ↔ face-slightly-frowning; `circle-alert` is circle-exclamation-point, `unlink` is link-broken). [/morphing-icons](https://svg-scroll-draw.vercel.app/morphing-icons) shows each with what it is for.
 
 Import the icon from a `/morph` entry and give it `morphTo`. With `active` it follows your state; without it, a click toggles it.
 
@@ -267,14 +268,14 @@ import { LucideMenu } from 'svg-scroll-draw-icons/angular/morph';
 <button><draw-icon name="menu" morph-to="x"></draw-icon></button>
 ```
 
-- **Props:** every prop of a drawing icon, plus `morphTo` (the other icon's name: `'x'`, `'arrow-left'` or `'ArrowLeft'`), `active` (`true` shows the `morphTo` icon; given, the state is yours and a trigger only calls `onActiveChange`), and `onActiveChange(active)` (Vue: `update:active`, so `v-model:active` works; Angular: the `activeChange` output, so `[(active)]` works; the element: an `activechange` event, `detail` the state; setting or removing its `active` attribute morphs it). `duration` defaults to 400 for a morph.
+- **Props:** every prop of a drawing icon, plus `morphTo` (the other icon's name: `'x'`, `'arrow-left'` or `'ArrowLeft'`; an old Lucide name works too), `active` (`true` shows the `morphTo` icon; given, the state is yours and a trigger only calls `onActiveChange`), and `onActiveChange(active)` (Vue: `update:active`, so `v-model:active` works; Angular: the `activeChange` output, so `[(active)]` works; the element: an `activechange` event, `detail` the state; setting or removing its `active` attribute morphs it). `duration` defaults to 400 for a morph.
 - **Triggers:** `click` (the default without `active`) toggles; `hover` morphs while the icon, or the button or link around it, is hovered or focused; `scroll` maps the morph to the scroll window (`scrollStart`, `scrollEnd`); `view` morphs once it is in view (back while it is out of view, unless `once`); `mount` morphs once; `loop` morphs there and back, holding `repeatDelay` at each end; `none` (the default with `active`) waits for `active`.
 - **Both ways:** each pair works from either icon: `<X morphTo="menu" />` runs menu ↔ x backwards.
 - **At rest it is Lucide's SVG.** The server renders the state the icon is in (with `active`, the other icon: byte for byte lucide-react's). While it morphs, Lucide's elements are hidden and a `<g data-morph>` draws the in-between shapes over them; when it lands, that is gone and the elements are the new icon's, exactly.
 - **Reduced motion:** a state change is instant; `scroll`, `view`, `mount` and `loop` show the end state at once.
 - **Without `morphTo`** an icon from `/morph` draws like any other.
 
-**How the strokes correspond.** Each pair is written by hand in [`data/morphs.mjs`](data/morphs.mjs): which stroke becomes which (menu's top and bottom bars become the cross; its middle bar shrinks into the centre), which part of a stroke becomes which (eye's outline breaks where eye-off's slash crosses it, and the slash draws in from its end), which strokes turn on the way (plus turns 45° into x; chevron-right a quarter turn into chevron-down), and which grow from a point or shrink into one, fading as they go. At build time `scripts/lib/morph.mjs` turns every pair into strokes of matching cubics with svg-scroll-draw's morph engine (its path reader, its matching by arc length, its alignment of start and direction), so the browser only blends numbers: no path parsing, no matching. `npm run storyboard:morphs` renders every pair frame by frame.
+**How the strokes correspond.** Each pair is written in [`data/morphs.mjs`](data/morphs.mjs). Most say only what moves and leave the rest to `auto: true`: a stroke drawn the same in both icons stays, one that has moved slides (the person in user-plus ↔ user-check, the knob of a toggle), strokes that lie along one stroke of the other icon share it out (eye-off's outline pieces, heart-off's), and every stroke left draws itself in along its length (a check, a slash, a bell's rings; a check from its short arm, as a hand writes it) or out the other way; a dot or a tiny circle grows from its centre. The rest are written out: which stroke becomes which (menu's top and bottom bars become the cross; its middle bar shrinks into the centre), which part of a stroke becomes which (eye's outline breaks where eye-off's slash crosses it, and the slash draws in from its end), which strokes turn on the way (plus turns 45° into x; chevron-right a quarter turn into chevron-down), and which grow from a point or shrink into one, fading as they go. At build time `scripts/lib/morph.mjs` turns every pair into strokes of matching cubics (and, for a stroke that draws in, its length for the dash) with svg-scroll-draw's morph engine (its path reader, its matching by arc length, its alignment of start and direction), so the browser only blends numbers: no path parsing, no matching. `npm run storyboard:morphs` renders every pair frame by frame.
 
 ## Triggers
 
@@ -355,24 +356,25 @@ Measured with esbuild (minified, tree-shaken, frameworks external, production bu
 | Angular: `<lucide-icon name>` + `pick({ Check })` | 23.19 kB | 8.11 kB | 7.36 kB |
 | `<draw-icon>` + Check registered | 13.08 kB | 5.71 kB | 5.20 kB |
 | `svg-scroll-draw-icons/all` (every icon) | 639.19 kB | 142.68 kB | 114.77 kB |
-| morph, vanilla: `createIcon` + Menu (menu ↔ x, menu ↔ arrow-left) | 17.69 kB | 7.53 kB | 6.84 kB |
-| morph, React: `<Menu morphTo="x" />` | 20.14 kB | 8.38 kB | 7.61 kB |
-| morph, React: `<Menu />` + `<Copy />` + `<Play />` | 23.28 kB | 9.54 kB | 8.53 kB |
-| morph, Vue: `<Menu morph-to="x" />` | 19.26 kB | 8.18 kB | 7.42 kB |
-| morph, Solid: `<Menu morphTo="x" />` | 19.62 kB | 8.32 kB | 7.57 kB |
-| morph, Angular: `<svg lucideMenu morphTo="x">` | 24.94 kB | 9.49 kB | 8.62 kB |
-| morph, `<draw-icon morph-to>` + Menu registered | 18.61 kB | 7.86 kB | 7.15 kB |
-| script tag: `dist/cdn/draw-icons.global.js` (every icon, morphs included) | 678.26 kB | 158.49 kB | 128.16 kB |
-| script tag: `dist/cdn/draw-icons.top200.global.js` (203 icons, morphs included) | 84.67 kB | 27.82 kB | 23.95 kB |
+| morph, vanilla: `createIcon` + Menu (menu ↔ x, menu ↔ arrow-left) | 17.88 kB | 7.61 kB | 6.92 kB |
+| morph, React: `<Menu morphTo="x" />` | 20.33 kB | 8.47 kB | 7.68 kB |
+| morph, React: `<Menu />` + `<Copy />` + `<Play />` | 25.11 kB | 10.13 kB | 9.00 kB |
+| morph, Vue: `<Menu morph-to="x" />` | 19.45 kB | 8.28 kB | 7.53 kB |
+| morph, Solid: `<Menu morphTo="x" />` | 19.81 kB | 8.41 kB | 7.65 kB |
+| morph, Angular: `<svg lucideMenu morphTo="x">` | 25.13 kB | 9.58 kB | 8.71 kB |
+| morph, `<draw-icon morph-to>` + Menu registered | 18.80 kB | 7.95 kB | 7.23 kB |
+| script tag: `dist/cdn/draw-icons.global.js` (every icon, morphs included) | 743.45 kB | 179.97 kB | 144.56 kB |
+| script tag: `dist/cdn/draw-icons.top200.global.js` (265 icons, morphs included) | 165.21 kB | 50.45 kB | 42.41 kB |
 
 The shared runtime is about 5.3 kB gzip, 2.7 kB of which is svg-scroll-draw's scroll engine. Each further icon adds about 70–80 B gzip. One icon module is 359 B (median, 198 B gzip). In Solid a further icon costs the same as in React; in Angular about 0.24 kB gzip, since each icon is its own linked component with its elements in its template. Re-measure with `npm run size`.
 
-Morph pairs cost nothing until you import from a `/morph` entry. The first morph icon adds about 2.8 kB gzip in React (the morph runtime, the component, and the pairs of that icon with the icons they morph into); a pair's own data is 141–720 B gzip (median 310 B), and each icon from `/morph` brings every pair it is in, both ways. The icons from the main entries are the size they were: the morph code is only in the `/morph` modules.
+Morph pairs cost nothing until you import from a `/morph` entry. The first morph icon adds about 2.9 kB gzip in React (the morph runtime, the component, and the pairs of that icon with the icons they morph into); a pair's own data is 141–1,281 B gzip (median 278 B; star ↔ star-off is the largest), and each icon from `/morph` brings every pair it is in, both ways, and no other: `<Menu />` brings menu's two, not all 105. An icon in many pairs costs more: Check, in nine, is 10.4 kB gzip in React against 8.3–8.5 kB for an icon in one or two. Importing all of `/morph` (`import * as`) is 42 kB gzip. The icons from the main entries are the size they were: the morph code is only in the `/morph` modules.
 
 ## Not yet
 
 - Solid 2 (lucide-solid is on Solid 1 too).
-- More morph pairs, and morphs between any two icons.
+- Chains of three as one icon (sun → moon → monitor for a light/dark/system switch): today that is three pairs, and `morphTo` names one of them.
+- Morphs between any two icons.
 - A hand-drawn, plotted style.
 
 ## Develop

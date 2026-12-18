@@ -140,17 +140,19 @@ export default function IconsPage() {
 
         <div className="gd-body" style={{ display: 'block' }}>
           <section className="gd-sec" aria-labelledby="morph">
-            <p className="pg-kicker"><span>01 / morph pairs</span><span>new in 0.2</span></p>
+            <p className="pg-kicker"><span>01 / morph pairs</span><span>{MORPHS} in 0.4</span></p>
             <h2 className="gd-h2" id="morph">Icons that morph into each other</h2>
             <p className="gd-p">
-              {MORPHS} pairs, each stroke matched to its partner by hand when the package is built: which stroke becomes which,
-              where each starts, and which grow from a point or shrink into one. Give an icon <code>morphTo</code>, and
+              {MORPHS} pairs, each stroke matched to its partner when the package is built: strokes that stay stay, moved
+              ones slide, the parts of a slashed stroke open apart, and new ones (a check, a slash, a ring) draw themselves
+              in. Menus and panels, media and calls, feedback and status, toggles, layout. Give an icon <code>morphTo</code>, and
               <code> active</code> if your app keeps the state (an open menu, a playing video, a copied link); without it a
               click toggles. <code>trigger</code> also takes <code>hover</code>, <code>scroll</code>, <code>view</code> and
               <code> loop</code>. At rest the icon is Lucide’s own SVG, on the server too. Only the icons you import from
-              {' '}<code>/morph</code> carry the morph code (about 2.8 kB gzip on top of a drawing icon); the rest stay the size they were.
+              {' '}<code>/morph</code> carry the morph code (about 2.9 kB gzip on top of a drawing icon), and each carries
+              only its own pairs; the rest stay the size they were. <Link href="/morphing-icons" className="underline">Every pair by group</Link>, with what each is for.
             </p>
-            <MorphGallery pairs={meta.morphs as [string, string][]} pkg={NAME} />
+            <MorphGallery groups={meta.morphGroups as [string, [string, string][]][]} pkg={NAME} />
           </section>
         </div>
 

@@ -5,6 +5,7 @@
 import meta from 'svg-scroll-draw-icons/meta.json';
 import pkg from 'svg-scroll-draw-icons/package.json';
 import { icons } from 'svg-scroll-draw-icons/all';
+import * as MORPH from 'svg-scroll-draw-icons/morph';
 import { timing, paintStep, EASINGS, type IconData } from 'svg-scroll-draw-icons';
 
 export const ICONS_PKG = pkg.name;
@@ -27,6 +28,31 @@ export const ICON_META = meta.icons as IconMeta[];
 
 /** The morph pairs, as [icon, icon] names; each works both ways. */
 export const MORPH_PAIRS = meta.morphs as [string, string][];
+
+/** The same pairs by group (Menus and panels, Media and calls, …): [label, pairs][]. */
+export const MORPH_GROUPS = meta.morphGroups as [string, [string, string][]][];
+
+/** A pair's group label. */
+export function morphGroupOf(a: string, b: string): string | undefined {
+  return MORPH_GROUPS.find(([, ps]) => ps.some((p) => (p[0] === a && p[1] === b) || (p[0] === b && p[1] === a)))?.[0];
+}
+
+/**
+ * An icon that comes in pairs, as plain data for a Client Component: its
+ * elements and its own pairs only (the morph runtime is imported by the
+ * client; functions do not cross to it). An icon page sends this instead of
+ * importing all of `/morph`, so it carries its own pairs, not all 105.
+ */
+export function morphIconData(name: string): IconData | undefined {
+  const all = MORPH as unknown as Record<string, IconData>;
+  const icon = Object.values(all).find((i) => typeof i === 'object' && i?.name === name && i.morphs);
+  if (!icon) return undefined;
+  const plain = (i: IconData) => ({ name: i.name, node: i.node, plan: i.plan });
+  const morphs = Object.fromEntries(
+    Object.entries(icon.morphs!).map(([k, p]) => [k, { a: plain(p.a), b: plain(p.b), t: p.t }]),
+  );
+  return { ...plain(icon), morphs } as IconData;
+}
 
 /** The pairs an icon is in, each as [this icon, the other]. */
 export function morphPairsOf(name: string): [string, string][] {

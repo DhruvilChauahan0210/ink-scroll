@@ -176,7 +176,7 @@ describe('svg-scroll-draw-icons/angular', () => {
       }
     }
     const out = svgs(await render(parts.join(''), [...comps]));
-    expect(out.length).toBe(80);
+    expect(out.length).toBe((await morphPairs()).length * 4);
     out.forEach((s, k) => {
       const a = svgAttrs(s);
       expect(a.class.split(' ')[1], parts[k]).toBe(`lucide-${expected[k]}`);

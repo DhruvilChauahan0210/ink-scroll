@@ -1,16 +1,17 @@
 'use client';
 import { useState } from 'react';
 import { MorphIcon } from 'svg-scroll-draw-icons/react/morph';
-import * as M from 'svg-scroll-draw-icons/morph';
 import type { IconData } from 'svg-scroll-draw-icons';
 import Link from 'next/link';
 import { CopyButton } from '@/components/CopyButton';
 import { LANGS, LANG_FILE, LANG_LABEL, morphSnippet, pascal, type Lang } from './snippets';
 
-const data = (name: string) => (M as unknown as Record<string, IconData>)[pascal(name)];
-
-/** One icon's morph pairs, each live and large, with the code. */
-export default function MorphPairs({ pairs, pkg }: { pairs: [string, string][]; pkg: string }) {
+/**
+ * One icon's morph pairs, each live and large, with the code. `icon` is the
+ * icon with its own pairs, as plain data from the server (morphIconData), so
+ * the page carries this icon's pairs and not all of `/morph`.
+ */
+export default function MorphPairs({ icon, pairs, pkg }: { icon: IconData; pairs: [string, string][]; pkg: string }) {
   const [lang, setLang] = useState<Lang>('react');
   const [on, setOn] = useState<boolean[]>(() => pairs.map(() => false));
   return (
@@ -27,10 +28,10 @@ export default function MorphPairs({ pairs, pkg }: { pairs: [string, string][]; 
                 aria-label={`${pascal(a)}, morphs to ${pascal(b)}`}
                 onClick={() => setOn((s) => s.map((v, i) => (i === k ? !v : v)))}
               >
-                <MorphIcon icon={data(a)} morphTo={b} active={on[k]} size={120} strokeWidth={1.5} duration={450} />
+                <MorphIcon icon={icon} morphTo={b} active={on[k]} size={120} strokeWidth={1.5} duration={450} />
               </button>
               <div className="im-small" aria-hidden="true">
-                <MorphIcon icon={data(a)} morphTo={b} trigger="loop" size={24} duration={450} repeatDelay={1200} />
+                <MorphIcon icon={icon} morphTo={b} trigger="loop" size={24} duration={450} repeatDelay={1200} />
                 <span>24px, looping</span>
               </div>
               <p className="ig-note">

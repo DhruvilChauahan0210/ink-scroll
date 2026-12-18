@@ -116,7 +116,7 @@ describe('svg-scroll-draw-icons/solid', () => {
         compared++;
       }
     }
-    expect(compared).toBe(40);
+    expect(compared).toBe((await morphPairs()).length * 2);
     // Without morphTo: the drawing icon. MorphIcon takes the icon as a prop.
     const menu = await morphIcon('menu');
     expect(svgAttrs(ssr(createSolidMorphIcon(menu)))[PENDING]).toBe('');

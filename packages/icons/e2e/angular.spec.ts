@@ -56,4 +56,17 @@ test.describe('Angular', () => {
     await expect.poll(() => page.locator('#ng-copy g[data-morph]').count(), { timeout: 2000 }).toBe(0);
     expect(await page.locator('#ng-copy path').getAttribute('d')).toBe('M20 6 9 17l-5-5');
   });
+
+  test('morphs a 0.4.0 pair on click: square ↔ square-check, landing on Lucide\'s elements', async ({ page }) => {
+    await open(page);
+    const nodes = await page.evaluate(async () => (await fetch('/e2e/fixtures/build/lucide-icon-nodes.json')).json());
+    const want = (name: string) => nodes[name].map(([t, a]: [string, Record<string, string>]) => `${t} ${Object.entries(a).map(([k, v]) => `${k}=${v}`).sort().join(' ')}`);
+    const got = () => page.locator('#ng-new > :not(g)').evaluateAll((els) => els.map((c) => `${c.tagName.toLowerCase()} ${Array.from(c.attributes).map((x) => `${x.name}=${x.value}`).sort().join(' ')}`));
+    expect(await got()).toEqual(want('square'));
+    await page.locator('#ng-new-btn').click();
+    await expect.poll(() => page.locator('#ng-new g[data-morph]').count(), { timeout: 500 }).toBe(1);
+    await expect.poll(() => page.locator('#ng-new').getAttribute('class'), { timeout: 2000 }).toContain('lucide-square-check');
+    await expect.poll(() => page.locator('#ng-new g[data-morph]').count(), { timeout: 2000 }).toBe(0);
+    expect(await got()).toEqual(want('square-check'));
+  });
 });

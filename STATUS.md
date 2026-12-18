@@ -9,7 +9,7 @@
 
 ---
 
-## Icons (`packages/icons`, svg-scroll-draw-icons 0.3.0 prepared on branch `claude/icons-0-3-0-16544a`; 0.2.0 on npm with provenance since 2026-12-18)
+## Icons (`packages/icons`, svg-scroll-draw-icons 0.4.0 prepared on branch `claude/icons-0-4-0`; 0.3.0 merged in PR #43, tag `icons-v0.3.0`; 0.2.0 on npm with provenance since 2026-12-18)
 
 - [x] Pipeline: `scripts/generate.mjs` reads lucide-react / lucide-static 1.94.0 (pinned devDependencies) and writes 2,199 icon modules + React, Vue, Svelte modules + `meta.json`
 - [x] Draw order: auto rules (`scripts/lib/plan.mjs`) + 9 overrides; top 200 reviewed (`data/`)
@@ -20,16 +20,19 @@
 - [x] Solid (0.3.0): `/solid`, `/solid/morph`; lucide-solid's names, props and classes; runtime functions, no JSX, so `renderToString` and `hydrate` work without a compiler step (`src/solid/`)
 - [x] Angular (0.3.0): `/angular`, `/angular/morph`; @lucide/angular's standalone `svg[lucideCheck]` components, `svg[lucideIcon]`, `provideLucideIcons`, `provideLucideConfig`, and lucide-angular's `LucideAngularModule.pick()` / `<lucide-icon name>`; ngc partial compilation (`tsconfig.angular.json`), one component per icon stamped from `src/angular/sample/` (`scripts/lib/angular.mjs`); SSR and hydration
 - [x] Script tag (0.3.0): `dist/cdn/draw-icons.global.js` (every icon, morphs included) and `draw-icons.top200.global.js`; `unpkg` / `jsdelivr` fields; `window.DrawIcons` (`scripts/lib/cdn.mjs`)
-- [x] Tests: 78 unit (`npm run test:icons`; the Angular file needs the build), 31 browser per engine (Chromium and WebKit here; Firefox does not start on the Windows laptop, CI's release runs all three)
-- [x] Size: 5.3 KB gzip runtime, ~75 B gzip per further icon, unchanged by morph; first morph icon +2.8 KB gzip (React), a pair's data 141–720 B gzip
+- [x] 105 morph pairs (0.4.0) in six groups (menus and panels, arrows and chevrons, media and calls, feedback and status, toggles, layout and view); `auto: true` tracks (`resolveTracks` in `scripts/lib/morph.mjs`): same strokes stay, moved ones slide, broken ones share out, the rest draw in (track `w`, a dash) from a check's short arm; old Lucide names as `morphTo`; `meta.json` `morphGroups`; `npm run storyboard:morphs -- --grid`
+- [x] Tests: 83 unit (`npm run test:icons`; the Angular file needs the build), 35 browser per engine (Chromium and WebKit here; Firefox does not start on the Windows laptop, CI's release runs all three)
+- [x] Size: 5.3 KB gzip runtime, ~75 B gzip per further icon, unchanged by morph; first morph icon +2.9 KB gzip (React), a pair's data 141–1,281 B gzip (median 278); Check, in nine pairs, 10.4 KB in React
 - [x] Site: `/icons` gallery (`apps/demo/src/app/icons`, `components/icons/IconGallery.tsx`)
 - [x] Site: `/icons/[name]`, one page per icon (`apps/demo/src/app/icons/[name]`, `data/icons.ts`, `components/icons/IconPlayground.tsx`)
 - [x] Name decided (`svg-scroll-draw-icons`), in CI (unit tests and Chromium/WebKit browser tests), 0.1.0 on npm (2026-12-18, published by hand, no provenance)
-- [x] Site: morph pairs on `/icons` (`components/icons/MorphGallery.tsx`) and on the 32 pair icons' pages (`MorphPairs.tsx`, lazy-loaded)
+- [x] Site: morph pairs on `/icons` (`components/icons/MorphGallery.tsx`, grouped with a filter since 0.4.0) and on the pair icons' pages (`MorphPairs.tsx`, lazy-loaded; since 0.4.0 the page sends the icon's own pairs as props instead of importing all of `/morph`)
+- [x] Site: `/morphing-icons` (0.4.0): every pair by group with what it is for (`data/morph-uses.ts`), the menu-to-x code, FAQ
 - [x] Site: Solid, Angular and HTML (script tag) code tabs on `/icons` and `/icons/[name]` (`components/icons/snippets.ts`); the module-based `<draw-icon>` tab is now "Element"
 - [x] Release path from CI with provenance: `.github/workflows/release-icons.yml` on `icons-v*` tags (dry run by hand); `release.yml` unchanged
 - [x] Owner: trusted publisher added on npmjs.com, 0.2.0 merged and released from CI with provenance (2026-12-18)
-- [ ] Owner: review and merge 0.3.0 (branch `claude/icons-0-3-0-16544a`), then `git tag icons-v0.3.0 <merge sha> && git push origin icons-v0.3.0`; the site's HTML tab points at `https://unpkg.com/svg-scroll-draw-icons@latest`, which serves the script-tag build only from 0.3.0
+- [x] Owner: 0.3.0 merged (PR #43) and tagged `icons-v0.3.0`
+- [ ] Owner: review and merge 0.4.0 (branch `claude/icons-0-4-0`), then `git tag icons-v0.4.0 <merge sha> && git push origin icons-v0.4.0`
 
 ## Borders (`svg-scroll-draw/border`, branch `claude/border-d77c7b`, 2026-12-18)
 

@@ -5,7 +5,7 @@
 // the server. The app component itself is JIT-compiled on both sides.
 import { Component, signal } from '@angular/core';
 import { Check, LucideAngularModule, LucideBell, LucideCheck, LucideDynamicIcon, provideLucideConfig, provideLucideIcons } from '../../dist/angular/index.js';
-import { LucideCopy, LucideMenu } from '../../dist/angular/morph/index.js';
+import { LucideCopy, LucideMenu, LucideSquare } from '../../dist/angular/morph/index.js';
 
 const log = (what) => typeof window !== 'undefined' && window.events.push(what);
 
@@ -21,7 +21,7 @@ export class App {
 
 Component({
   selector: 'app-root',
-  imports: [LucideCheck, LucideBell, LucideDynamicIcon, LucideAngularModule, LucideMenu, LucideCopy],
+  imports: [LucideCheck, LucideBell, LucideDynamicIcon, LucideAngularModule, LucideMenu, LucideCopy, LucideSquare],
   providers: [provideLucideIcons(LucideBell), LucideAngularModule.pick({ Check }).providers, provideLucideConfig({ duration: 600 })],
   template: `
     <section>
@@ -31,6 +31,7 @@ Component({
       <lucide-icon name="check" trigger="mount" id="ng-legacy" (drawComplete)="log('angular:legacy')"></lucide-icon>
       <button id="ng-menu-btn"><svg lucideMenu morphTo="x" [size]="40" id="ng-menu" (activeChange)="log('angular:menu:' + $event)"></svg> Menu</button>
       <svg lucideCopy morphTo="check" [active]="copied()" [size]="40" id="ng-copy"></svg>
+      <button id="ng-new-btn"><svg lucideSquare morphTo="square-check" [size]="40" id="ng-new"></svg> 0.4</button>
     </section>
   `,
 })(App);

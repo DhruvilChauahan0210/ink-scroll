@@ -47,6 +47,8 @@
   gap: 0;
   border-top: 1px solid var(--line);
 }
+.site .il-pairs-h { margin: 22px 0 0; font: 500 12px/1.4 var(--mono); letter-spacing: .04em; text-transform: uppercase; color: var(--fg-2); }
+.site .il-pairs-h span { margin-left: 6px; color: var(--fg-3); }
 .site .il-pairs li { padding: 10px 0; border-bottom: 1px solid var(--line); font: 400 13px/1.4 var(--mono); color: var(--fg-3); }
 .site .il-pairs a, .site .il-chips a { color: var(--fg); text-decoration: underline; text-decoration-color: var(--line-2); text-underline-offset: 3px; }
 .site .il-pairs a:hover, .site .il-chips a:hover { color: var(--accent); text-decoration-color: currentColor; }

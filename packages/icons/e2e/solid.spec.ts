@@ -22,7 +22,7 @@ test.describe('Solid', () => {
     expect(tag).toContain('data-scroll-draw-pending=""');
     const errors = await open(page);
     // Hydration kept the server's elements: one <svg> each, its paths once.
-    expect(await page.locator('#solid-ssr svg').count()).toBe(5);
+    expect(await page.locator('#solid-ssr svg').count()).toBe(6);
     expect(await page.locator('#sd-check path').count()).toBe(1);
     // Solid's server renderer ends a class with a space; hydration keeps the server's attribute.
     expect((await page.locator('#sd-check').getAttribute('class'))!.trim()).toBe('lucide lucide-check lucide-icon');
@@ -58,6 +58,20 @@ test.describe('Solid', () => {
     await expect.poll(() => page.locator('#sd-copy').getAttribute('class'), { timeout: 2000 }).toContain('lucide-check');
     await expect.poll(() => page.locator('#sd-copy g[data-morph]').count(), { timeout: 2000 }).toBe(0);
     expect(await page.locator('#sd-copy path').getAttribute('d')).toBe('M20 6 9 17l-5-5');
+  });
+
+  test('morphs a 0.4.0 pair on click: loader-circle ↔ circle-check, landing on Lucide\'s elements', async ({ page }) => {
+    await open(page);
+    const nodes = await page.evaluate(async () => (await fetch('/e2e/fixtures/build/lucide-icon-nodes.json')).json());
+    const want = (name: string) => nodes[name].map(([t, a]: [string, Record<string, string>]) => `${t} ${Object.entries(a).map(([k, v]) => `${k}=${v}`).sort().join(' ')}`);
+    // Solid's hydration keys (data-hk) are Solid's, not the icon's.
+    const got = () => page.locator('#sd-new > :not(g)').evaluateAll((els) => els.map((c) => `${c.tagName.toLowerCase()} ${Array.from(c.attributes).filter((x) => x.name !== 'data-hk').map((x) => `${x.name}=${x.value}`).sort().join(' ')}`));
+    expect(await got()).toEqual(want('loader-circle'));
+    await page.locator('#sd-new-btn').click();
+    await expect.poll(() => page.locator('#sd-new g[data-morph]').count(), { timeout: 500 }).toBe(1);
+    await expect.poll(() => page.locator('#sd-new').getAttribute('class'), { timeout: 2000 }).toContain('lucide-circle-check');
+    await expect.poll(() => page.locator('#sd-new g[data-morph]').count(), { timeout: 2000 }).toBe(0);
+    expect(await got()).toEqual(want('circle-check'));
   });
 
   test("renders lucide-solid's markup, attribute for attribute", async ({ page }) => {

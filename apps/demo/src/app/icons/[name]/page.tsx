@@ -12,7 +12,7 @@ import { MorphPairsLazy } from '@/components/icons/MorphPairsLazy';
 import { pascal, sentence, titled } from '@/components/icons/snippets';
 import { jsonLd, SITE_URL } from '@/lib/json-ld';
 import {
-  ICONS_PKG, LUCIDE_VERSION, TOP_ICONS, aliasOf, drawSteps, frameSvg, iconData, iconMeta, morphPairsOf, neighbours, relatedIcons, stepSvg,
+  ICONS_PKG, LUCIDE_VERSION, TOP_ICONS, aliasOf, drawSteps, frameSvg, iconData, iconMeta, morphGroupOf, morphIconData, morphPairsOf, neighbours, relatedIcons, stepSvg,
 } from '@/data/icons';
 
 /**
@@ -86,6 +86,7 @@ export default async function IconPage({ params }: Props) {
   const svg = toSvg(icon);
   const strokes = icon.node.length;
   const pairs = morphPairsOf(name);
+  const morphIcon = pairs.length ? morphIconData(name) : undefined;
 
   const JSON_LD = {
     '@context': 'https://schema.org',
@@ -130,12 +131,15 @@ export default async function IconPage({ params }: Props) {
               <p className="pg-kicker"><span>morph</span><span>{pairs.length === 1 ? 'one pair' : `${pairs.length} pairs`}</span></p>
               <h2 className="gd-h2" id="morph">{P} morphs into {list(pairs.map(([, b]) => pascal(b)), 'and')}</h2>
               <p className="gd-p">
-                Stroke by stroke, along a correspondence set by hand when the package is built. Import {P} from
+                Stroke by stroke, along a correspondence worked out when the package is built: strokes that stay stay,
+                moved ones slide, and new ones draw themselves in. Import {P} from
                 {' '}<code>{ICONS_PKG}/react/morph</code> (or <code>/vue/morph</code>, <code>/svelte/morph</code>, <code>/solid/morph</code>, <code>/angular/morph</code>, <code>/morph</code>) and give
                 it <code>morphTo</code>; <code>active</code> drives it from your own state, or a click toggles it. At rest it is
-                Lucide’s static SVG, on the server too. <Link href="/icons#morph" className="underline">Every morph pair</Link>.
+                Lucide’s static SVG, on the server too. In{' '}
+                {list([...new Set(pairs.map(([a, b]) => morphGroupOf(a, b)).filter(Boolean))].map((g) => g!.toLowerCase()), 'and')};{' '}
+                <Link href="/morphing-icons" className="underline">every morphing icon pair</Link>.
               </p>
-              <MorphPairsLazy pairs={pairs} pkg={ICONS_PKG} />
+              {morphIcon ? <MorphPairsLazy icon={morphIcon} pairs={pairs} pkg={ICONS_PKG} /> : null}
             </section>
           </div>
         ) : null}

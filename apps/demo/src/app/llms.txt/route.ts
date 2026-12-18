@@ -139,6 +139,7 @@ Vue 3: '/vue' and '/vue/morph' (\`morph-to\`); Svelte 5: '/svelte' and '/svelte/
 - [Animated icons for React](https://svg-scroll-draw.vercel.app/react-animated-icons)
 - [Animated icons for Vue](https://svg-scroll-draw.vercel.app/vue-animated-icons)
 - [Animated icons for Svelte](https://svg-scroll-draw.vercel.app/svelte-animated-icons)
+- [Morphing icons](https://svg-scroll-draw.vercel.app/morphing-icons): every morph pair (menu to x, play to pause, sun to moon, copy to check) by group, with what each is for
 - [Animate Lucide icons in React](https://svg-scroll-draw.vercel.app/blog/animate-lucide-icons-react): triggers, morph pairs, Server Components, reduced motion and size
 
 ## Comparisons
