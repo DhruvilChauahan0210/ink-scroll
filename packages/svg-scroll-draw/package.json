@@ -775,8 +775,8 @@
     "./package.json": "./package.json"
   },
   "scripts": {
-    "build": "tsup",
-    "build:lowmem": "node scripts/build-lowmem.mjs",
+    "build": "node --max-old-space-size=6144 scripts/build.mjs",
+    "build:lowmem": "node --max-old-space-size=6144 scripts/build-lowmem.mjs",
     "dev": "tsup --watch",
     "typecheck": "tsc --noEmit",
     "prepare": "node scripts/prepare.mjs",

@@ -1406,6 +1406,13 @@ All notable changes to `svg-scroll-draw` are documented here.
 
 ## [2.35.0] — 2026-12-18
 
+### Build
+
+- `npm run build` and `build:lowmem` run with a 6 GB heap
+  (`scripts/build.mjs`, same output as the `tsup` CLI): with `scrollama` and
+  `border` the declarations' TypeScript program outgrew Node's default heap,
+  and tsup's worker died with ERR_WORKER_OUT_OF_MEMORY during `npm ci`.
+
 ### Added: `svg-scroll-draw/border`, a line traced round any element
 
 - **`scrollBorder(element, options)`**, a new opt-in entry: a line traced
