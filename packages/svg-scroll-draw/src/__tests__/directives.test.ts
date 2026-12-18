@@ -26,6 +26,9 @@ const CLIENT_ENTRIES = ['react/index', 'aos/react/index', 'scrollreveal/react/in
 // svg-scroll-draw/border's React wrapper.
 CLIENT_ENTRIES.push('border/react/index');
 
+// svg-scroll-draw/scrollama's <Scrollama> and <Step>.
+CLIENT_ENTRIES.push('scrollama/react/index');
+
 function jsFiles(dir: string): string[] {
   return readdirSync(dir).flatMap((name) => {
     const p = join(dir, name);

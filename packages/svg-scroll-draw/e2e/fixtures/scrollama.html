@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>svg-scroll-draw/scrollama: drawing by steps</title>
+<style>
+  * { box-sizing: border-box; }
+  html { scroll-behavior: auto; }
+  body { margin: 0; font: 16px/1.4 sans-serif; }
+  #story { padding: 1000px 0 1600px; }
+  /* 400px steps 400px apart: with the line at 400, step i holds it from scroll 600 + 800i to 1000 + 800i. */
+  .step { height: 400px; width: 400px; margin: 0 0 400px 100px; border: 1px solid #99c; }
+  svg { position: fixed; top: 20px; right: 20px; width: 300px; height: 300px; }
+  path, line, circle { fill: none; stroke: #222; stroke-width: 4; }
+</style>
+</head>
+<body>
+<div id="above"></div>
+<svg viewBox="0 0 300 300">
+  <path id="a" d="M10 20H290"/>
+  <path id="b" d="M10 60H290"/>
+  <g id="c"><line id="c1" x1="10" y1="100" x2="290" y2="100"/><circle id="c2" cx="150" cy="200" r="40"/></g>
+  <path id="route" d="M10 290C100 250 200 290 290 250"/>
+</svg>
+<div id="story">
+  <div class="step" data-draw="#a">a</div>
+  <div class="step" data-draw="#b">b</div>
+  <div class="step" data-draw="#c">c</div>
+</div>
+<script type="module">
+  import scrollama from '/dist/scrollama/index.mjs';
+
+  const log = [];
+  let s = null;
+  const ids = ['a', 'b', 'c1', 'c2', 'route'];
+  /** How much of a shape shows: 1 - dash offset / dash length, from what the library wrote. */
+  const drawn = (id) => {
+    const el = document.getElementById(id);
+    const len = parseFloat(el.style.strokeDasharray);
+    return len ? +(1 - parseFloat(el.style.strokeDashoffset) / len).toFixed(4) : null;
+  };
+  const make = () => {
+    s = scrollama()
+      .setup({ step: '.step', draw: '#route' })
+      .onStepEnter((r) => log.push(`enter ${r.index} ${r.direction}`))
+      .onStepExit((r) => log.push(`exit ${r.index} ${r.direction}`));
+  };
+  make();
+
+  window.__probe = {
+    /** Every shape's share drawn, now. */
+    read: () => Object.fromEntries(ids.map((id) => [id, drawn(id)])),
+    log: () => log.splice(0),
+    /** Set up again and read in the same task: what shows before any frame. */
+    again: () => {
+      s.destroy();
+      const before = ids.map((id) => document.getElementById(id).style.strokeDasharray);
+      make();
+      return { before, now: window.__probe.read() };
+    },
+    destroy: () => s.destroy(),
+    dash: () => ids.map((id) => document.getElementById(id).style.strokeDasharray + '|' + document.getElementById(id).style.strokeDashoffset),
+    /** Content above the story grows by `px`, as an image loading would. */
+    grow: (px) => {
+      document.getElementById('above').style.height = `${px}px`;
+    },
+  };
+  window.__ready = true;
+</script>
+</body>
+</html>

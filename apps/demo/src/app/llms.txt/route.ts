@@ -19,7 +19,7 @@ const BODY = `# svg-scroll-draw
 > ${SELF.gzipKb} KB gzipped for the whole main entry, against ${COMPETITORS.gsapStack.gzipKb} KB for GSAP +
 > ScrollTrigger + DrawSVG; zero runtime dependencies, MIT.
 >
-> Switch in one line: drop-in replacements for AOS, ScrollReveal, vivus and rough-notation keep
+> Switch in one line: drop-in replacements for AOS, ScrollReveal, vivus, rough-notation and scrollama keep
 > existing markup and calls; change the import (see below) or run
 > \`npx svg-scroll-draw migrate\`. Also: reveal, pin, snap, parallax, counters,
 > video and image-sequence scrub and text splitting, each its own entry point, and
@@ -45,10 +45,11 @@ Every API is a separate entry point, so you only pay for what you import:
 - \`scrollAnimate\` — animate any CSS property: opacity, transform, color, any unit value
 - \`scrollPin\` (1.6 KB) — pin an element while the page scrolls past it
 - \`scrollSnap\` (2.5 KB) — snap between sections
-- \`npx svg-scroll-draw migrate\` (add --dry-run to preview) rewrites a project's aos / scrollreveal / vivus / rough-notation imports, CDN script tags, aos.css and package.json to the drop-ins below.
+- \`npx svg-scroll-draw migrate\` (add --dry-run to preview) rewrites a project's aos / scrollreveal / vivus / rough-notation / scrollama imports, CDN script tags, aos.css and package.json to the drop-ins below.
 - React / Next.js hooks for the drop-ins (\"use client\" entries): \`import { AOSInit, useAOS } from 'svg-scroll-draw/aos/react'\` (put \`<AOSInit />\` in app/layout.tsx), \`useScrollReveal({ selector, interval })\` from 'svg-scroll-draw/scrollreveal/react' (returns a ref), \`const [ref, vivus] = useVivus(options)\` from 'svg-scroll-draw/vivus/react'. Each cleans up on unmount.
 - \`svg-scroll-draw/vivus\` (${SELF_ENTRIES.vivus} KB) — drop-in replacement for vivus 0.4: \`import Vivus from 'svg-scroll-draw/vivus'; new Vivus('svg-id', { type: 'oneByOne' })\`. Script tag: https://unpkg.com/svg-scroll-draw/dist/cdn/vivus.global.js (defines window.Vivus)
 - \`svg-scroll-draw/annotate\` (${SELF_ENTRIES.annotate} KB) — drop-in replacement for rough-notation 0.5 (hand-drawn underline, box, circle, highlight, strike-through, crossed-off, bracket on text): \`import { annotate } from 'svg-scroll-draw/annotate'; annotate(el, { type: 'underline' }).show()\`; add \`scroll: true\` to draw it as the text scrolls in. React: \`<Annotate type=\"circle\" show>\` (also exported as react-rough-notation's \`RoughNotation\`) from 'svg-scroll-draw/annotate/react'; Vue 'svg-scroll-draw/annotate/vue'; Svelte \`use:annotateAction\` from 'svg-scroll-draw/annotate/svelte'. Script tag: https://unpkg.com/svg-scroll-draw/dist/cdn/annotate.global.js (defines window.RoughNotation)
+- \`svg-scroll-draw/scrollama\` (${SELF_ENTRIES.scrollama} KB) — drop-in replacement for scrollama 3 (scrollytelling steps): \`import scrollama from 'svg-scroll-draw/scrollama'; scrollama().setup({ step: '.step', progress: true }).onStepEnter(({ element, index, direction }) => {})\`, same callbacks in the same order; a step's \`data-draw="#line"\` draws that SVG across its progress, \`draw: '#route'\` draws one across all steps. React: react-scrollama's \`<Scrollama>\` and \`<Step data>\` from 'svg-scroll-draw/scrollama/react'; Vue: vue-scrollama's \`<Scrollama>\` and \`useScrollama\` from 'svg-scroll-draw/scrollama/vue'; Svelte \`use:scrollamaAction\` from 'svg-scroll-draw/scrollama/svelte'. Script tag: https://unpkg.com/svg-scroll-draw/dist/cdn/scrollama.global.js (defines window.scrollama)
 - \`svg-scroll-draw/scrollreveal\` (${SELF_ENTRIES.scrollreveal} KB) — drop-in replacement for ScrollReveal.js 4 under MIT: \`import ScrollReveal from 'svg-scroll-draw/scrollreveal'; ScrollReveal().reveal('.card')\`. Script tag: https://unpkg.com/svg-scroll-draw/dist/cdn/scrollreveal.global.js (defines window.ScrollReveal)
 - \`svg-scroll-draw/aos\` (${SELF_ENTRIES.aos} KB, styles included) — drop-in replacement for AOS: \`import AOS from 'svg-scroll-draw/aos'; AOS.init()\` runs existing \`data-aos\` markup with no aos.css. Script tag: https://unpkg.com/svg-scroll-draw/dist/cdn/aos.global.js (defines window.AOS)
 - \`scrollParallax\` — move an element at a multiple of scroll distance
@@ -135,6 +136,7 @@ ${TOOL_LINES}
 - [vs ScrollMagic](https://svg-scroll-draw.vercel.app/vs-scrollmagic)
 - [vs vivus](https://svg-scroll-draw.vercel.app/vs-vivus)
 - [vs rough-notation](https://svg-scroll-draw.vercel.app/vs-rough-notation)
+- [vs scrollama](https://svg-scroll-draw.vercel.app/vs-scrollama)
 
 ## Notes for citation
 

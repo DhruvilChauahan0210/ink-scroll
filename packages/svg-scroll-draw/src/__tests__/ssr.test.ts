@@ -97,6 +97,10 @@ describe('SSR — no window, no document', () => {
       '../aos/react',
       '../scrollreveal/react',
       '../vivus/react',
+      '../scrollama',
+      '../scrollama/react',
+      '../scrollama/vue',
+      '../scrollama/svelte',
       '../annotate',
       '../annotate/react',
       '../annotate/vue',
@@ -167,6 +171,13 @@ describe('SSR — no window, no document', () => {
     expect(a.color).toBeUndefined();
   });
 
+  it('scrollama() hands back an instance whose setup and every method do nothing', async () => {
+    const { default: scrollama } = await import('../scrollama');
+    const s = scrollama();
+    expect(s.setup({ step: '.step', progress: true, draw: '#route' })).toBe(s);
+    expect(() => { s.onStepEnter(() => {}).resize().disable().enable().offset(0.3); s.destroy(); }).not.toThrow();
+    expect(s.offsetTrigger()).toBe(0.3);
+  });
   it('the core APIs return inert instances rather than throwing', async () => {
     const { scrollDraw, scrollAnimate, scrollParallax, scrollCounter } = await import('../index');
 

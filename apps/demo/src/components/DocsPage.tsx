@@ -12,6 +12,7 @@ import { scrollMorph } from 'svg-scroll-draw/morph';
 import { hatchFill } from 'svg-scroll-draw/hatch';
 import { BorderDemo } from './BorderDemo';
 import { AnnotateDemo } from './AnnotateDemo';
+import { ScrollamaDemo } from './ScrollamaDemo';
 import Link from 'next/link';
 import { CopyButton } from './CopyButton';
 import { CopyCommand } from './home/CopyCommand';
@@ -47,6 +48,7 @@ const NAV_GROUPS = [
       { id: 'hatch',                    label: 'Hatching' },
       { id: 'border',                   label: 'Borders' },
       { id: 'annotate',                 label: 'Annotations' },
+      { id: 'scrollama',                label: 'Scrollytelling' },
     ],
   },
   {
@@ -1479,6 +1481,69 @@ import { Annotate, AnnotateGroup } from 'svg-scroll-draw/annotate/react';
               a resize or a web font loading, and under reduced motion shows the marks finished. The strokes are this
               library&rsquo;s own seeded wobble, not rough.js. The entry is {SELF_ENTRIES.annotate} KB gzipped; the main
               entry carries none of it.
+            </Note>
+          </DocSection>
+
+          {/* ── Scrollytelling ───────────────────────────────── */}
+          <DocSection id="scrollama" tag="v2.35.0" heading="Scrollytelling: scrollama (drop-in)">
+            <p className="text-sm text-graphite-border leading-relaxed mb-4">
+              <code className="font-mono text-pitch-black">svg-scroll-draw/scrollama</code> runs scrollytelling steps:
+              a callback as each step reaches a line across the window, and its progress through it. It speaks{' '}
+              <Link href="/vs-scrollama" className="underline underline-offset-2">scrollama</Link>’s API, so
+              switching is an import change, and each step can draw SVG as it scrolls past. Scroll the steps below.
+            </p>
+            <ScrollamaDemo />
+            <CodeBlock file="story.js">
+{`import scrollama from 'svg-scroll-draw/scrollama'; // was 'scrollama'
+
+scrollama()
+  .setup({ step: '.step', offset: 0.5, progress: true, draw: '#route' })
+  .onStepEnter(({ element, index, direction }) => element.classList.add('is-active'))
+  .onStepExit(({ element, index, direction }) => element.classList.remove('is-active'))
+  .onStepProgress(({ index, progress }) => chart.update(index, progress));
+
+// Each step can draw its own shapes across its own progress:
+// <div class="step" data-draw="#line-a">…</div>
+// and a step's data-offset="0.25" or "100px" moves its own line.`}
+            </CodeBlock>
+            <OptGroup>
+              <Opt name="step" type="string | Element | NodeList | Element[]">The steps. Required.</Opt>
+              <Opt name="offset" type="number | 'Npx'" defaultVal="0.5">Where the line is: 0 (top) to 1 (bottom) of the window, or pixels from the top.</Opt>
+              <Opt name="progress" type="boolean" defaultVal="false">Report onStepProgress, 0 when a step’s top reaches the line to 1 when its bottom does.</Opt>
+              <Opt name="threshold" type="number" defaultVal="4">Pixels of scroll between progress reports.</Opt>
+              <Opt name="once" type="boolean" defaultVal="false">onStepEnter fires once per step; exits still fire. What a step has drawn stays drawn.</Opt>
+              <Opt name="debug" type="boolean" defaultVal="false">Mark the line on the page.</Opt>
+              <Opt name="parent" type="ParentNode" defaultVal="document">Where to look for a step selector, a shadow root say.</Opt>
+              <Opt name="container / root" type="Element">The element that scrolls, and the one the offset is measured from, for a story inside a scrolling box.</Opt>
+              <Opt name="draw" type="string | Element | Element[]">SVG shapes the steps draw together, each step its equal share. A step’s data-draw draws its own.</Opt>
+            </OptGroup>
+            <CodeBlock file="Story.tsx">
+{`'use client';
+import { Scrollama, Step } from 'svg-scroll-draw/scrollama/react'; // was 'react-scrollama'
+
+<Scrollama offset={0.5} onStepEnter={({ data }) => setStep(data)}>
+  {items.map((item, i) => (
+    <Step data={i} key={i}>
+      <div data-draw={\`#line-\${i}\`}>{item}</div>
+    </Step>
+  ))}
+</Scrollama>`}
+            </CodeBlock>
+            <Note>
+              <code className="font-mono">scrollama()</code> returns scrollama’s instance:{' '}
+              <code className="font-mono">setup()</code>, <code className="font-mono">onStepEnter()</code>,{' '}
+              <code className="font-mono">onStepExit()</code>, <code className="font-mono">onStepProgress()</code>,{' '}
+              <code className="font-mono">resize()</code>, <code className="font-mono">enable()</code>,{' '}
+              <code className="font-mono">disable()</code>, <code className="font-mono">destroy()</code> and{' '}
+              <code className="font-mono">offset()</code>, also as <code className="font-mono">offsetTrigger()</code>. The
+              browser suite runs scrollama 3.2.0 beside it on the same steps and requires the same callbacks in the
+              same order. React’s <code className="font-mono">{'<Scrollama>'}</code> and{' '}
+              <code className="font-mono">{'<Step>'}</code> take react-scrollama’s props (its default offset is
+              0.3); Vue has vue-scrollama’s <code className="font-mono">{'<Scrollama>'}</code> and{' '}
+              <code className="font-mono">useScrollama()</code> from{' '}
+              <code className="font-mono">svg-scroll-draw/scrollama/vue</code>, Svelte{' '}
+              <code className="font-mono">use:scrollamaAction</code>. Under reduced motion the shapes show drawn and the
+              callbacks fire as ever. The entry is {SELF_ENTRIES.scrollama} KB gzipped; the main entry carries none of it.
             </Note>
           </DocSection>
 

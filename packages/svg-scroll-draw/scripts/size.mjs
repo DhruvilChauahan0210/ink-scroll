@@ -243,6 +243,21 @@ const BUDGETS_KB = {
   'annotate/react':  4.6,
   'annotate/vue':    4.4,
   'annotate/svelte': 4.1,
+  // scrollama(), the scrollama drop-in with drawing by steps: 3.15 KB (3,221 bytes)
+  // at its first build, 2.66 as one file (the script-tag build); scrollama 3.2.0's
+  // build/scrollama.min.js is 2.0 KB (2,073 bytes), its IntersectionObservers doing
+  // the geometry. Its own code is about 2.1 of it (the observers' rules each frame,
+  // progress marks, data-draw and draw, debug marks), the shared trigger,
+  // frame-gate, layout-watch and reduced-motion chunks the rest. It takes the
+  // drawn share from core/trigger, and writes the dash and the length itself, so
+  // no shared chunk splits: every other entry built to the byte as before it. The
+  // wrappers carry React 3.70, Vue 3.78, Svelte 3.44, each with the drop-in
+  // inside. Rounded up with 0.1 KB more.
+  scrollama:          3.3,
+  'cdn-scrollama':    2.8,
+  'scrollama/react':  3.8,
+  'scrollama/vue':    3.9,
+  'scrollama/svelte': 3.6,
 };
 
 /*

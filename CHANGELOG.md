@@ -13,6 +13,73 @@ All notable changes to `svg-scroll-draw` are documented here.
   `check-competitors` fails when it differs from the current version's
   CHANGELOG date.
 
+### Added: `svg-scroll-draw/scrollama`, a drop-in for scrollama (for 2.35.0)
+
+- **Scrollytelling steps, scrollama's API.** `scrollama()` with
+  `setup(options)`, `onStepEnter`, `onStepExit`, `onStepProgress`,
+  `resize()`, `enable()`, `disable()`, `destroy()` and `offset()` (also as
+  `offsetTrigger()`, the name scrollama's README and types use), with
+  scrollama 3.2.0's options and defaults (`step`, `offset` 0.5 or `'200px'`,
+  `progress`, `threshold` 4, `once`, `debug`, `parent`, `container`,
+  `root`), a step's `data-offset`, `data-scrollama-index`, the
+  `{ element, index, direction }` payload with `progress`, and its
+  TypeScript names. scrollama has not shipped since 3.2.0 (June 2022);
+  switching is an import change.
+- **The same callbacks.** A step is entered while it holds the line, both
+  edges included; progress runs 0 → 1 from its top to its bottom and is
+  reported when it crosses a `threshold`-pixel mark, with a 1 (or 0) just
+  before an exit; coming back into a step reports nothing until the line
+  crosses a mark; a jump straight past steps fires nothing for them; the
+  direction is the last scroll's. Callbacks within one frame come in the
+  order WebKit delivers scrollama's observers (enters and exits in step
+  order, then progress); Chromium delivers them in an order that changes from
+  one page load to the next. Step positions are read live on each frame of
+  the frame gate, as the observers read them, so content growing above the
+  story never fires an enter and exit for a step that never held the line.
+- **On top: drawing by steps.** A step's `data-draw="<selector>"` draws those
+  SVG shapes across its own progress and undraws them scrolling back; the
+  `draw` option draws shapes across the whole story, each step its equal
+  share. The drawing follows the scroll, so a jump past a step leaves its
+  shapes drawn; `once` keeps them drawn; shapes are painted at setup, so none
+  flashes in whole. Under reduced motion they show drawn, also when it is
+  turned on mid-visit; the callbacks fire as ever. Nothing touches the DOM on
+  import.
+- **Wrappers.** `svg-scroll-draw/scrollama/react`: react-scrollama 2.4's
+  `<Scrollama>` and `<Step>` with its props (`offset` 0.3 by default,
+  `threshold`, `debug`, the callbacks with each step's `data`); `"use
+  client"`. `svg-scroll-draw/scrollama/vue`: vue-scrollama 3's `<Scrollama>`
+  (its direct children are the steps, `step-enter` / `step-exit` /
+  `step-progress`) and `useScrollama()`. `svg-scroll-draw/scrollama/svelte`:
+  `scrollamaAction`, with `stepenter` / `stepexit` / `stepprogress` events.
+  `dist/cdn/scrollama.global.js` defines `window.scrollama`.
+- **`npx svg-scroll-draw migrate`** also moves `scrollama` (a `require` gets
+  `.default`), `react-scrollama` and `vue-scrollama` imports, scrollama's
+  `<script>` tag (unpkg, jsDelivr, cdnjs, node_modules) and the three
+  packages in `package.json`.
+- Differences, on purpose: `resize()` and `enable()` do not repeat an enter
+  for the step you are in; in a scrolling box the whole step counts (scrollama
+  counts only the part inside the box) and the direction is the last scroll's;
+  a step moved by CSS alone, with no scroll and no size change, is noticed at
+  the next scroll.
+- 3.1 KB gzipped as the size table counts it (the entry and its shared
+  chunks; 2.7 as one file, the script-tag build), against 2.0 KB for
+  scrollama's own build; React 3.7, Vue 3.8, Svelte 3.4. An entry of its own,
+  and it takes no shared file the engine entries do not already share, so
+  every other entry builds to the byte as before.
+- Tests: `scrollama.test.ts` (35), the SSR import and an inert instance, three
+  migrate cases; `e2e/scrollama.spec.ts` (21 per browser) runs scrollama
+  3.2.0 beside it on the same steps in one page with the same options and
+  requires the same callbacks, line for line in WebKit and frame by frame in
+  Chromium: slow scrolls, jumps, smooth scrolls, a page scrolled at setup,
+  lines on a step's edge, `once`, `threshold`, offsets, `offset()`, a step
+  growing, a scrolling box, the script-tag build; then drawing by steps,
+  painting at setup, reduced motion, content growing above the story, and the
+  React, Vue and Svelte wrappers from the built files. Mutations
+  `scrollama/*` (7). Firefox not run locally.
+- Site: `/docs#scrollama` with a live scrollytelling demo (a sticky chart
+  drawn step by step), `/vs-scrollama`, links in the footer, the comparison
+  set, llms.txt and SKILL.md.
+
 ### CI
 
 - The icons release workflow reads its release notes with

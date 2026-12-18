@@ -50,6 +50,11 @@ const ENTRIES: Record<string, string> = {
   'aos/react/index':          'src/aos/react.ts',
   'scrollreveal/react/index': 'src/scrollreveal/react.ts',
   'vivus/react/index':        'src/vivus/react.ts',
+  // The scrollama drop-in (2.35.0) and its React, Vue and Svelte wrappers.
+  'scrollama/index':          'src/scrollama/index.ts',
+  'scrollama/react/index':    'src/scrollama/react.ts',
+  'scrollama/vue/index':      'src/scrollama/vue.ts',
+  'scrollama/svelte/index':   'src/scrollama/svelte.ts',
   'progress/index':           'src/progress/index.ts',
   'horizontal/index':         'src/horizontal/index.ts',
 };
@@ -68,6 +73,9 @@ const ENTRIES: Record<string, string> = {
 const USE_CLIENT = ['react/index', 'aos/react/index', 'scrollreveal/react/index', 'vivus/react/index', 'annotate/react/index'];
 // svg-scroll-draw/border's React wrapper (a line of its own, so entries added beside it merge cleanly).
 USE_CLIENT.push('border/react/index');
+
+// The scrollama drop-in's <Scrollama> and <Step> (a line of its own, so entries added beside it merge cleanly).
+USE_CLIENT.push('scrollama/react/index');
 
 const addUseClient = (ext: '.mjs' | '.cjs') => async () => {
   for (const name of USE_CLIENT) {
@@ -199,6 +207,16 @@ export default defineConfig([
   /* The vivus drop-in as a script-tag build: `window.Vivus` is the class. */
   {
     entry: { vivus: 'src/vivus/cdn.ts' },
+    format: ['iife'],
+    outExtension: () => ({ js: '.global.js' }),
+    outDir: 'dist/cdn',
+    minify: true,
+    clean: false,
+    define: { __SVG_SCROLL_DRAW_DEV__: 'false' },
+  },
+  /* The scrollama drop-in as a script-tag build: `window.scrollama` is the function, as scrollama's own build defines it. */
+  {
+    entry: { scrollama: 'src/scrollama/cdn.ts' },
     format: ['iife'],
     outExtension: () => ({ js: '.global.js' }),
     outDir: 'dist/cdn',

@@ -23,6 +23,16 @@ Built in its own worktree session; committed on the branch, not pushed. The libr
 
 ---
 
+## svg-scroll-draw/scrollama, the scrollama drop-in (2026-12-18) — branch `claude/scrollama-0d9a54`
+
+Built in its own worktree session; committed on the branch, not pushed. The library stays at 2.34.0 with the entry under `[Unreleased]` in CHANGELOG.md, for 2.35.0. `svg-scroll-draw/border` was built at the same time in another session: the shared lists (tsup entries, exports, size budgets, mutations, READMEs, DocsPage, CHANGELOG) were edited in separate places, so the second merge is a rebase.
+
+- What it is: `scrollama()` with scrollama 3.2.0's API, options, defaults, payloads and callback order (WebKit's observer order: enters and exits in step order, then progress), progress marks every `threshold` px with the 1 / 0 before an exit, plus `data-draw` on a step and `draw` across the story; React (`<Scrollama>`, `<Step>` with react-scrollama's props), Vue (vue-scrollama's `<Scrollama>`, `useScrollama`), Svelte (`scrollamaAction`), `dist/cdn/scrollama.global.js`, `migrate`. 3.1 KB gzipped, 2.7 as one file (scrollama 2.0); every other entry byte-identical (it takes the drawn share from `core/trigger` and writes dash and length itself, so no shared chunk splits).
+- Learned: Chromium delivers IntersectionObserver callbacks from a hash set, in an order that changes per page load, so scrollama's own order within a frame varies there; WebKit uses creation order. In a scrolling box scrollama counts only the visible part of a step and reads the box's scroll only on step changes. The parity spec handles both (see `e2e/scrollama.spec.ts`).
+- Next: owner approves the push and the 2.35.0 release (with border); CI runs Firefox; then a StackBlitz starter and a "scrollama in React" guide.
+
+---
+
 ## Tool kit, three tools and 2.23.4 (2026-11-12) — branch `feat/tools-kit-and-fixes`
 
 **Owner, in this order:**
