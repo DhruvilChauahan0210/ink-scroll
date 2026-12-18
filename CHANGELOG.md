@@ -6,6 +6,12 @@ All notable changes to `svg-scroll-draw` are documented here.
 
 ## [Unreleased]
 
+### Docs
+
+- Both READMEs and the docs page link to `svg-scroll-draw-icons`, the
+  animated Lucide icons built on this library; every icon page links back
+  to the library's docs.
+
 ### New package: `svg-scroll-draw-icons` 0.1.0 (`packages/icons`, on npm since 2026-12-18)
 
 - **Lucide-compatible icons that draw themselves.** All 2,199 Lucide 1.94.0

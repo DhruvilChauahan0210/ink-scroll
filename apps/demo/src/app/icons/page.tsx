@@ -116,7 +116,7 @@ export default function IconsPage() {
           <h1 className="pg-title">Icons that draw themselves</h1>
           <p className="pg-lede">
             Every Lucide icon, drawn stroke by stroke as it scrolls into view, when it is hovered, clicked or loaded. Same
-            names and props as lucide-react, so switching is a search-and-replace. Built on svg-scroll-draw.
+            names and props as lucide-react, so switching is a search-and-replace. Built on <Link href="/docs" className="underline">svg-scroll-draw</Link>.
           </p>
           <dl className="pg-facts">
             <div><dt>Icons</dt><dd>{COUNT}</dd></div>

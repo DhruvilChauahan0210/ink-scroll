@@ -639,6 +639,7 @@ export function DocsPage() {
         <div className="pg-actions">
           <CopyCommand />
           <Link href="/examples" className="btn" data-magnetic>See the examples</Link>
+          <Link href="/icons" className="btn" data-magnetic>Animated icons</Link>
         </div>
         <dl className="pg-facts">
           <div><dt>Version</dt><dd>{SELF.version}</dd></div>
