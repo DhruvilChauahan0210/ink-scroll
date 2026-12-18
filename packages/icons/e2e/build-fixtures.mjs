@@ -24,7 +24,7 @@ const sveltePlugin = {
 };
 
 await build({
-  entryPoints: ['grid', 'frameworks', 'lengths', 'demo'].map((n) => join(HERE, 'fixtures', `${n}.mjs`)),
+  entryPoints: ['grid', 'frameworks', 'lengths', 'demo', 'morph'].map((n) => join(HERE, 'fixtures', `${n}.mjs`)),
   outdir: join(HERE, 'fixtures/build'),
   bundle: true,
   format: 'esm',

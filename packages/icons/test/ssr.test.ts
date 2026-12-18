@@ -11,9 +11,11 @@ import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { createRequire } from 'node:module';
 import * as LucideReact from 'lucide-react';
-import { data } from './helpers';
+import { data, morphIcon, morphPairs } from './helpers';
 import { createDrawIcon, LucideProvider } from '../src/react/runtime';
+import { createMorphIcon } from '../src/react/morph-runtime';
 import { createVueIcon } from '../src/vue/runtime';
+import { createMorphVueIcon } from '../src/vue/morph-runtime';
 import { toSvg, PENDING } from '../src/runtime';
 
 const require = createRequire(import.meta.url);
@@ -38,8 +40,46 @@ describe('server rendering', () => {
     await import('../src/react/runtime');
     await import('../src/vue/runtime');
     await import('../src/svelte/action');
+    await import('../src/morph/runtime');
+    await import('../src/morph/create');
+    await import('../src/react/morph-runtime');
+    await import('../src/vue/morph-runtime');
     const el = await import('../src/element/define');
     expect(el.DrawIconElement).toBeTypeOf('function');
+  });
+
+  it("React morph icons render the state they are in: lucide-react's icon, byte for byte, for every pair both ways", async () => {
+    const { icons } = await data();
+    const L = LucideReact as unknown as Record<string, Parameters<typeof createElement>[0]>;
+    const lucide = (name: string) => {
+      const i = icons.find((x) => x.name === name)!;
+      return L[i.exports.find((e) => !e.endsWith('Icon') && !e.startsWith('Lucide')) ?? i.exports[0]];
+    };
+    const props = { size: 32, color: 'tomato', strokeWidth: 1.5, className: 'x', 'data-id': 'n' };
+    let compared = 0;
+    for (const p of await morphPairs()) {
+      for (const [self, other] of [[p.a, p.b], [p.b, p.a]]) {
+        const C = createMorphIcon(await morphIcon(self.name));
+        expect(renderToStaticMarkup(createElement(C, { ...props, morphTo: other.name })), self.name).toBe(renderToStaticMarkup(createElement(lucide(self.name), props)));
+        expect(renderToStaticMarkup(createElement(C, { ...props, morphTo: other.name, active: true })), `${self.name} active`).toBe(
+          renderToStaticMarkup(createElement(lucide(other.name), props)),
+        );
+        compared++;
+      }
+    }
+    expect(compared).toBe(40);
+  });
+
+  it("Vue morph icons render the state they are in: lucide-static's elements", async () => {
+    for (const [a, b] of [['menu', 'x'], ['sun', 'moon'], ['eye', 'eye-off'], ['list', 'layout-grid']]) {
+      const C = createMorphVueIcon(await morphIcon(a));
+      for (const [active, name] of [[false, a], [true, b]] as const) {
+        const html = await vueToString(createSSRApp({ render: () => h(C, { morphTo: b, active, size: 32 }) }));
+        expect(html).toContain(`class="lucide lucide-${name}"`);
+        expect(html).not.toContain(PENDING);
+        expect(elementsOf(html), `${a} active=${active}`).toEqual(staticElements(name));
+      }
+    }
   });
 
   it("React: a static icon's markup is lucide-react's, byte for byte, for every icon", async () => {
@@ -112,6 +152,27 @@ describe('server rendering', () => {
       expect(body).toContain('class="lucide lucide-' + name);
       expect(elementsOf(body), name).toEqual(staticElements(name));
     }
+
+    // MorphIcon.svelte, which renders Icon.svelte when there is no pair.
+    const morphSource = readFileSync(join(dir, 'MorphIcon.svelte'), 'utf8')
+      .replace("'./Icon.svelte'", "'./Icon.server.js'")
+      .replace("'../core/svg.js'", "'../../core/svg.ts'")
+      .replace("'../morph/runtime.js'", "'../../morph/runtime.ts'");
+    const morphFile = join(out, 'MorphIcon.server.js');
+    writeFileSync(morphFile, compile(morphSource, { generate: 'server', filename: 'MorphIcon.svelte' }).js.code);
+    const MorphIcon = (await import(/* @vite-ignore */ morphFile)).default;
+    for (const [a, b] of [['menu', 'x'], ['play', 'pause'], ['mic', 'mic-off']]) {
+      const m = await morphIcon(a);
+      for (const [active, name] of [[false, a], [true, b]] as const) {
+        const { body } = svelteRender(MorphIcon, { props: { icon: m, morphTo: b, active, size: 32 } });
+        expect(body).toContain(`class="lucide lucide-${name}"`);
+        expect(elementsOf(body), `${a} active=${active}`).toEqual(staticElements(name));
+      }
+    }
+    // No morphTo: the drawing icon.
+    const { body } = svelteRender(MorphIcon, { props: { icon: await morphIcon('menu') } });
+    expect(body).toContain(PENDING);
+    expect(elementsOf(body)).toEqual(staticElements('menu'));
   });
 
   it("toSvg: lucide-static's SVG, for every icon", async () => {

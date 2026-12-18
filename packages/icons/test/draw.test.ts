@@ -93,10 +93,10 @@ describe('createIcon', () => {
     const arrow = await icon('arrow-right');
     // jsdom has no layout: every rect is zero, so the icon sits at the top of a
     // 768px viewport, above its window ('top 95%' → 'top 65%'): fully drawn.
-    const c = createIcon(arrow, document.body, {});
+    const c = createIcon(arrow, document.body, { trigger: 'scroll' });
     expect(c.progress()).toBe(1);
     // A window still ahead of the icon: nothing drawn yet.
-    const d = createIcon(arrow, document.body, { scrollStart: 'top -10%', scrollEnd: 'top -50%' });
+    const d = createIcon(arrow, document.body, { trigger: 'scroll', scrollStart: 'top -10%', scrollEnd: 'top -50%' });
     expect(d.progress()).toBe(0);
     expect(paths(d.element)[0].style.visibility).toBe('hidden');
     d.destroy();

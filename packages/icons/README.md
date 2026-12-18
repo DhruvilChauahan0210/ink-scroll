@@ -1,13 +1,13 @@
 # svg-scroll-draw-icons
 
-Lucide-compatible icons that draw themselves: on scroll, on hover, on click, on mount, or in a loop. All 2,199 Lucide icons, with the same names and props as `lucide-react`, so switching is a search-and-replace. Built on [svg-scroll-draw](https://www.npmjs.com/package/svg-scroll-draw). React, Vue, Svelte, plain JavaScript and a `<draw-icon>` web component.
+Lucide-compatible icons that draw themselves: as they come into view, on scroll, on hover, on click, on mount, or in a loop. All 2,199 Lucide icons, with the same names and props as `lucide-react`, so switching is a search-and-replace. And 20 [morph pairs](#morph-pairs): `<Menu morphTo="x" />`, play into pause, sun into moon, copy into check. Built on [svg-scroll-draw](https://www.npmjs.com/package/svg-scroll-draw). React, Vue, Svelte, plain JavaScript and a `<draw-icon>` web component.
 
 ```diff
 - import { Check, Menu, ArrowRight } from 'lucide-react';
 + import { Check, Menu, ArrowRight } from 'svg-scroll-draw-icons/react';
 ```
 
-Your `<Check className="size-4" />` now draws itself as it scrolls into view. Lucide's markup is unchanged: with `trigger="none"` the server HTML is byte-for-byte what lucide-react renders.
+Your `<Check className="size-4" />` now draws itself once, as it comes into view. Lucide's markup is unchanged: with `trigger="none"` the server HTML is byte-for-byte what lucide-react renders.
 
 > **Lucide-compatible, not Lucide.** The icon shapes are [Lucide](https://lucide.dev)'s, used under its ISC licence (see [Licence](#licence)). This package is not affiliated with or endorsed by Lucide.
 
@@ -17,7 +17,7 @@ Your `<Check className="size-4" />` now draws itself as it scrolls into view. Lu
 npm install svg-scroll-draw-icons
 ```
 
-Optional, recommended with server rendering: import the no-flash stylesheet once. It hides an icon's strokes until the script has set its first frame, so an icon that draws on scroll or mount never shows whole and then jumps to empty.
+Optional, recommended with server rendering: import the no-flash stylesheet once. It hides an icon's strokes until the script has set its first frame, so an icon that draws in view, on scroll or on mount never shows whole and then jumps to empty.
 
 ```js
 import 'svg-scroll-draw/no-flash.css';
@@ -30,7 +30,7 @@ import 'svg-scroll-draw/no-flash.css';
 ```jsx
 import { Check, Bell, LucideProvider } from 'svg-scroll-draw-icons/react';
 
-<Check />                                  // draws as it scrolls into view
+<Check />                                  // draws once as it comes into view
 <button><Bell trigger="hover" /> Alerts</button>   // redraws when the button is hovered
 <Check trigger="mount" duration={600} onDrawComplete={() => {}} />
 
@@ -109,12 +109,86 @@ toSvg(Check, { size: 20 });                       // Lucide's SVG, as a string
 toSvg(Check, { trigger: 'hover' });               // marked to draw: call createIcons() on the page
 ```
 
+## Morph pairs
+
+Twenty pairs of icons that morph into each other, stroke by stroke:
+
+| | | | |
+|---|---|---|---|
+| menu ↔ x | play ↔ pause | sun ↔ moon | eye ↔ eye-off |
+| plus ↔ minus | plus ↔ x | chevron-down ↔ chevron-up | check ↔ x |
+| copy ↔ check | arrow-right ↔ check | search ↔ x | menu ↔ arrow-left |
+| volume-2 ↔ volume-x | lock ↔ lock-open | bell ↔ bell-off | mic ↔ mic-off |
+| maximize ↔ minimize | list ↔ layout-grid | wifi ↔ wifi-off | chevron-right ↔ chevron-down |
+
+Import the icon from a `/morph` entry and give it `morphTo`. With `active` it follows your state; without it, a click toggles it.
+
+```jsx
+import { Menu, Copy, Play } from 'svg-scroll-draw-icons/react/morph';
+
+const [open, setOpen] = useState(false);
+<button onClick={() => setOpen(!open)} aria-expanded={open}>
+  <Menu morphTo="x" active={open} />
+</button>
+
+<Copy morphTo="check" active={copied} />      // copy feedback
+<Play morphTo="pause" />                      // uncontrolled: a click toggles
+<Menu morphTo="x" trigger="hover" />          // morphs while hovered
+```
+
+```vue
+<script setup>
+import { ref } from 'vue';
+import { Menu } from 'svg-scroll-draw-icons/vue/morph';
+const open = ref(false);
+</script>
+
+<template>
+  <Menu morph-to="x" v-model:active="open" />   <!-- a click toggles, and updates `open` -->
+</template>
+```
+
+```svelte
+<script>
+  import { Menu } from 'svg-scroll-draw-icons/svelte/morph';
+  let open = $state(false);
+</script>
+
+<button onclick={() => (open = !open)}><Menu morphTo="x" active={open} /></button>
+```
+
+```js
+// Plain JavaScript: the /morph entry's createIcon (the main entry's, plus morphTo).
+import { createIcon, Menu } from 'svg-scroll-draw-icons/morph';
+const menu = createIcon(Menu, button, { morphTo: 'x' });
+menu.set(true);    // morph to the x;  menu.active() → true
+```
+
+```html
+<!-- The element: register the icon from /morph. -->
+<script type="module">
+  import { registerIcons } from 'svg-scroll-draw-icons/element';
+  import { Menu } from 'svg-scroll-draw-icons/morph';
+  registerIcons({ Menu });
+</script>
+<button><draw-icon name="menu" morph-to="x"></draw-icon></button>
+```
+
+- **Props:** every prop of a drawing icon, plus `morphTo` (the other icon's name: `'x'`, `'arrow-left'` or `'ArrowLeft'`), `active` (`true` shows the `morphTo` icon; given, the state is yours and a trigger only calls `onActiveChange`), and `onActiveChange(active)` (Vue: `update:active`, so `v-model:active` works; the element: an `activechange` event, `detail` the state; setting or removing its `active` attribute morphs it). `duration` defaults to 400 for a morph.
+- **Triggers:** `click` (the default without `active`) toggles; `hover` morphs while the icon, or the button or link around it, is hovered or focused; `scroll` maps the morph to the scroll window (`scrollStart`, `scrollEnd`); `view` morphs once it is in view (back while it is out of view, unless `once`); `mount` morphs once; `loop` morphs there and back, holding `repeatDelay` at each end; `none` (the default with `active`) waits for `active`.
+- **Both ways:** each pair works from either icon: `<X morphTo="menu" />` runs menu ↔ x backwards.
+- **At rest it is Lucide's SVG.** The server renders the state the icon is in (with `active`, the other icon: byte for byte lucide-react's). While it morphs, Lucide's elements are hidden and a `<g data-morph>` draws the in-between shapes over them; when it lands, that is gone and the elements are the new icon's, exactly.
+- **Reduced motion:** a state change is instant; `scroll`, `view`, `mount` and `loop` show the end state at once.
+- **Without `morphTo`** an icon from `/morph` draws like any other.
+
+**How the strokes correspond.** Each pair is written by hand in [`data/morphs.mjs`](data/morphs.mjs): which stroke becomes which (menu's top and bottom bars become the cross; its middle bar shrinks into the centre), which part of a stroke becomes which (eye's outline breaks where eye-off's slash crosses it, and the slash draws in from its end), which strokes turn on the way (plus turns 45° into x; chevron-right a quarter turn into chevron-down), and which grow from a point or shrink into one, fading as they go. At build time `scripts/lib/morph.mjs` turns every pair into strokes of matching cubics with svg-scroll-draw's morph engine (its path reader, its matching by arc length, its alignment of start and direction), so the browser only blends numbers: no path parsing, no matching. `npm run storyboard:morphs` renders every pair frame by frame.
+
 ## Triggers
 
 | `trigger` | What draws it | Resting state |
 |---|---|---|
-| `'scroll'` (default) | The scroll position, as the icon moves from 95% to 65% down the screen (`scrollStart`, `scrollEnd`). Scrolling back undraws it unless `once`. An icon the page ends before finishing is finished at the bottom. | follows the scroll |
-| `'view'` | `duration`, once a quarter of it is on screen. Again on each re-entry unless `once`. | empty until seen |
+| `'view'` (default) | `duration`, once a quarter of it is on screen. Again on each re-entry unless `once`. | empty until seen |
+| `'scroll'` | The scroll position, as the icon moves from 95% to 65% down the screen (`scrollStart`, `scrollEnd`). Scrolling back undraws it unless `once`. An icon the page ends before finishing is finished at the bottom. | follows the scroll |
 | `'hover'` | `duration`, when the pointer enters it or the button, link, label or summary around it, or when it gets keyboard focus | whole |
 | `'click'` | `duration`, on click (of the same element hover listens on) | whole |
 | `'mount'` | `duration`, as soon as it is on the page | empty, then whole |
@@ -140,7 +214,7 @@ The draw:
 
 | Prop | Default | |
 |---|---|---|
-| `trigger` | `'scroll'` | see above |
+| `trigger` | `'view'` | see above |
 | `duration` | `800` | ms for the whole icon (all triggers except scroll) |
 | `delay` | `0` | ms before drawing |
 | `stagger` | `0.85` | the next stroke starts when this fraction of the one before has drawn: `1` one after another, `0` all at once |
@@ -165,7 +239,8 @@ The 200 most-used icons (the ones shadcn/ui and app UIs import most: check, x, c
 ## Server rendering
 
 - No DOM at import: every entry is safe to import on a server.
-- The server renders the full static SVG. Icons that start empty (`scroll`, `view`, `mount`, `loop`) carry `data-scroll-draw-pending`; with `svg-scroll-draw/no-flash.css` their strokes stay hidden until the script sets the first frame, then the attribute goes. Without JavaScript the icon shows whole.
+- The server renders the full static SVG. Icons that start empty (`view`, `scroll`, `mount`, `loop`) carry `data-scroll-draw-pending`; with `svg-scroll-draw/no-flash.css` their strokes stay hidden until the script sets the first frame, then the attribute goes. Without JavaScript the icon shows whole.
+- A morph icon renders the state it is in, whole, with no marker.
 - `hover`, `click` and `none` render exactly lucide-react's markup.
 
 ## Sizes
@@ -181,13 +256,20 @@ Measured with esbuild (minified, tree-shaken, frameworks external), Lucide 1.94.
 | Vue: `<Check />` | 11.90 kB | 5.42 kB | 4.98 kB |
 | `<draw-icon>` + Check registered | 12.98 kB | 5.65 kB | 5.14 kB |
 | `svg-scroll-draw-icons/all` (every icon) | 639 kB | 143 kB | 115 kB |
+| morph, vanilla: `createIcon` + Menu (menu ↔ x, menu ↔ arrow-left) | 17.64 kB | 7.50 kB | 6.85 kB |
+| morph, React: `<Menu morphTo="x" />` | 20.09 kB | 8.35 kB | 7.58 kB |
+| morph, React: `<Menu />` + `<Copy />` + `<Play />` | 23.23 kB | 9.51 kB | 8.52 kB |
+| morph, Vue: `<Menu morph-to="x" />` | 19.21 kB | 8.16 kB | 7.45 kB |
+| morph, `<draw-icon morph-to>` + Menu registered | 18.57 kB | 7.84 kB | 7.13 kB |
 
 The shared runtime is about 5.3 kB gzip, 2.7 kB of which is svg-scroll-draw's scroll engine. Each further icon adds about 70–80 B gzip. One icon module is 359 B (median, 198 B gzip). Re-measure with `npm run size`.
+
+Morph pairs cost nothing until you import from a `/morph` entry. The first morph icon adds about 2.8 kB gzip in React (the morph runtime, the component, and the pairs of that icon with the icons they morph into); a pair's own data is 141–720 B gzip (median 310 B), and each icon from `/morph` brings every pair it is in, both ways. The icons from the main entries are the size they were: the morph code is only in the `/morph` modules.
 
 ## Not yet
 
 - Solid and Angular entries (the vanilla `createIcon` works in both today).
-- Morph pairs (`menu` ↔ `x` and friends) with `svg-scroll-draw/morph`.
+- More morph pairs, and morphs between any two icons.
 - A hand-drawn, plotted style.
 
 ## Develop
@@ -197,11 +279,14 @@ npm run build        # tsc, then generate the 2,199 icon modules from Lucide
 npm test             # pipeline, rules, runtime, server rendering (vitest)
 npm run test:e2e     # real browsers (Playwright): order on scroll and hover, reduced motion, geometry
 npm run storyboard   # review sheets for the top 200
+npm run storyboard:morphs   # every morph pair, frame by frame (storyboard/morphs.html)
 npm run size
 npm run rename -- <new-name>   # the package name lives in package.json; this rewrites every other mention
 ```
 
-Lucide is pinned (`lucide-react` and `lucide-static` 1.94.0, devDependencies); `scripts/generate.mjs` reads its icons at build time and the tests check every icon and every export name against it. To move to a new Lucide, bump both, rebuild, and run the storyboard for the top 200.
+Lucide is pinned (`lucide-react` and `lucide-static` 1.94.0, devDependencies); `scripts/generate.mjs` reads its icons at build time and the tests check every icon and every export name against it. To move to a new Lucide, bump both, rebuild, and run the storyboard for the top 200 and the morph storyboard (a pair whose icon changed fails the build if an element is left out of its tracks).
+
+Releases go out from CI with provenance: push a tag `icons-v<version>` (it must match `package.json`) and `.github/workflows/release-icons.yml` builds, runs the unit and browser tests (Chromium, Firefox, WebKit), publishes with npm's trusted publishing and creates the GitHub release. Its manual run is a dry run.
 
 ## Licence
 

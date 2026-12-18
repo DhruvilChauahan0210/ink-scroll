@@ -9,7 +9,8 @@ export type { DrawOptions, IconData, IconNode, IconProps, Trigger };
 /** Defaults for every icon below a component that provides them: `provide(DRAW_ICON_DEFAULTS, { trigger: 'hover' })`. */
 export const DRAW_ICON_DEFAULTS: InjectionKey<IconProps & { class?: string }> = Symbol('draw-icon-defaults');
 
-const props = {
+/** Every icon component's props. */
+export const iconProps = {
   size: [Number, String] as PropType<number | string>,
   color: String,
   strokeWidth: [Number, String] as PropType<number | string>,
@@ -32,7 +33,7 @@ function makeComponent(fixed: IconData | null, displayName: string) {
   return defineComponent({
     name: displayName,
     inheritAttrs: false,
-    props,
+    props: iconProps,
     emits: ['drawComplete'],
     setup(p, { attrs, slots, emit, expose }) {
       const defaults = inject(DRAW_ICON_DEFAULTS, {});

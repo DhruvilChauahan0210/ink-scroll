@@ -1,0 +1,28 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>icons morph</title>
+<link rel="stylesheet" href="./build/no-flash.css">
+<style>
+  body { margin: 0; font: 13px system-ui; color: #18181b; }
+  section { display: flex; flex-wrap: wrap; gap: 10px; padding: 16px 24px; align-items: center; }
+  h2 { font-size: 13px; margin: 16px 24px 0; color: #71717a; font-weight: 500; }
+  button { display: inline-flex; gap: 8px; align-items: center; padding: 8px 12px; border: 1px solid #d4d4d8; border-radius: 8px; background: #fff; font: inherit; }
+  .spacer { height: 900px; }
+</style>
+<h2>vanilla, click (every pair)</h2>
+<section id="pairs"></section>
+<h2>hover</h2>
+<section id="hover"></section>
+<h2>React · Vue · Svelte · &lt;draw-icon&gt;</h2>
+<section>
+  <span id="react"></span>
+  <button id="r-toggle">React: toggle copied</button>
+  <span id="vue"></span>
+  <span id="svelte"></span>
+  <button id="el-btn"><draw-icon name="menu" morph-to="x" id="el-menu" size="40"></draw-icon> element</button>
+</section>
+<div class="spacer"></div>
+<h2>scroll</h2>
+<section id="scroll"></section>
+<div class="spacer"></div>
+<script type="module" src="./build/morph.js"></script>
