@@ -28,7 +28,8 @@
     "next": "16.4.5",
     "react": "19.3.1",
     "react-dom": "19.3.1",
-    "svg-scroll-draw": "*"
+    "svg-scroll-draw": "*",
+    "svg-scroll-draw-icons": "*"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4",

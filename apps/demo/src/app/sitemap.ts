@@ -3,6 +3,7 @@ import { SEO_SLUGS } from "@/data/examples-seo";
 import { FRAMEWORK_SLUGS } from "@/data/framework-landings";
 import { VERSUS_SLUGS } from "@/data/versus";
 import { GUIDE_SLUGS } from "@/data/guides";
+import iconsMeta from "svg-scroll-draw-icons/meta.json";
 
 export const dynamic = "force-static";
 
@@ -15,6 +16,8 @@ const FRAMEWORK_PAGES_DATE = "2026-11-14";
 const VERSUS_PAGES_DATE = "2026-11-13";
 const EXAMPLE_PAGES_DATE = "2026-11-14";
 const GUIDE_PAGES_DATE = "2026-11-13";
+// /icons/[name]: one page per icon, from the icon package's data.
+const ICON_PAGES_DATE = "2026-12-17";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   return [
@@ -40,6 +43,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
     {
       url: `${SITE_URL}/blocks`,
       lastModified: new Date("2026-11-17"),
+      changeFrequency: "monthly",
+      priority: 0.8,
+    },
+    {
+      url: `${SITE_URL}/icons`,
+      lastModified: new Date("2026-12-17"),
       changeFrequency: "monthly",
       priority: 0.8,
     },
@@ -300,6 +309,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "monthly" as const,
       priority: 0.8,
     },
+    ...iconsMeta.icons.map((icon) => ({
+      url: `${SITE_URL}/icons/${icon.name}`,
+      lastModified: new Date(ICON_PAGES_DATE),
+      changeFrequency: "monthly" as const,
+      // The most used icons first: those are the pages people search for.
+      priority: icon.rank ? 0.6 : 0.4,
+    })),
     ...GUIDE_SLUGS.map((slug) => ({
       url: `${SITE_URL}/guides/${slug}`,
       lastModified: new Date(GUIDE_PAGES_DATE),

@@ -1,0 +1,14 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>icons in frameworks</title>
+<link rel="stylesheet" href="./build/no-flash.css">
+<style>body{font:13px system-ui;padding:24px} section{display:flex;gap:16px;align-items:center;margin:12px 0} button{display:inline-flex;gap:6px;align-items:center;padding:6px 12px}</style>
+<section id="react"></section>
+<section id="vue"></section>
+<section id="svelte"></section>
+<section id="element">
+  <draw-icon name="check" trigger="mount" size="32" id="el-check"></draw-icon>
+  <button id="el-btn"><draw-icon name="bell" trigger="hover" id="el-bell"></draw-icon> Bell</button>
+  <draw-icon name="edit" trigger="none" id="el-alias"></draw-icon>
+</section>
+<script type="module" src="./build/frameworks.js"></script>

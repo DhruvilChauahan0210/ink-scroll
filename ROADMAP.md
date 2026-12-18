@@ -6,6 +6,18 @@
 
 ---
 
+## Icons — `packages/icons` (svg-scroll-draw-icons, working name)
+
+- [x] v1 on branch `feat/icons` (2026-12-17, not published): all Lucide icons, lucide-react's names and props; React, Vue, Svelte, vanilla, `<draw-icon>`; scroll / view / hover / click / mount / loop; build-time draw order with the top 200 reviewed
+- [ ] Owner: final package name, then publish 0.1.0
+- [x] `/icons` gallery on the docs site (2026-12-17, branch `feat/icons`): search, hover / scroll / loop, code per framework
+- [x] One page per icon, `/icons/[name]` (2,199 pages, top 200 prebuilt, the rest on first visit)
+- [ ] Flip `ON_NPM` in `/icons` when the package is published; request indexing for `/icons` and the top icon pages
+- [ ] Morph pairs (`menu` ↔ `x`, `play` ↔ `pause`, …) with `svg-scroll-draw/morph`
+- [ ] Plotted / hand-drawn style (scrollfx's wobble)
+- [ ] Solid and Angular entries; CJS build if asked for
+- [ ] CI: build the library, then `npm run test:icons` and the icons browser suite
+
 ## Shipped ✓
 
 ### Library

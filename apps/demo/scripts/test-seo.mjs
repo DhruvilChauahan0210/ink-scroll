@@ -18,6 +18,8 @@
  *   BASE_URL=http://localhost:3100 node scripts/test-seo.mjs
  *   ... --report      list everything and exit 0 (for triage)
  */
+import { sampleIconPages } from './icon-page-sample.mjs';
+
 const BASE = (process.env.BASE_URL ?? 'http://localhost:3000').replace(/\/$/, '');
 const SITE = 'https://svg-scroll-draw.vercel.app';
 const REPORT = process.argv.includes('--report');
@@ -26,7 +28,7 @@ const REPORT = process.argv.includes('--report');
 const local = (url) => url.replace(SITE, BASE);
 
 const sitemap = await (await fetch(`${BASE}/sitemap.xml`)).text();
-const pages = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => new URL(m[1]).pathname);
+const { pages } = sampleIconPages([...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => new URL(m[1]).pathname));
 if (!pages.length) {
   console.error(`✗ test-seo: no URLs in ${BASE}/sitemap.xml`);
   process.exit(1);

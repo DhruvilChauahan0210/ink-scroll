@@ -1,0 +1,50 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>svg-scroll-draw-icons — demo</title>
+<link rel="stylesheet" href="./build/no-flash.css">
+<style>
+  :root { color-scheme: light; --ink: #18181b; --muted: #71717a; --line: #e4e4e7; }
+  body { margin: 0; font: 15px/1.5 system-ui, sans-serif; color: var(--ink); background: #fafafa; }
+  main { max-width: 960px; margin: 0 auto; padding: 48px 24px 160px; }
+  h1 { font-size: 40px; line-height: 1.1; margin: 0 0 12px; letter-spacing: -0.02em; display: flex; gap: 14px; align-items: center; }
+  h2 { font-size: 20px; margin: 72px 0 6px; }
+  p { color: var(--muted); margin: 0 0 20px; max-width: 60ch; }
+  code { font: 13px ui-monospace, monospace; background: #f4f4f5; padding: 2px 6px; border-radius: 4px; color: var(--ink); }
+  pre { background: #18181b; color: #f4f4f5; padding: 16px 20px; border-radius: 10px; font: 13px/1.6 ui-monospace, monospace; overflow: auto; }
+  .del { color: #fca5a5; } .add { color: #86efac; }
+  .row { display: flex; flex-wrap: wrap; gap: 12px; }
+  button { display: inline-flex; gap: 8px; align-items: center; padding: 9px 16px; border: 1px solid var(--line); border-radius: 8px; background: #fff; font: inherit; color: var(--ink); cursor: pointer; }
+  button:hover { border-color: #a1a1aa; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 8px; }
+  .cell { display: grid; justify-items: center; gap: 8px; padding: 18px 6px 12px; background: #fff; border: 1px solid var(--line); border-radius: 10px; }
+  .cell span { font-size: 11px; color: var(--muted); text-align: center; word-break: break-word; }
+  .note { font-size: 13px; }
+</style>
+<main>
+  <h1 id="title">svg-scroll-draw-icons</h1>
+  <p>Lucide-compatible icons that draw themselves. Same names and props as <code>lucide-react</code>; a search-and-replace to switch. React, Vue, Svelte, plain JS and a <code>&lt;draw-icon&gt;</code> element.</p>
+  <pre><span class="del">- import { Check, Menu } from 'lucide-react';</span>
+<span class="add">+ import { Check, Menu } from 'svg-scroll-draw-icons/react';</span></pre>
+
+  <h2>trigger="mount"</h2>
+  <p>Draw once when the page loads. Reload to see it again.</p>
+  <div class="row" id="mount"></div>
+
+  <h2>trigger="hover"</h2>
+  <p>Rest whole; redraw when the button around them is hovered or focused.</p>
+  <div class="row" id="hover"></div>
+
+  <h2>trigger="click"</h2>
+  <div class="row" id="click"></div>
+
+  <h2>trigger="loop"</h2>
+  <p>Draw, hold, draw again — only while on screen.</p>
+  <div class="row" id="loop"></div>
+
+  <h2>trigger="scroll" (the default)</h2>
+  <p>Each icon draws as it moves up the screen and undraws when you scroll back. The order is designed: outline first, arrowheads after their shaft, a check from its short stroke, circles from 12 o'clock.</p>
+  <div class="grid" id="scroll"></div>
+  <p class="note" id="count"></p>
+</main>
+<script type="module" src="./build/demo.js"></script>

@@ -6,6 +6,54 @@ All notable changes to `svg-scroll-draw` are documented here.
 
 ## [Unreleased]
 
+### New package: `svg-scroll-draw-icons` 0.1.0 (`packages/icons`, not published; name not final)
+
+- **Lucide-compatible icons that draw themselves.** All 2,199 Lucide 1.94.0
+  icons under lucide-react's 7,560 export names and props (`size`, `color`,
+  `strokeWidth`, `absoluteStrokeWidth`, `className`, pass-through SVG props,
+  `LucideProvider`, `createLucideIcon`, `Icon`), so `lucide-react` →
+  `svg-scroll-draw-icons/react` is a search-and-replace. Entries: `/react`,
+  `/vue`, `/svelte`, vanilla `createIcon` / `createIcons` / `toSvg`, and a
+  `<draw-icon>` element (`/element`); `/all` registers every icon by name.
+- **Triggers** `scroll` (default, svg-scroll-draw's `scrollProgress` drives a
+  shared painter), `view`, `hover`, `click`, `mount`, `loop`, `none`; options
+  `duration`, `delay`, `stagger`, `once`, `easing`, `scrollStart`/`scrollEnd`,
+  `repeatDelay`. Reduced motion shows the icon whole. Server HTML is the static
+  icon (byte-for-byte lucide-react's with `trigger="none"`), marked with
+  `data-scroll-draw-pending` for `no-flash.css` when it starts empty.
+- **Draw order** computed at build time (outline first, details, dots last;
+  arrowheads after their shaft; strokes left-to-right or top-down; rays
+  clockwise outward; circles from 12 o'clock) and reviewed by hand for the 200
+  most-used icons (9 overrides).
+- Dash lengths are the true geometric lengths, measured at build time: Chrome's
+  `getTotalLength()` measures circles and rounded rects short of the length its
+  own dasher uses, so a measured dash leaves a gap.
+- 5.3 KB gzip shared runtime (2.7 KB of it svg-scroll-draw's scroll engine),
+  about 75 B gzip per further icon. 41 unit tests (`npm run test:icons`,
+  outside the library's count), 23 browser tests in Chromium and WebKit.
+
+### Site
+
+- **`/icons`: the animated icon gallery.** The 200 most-used icons first (server
+  rendered), search over all 2,199 names and aliases (every icon's data loads
+  in one chunk on the first search or "Show all"), the grid drawn on hover,
+  scroll or in a loop, and a panel per icon: drawn large, its React, Vue,
+  Svelte and HTML code, and the static SVG to copy. Below: switching from
+  lucide-react, triggers, props, the draw-order rules, frameworks, licence.
+  Says "Not on npm yet" until `ON_NPM` in the page is flipped. In the nav
+  (More → Resources) and the sitemap; `vercel-build` and `verify` build the
+  icons package first. Search also matches Lucide's tags ("delete" finds
+  trash), and an A–Z list links every icon page.
+- **`/icons/[name]`: one page per icon, from one template** (2,199 pages). The
+  icon drawn large with its trigger, size, stroke width and duration to play
+  with and the code they make; its draw order as four frozen frames and one
+  line per step; every export name and old alias; its static SVG; twelve
+  related icons by shared tags; previous and next. The 200 most used are built
+  with the site, the rest render on their first visit and are kept; an old
+  Lucide name (`/icons/edit`) redirects to the current one (308). All in the
+  sitemap (`ICON_PAGES_DATE`); `test:seo` passes on all 2,316 sitemap pages.
+
+
 ### Site
 
 - **The site header shows the current version.** It read v2.27.3 from 2.28.0
