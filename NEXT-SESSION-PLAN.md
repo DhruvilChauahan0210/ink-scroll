@@ -21,6 +21,23 @@ Built in its own worktree session; committed on the branch, not pushed. The libr
 - Site: `/vs-rough-notation` (switch, live demo, matrix), `/docs#annotate`, links in the hero, footer, comparison set and llms.txt. These describe an entry that is not on npm until 2.34.0: merge the site part with the release.
 - Next: CI runs Firefox and the full suite; owner approves the push and the 2.34.0 release; then a migration guide and a StackBlitz starter (see ROADMAP).
 
+## Search pages for the icons and annotate (2026-12-18) — branch `claude/seo-icons-annotate-c0a20c`
+
+Site only, committed on the branch, not pushed. Five pages for the two features of 2026-12-18:
+`/react-animated-icons`, `/vue-animated-icons`, `/svelte-animated-icons` (searches: "animated icons react",
+"animated lucide icons", "lucide react animation", "hamburger to x animation"; Vue and Svelte the same with
+their names), `/blog/animate-lucide-icons-react` and `/blog/replace-rough-notation` (the walk-through
+beside `/vs-rough-notation`, which now links to it). Why these three frameworks: lucide-react about 153M
+installs a week, Lucide's Vue packages 3.1M, its Svelte packages 2.4M; Solid and Angular about 0.3M each,
+and vanilla `lucide` 3.7M, which `/icons` covers.
+
+- Owner: review, merge, then request indexing for the five pages (Search Console, a few a day).
+- Next: link the three pages from `/icons` (its "React, Vue, Svelte, or none" section) after the icons
+  Solid/Angular/CDN work merges, since that session edits `/icons`; a vanilla/CDN icons page if
+  `/icons` does not cover "lucide animated icons cdn" well enough; Solid and Angular pages once their entries ship.
+- `test-framework-samples.mjs` now packs `packages/icons` too, and builds it first when it has no `dist/`
+  (`examples.yml` builds the library only).
+
 ---
 
 ## svg-scroll-draw/scrollama, the scrollama drop-in (2026-12-18) — branch `claude/scrollama-0d9a54`

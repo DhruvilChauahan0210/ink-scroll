@@ -79,6 +79,26 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.9,
     },
 
+    // ── Animated icons, one page per framework ─────────────────────────────
+    {
+      url: `${SITE_URL}/react-animated-icons`,
+      lastModified: new Date("2026-12-18"),
+      changeFrequency: "monthly",
+      priority: 0.9,
+    },
+    {
+      url: `${SITE_URL}/vue-animated-icons`,
+      lastModified: new Date("2026-12-18"),
+      changeFrequency: "monthly",
+      priority: 0.8,
+    },
+    {
+      url: `${SITE_URL}/svelte-animated-icons`,
+      lastModified: new Date("2026-12-18"),
+      changeFrequency: "monthly",
+      priority: 0.8,
+    },
+
     // ── Framework landing pages (data-driven) ───────────────────────────────
     ...FRAMEWORK_SLUGS.map((slug) => ({
       url: `${SITE_URL}/${slug}`,
@@ -346,6 +366,18 @@ export default function sitemap(): MetadataRoute.Sitemap {
     },
 
     // ── Blog posts ──────────────────────────────────────────────────────────
+    {
+      url: `${SITE_URL}/blog/animate-lucide-icons-react`,
+      lastModified: new Date("2026-12-18"),
+      changeFrequency: "monthly",
+      priority: 0.8,
+    },
+    {
+      url: `${SITE_URL}/blog/replace-rough-notation`,
+      lastModified: new Date("2026-12-18"),
+      changeFrequency: "monthly",
+      priority: 0.8,
+    },
     {
       url: `${SITE_URL}/blog/vue-scroll-animation-components`,
       lastModified: new Date("2026-11-21"),

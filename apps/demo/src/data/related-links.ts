@@ -22,11 +22,27 @@ export type RelatedLinks = {
 };
 
 export const RELATED_BY_POST: Record<string, RelatedLinks> = {
+  'animate-lucide-icons-react': {
+    tools: ['svg-line-drawing-generator', 'svg-morph-generator'],
+    pages: [
+      { href: '/vue-animated-icons', label: 'Animated icons for Vue', blurb: 'The same icons as Vue 3 components, the morphs bound to a ref.' },
+      { href: '/svelte-animated-icons', label: 'Animated icons for Svelte', blurb: 'The same icons as Svelte 5 components, driven by $state.' },
+      { href: '/react-scroll-animation', label: 'React scroll animation', blurb: 'Draw any SVG of your own on scroll, with the library under the icons.' },
+    ],
+  },
+  'replace-rough-notation': {
+    tools: ['handwriting-animation-generator', 'text-animation-generator'],
+    pages: [
+      { href: '/guides', label: 'Migration guides', blurb: 'AOS, ScrollReveal and vivus in React and Next.js, step by step.' },
+      { href: '/vs-vivus', label: 'vs vivus', blurb: 'The other drop-in that keeps your calls: new Vivus() on scroll.' },
+    ],
+  },
   'vue-scroll-animation-components': {
     examples: ['vue', 'signature'],
     pages: [
       { href: '/blocks', label: 'Scroll animation blocks', blurb: 'Every block with its Vue version and the shadcn-vue command.' },
       { href: '/vue-scroll-animation', label: 'Vue 3 guide', blurb: 'Composable and component, with SSR notes.' },
+      { href: '/vue-animated-icons', label: 'Animated icons for Vue', blurb: 'Lucide’s icons as Vue components that draw and morph.' },
     ],
   },
   'svelte-scroll-animation-components': {
@@ -34,6 +50,7 @@ export const RELATED_BY_POST: Record<string, RelatedLinks> = {
     pages: [
       { href: '/blocks', label: 'Scroll animation blocks', blurb: 'Every block with its Svelte version and the shadcn-svelte command.' },
       { href: '/svelte-scroll-animation', label: 'Svelte guide', blurb: 'Native actions — no wrapper element.' },
+      { href: '/svelte-animated-icons', label: 'Animated icons for Svelte', blurb: 'Lucide’s icons as Svelte 5 components that draw and morph.' },
       { href: '/blog/vue-scroll-animation-components', label: 'The same, for Vue 3', blurb: 'shadcn-vue, ScrollDraw and the ref trap.' },
     ],
   },
@@ -67,6 +84,7 @@ export const RELATED_BY_POST: Record<string, RelatedLinks> = {
       { href: '/react-scroll-animation', label: 'React scroll animation', blurb: 'Every React component and hook, with a quick start.' },
       { href: '/vs-framer-motion', label: 'svg-scroll-draw vs Framer Motion', blurb: 'Size, features and side-by-side code for scroll effects.' },
       { href: '/nextjs-scroll-animation', label: 'Next.js scroll animation', blurb: "Server and client boundaries, 'use client' and hydration." },
+      { href: '/react-animated-icons', label: 'Animated icons for React', blurb: 'lucide-react’s icons, drawing themselves on scroll and hover.' },
     ],
   },
   'locomotive-scroll-alternatives': {
@@ -195,6 +213,7 @@ export const RELATED_BY_POST: Record<string, RelatedLinks> = {
     tools: ['aos-animation', 'scroll-reveal-generator'],
     pages: [
       { href: '/vs-aos', label: 'vs AOS and ScrollReveal', blurb: 'Both are smaller than us. The honest comparison, with measured figures.' },
+      { href: '/blog/replace-rough-notation', label: 'The same move, for rough-notation', blurb: 'Keep your annotate() calls and draw them on scroll.' },
     ],
   },
   'scroll-pin-without-gsap': {
@@ -237,6 +256,9 @@ export const RELATED_BY_POST: Record<string, RelatedLinks> = {
   'scroll-path-morphing': {
     examples: ['logo-reveal', 'signature'],
     tools: ['svg-morph-generator', 'svg-path-editor'],
+    pages: [
+      { href: '/react-animated-icons', label: 'Icons that morph', blurb: 'Menu into x, sun into moon: icon pairs matched stroke by stroke.' },
+    ],
   },
   'native-css-svg-scroll-animations': {
     examples: ['logo-reveal', 'presets'],

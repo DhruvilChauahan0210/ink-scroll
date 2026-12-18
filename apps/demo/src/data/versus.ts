@@ -166,6 +166,7 @@ export const VERSUS: Versus[] = [
     ],
     sizeNote:
       'Measured from rough-notation 0.5.1 lib/rough-notation.iife.js and the built svg-scroll-draw/annotate entry, gzip level 9.',
+    guide: { href: '/blog/replace-rough-notation', label: 'The switch, step by step →' },
     migration: `- import { annotate, annotationGroup } from 'rough-notation';
 + import { annotate, annotationGroup } from 'svg-scroll-draw/annotate';
 
