@@ -11,11 +11,15 @@
  *   dist/morph/pairs/<a>--<b>.js  one morph pair: both icons and the tracks between them (data/morphs.mjs)
  *   dist/morph/icons/<name>.js   an icon that comes in pairs: its data, its pairs and the morph runtime
  *   dist/morph/index.js          those icons by lucide-react's names, and dist/{react,vue,svelte}/morph/ the same as components
+ *   dist/solid/…, dist/solid/morph/…  Solid components (lucide-solid's names), and the morph ones
+ *   dist/angular/icons/<name>.js  one Angular component per icon, stamped from the ngc-compiled sample
+ *   dist/angular/morph/…         the morph icons as Angular components
+ *   dist/cdn/*.global.js         the script-tag builds (scripts/lib/cdn.mjs)
  *   dist/meta.json               Lucide version, every icon's names, tiers and whether it is hand-tuned, and the pairs
  *
  * Usage: node scripts/generate.mjs [--out dist]
  */
-import { mkdirSync, writeFileSync, copyFileSync, rmSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync, copyFileSync, rmSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { readLucide, readTags, lucideVersion } from './lib/lucide.mjs';
@@ -24,6 +28,7 @@ import { buildPair } from './lib/morph.mjs';
 import overrides from '../data/overrides.mjs';
 import top200 from '../data/top-200.mjs';
 import morphSpecs from '../data/morphs.mjs';
+import { iconTemplate, morphTemplate, readSamples } from './lib/angular.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const outArg = process.argv.indexOf('--out');
@@ -96,6 +101,18 @@ async function main() {
   ];
   const all = [headerNote, "import { registerIcons } from './runtime.js';\n"];
   const allNames = [];
+  // Solid: lucide-solid's names, and its `icons` namespace (every icon by its PascalCase name).
+  const solid = [headerNote, "export * from './runtime.js';\nexport * as icons from './all-icons.js';\n"];
+  const solidDts = [headerNote, "export * from './runtime.js';\nexport * as icons from './all-icons.js';\nimport type { LucideIcon } from './runtime.js';\n"];
+  const solidAll = [headerNote];
+  const solidAllDts = [headerNote, "import type { LucideIcon } from './runtime.js';\n"];
+  // Angular: @lucide/angular's component names (LucideCheck, and LucideEdit for an alias), its
+  // `icons` namespace, and lucide-angular's data names (Check, CheckIcon) for LucideAngularModule.pick().
+  const ngStamp = readSamples(out);
+  const ng = [headerNote, "export * from './runtime.js';\nexport * as icons from './all-icons.js';\n"];
+  const ngDts = [headerNote, "export * from './runtime.js';\nexport * as icons from './all-icons.js';\n"];
+  const ngAll = [headerNote];
+  for (const dir of ['solid/icons', 'angular/icons']) rmSync(join(out, dir), { recursive: true, force: true });
 
   for (const i of icons) {
     const P = pascal(i.name);
@@ -119,6 +136,25 @@ async function main() {
     all.push(`import ${P} from './icons/${i.name}.js';\n`);
     allNames.push(P);
     void names;
+
+    write(join(out, 'solid/icons', `${i.name}.js`), `import icon from '../../icons/${i.name}.js';\nimport { createSolidIcon } from '../runtime.js';\nexport default /* @__PURE__ */ createSolidIcon(icon);\n`);
+    write(join(out, 'solid/icons', `${i.name}.d.ts`), "import type { LucideIcon } from '../runtime.js';\ndeclare const C: LucideIcon;\nexport default C;\n");
+    solid.push(`export { ${as} } from './icons/${i.name}.js';\n`);
+    solidDts.push(`export declare const ${i.exports.map((e) => `${e}: LucideIcon`).join(', ')};\n`);
+    solidAll.push(`export { default as ${P} } from './icons/${i.name}.js';\n`);
+    solidAllDts.push(`export declare const ${P}: LucideIcon;\n`);
+
+    const stamped = ngStamp('icon', i.name, P, iconTemplate(i));
+    write(join(out, 'angular/icons', `${i.name}.js`), headerNote + stamped.js);
+    write(join(out, 'angular/icons', `${i.name}.d.ts`), stamped.dts);
+    const ngNames = i.exports.filter((e) => e.startsWith('Lucide')).map((e) => (e === `Lucide${P}` ? e : `Lucide${P} as ${e}`));
+    if (!ngNames.includes(`Lucide${P}`)) ngNames.unshift(`Lucide${P}`);
+    ng.push(`export { ${ngNames.join(', ')} } from './icons/${i.name}.js';\n`);
+    ngDts.push(`export { ${ngNames.join(', ')} } from './icons/${i.name}.js';\n`);
+    const dataNames = i.exports.filter((e) => !e.startsWith('Lucide')).map((e) => `default as ${e}`).join(', ');
+    ng.push(`export { ${dataNames} } from '../icons/${i.name}.js';\n`);
+    ngDts.push(`export { ${dataNames} } from '../icons/${i.name}.js';\n`);
+    ngAll.push(`export { Lucide${P} } from './icons/${i.name}.js';\n`);
   }
   all.push(`export const icons = { ${allNames.join(', ')} };\nregisterIcons(icons);\n`);
 
@@ -130,9 +166,17 @@ async function main() {
   write(join(out, 'vue/index.d.ts'), vueDts.join(''));
   write(join(out, 'svelte/index.js'), svelte.join(''));
   write(join(out, 'svelte/index.d.ts'), svelteDts.join(''));
+  write(join(out, 'solid/index.js'), solid.join(''));
+  write(join(out, 'solid/index.d.ts'), solidDts.join(''));
+  write(join(out, 'solid/all-icons.js'), solidAll.join(''));
+  write(join(out, 'solid/all-icons.d.ts'), solidAllDts.join(''));
+  write(join(out, 'angular/index.js'), ng.join(''));
+  write(join(out, 'angular/index.d.ts'), ngDts.join(''));
+  write(join(out, 'angular/all-icons.js'), ngAll.join(''));
+  write(join(out, 'angular/all-icons.d.ts'), ngAll.join(''));
   // Morph pairs: one module per pair, one per icon that comes in pairs, and the entries.
   const morphs = generateMorphs(icons);
-  for (const dir of ['morph/pairs', 'morph/icons', 'react/morph', 'vue/morph', 'svelte/morph']) rmSync(join(out, dir), { recursive: true, force: true });
+  for (const dir of ['morph/pairs', 'morph/icons', 'react/morph', 'vue/morph', 'svelte/morph', 'solid/morph', 'angular/morph']) rmSync(join(out, dir), { recursive: true, force: true });
   const pairsOf = new Map();
   for (const m of morphs) {
     const file = `${m.a.name}--${m.b.name}`;
@@ -140,6 +184,10 @@ async function main() {
     for (const [self, other] of [[m.a, m.b], [m.b, m.a]]) pairsOf.set(self, [...(pairsOf.get(self) ?? []), [other.name, file]]);
   }
   const morphIcons = [...pairsOf.keys()].sort((x, y) => (x.name < y.name ? -1 : 1));
+  const iconByName = new Map(icons.map((i) => [i.name, i]));
+  const mSolid = [headerNote, "export * from '../morph-runtime.js';\n"];
+  const mSolidDts = [headerNote, "export * from '../morph-runtime.js';\nimport type { MorphIconComponent } from '../morph-runtime.js';\n"];
+  const mNg = [headerNote, "export * from '../morph-runtime.js';\n"];
   const mIdx = [headerNote, "export { createIcon } from './create.js';\nexport { morphIcon, findPair, orient, trackPath, trackOpacity, MORPH_DURATION } from './runtime.js';\n", `export const MORPH_PAIRS = ${JSON.stringify(morphs.map((m) => [m.a.name, m.b.name]))};\n`];
   const mIdxDts = [headerNote, "import type { IconData } from '../core/types.js';\nexport { createIcon } from './create.js';\nexport type { CreateMorphIconOptions, CreatedMorphIcon } from './create.js';\nexport { morphIcon, findPair, orient, trackPath, trackOpacity, MORPH_DURATION } from './runtime.js';\nexport type { MorphRuntimeOptions } from './runtime.js';\nexport type { IconData, MorphController, MorphIconProps, MorphOptions, MorphPair, MorphTrack } from '../core/types.js';\n/** Every pair, as [icon, icon] names. Each works both ways. */\nexport declare const MORPH_PAIRS: [string, string][];\n"];
   const mReact = [headerNote, "export * from '../morph-runtime.js';\n"];
@@ -171,6 +219,18 @@ async function main() {
     mReactDts.push(`export declare const ${i.exports.map((e) => `${e}: MorphIconComponent`).join(', ')};\n`);
     mVueDts.push(`export declare const ${i.exports.map((e) => `${e}: MorphVueComponent`).join(', ')};\n`);
     mSvelteDts.push(`export declare const ${i.exports.map((e) => `${e}: I`).join(', ')};\n`);
+    write(join(out, 'solid/morph/icons', `${i.name}.js`), `import icon from '../../../morph/icons/${i.name}.js';\nimport { createSolidMorphIcon } from '../../morph-runtime.js';\nexport default /* @__PURE__ */ createSolidMorphIcon(icon);\n`);
+    write(join(out, 'solid/morph/icons', `${i.name}.d.ts`), "import type { MorphIconComponent } from '../../morph-runtime.js';\ndeclare const C: MorphIconComponent;\nexport default C;\n");
+    mSolid.push(`export { ${as} } from './icons/${i.name}.js';\n`);
+    mSolidDts.push(`export declare const ${i.exports.map((e) => `${e}: MorphIconComponent`).join(', ')};\n`);
+    // Angular: the icon's own elements and those of every icon it morphs into, one case each.
+    const states = [i, ...pairs.map(([other]) => iconByName.get(other))];
+    const ngMorph = ngStamp('morph', i.name, P, morphTemplate(states));
+    write(join(out, 'angular/morph/icons', `${i.name}.js`), headerNote + ngMorph.js);
+    write(join(out, 'angular/morph/icons', `${i.name}.d.ts`), ngMorph.dts);
+    const ngNames = i.exports.filter((e) => e.startsWith('Lucide')).map((e) => (e === `Lucide${P}` ? e : `Lucide${P} as ${e}`));
+    if (!ngNames.includes(`Lucide${P}`)) ngNames.unshift(`Lucide${P}`);
+    mNg.push(`export { ${ngNames.join(', ')} } from './icons/${i.name}.js';\n`);
   }
   write(join(out, 'morph/index.js'), mIdx.join(''));
   write(join(out, 'morph/index.d.ts'), mIdxDts.join(''));
@@ -180,6 +240,12 @@ async function main() {
   write(join(out, 'vue/morph/index.d.ts'), mVueDts.join(''));
   write(join(out, 'svelte/morph/index.js'), mSvelte.join(''));
   write(join(out, 'svelte/morph/index.d.ts'), mSvelteDts.join(''));
+  write(join(out, 'solid/morph/index.js'), mSolid.join(''));
+  write(join(out, 'solid/morph/index.d.ts'), mSolidDts.join(''));
+  write(join(out, 'angular/morph/index.js'), mNg.join(''));
+  write(join(out, 'angular/morph/index.d.ts'), mNg.join(''));
+  // The samples the Angular components were stamped from are not shipped.
+  rmSync(join(out, 'angular/sample'), { recursive: true, force: true });
   copyFileSync(join(root, 'src/svelte/MorphIcon.svelte'), join(out, 'svelte/MorphIcon.svelte'));
 
   write(join(out, 'all.js'), all.join(''));
@@ -207,7 +273,12 @@ async function main() {
     morphs: morphs.map((m) => [m.a.name, m.b.name]),
   };
   write(join(out, 'meta.json'), JSON.stringify(meta, null, 0) + '\n');
+  const pkgVersion = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')).version;
+  // Imported here: the tests import this file's generateData() under jsdom, where esbuild will not load.
+  const { buildCdn } = await import('./lib/cdn.mjs');
+  const cdn = await buildCdn(out, icons, new Set(morphIcons.map((i) => i.name)), version, pkgVersion);
   console.log(`generate: ${icons.length} icons and ${morphs.length} morph pairs from Lucide ${version} → ${out} in ${Date.now() - t0} ms`);
+  console.log(`generate: script-tag builds ${cdn.join(', ')}`);
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) await main();

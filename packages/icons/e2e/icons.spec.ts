@@ -79,10 +79,30 @@ test.describe('scroll trigger', () => {
     expect((await strokes(page, 'Check'))[0].shown).toBe(0);
   });
 
+  test("past its window an icon is exactly Lucide's: no dash styles left on any element", async ({ page }) => {
+    // The strokes() check above reads the dash pattern, and a dash a hair short of
+    // whole reads as drawn: floating point left 857 elements at 0.9999999999999998
+    // of their stroke at progress 1, which kept a dash on an icon at rest.
+    await open(page);
+    const styled = () =>
+      page.evaluate(() =>
+        Array.from(document.querySelectorAll('#grid svg > *'))
+          .filter((el) => { const s = (el as SVGElement).style; return s.strokeDasharray || s.strokeDashoffset || s.visibility; })
+          .map((el) => `${el.closest('svg')!.getAttribute('data-name')} ${(el as SVGElement).style.strokeDasharray}`),
+      );
+    // Mid-window first, so every icon carries dashes, then the whole grid past its windows.
+    await rowAt(page, 0.8);
+    expect((await styled()).length).toBeGreaterThan(0);
+    await rowAt(page, 0.2, 'ShoppingCart');
+    expect(await styled()).toEqual([]);
+  });
+
   test('an icon the page ends before its window finishes is finished at the bottom', async ({ page }) => {
     await open(page);
     await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
     await expect.poll(() => page.evaluate(() => (window as any).footer.progress()), { timeout: 3000 }).toBe(1);
+    // Finished, it is Lucide's icon: no dash styles left.
+    expect(await page.evaluate(() => Array.from(document.querySelectorAll('#footer-icon > *')).map((el) => (el as SVGElement).style.cssText).filter(Boolean))).toEqual([]);
   });
 
   test('the no-flash marker is gone once the script has set the start state', async ({ page }) => {

@@ -101,8 +101,9 @@
 .site .ig-meta code { font: 12px var(--mono); color: var(--fg); }
 .site .ig-badge { display: inline-block; margin-left: 8px; padding: 1px 7px; font: 500 10px/1.6 var(--mono); color: var(--accent); border: 1px solid var(--accent-2); }
 .site .ig-badge.is-auto { color: var(--fg-3); border-color: var(--line-2); }
-.site .ig-tabs { display: flex; border: 1px solid var(--line-2); border-bottom: 0; }
-.site .ig-tabs button { flex: 1; padding: 8px 6px; }
+/* Seven frameworks: in a narrow panel the tabs wrap, each row ruled off. */
+.site .ig-tabs { display: flex; flex-wrap: wrap; border: 1px solid var(--line-2); border-top: 0; border-bottom: 0; }
+.site .ig-tabs button { flex: 1 0 auto; padding: 8px 6px; border-top: 1px solid var(--line-2); }
 .site .ig-code { border: 1px solid var(--line-2); background: var(--bg); }
 .site .ig-code-head, .site .ig-svg {
   display: flex;

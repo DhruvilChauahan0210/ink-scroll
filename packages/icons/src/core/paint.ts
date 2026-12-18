@@ -116,7 +116,11 @@ export function createPainter(
         if (!step) continue;
         const slot = step[0];
         const raw = clamp01((at - t.start[slot]) / t.width[slot]);
-        const q = raw <= 0 ? 0 : raw >= 1 ? 1 : ease(raw);
+        // At progress 1 every element is whole. A slot's own progress there is
+        // (total - start) / width, which floating point can leave a hair under 1
+        // (0.9999999999999998 for 857 elements of Lucide 1.94.0), and that kept
+        // a dash on an icon at rest: snap anything that close to 1.
+        const q = p >= 1 || raw >= 1 - 1e-9 ? 1 : raw <= 0 ? 0 : ease(raw);
         if (q === cache[i]) continue;
         cache[i] = q;
         paintStep(els[i], step, q, filled[i]);

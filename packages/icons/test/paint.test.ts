@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { createPainter, paintStep, timing } from '../src/core/paint';
 import type { DrawStep } from '../src/core/types';
+import { data } from './helpers';
 
 const styleOf = () => ({ style: {} as Record<string, string>, getAttribute: () => null });
 
@@ -77,5 +78,25 @@ describe('createPainter', () => {
     p.paint(1);
     expect(els[1].style.strokeDasharray).toBe('');
     expect(p.last()).toBe(1);
+  });
+
+  it("leaves no dash on any element of any icon at progress 1: the icon at rest is Lucide's", async () => {
+    // A slot's own progress at 1 is (total - start) / width, which floating point
+    // left at 0.9999999999999998 for 857 elements: they kept a dash, on scroll past
+    // the window and at the end of every timed draw.
+    const { icons } = await data();
+    const dashed: string[] = [];
+    for (const i of icons) {
+      const els = i.node.map(() => ({ style: { strokeDasharray: 'x', strokeDashoffset: 'x', visibility: 'hidden' } as Record<string, string>, getAttribute: () => null }));
+      for (const stagger of [0.85, 1, 0.5]) {
+        const p = createPainter(els as never, i.plan!, stagger, (t) => t);
+        p.paint(0.5);
+        p.paint(1);
+        els.forEach((el, k) => {
+          if (el.style.strokeDasharray || el.style.strokeDashoffset || el.style.visibility) dashed.push(`${i.name}#${k} stagger ${stagger}: ${el.style.strokeDasharray}`);
+        });
+      }
+    }
+    expect(dashed).toEqual([]);
   });
 });
