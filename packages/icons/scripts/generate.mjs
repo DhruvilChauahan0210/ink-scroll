@@ -27,7 +27,7 @@ import { buildPlan } from './lib/plan.mjs';
 import { buildPair } from './lib/morph.mjs';
 import overrides from '../data/overrides.mjs';
 import top200 from '../data/top-200.mjs';
-import morphSpecs from '../data/morphs.mjs';
+import morphSpecs, { GROUPS as MORPH_GROUPS } from '../data/morphs.mjs';
 import { iconTemplate, morphTemplate, readSamples } from './lib/angular.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -57,6 +57,8 @@ export async function generateData() {
 /** The morph pairs: [{ a, b, tracks }] with a and b the icons' generated data, from data/morphs.mjs. */
 export function generateMorphs(icons) {
   const byName = new Map(icons.map((i) => [i.name, i]));
+  // Old names work too (smile, circle-alert, unlink): the pair is stored under the current ones.
+  for (const i of icons) for (const alias of i.aliases ?? []) if (!byName.has(alias)) byName.set(alias, i);
   const seen = new Set();
   return morphSpecs.map((spec) => {
     const [a, b] = spec.pair.map((n) => {
@@ -66,8 +68,9 @@ export function generateMorphs(icons) {
     });
     const key = [a.name, b.name].sort().join('|');
     if (seen.has(key)) throw new Error(`morphs: ${a.name}↔${b.name} twice`);
+    if (!MORPH_GROUPS[spec.group]) throw new Error(`morphs: ${a.name}↔${b.name} has no group (one of ${Object.keys(MORPH_GROUPS).join(', ')})`);
     seen.add(key);
-    return { a, b, tracks: buildPair(a, b, spec) };
+    return { a, b, group: spec.group, tracks: buildPair(a, b, spec) };
   });
 }
 
@@ -188,8 +191,8 @@ async function main() {
   const mSolid = [headerNote, "export * from '../morph-runtime.js';\n"];
   const mSolidDts = [headerNote, "export * from '../morph-runtime.js';\nimport type { MorphIconComponent } from '../morph-runtime.js';\n"];
   const mNg = [headerNote, "export * from '../morph-runtime.js';\n"];
-  const mIdx = [headerNote, "export { createIcon } from './create.js';\nexport { morphIcon, findPair, orient, trackPath, trackOpacity, MORPH_DURATION } from './runtime.js';\n", `export const MORPH_PAIRS = ${JSON.stringify(morphs.map((m) => [m.a.name, m.b.name]))};\n`];
-  const mIdxDts = [headerNote, "import type { IconData } from '../core/types.js';\nexport { createIcon } from './create.js';\nexport type { CreateMorphIconOptions, CreatedMorphIcon } from './create.js';\nexport { morphIcon, findPair, orient, trackPath, trackOpacity, MORPH_DURATION } from './runtime.js';\nexport type { MorphRuntimeOptions } from './runtime.js';\nexport type { IconData, MorphController, MorphIconProps, MorphOptions, MorphPair, MorphTrack } from '../core/types.js';\n/** Every pair, as [icon, icon] names. Each works both ways. */\nexport declare const MORPH_PAIRS: [string, string][];\n"];
+  const mIdx = [headerNote, "export { createIcon } from './create.js';\nexport { morphIcon, findPair, orient, trackPath, trackOpacity, trackDrawn, MORPH_DURATION } from './runtime.js';\n", `export const MORPH_PAIRS = ${JSON.stringify(morphs.map((m) => [m.a.name, m.b.name]))};\n`];
+  const mIdxDts = [headerNote, "import type { IconData } from '../core/types.js';\nexport { createIcon } from './create.js';\nexport type { CreateMorphIconOptions, CreatedMorphIcon } from './create.js';\nexport { morphIcon, findPair, orient, trackPath, trackOpacity, trackDrawn, MORPH_DURATION } from './runtime.js';\nexport type { MorphRuntimeOptions } from './runtime.js';\nexport type { IconData, MorphController, MorphIconProps, MorphOptions, MorphPair, MorphTrack } from '../core/types.js';\n/** Every pair, as [icon, icon] names. Each works both ways. */\nexport declare const MORPH_PAIRS: [string, string][];\n"];
   const mReact = [headerNote, "export * from '../morph-runtime.js';\n"];
   const mReactDts = [headerNote, "export * from '../morph-runtime.js';\nimport type { MorphIconComponent } from '../morph-runtime.js';\n"];
   const mVue = [headerNote, "export * from '../morph-runtime.js';\n"];
@@ -203,7 +206,8 @@ async function main() {
     const P = pascal(i.name);
     const pairs = pairsOf.get(i);
     const imports = pairs.map(([, file], k) => `import p${k} from '../pairs/${file}.js';\n`).join('');
-    const entries = pairs.map(([other], k) => `${JSON.stringify(other)}: p${k}`).join(', ');
+    // Each pair under the other icon's name and its old names, so morphTo="frown" finds face-slightly-frowning.
+    const entries = pairs.flatMap(([other], k) => [other, ...(iconByName.get(other).aliases ?? [])].map((n) => `${JSON.stringify(n)}: p${k}`)).join(', ');
     write(join(out, 'morph/icons', `${i.name}.js`), `${headerNote}import icon from '../../icons/${i.name}.js';\n${imports}import { morphIcon } from '../runtime.js';\nexport default { ...icon, morphs: { ${entries} }, morph: morphIcon };\n`);
     write(join(out, 'morph/icons', `${i.name}.d.ts`), "import type { IconData } from '../../core/types.js';\ndeclare const icon: IconData;\nexport default icon;\n");
     write(join(out, 'react/morph/icons', `${i.name}.js`), `import icon from '../../../morph/icons/${i.name}.js';\nimport { createMorphIcon } from '../../morph-runtime.js';\nexport default /* @__PURE__ */ createMorphIcon(icon);\n`);
@@ -271,6 +275,8 @@ async function main() {
     })),
     /** The morph pairs, as [icon, icon] names; each works both ways. */
     morphs: morphs.map((m) => [m.a.name, m.b.name]),
+    /** The same pairs by group, in data/morphs.mjs's GROUPS order: [label, pairs][]. */
+    morphGroups: Object.entries(MORPH_GROUPS).map(([id, label]) => [label, morphs.filter((m) => m.group === id).map((m) => [m.a.name, m.b.name])]),
   };
   write(join(out, 'meta.json'), JSON.stringify(meta, null, 0) + '\n');
   const pkgVersion = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')).version;

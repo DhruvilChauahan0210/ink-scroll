@@ -9,8 +9,8 @@
  */
 export const ICON_SIZES = {
   /** svg-scroll-draw-icons version these were measured on. */
-  version: '0.2.0',
-  measuredOn: '2026-12-18',
+  version: '0.4.0',
+  measuredOn: '2026-12-19',
   /** React: `<Check />`, the runtime included. */
   reactOne: 5.6,
   /** React: ten common icons (Check, X, Menu, Search, ChevronDown, ArrowRight, Settings, User, Bell, Heart). */
@@ -18,7 +18,7 @@ export const ICON_SIZES = {
   /** Vue: `<Check />`. */
   vueOne: 5.4,
   /** React: `<Menu morphTo="x" />`, the morph runtime and both of Menu's pairs included. */
-  reactMorph: 8.4,
+  reactMorph: 8.5,
   /** What the first morph icon adds over a drawing icon, in React. */
-  morphExtra: 2.8,
+  morphExtra: 2.9,
 } as const;

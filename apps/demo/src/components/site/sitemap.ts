@@ -81,6 +81,7 @@ const RESOURCES: SiteLink[] = [
   { href: '/react-animated-icons', label: 'Icons for React' },
   { href: '/vue-animated-icons', label: 'Icons for Vue' },
   { href: '/svelte-animated-icons', label: 'Icons for Svelte' },
+  { href: '/morphing-icons', label: 'Morphing icons' },
   { href: '/playground', label: 'Playground' },
   { href: '/verify', label: 'Verify' },
   { href: '/changelog', label: 'Changelog' },

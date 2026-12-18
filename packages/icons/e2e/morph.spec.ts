@@ -1,11 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 
-const PAIRS = [
-  ['menu', 'x'], ['play', 'pause'], ['sun', 'moon'], ['eye', 'eye-off'], ['plus', 'minus'], ['plus', 'x'],
-  ['chevron-down', 'chevron-up'], ['check', 'x'], ['copy', 'check'], ['arrow-right', 'check'], ['search', 'x'],
-  ['menu', 'arrow-left'], ['volume-2', 'volume-x'], ['lock', 'lock-open'], ['bell', 'bell-off'], ['mic', 'mic-off'],
-  ['maximize', 'minimize'], ['list', 'layout-grid'], ['wifi', 'wifi-off'], ['chevron-right', 'chevron-down'],
-];
+/** Every pair the build has (test/morph.test.ts lists the 105 by name). */
+const pairsOf = (page: Page) => page.evaluate(() => (window as any).lib.MORPH_PAIRS as [string, string][]);
 
 async function open(page: Page) {
   await page.goto('/e2e/fixtures/morph.html');
@@ -33,6 +29,8 @@ const restsAs = (page: Page, selector: string, name: string) =>
 test.describe('morph pairs', () => {
   test("every pair morphs on click to Lucide's other icon exactly, and back", async ({ page }) => {
     await open(page);
+    const PAIRS = await pairsOf(page);
+    expect(PAIRS).toHaveLength(105);
     const all = (names: 'a' | 'b') =>
       page.evaluate(([pairs, names]) => {
         const w = window as any;
@@ -62,6 +60,7 @@ test.describe('morph pairs', () => {
 
   test("frames join up: the overlay starts on A's geometry and ends on B's", async ({ page }) => {
     await open(page);
+    const PAIRS = await pairsOf(page);
     const result = await page.evaluate((pairs) => {
       const bad: string[] = [];
       const NS = 'http://www.w3.org/2000/svg';
@@ -114,11 +113,41 @@ test.describe('morph pairs', () => {
     await expect.poll(() => restsAs(page, '#hover-btn svg', 'play'), { timeout: 2000 }).toBe(true);
   });
 
+  test("0.4.0 pairs morph on hover, mid-way drawn over Lucide's elements, and land on Lucide's other icon", async ({ page }) => {
+    await open(page);
+    // smile and frown are old names: the icon rests as face-slightly-smiling, and morphTo="frown" finds its pair.
+    for (const [btn, a, b] of [
+      ['Copy', 'copy', 'copy-check'], ['LoaderCircle', 'loader-circle', 'circle-check'], ['Eye', 'eye', 'eye-closed'],
+      ['BookmarkPlus', 'bookmark-plus', 'bookmark-check'], ['ArrowUp', 'arrow-up', 'arrow-down'], ['RefreshCw', 'refresh-cw', 'circle-check'],
+      ['Heart', 'heart', 'heart-off'], ['Circle', 'circle', 'circle-dot'], ['Smile', 'face-slightly-smiling', 'face-slightly-frowning'],
+      ['LayoutGrid', 'layout-grid', 'layout-list'],
+    ]) {
+      const svg = `#hover-${btn} svg`;
+      expect(await restsAs(page, svg, a), btn).toBe(true);
+      await page.locator(`#hover-${btn}`).hover();
+      await expect.poll(() => page.locator(`${svg} g[data-morph]`).count(), { timeout: 500, message: btn }).toBe(1);
+      await expect.poll(() => restsAs(page, svg, b), { timeout: 2000, message: btn }).toBe(true);
+      await page.mouse.move(800, 700);
+      await expect.poll(() => restsAs(page, svg, a), { timeout: 2000, message: btn }).toBe(true);
+    }
+  });
+
   test('React, Vue, Svelte and <draw-icon> morph on click, and React follows a controlled active', async ({ page }) => {
     await open(page);
     for (const [btn, svg] of [['#r-btn', '#r-menu'], ['#v-btn', '#v-menu'], ['#s-btn', '#s-menu'], ['#el-btn', '#el-menu svg']]) {
       await page.locator(btn).click();
       await expect.poll(() => restsAs(page, svg, 'x'), { timeout: 2000, message: btn }).toBe(true);
+    }
+    // A 0.4.0 pair from each entry: React /react/morph, Vue /vue/morph, Svelte /svelte/morph, <draw-icon morph-to>.
+    for (const [btn, svg, a, b] of [
+      ['#r-new-btn', '#r-new', 'loader-circle', 'circle-check'], ['#v-new-btn', '#v-new', 'eye', 'eye-closed'],
+      ['#s-new-btn', '#s-new', 'copy', 'copy-check'], ['#el-new-btn', '#el-new svg', 'bookmark-plus', 'bookmark-check'],
+    ]) {
+      expect(await restsAs(page, svg, a), btn).toBe(true);
+      await page.locator(btn).click();
+      await expect.poll(() => restsAs(page, svg, b), { timeout: 2000, message: btn }).toBe(true);
+      await page.locator(btn).click();
+      await expect.poll(() => restsAs(page, svg, a), { timeout: 2000, message: btn }).toBe(true);
     }
     expect((await page.evaluate(() => (window as any).events)).sort()).toEqual(['element:true', 'react:true', 'svelte:true', 'vue:true']);
     await page.locator('#r-toggle').click();

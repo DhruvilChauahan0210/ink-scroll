@@ -10,7 +10,7 @@ import { seoTitle } from '@/app/_lib/seo';
 import { ICON_LANDINGS, iconLanding, type IconLanding } from '@/data/icon-landings';
 import { ICON_SIZES } from '@/data/icon-sizes';
 import { COMPETITORS } from '@/data/competitors';
-import { ICON_COUNT, LUCIDE_VERSION, MORPH_PAIRS, TOP_ICONS } from '@/data/icons';
+import { ICON_COUNT, LUCIDE_VERSION, MORPH_GROUPS, MORPH_PAIRS, TOP_ICONS } from '@/data/icons';
 import { jsonLd as serialiseJsonLd, SITE_URL } from '@/lib/json-ld';
 import { SiteShell } from '@/components/site/SiteShell';
 import { CodeBox } from '@/components/site/CodeBox';
@@ -190,19 +190,25 @@ export function IconLandingPage({ slug }: { slug: string }) {
               <p className="cmp-p">
                 {pairs} pairs, each working both ways: import either icon from{' '}
                 <code className="fw-code">{l.morphEntry}</code> and give it the other as{' '}
-                <code className="fw-code">{l.fw === 'vue' ? 'morph-to' : 'morphTo'}</code>. Which stroke becomes which was
-                matched by hand for every pair when the package was built. Only the icons you import from{' '}
-                <code className="fw-code">/morph</code> carry the morph code; the rest stay the size they were.
+                <code className="fw-code">{l.fw === 'vue' ? 'morph-to' : 'morphTo'}</code>. Which stroke becomes which is
+                worked out when the package is built. Only the icons you import from{' '}
+                <code className="fw-code">/morph</code> carry the morph code, each with its own pairs; the rest stay the
+                size they were. <Link href="/morphing-icons">Every pair with what it is for →</Link>
               </p>
-              <ul className="il-pairs">
-                {MORPH_PAIRS.map(([a, b]) => (
-                  <li key={`${a}-${b}`}>
-                    <Link href={`/icons/${a}`}>{a}</Link>
-                    <span className="il-arrow"> ↔ </span>
-                    <Link href={`/icons/${b}`}>{b}</Link>
-                  </li>
-                ))}
-              </ul>
+              {MORPH_GROUPS.map(([g, ps]) => (
+                <div key={g}>
+                  <h3 className="il-pairs-h">{g} <span>{ps.length}</span></h3>
+                  <ul className="il-pairs">
+                    {ps.map(([a, b]) => (
+                      <li key={`${a}-${b}`}>
+                        <Link href={`/icons/${a}`}>{a}</Link>
+                        <span className="il-arrow"> ↔ </span>
+                        <Link href={`/icons/${b}`}>{b}</Link>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
             </section>
 
             {/* ── Popular icons ──────────────────────────────── */}

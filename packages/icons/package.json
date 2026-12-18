@@ -1,7 +1,7 @@
 {
   "name": "svg-scroll-draw-icons",
-  "version": "0.3.0",
-  "description": "Lucide-compatible icons that draw themselves, and morph pairs (menu to x, play to pause, sun to moon). Same names and props as lucide-react, lucide-solid and @lucide/angular, built on svg-scroll-draw. React, Vue, Svelte, Solid, Angular, vanilla JS, a web component and a script-tag build.",
+  "version": "0.4.0",
+  "description": "Lucide-compatible icons that draw themselves, and 105 morph pairs (menu to x, play to pause, sun to moon, copy to check, loading to done). Same names and props as lucide-react, lucide-solid and @lucide/angular, built on svg-scroll-draw. React, Vue, Svelte, Solid, Angular, vanilla JS, a web component and a script-tag build.",
   "keywords": [
     "icons",
     "lucide",
@@ -10,6 +10,8 @@
     "morphing-icons",
     "icon-morph",
     "hamburger-menu-animation",
+    "animated-menu-icon",
+    "morph-icons",
     "svg-icons",
     "svg-animation",
     "draw-on-scroll",

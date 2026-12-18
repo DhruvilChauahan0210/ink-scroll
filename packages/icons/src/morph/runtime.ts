@@ -49,6 +49,9 @@ interface Track {
   cy: number;
   /** 1 fades out, 2 fades in. */
   f: number;
+  /** 1 draws itself out (back to its start), 2 draws itself in; `l` is its length. */
+  w: number;
+  l: number;
 }
 
 const clamp = (n: number): number => (n < 0 ? 0 : n > 1 ? 1 : n);
@@ -74,9 +77,11 @@ export function orient(icon: Pick<IconData, 'name'>, pair: MorphPair): { from: I
     const r = o?.r ?? 0;
     const [cx, cy] = o?.c ?? [12, 12];
     const to = b || a;
+    const w = o?.w ?? 0;
+    const l = o?.l ?? 0;
     return forward
-      ? { a, b: to, r, cx, cy, f: o?.f ?? 0 }
-      : { a: turn(to, r, cx, cy), b: turn(a, r, cx, cy), r: -r, cx, cy, f: o?.f ? 3 - o.f : 0 };
+      ? { a, b: to, r, cx, cy, f: o?.f ?? 0, w, l }
+      : { a: turn(to, r, cx, cy), b: turn(a, r, cx, cy), r: -r, cx, cy, f: o?.f ? 3 - o.f : 0, w: w && 3 - w, l };
   });
   return forward ? { from: pair.a, to: pair.b, tracks } : { from: pair.b, to: pair.a, tracks };
 }
@@ -98,6 +103,9 @@ export function trackPath(tr: Track, t: number): string {
 
 /** A stroke that grows from a point fades in over the middle of the morph; one that shrinks away fades out. */
 export const trackOpacity = (f: number, t: number): number => (f === 1 ? clamp((0.8 - t) / 0.5) : f === 2 ? clamp((t - 0.2) / 0.5) : 1);
+
+/** How much of a stroke that draws itself in (w 2) or out (w 1) shows at t: a share of its length. */
+export const trackDrawn = (w: number, t: number): number => clamp(w === 2 ? t : 1 - t);
 
 /** The pair for `icon` and the name `morphTo`, if it has one. */
 export function findPair(icon: Pick<IconData, 'morphs'>, morphTo: string | undefined): MorphPair | undefined {
@@ -189,8 +197,16 @@ export function morphIcon(svg: Element, icon: IconData, options: MorphRuntimeOpt
     if (holds !== -1) overlay.replaceChildren(...paths);
     holds = -1;
     tracks.forEach((tr, i) => {
-      paths[i].setAttribute('d', trackPath(tr, t));
-      if (tr.f) paths[i].setAttribute('opacity', fmt(trackOpacity(tr.f, t)));
+      const p = paths[i];
+      p.setAttribute('d', trackPath(tr, t));
+      if (tr.f) p.setAttribute('opacity', fmt(trackOpacity(tr.f, t)));
+      if (tr.w) {
+        // Drawn from its start as far as it has got: a dash that long, then a gap past its end.
+        const v = trackDrawn(tr.w, t);
+        p.setAttribute('stroke-dasharray', `${fmt(v * tr.l)} ${fmt(tr.l)}`);
+        // Nothing drawn yet: hidden, or a zero-length dash shows its round cap as a dot.
+        p.setAttribute('opacity', v > 0.005 ? '1' : '0');
+      }
     });
   };
 

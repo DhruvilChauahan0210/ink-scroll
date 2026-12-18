@@ -45,6 +45,97 @@ All notable changes to `svg-scroll-draw` are documented here.
   and a live demo, linked where the other drop-ins are; `/docs#annotate`
   with the seven types drawing as they scroll in.
 
+### `svg-scroll-draw-icons` 0.4.0 (`packages/icons`, prepared 2026-12-19)
+
+- **105 morph pairs, up from 20**, in six groups, picked for the toggles
+  and feedback states UIs need and people search for as "animated X icon":
+  - Menus and panels (12): menu ↔ x, menu ↔ arrow-left, plus ↔ minus,
+    plus ↔ x, search ↔ x, and new: chevron-down ↔ x (a select's clear
+    button), ellipsis ↔ ellipsis-vertical, ellipsis ↔ x,
+    ellipsis-vertical ↔ x, panel-left-close ↔ panel-left-open,
+    panel-right-close ↔ panel-right-open, log-in ↔ log-out.
+  - Arrows and chevrons (11): new chevron-left ↔ chevron-right,
+    arrow-up ↔ arrow-down, arrow-left ↔ arrow-right (half a turn),
+    chevrons-up-down ↔ chevrons-down-up, chevrons-left ↔ chevrons-right,
+    arrow-up-down ↔ arrow-up and ↔ arrow-down (a sortable column),
+    arrow-up-narrow-wide ↔ arrow-down-wide-narrow, trending-up ↔ trending-down.
+  - Media and calls (15): new play ↔ square, circle-play ↔ circle-pause,
+    circle ↔ square (record), repeat ↔ repeat-1, volume ↔ volume-1,
+    volume-1 ↔ volume-2, volume-1 ↔ volume-x, video ↔ video-off,
+    camera ↔ camera-off, screen-share ↔ screen-share-off, phone ↔ phone-off,
+    phone ↔ phone-call.
+  - Feedback and status (33): new check ↔ check-check, copy ↔ copy-check,
+    clipboard ↔ clipboard-check, download ↔ check, upload ↔ check,
+    cloud-upload ↔ cloud-check, send ↔ check, plus ↔ check,
+    refresh-cw ↔ circle-check, loader-circle ↔ circle-check,
+    loader-circle ↔ circle-x, circle-alert ↔ circle-check,
+    circle-check ↔ circle-x, pencil ↔ check, bookmark ↔ bookmark-check,
+    bookmark-plus ↔ bookmark-check, smile ↔ frown, user-plus ↔ user-check,
+    user-plus ↔ user-minus, mail ↔ mail-open, mail ↔ mail-check,
+    bell ↔ bell-ring, bell ↔ bell-dot, badge, shield, calendar and file ↔
+    their -check, folder ↔ folder-open, circle-plus ↔ circle-minus,
+    circle-plus ↔ circle-check.
+  - Toggles (26): new eye ↔ eye-closed, lock-keyhole ↔ lock-keyhole-open,
+    the slash pairs (bluetooth, cloud, lightbulb, power, pin, image, monitor,
+    heart, star ↔ their -off; link ↔ unlink), funnel ↔ funnel-x,
+    toggle-left ↔ toggle-right, square ↔ square-check (a checkbox),
+    circle ↔ circle-check, circle ↔ circle-dot (a radio button),
+    square-check ↔ square-minus, square-plus ↔ square-minus, and for a
+    light/dark/system switch moon ↔ monitor and sun ↔ monitor.
+  - Layout and view (8): new layout-grid ↔ layout-list, rows-2 ↔ columns-2,
+    maximize-2 ↔ minimize-2, zoom-in ↔ zoom-out, text-align-start ↔
+    text-align-center ↔ text-align-end.
+  Tried and left out, as they read badly mid-morph or repeat another pair:
+  save ↔ check (the disk crumples), zap ↔ zap-off (its pieces cross),
+  thumbs-up ↔ thumbs-down, volume ↔ volume-x, text-align-start ↔
+  text-align-end, link-2 ↔ link-2-off, map-pin ↔ map-pin-off. The 20 pairs
+  of 0.2.0 are unchanged, byte for byte.
+- **Strokes that draw themselves in.** A stroke only one icon has (a check,
+  a slash, a bell's rings) now draws in along its length, or out the other
+  way, instead of only growing from a point: a track option `w` with the
+  stroke's length, drawn by the runtime as a dash. A check draws from its
+  short arm, as a hand writes it.
+- **`auto: true` in `data/morphs.mjs`.** Most pairs say only what moves:
+  strokes drawn the same in both icons stay, moved ones slide, strokes that
+  lie along one stroke of the other icon share it out, and the rest draw in
+  or out (a dot or tiny circle grows from its centre). `resolveTracks` in
+  `scripts/lib/morph.mjs` works them out; tests check them.
+- **Old names as `morphTo`.** `<Smile morphTo="frown" />`,
+  `morphTo="unlock"`, `"circle-alert"`: each icon's pairs are also listed
+  under the other icon's Lucide aliases. `data/morphs.mjs` takes old names
+  too.
+- `meta.json` has `morphGroups` (`[label, pairs][]`) next to `morphs`.
+  `npm run storyboard:morphs -- --grid` writes every pair at its start,
+  middle and end, by group.
+- Fixed: a stroke shrinking to a point in a pair that turns (`turn`) now
+  lands on its `at` point, not on that point turned.
+- Sizes: plain icons unchanged (React `<Check />` 5.59 kB gzip). React
+  `<Menu morphTo="x" />` 8.35 → 8.47 kB (the draw-in code). Each icon from
+  `/morph` still brings only its own pairs; pair data is 141–1,281 B gzip
+  (median 278 B). The busiest icon, Check (nine pairs), is 10.4 kB in React.
+  The script-tag top-200 build now holds 265 icons and every pair: 27.8 →
+  50.5 kB gzip; the full one 158.5 → 180.0 kB.
+- Tests: unit 83 (was 78): all 105 pairs listed by name, compiled, each
+  run both ways through the runtime landing on Lucide's elements, the
+  auto tracks, the draw-in dash, old names; React, Solid and Angular server
+  rendering for all 210 directions, Vue and Svelte too. Browser 35 per engine
+  (was 31): every pair on click both ways, ten new ones on hover, and a 0.4.0
+  pair in React, Vue, Svelte, Solid, Angular, `<draw-icon>` and the script
+  tag.
+
+### Site
+
+- **`/morphing-icons`**, for "animated menu icon", "hamburger to x" and
+  "morphing icons" searches: eight live pairs, the menu-to-x code for React,
+  Vue, Svelte and the script tag, how a pair morphs, every pair by group
+  with what it is for (`data/morph-uses.ts`; the build fails on a pair
+  without a line) and links to both icons' pages, an FAQ with JSON-LD.
+  In the sitemap, the nav's Resources, the footer index and llms.txt.
+- `/icons`: the morph gallery groups the 105 pairs, with a filter by group.
+  The icon pages get their own pairs from the server instead of importing all
+  of `/morph` (42 kB gzip with 105 pairs), and name the pairs' groups. The
+  framework landing pages list the pairs by group.
+
 ### `svg-scroll-draw-icons` 0.3.0 (`packages/icons`, prepared 2026-12-18)
 
 - **Solid: `svg-scroll-draw-icons/solid` and `/solid/morph`.** Every name

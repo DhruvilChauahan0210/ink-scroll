@@ -15,13 +15,17 @@ const MODES: { key: Mode; note: string }[] = [
 
 const data = (name: string) => (M as unknown as Record<string, IconData>)[pascal(name)];
 
-/** Every morph pair, live, with the code for the one picked. */
-export function MorphGallery({ pairs, pkg }: { pairs: [string, string][]; pkg: string }) {
+/** Every morph pair, live, by group, with the code for the one picked. */
+export function MorphGallery({ groups, pkg }: { groups: [string, [string, string][]][]; pkg: string }) {
   const [mode, setMode] = useState<Mode>('click');
-  const [selected, setSelected] = useState(0);
+  const [group, setGroup] = useState<string>('all');
+  const [[a, b], setSelected] = useState<[string, string]>(groups[0][1][0]);
   const [lang, setLang] = useState<Lang>('react');
-  const [a, b] = pairs[selected];
   const code = morphSnippet(lang, a, b, pkg);
+  const total = groups.reduce((n, [, ps]) => n + ps.length, 0);
+  const shown = group === 'all' ? groups : groups.filter(([g]) => g === group);
+  /** Each pair's place in the whole list, to stagger the loop. */
+  const place = new Map(groups.flatMap(([, ps]) => ps).map((p, i) => [p.join('--'), i]));
 
   return (
     <div className="im">
@@ -35,31 +39,47 @@ export function MorphGallery({ pairs, pkg }: { pairs: [string, string][]; pkg: s
         </div>
         <p className="ig-note">{MODES.find((m) => m.key === mode)!.note}. The code below is for the last one picked.</p>
       </div>
-      <ul className="im-grid">
-        {pairs.map(([from, to], k) => (
-          <li key={`${from}-${to}`}>
-            <button
-              type="button"
-              className={`im-cell${k === selected ? ' is-sel' : ''}`}
-              onClick={() => setSelected(k)}
-              onPointerEnter={mode === 'hover' ? () => setSelected(k) : undefined}
-            >
-              <MorphIcon
-                key={mode}
-                icon={data(from)}
-                morphTo={to}
-                trigger={mode}
-                size={40}
-                strokeWidth={1.75}
-                duration={mode === 'loop' ? 650 : 400}
-                delay={mode === 'loop' ? (k % 5) * 120 : 0}
-                repeatDelay={1100}
-              />
-              <span className="ig-name">{from} ↔ {to}</span>
-            </button>
-          </li>
+      <div className="ig-modes im-groups" role="radiogroup" aria-label="Which pairs">
+        {[['all', total] as const, ...groups.map(([g, ps]) => [g, ps.length] as const)].map(([g, n]) => (
+          <button key={g} type="button" role="radio" aria-checked={group === g} className={group === g ? 'is-on' : ''} onClick={() => setGroup(g)}>
+            {g === 'all' ? 'All' : g} <span>{n}</span>
+          </button>
         ))}
-      </ul>
+      </div>
+      {shown.map(([g, ps]) => (
+        <div key={g} className="im-group">
+          <h3 className="im-group-h">{g} <span>{ps.length}</span></h3>
+          <ul className="im-grid">
+            {ps.map(([from, to]) => {
+              const i = place.get(`${from}--${to}`) ?? 0;
+              const on = from === a && to === b;
+              return (
+                <li key={`${from}-${to}`}>
+                  <button
+                    type="button"
+                    className={`im-cell${on ? ' is-sel' : ''}`}
+                    onClick={() => setSelected([from, to])}
+                    onPointerEnter={mode === 'hover' ? () => setSelected([from, to]) : undefined}
+                  >
+                    <MorphIcon
+                      key={mode}
+                      icon={data(from)}
+                      morphTo={to}
+                      trigger={mode}
+                      size={40}
+                      strokeWidth={1.75}
+                      duration={mode === 'loop' ? 650 : 400}
+                      delay={mode === 'loop' ? (i % 5) * 120 : 0}
+                      repeatDelay={1100}
+                    />
+                    <span className="ig-name">{from} ↔ {to}</span>
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      ))}
       <div className="ig-tabs" role="tablist" aria-label="Framework">
         {LANGS.map((l) => (
           <button key={l} type="button" role="tab" aria-selected={lang === l} className={lang === l ? 'is-on' : ''} onClick={() => setLang(l)}>

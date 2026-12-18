@@ -12,6 +12,9 @@
  *   { a: [0, 0, 'v1'], b: 0 }          A's element 0 from its start to its first corner
  *   { a: 1, b: null, at: [12, 12] }    A's element 1 shrinks to a point, fading out
  *   { a: null, b: 3, at: [2, 2] }      B's element 3 grows from a point, fading in
+ *   { a: null, b: 1, draw: true }      B's element 1 draws itself in from its start
+ *   { a: 2, b: null, draw: true }      A's element 2 draws itself out, back to its start
+ *   { …, draw: true, reverse: true }   the same from the stroke's end
  *   { a: 1, b: 0, turn: 90 }           turning 90° clockwise about the centre on the way
  *
  * A slice is `[element, from, to]`: fractions of the stroke's length, or
@@ -27,11 +30,14 @@
  * `fade: false`, `center` for `turn` (default [12, 12]).
  *
  * Every element of both icons must be in a track: a stroke left out would
- * vanish the moment the morph starts.
+ * vanish the moment the morph starts. A pair with `auto: true` gets tracks
+ * for the elements its own tracks leave out (resolveTracks, below): most
+ * pairs are one icon plus or minus a slash, a check or a few strokes.
  *
  * The output per track is `[from, to?, opts?]`: both strokes as the same number
  * of cubics (start point, then three points per cubic), `to` left out when it
- * equals `from`; opts `{ r: turn, c: centre, f: 1 fade out | 2 fade in }`.
+ * equals `from`; opts `{ r: turn, c: centre, f: 1 fade out | 2 fade in,
+ * w: 1 draws out | 2 draws in, l: the stroke's length for the dash }`.
  * With a turn, `to` is stored turned back by it, so the runtime mixes the two
  * and turns the result: at the end it lands on B's stroke exactly.
  */
@@ -333,11 +339,158 @@ function sideRing(icon, ref) {
 const refIndex = (ref) => (ref == null ? null : typeof ref === 'number' ? ref : ref[0]);
 const isAuto = (ref) => Array.isArray(ref) && ref[1] === 'auto';
 
+// ── Automatic tracks (`auto: true`) ───────────────────────────────────────────
+//
+// Most pairs are one icon plus or minus a few strokes: bell and bell-ring,
+// square and square-check, eye and eye-off (the outline with gaps where the
+// slash crosses it), user-plus and user-check (the person moved over). With
+// `auto: true` the tracks no explicit track takes are worked out here:
+//
+//   1. a stroke drawn the same in both stays where it is;
+//   2. a stroke drawn the same but moved (user's head and shoulders) slides over;
+//   3. strokes that lie along one stroke of the other icon share it out
+//      (the 'auto' slices above): eye-off's two outline pieces, eye's outline;
+//   4. every stroke left draws itself in (or out, the other way): the slash, the
+//      check, the bell's rings; a dot or a tiny circle grows from its centre.
+//
+// Explicit tracks come first and keep their elements, so a pair can say how
+// its few moving strokes go and leave the rest to these rules.
+
+/** An element as points spaced evenly along it, its length and its centre (the middle of its box). */
+function shape(icon, i, n = 64) {
+  const m = measured(elementRing(icon, i));
+  const pts = Array.from({ length: n + 1 }, (_, k) => pointAt(m, k / n));
+  const xs = pts.map((p) => p[0]);
+  const ys = pts.map((p) => p[1]);
+  const c = [(Math.min(...xs) + Math.max(...xs)) / 2, (Math.min(...ys) + Math.max(...ys)) / 2];
+  return { pts, len: m.total, c };
+}
+
+/** How far (x, y) is from the polyline `pts`. */
+function distance(pts, x, y) {
+  let best = Infinity;
+  for (let k = 1; k < pts.length; k++) {
+    const [ax, ay] = pts[k - 1];
+    const [bx, by] = pts[k];
+    const dx = bx - ax, dy = by - ay;
+    const u = dx || dy ? Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy))) : 0;
+    best = Math.min(best, Math.hypot(ax + u * dx - x, ay + u * dy - y));
+  }
+  if (pts.length === 1) best = Math.hypot(pts[0][0] - x, pts[0][1] - y);
+  return best;
+}
+
+/** The farthest any point of `p` is from `q` (moved by `dx`, `dy`). */
+const off = (p, q, dx = 0, dy = 0) => Math.max(...p.pts.map(([x, y]) => distance(q.pts, x - dx, y - dy)));
+
+/** A dot (Lucide's `h.01` paths) or a circle this small grows from its centre instead of drawing itself in. */
+const isDot = ([tag, attrs], s) => s.len < 1 || (tag === 'circle' && +attrs.r <= 2);
+
+/**
+ * The pair's tracks in data/morphs.mjs's form: its explicit tracks, then,
+ * with `auto: true`, tracks for every element they leave out (see above).
+ * A track `{ a: null, b: 3, draw: true }` draws B's element 3 in from its
+ * start; `{ a: 2, b: null, draw: true }` draws A's element 2 out to its start.
+ */
+export function resolveTracks(a, b, spec) {
+  const tracks = [...(spec.tracks ?? [])];
+  if (!spec.auto) return tracks;
+  const taken = { a: new Set(), b: new Set() };
+  for (const t of tracks) {
+    if (t.a != null) taken.a.add(refIndex(t.a));
+    if (t.b != null) taken.b.add(refIndex(t.b));
+  }
+  const restA = a.node.map((_, i) => i).filter((i) => !taken.a.has(i));
+  let restB = b.node.map((_, i) => i).filter((i) => !taken.b.has(i));
+  const sa = new Map(restA.map((i) => [i, shape(a, i)]));
+  const sb = new Map(restB.map((i) => [i, shape(b, i)]));
+  const freeA = new Set(restA);
+  const pick = (j, test) => {
+    let best = null;
+    let low = Infinity;
+    for (const i of freeA) {
+      const d = test(sa.get(i), sb.get(j));
+      if (d < low) [low, best] = [d, i];
+    }
+    return best;
+  };
+  const sameLength = (p, q) => Math.abs(p.len - q.len) <= 0.02 * Math.max(p.len, q.len) + 0.02;
+  // 1 and 2: the same stroke, in place or moved.
+  for (const [test, tol] of [
+    [(p, q) => (sameLength(p, q) ? Math.max(off(p, q), off(q, p)) : Infinity), 0.05],
+    [(p, q) => (sameLength(p, q) ? Math.max(off(q, p, q.c[0] - p.c[0], q.c[1] - p.c[1]), off(p, q, p.c[0] - q.c[0], p.c[1] - q.c[1])) : Infinity), 0.05],
+  ]) {
+    restB = restB.filter((j) => {
+      const i = pick(j, (p, q) => (test(p, q) <= tol ? Math.hypot(p.c[0] - q.c[0], p.c[1] - q.c[1]) : Infinity));
+      if (i == null) return true;
+      tracks.push({ a: i, b: j });
+      freeA.delete(i);
+      return false;
+    });
+  }
+  // 3: strokes of B along one of A's, and strokes of A along one of B's.
+  const ALONG = 0.6;
+  const along = new Map();
+  restB = restB.filter((j) => {
+    const i = pick(j, (p, q) => (q.len <= p.len + 0.5 && off(q, p) <= ALONG ? off(q, p) : Infinity));
+    if (i == null) return true;
+    along.set(i, [...(along.get(i) ?? []), j]);
+    return false;
+  });
+  for (const [i, js] of along) {
+    freeA.delete(i);
+    for (const j of js) tracks.push({ a: [i, 'auto'], b: j });
+  }
+  const freeB = new Set(restB);
+  for (const i of [...freeA]) {
+    let best = null;
+    let low = Infinity;
+    for (const j of freeB) {
+      const d = sa.get(i).len <= sb.get(j).len + 0.5 ? off(sa.get(i), sb.get(j)) : Infinity;
+      if (d <= ALONG && d < low) [low, best] = [d, j];
+    }
+    if (best == null) continue;
+    freeA.delete(i);
+    tracks.push({ a: i, b: [best, 'auto'], _along: best });
+  }
+  for (const t of tracks) {
+    if (t._along == null) continue;
+    freeB.delete(t._along);
+    delete t._along;
+  }
+  // 4: the rest draw in or out (dots grow from their centre).
+  const appear = (icon, i, s) => {
+    if (isDot(icon.node[i], s)) return { at: s.c.map(round) };
+    // A stroke with corners draws from its shorter end, as a hand writes a check: short arm first.
+    const cs = corners(elementRing(icon, i));
+    return cs.length && 1 - cs[cs.length - 1] < cs[0] ? { draw: true, reverse: true } : { draw: true };
+  };
+  for (const j of freeB) tracks.push({ a: null, b: j, ...appear(b, j, sb.get(j)) });
+  for (const i of freeA) tracks.push({ a: i, b: null, ...appear(a, i, sa.get(i)) });
+  return tracks;
+}
+
+/** A stroke's length along its cubics, for the runtime's draw-in dash: rounded up, so the dash never falls short. */
+function cubicsLength(pts) {
+  let len = 0;
+  for (let k = 0; k + 7 < pts.length + 0; k += 6) {
+    const c = pts.slice(k, k + 8);
+    let [px, py] = bez(c, 0);
+    for (let s = 1; s <= 32; s++) {
+      const [x, y] = bez(c, s / 32);
+      len += Math.hypot(x - px, y - py);
+      [px, py] = [x, y];
+    }
+  }
+  return Math.ceil(len * 100 + 2) / 100;
+}
+
 /**
  * One pair's tracks, for the runtime. `a` and `b` are the two icons' data
  * (name and node); `spec` is the pair's entry in data/morphs.mjs.
  */
-export function buildPair(a, b, spec) {
+export function buildPair(a, b, input) {
+  const spec = { ...input, tracks: resolveTracks(a, b, input) };
   const used = { a: new Set(), b: new Set() };
 
   // Each side's rings. 'auto' slices of one element are worked out together,
@@ -377,12 +530,18 @@ export function buildPair(a, b, spec) {
     if (ra && rb) {
       const [ma, mb] = pairRings([ra], [rb])[0];
       [from, to] = t.keep ? cutAsWritten(ma, mb, points) : matchPair(ma, mb, points);
+    } else if (t.draw) {
+      // One side has no stroke: it draws itself in from its start (or out, back to it); `reverse`: from its end.
+      const m = measured(t.reverse ? reverseRing(ra ?? rb) : ra ?? rb);
+      const [own] = matchPair(m, m, points);
+      [from, to] = [own, own];
     } else {
       // One side is a point: the stroke grows from it or shrinks into it.
       const m = measured(ra ?? rb);
       const [own] = matchPair(m, m, points);
       let [px, py] = t.at ?? pointAt(m, 0.5);
-      if (!ra && turn) [px, py] = rotateRing({ segs: [[px, py, px, py, px, py, px, py]] }, -turn, center).segs[0];
+      // `at` is where the point is when it shows: at the start for a stroke that grows, at the end (turned) for one that shrinks.
+      if (!rb && turn && t.at) [px, py] = rotateRing({ segs: [[px, py, px, py, px, py, px, py]] }, -turn, center).segs[0];
       const dot = own.map((_, k) => (k % 2 ? py : px));
       [from, to] = ra ? [own, dot] : [dot, own];
     }
@@ -391,7 +550,10 @@ export function buildPair(a, b, spec) {
     const opts = {};
     if (turn) opts.r = turn;
     if (turn && (center[0] !== 12 || center[1] !== 12)) opts.c = center;
-    if (t.fade !== false && (!ra || !rb)) opts.f = ra ? 1 : 2;
+    if (t.draw && (!ra || !rb)) {
+      opts.w = ra ? 1 : 2;
+      opts.l = cubicsLength(from);
+    } else if (t.fade !== false && (!ra || !rb)) opts.f = ra ? 1 : 2;
     const same = from.length === to.length && from.every((v, k) => v === to[k]);
     const out = [from];
     if (!same || Object.keys(opts).length) out.push(same ? 0 : to);

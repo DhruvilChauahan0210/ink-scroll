@@ -16,7 +16,7 @@ test.describe('script tag', () => {
       const d = (window as any).DrawIcons;
       return { icons: Object.keys(d.icons).length, fns: ['createIcon', 'createIcons', 'registerIcons', 'toSvg', 'drawIcon'].filter((k) => typeof d[k] === 'function'), pairs: d.MORPH_PAIRS.length, defined: !!customElements.get('draw-icon') };
     });
-    expect(api).toEqual({ icons: 2199, fns: ['createIcon', 'createIcons', 'registerIcons', 'toSvg', 'drawIcon'], pairs: 20, defined: true });
+    expect(api).toEqual({ icons: 2199, fns: ['createIcon', 'createIcons', 'registerIcons', 'toSvg', 'drawIcon'], pairs: 105, defined: true });
     expect(await page.locator('#c-check svg').getAttribute('class')).toBe('lucide lucide-check');
     expect(await page.locator('#c-check svg path').getAttribute('d')).toBe('M20 6 9 17l-5-5');
     expect(await page.locator('#c-check svg').getAttribute('width')).toBe('40');
@@ -48,11 +48,29 @@ test.describe('script tag', () => {
     expect(await page.evaluate(() => (window as any).events)).toContain('menu:true');
   });
 
+  test('morphs a 0.4.0 pair on click: eye ↔ eye-closed, landing on Lucide\'s elements', async ({ page }) => {
+    await open(page, 'cdn.html');
+    const nodes = await page.evaluate(async () => (await fetch('/e2e/fixtures/build/lucide-icon-nodes.json')).json());
+    const want = (name: string) => nodes[name].map(([t, a]: [string, Record<string, string>]) => `${t} ${Object.entries(a).map(([k, v]) => `${k}=${v}`).sort().join(' ')}`);
+    const got = () => page.locator('#c-new svg > :not(g)').evaluateAll((els) => els.map((c) => `${c.tagName.toLowerCase()} ${Array.from(c.attributes).map((x) => `${x.name}=${x.value}`).sort().join(' ')}`));
+    expect(await got()).toEqual(want('eye'));
+    await page.locator('#c-new-btn').click();
+    await expect.poll(() => page.locator('#c-new svg g[data-morph]').count(), { timeout: 500 }).toBe(1);
+    await expect.poll(() => page.locator('#c-new svg').getAttribute('class'), { timeout: 2000 }).toContain('lucide-eye-closed');
+    await expect.poll(() => page.locator('#c-new svg g[data-morph]').count(), { timeout: 2000 }).toBe(0);
+    expect(await got()).toEqual(want('eye-closed'));
+  });
+
   test('the top-200 build: the common icons and the morph pairs, not the rest', async ({ page }) => {
     const warnings: string[] = [];
     page.on('console', (m) => m.type() === 'warning' && warnings.push(m.text()));
     const errors = await open(page, 'cdn-top200.html');
-    expect(await page.evaluate(() => Object.keys((window as any).DrawIcons.icons).length)).toBe(203);
+    // The top 200 and every icon in a morph pair (265 with 0.4.0's 105 pairs), from the build's own list.
+    const meta = await page.evaluate(async () => (await fetch('/dist/meta.json')).json());
+    const morphing = new Set(meta.morphs.flat());
+    const expected = meta.icons.filter((i: { tuned: boolean; name: string }) => i.tuned || morphing.has(i.name)).length;
+    expect(expected).toBe(265);
+    expect(await page.evaluate(() => Object.keys((window as any).DrawIcons.icons).length)).toBe(expected);
     expect(await page.locator('#t-check svg').getAttribute('class')).toBe('lucide lucide-check');
     expect(await page.locator('#t-rare svg').count()).toBe(0);
     expect(warnings.join('\n')).toContain('a-arrow-down');

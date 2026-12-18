@@ -204,6 +204,12 @@
 .site .im-cell:hover { background: var(--panel); }
 .site .im-cell.is-sel { background: var(--accent-2); color: var(--accent); }
 .site .im-cell.is-sel .ig-name { color: var(--fg); }
+/* 105 pairs: a filter by group, then each group under its own heading. */
+.site .im-groups { flex-wrap: wrap; margin: 0 0 16px; }
+.site .im-groups span { margin-left: 4px; color: var(--fg-3); font-weight: 400; }
+.site .im-groups button.is-on span { color: inherit; }
+.site .im-group-h { margin: 18px 0 8px; font: 500 12px/1.4 var(--mono); letter-spacing: .04em; text-transform: uppercase; color: var(--fg-2); }
+.site .im-group-h span { color: var(--fg-3); margin-left: 6px; }
 /* Pair names wrap: "chevron-right ↔ chevron-down" does not fit one line. */
 .site .im-cell .ig-name { white-space: normal; text-align: center; }
 .site .im-cell:focus-visible, .site .im-big:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
@@ -214,3 +220,22 @@
 .site .im-big { display: grid; place-items: center; width: 168px; height: 168px; padding: 0; border: 1px solid var(--line-2); background: var(--bg); color: var(--fg); cursor: pointer; }
 .site .im-small { display: flex; align-items: center; gap: 10px; font: 500 11px/1.4 var(--mono); color: var(--fg-3); }
 .site .im-stage .ig-note { text-align: center; }
+
+/* /morphing-icons: the live pairs beside the opening, and every pair by group. */
+.site .mi-show { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; border-top: 1px solid var(--line); border-left: 1px solid var(--line); margin: 12px 0; }
+.site .mi-show-btn { display: grid; justify-items: center; gap: 8px; padding: 16px 4px 10px; background: transparent; border: 0; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); color: var(--fg); cursor: pointer; }
+.site .mi-show-btn:hover { background: var(--panel); }
+.site .mi-show-btn[aria-pressed="true"] { color: var(--accent); }
+.site .mi-show-btn span { font: 400 10.5px/1.3 var(--mono); color: var(--fg-3); text-align: center; }
+.site .mi-show-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.site .mi-list { list-style: none; margin: 16px 0 0; padding: 0; border-top: 1px solid var(--line); }
+.site .mi-row { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 16px; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.site .mi-ends { display: inline-flex; align-items: center; gap: 6px; color: var(--fg); }
+.site .mi-ends svg { display: block; }
+.site .mi-to { font: 400 12px/1 var(--mono); color: var(--fg-3); }
+.site .mi-text { display: grid; gap: 3px; min-width: 0; }
+.site .mi-names { font: 500 13px/1.4 var(--mono); color: var(--fg-3); }
+.site .mi-names a { color: var(--fg); text-decoration: underline; text-decoration-color: var(--line-2); text-underline-offset: 3px; }
+.site .mi-names a:hover { color: var(--accent); text-decoration-color: currentColor; }
+.site .mi-use { font-size: 14px; line-height: 1.5; color: var(--fg-2); }
+.site .mi-code { font: 400 11.5px/1.4 var(--mono); color: var(--fg-3); overflow-wrap: anywhere; }

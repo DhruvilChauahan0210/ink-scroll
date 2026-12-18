@@ -17,7 +17,7 @@ const VERSUS_PAGES_DATE = "2026-12-18";
 const EXAMPLE_PAGES_DATE = "2026-11-14";
 const GUIDE_PAGES_DATE = "2026-11-13";
 // /icons/[name]: one page per icon, from the icon package's data.
-const ICON_PAGES_DATE = "2026-12-18";
+const ICON_PAGES_DATE = "2026-12-19";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   return [
@@ -48,7 +48,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     },
     {
       url: `${SITE_URL}/icons`,
-      lastModified: new Date("2026-12-18"),
+      lastModified: new Date("2026-12-19"),
       changeFrequency: "monthly",
       priority: 0.8,
     },
@@ -97,6 +97,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
       lastModified: new Date("2026-12-18"),
       changeFrequency: "monthly",
       priority: 0.8,
+    },
+    {
+      url: `${SITE_URL}/morphing-icons`,
+      lastModified: new Date("2026-12-19"),
+      changeFrequency: "monthly",
+      priority: 0.9,
     },
 
     // ── Framework landing pages (data-driven) ───────────────────────────────

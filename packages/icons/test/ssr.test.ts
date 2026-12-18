@@ -70,15 +70,18 @@ describe('server rendering', () => {
         compared++;
       }
     }
-    expect(compared).toBe(40);
+    // Every pair, both ways (105 pairs in 0.4.0).
+    expect(compared).toBe((await morphPairs()).length * 2);
+    expect(compared).toBe(210);
   });
 
   it("Vue morph icons render the state they are in: lucide-static's elements", async () => {
-    for (const [a, b] of [['menu', 'x'], ['sun', 'moon'], ['eye', 'eye-off'], ['list', 'layout-grid']]) {
+    for (const [a, b] of (await morphPairs()).flatMap((p) => [[p.a.name, p.b.name], [p.b.name, p.a.name]])) {
       const C = createMorphVueIcon(await morphIcon(a));
       for (const [active, name] of [[false, a], [true, b]] as const) {
         const html = await vueToString(createSSRApp({ render: () => h(C, { morphTo: b, active, size: 32 }) }));
-        expect(html).toContain(`class="lucide lucide-${name}"`);
+        // Its own class first, then any old names' (lock-open: lucide-unlock), as lucide-static writes them.
+        expect(html).toMatch(new RegExp(`class="lucide lucide-${name}[" ]`));
         expect(html).not.toContain(PENDING);
         expect(elementsOf(html), `${a} active=${active}`).toEqual(staticElements(name));
       }
@@ -164,11 +167,11 @@ describe('server rendering', () => {
     const morphFile = join(out, 'MorphIcon.server.js');
     writeFileSync(morphFile, compile(morphSource, { generate: 'server', filename: 'MorphIcon.svelte' }).js.code);
     const MorphIcon = (await import(/* @vite-ignore */ morphFile)).default;
-    for (const [a, b] of [['menu', 'x'], ['play', 'pause'], ['mic', 'mic-off']]) {
+    for (const [a, b] of (await morphPairs()).flatMap((p) => [[p.a.name, p.b.name], [p.b.name, p.a.name]])) {
       const m = await morphIcon(a);
       for (const [active, name] of [[false, a], [true, b]] as const) {
         const { body } = svelteRender(MorphIcon, { props: { icon: m, morphTo: b, active, size: 32 } });
-        expect(body).toContain(`class="lucide lucide-${name}"`);
+        expect(body).toMatch(new RegExp(`class="lucide lucide-${name}[" ]`));
         expect(elementsOf(body), `${a} active=${active}`).toEqual(staticElements(name));
       }
     }

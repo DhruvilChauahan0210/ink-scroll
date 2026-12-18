@@ -37,9 +37,11 @@ export interface IconData {
  * (start point, then three points per cubic, viewBox units); `to` is 0 when
  * it is `from`. opts: `r`, a turn in degrees on the way (`to` is stored turned
  * back by it); `c`, the turn's centre (default 12, 12); `f`, 1 when the
- * stroke shrinks away (fading out), 2 when it grows from a point (fading in).
+ * stroke shrinks away (fading out), 2 when it grows from a point (fading in);
+ * `w`, 1 when the stroke draws itself out (back to its start), 2 when it
+ * draws itself in, with `l` its length for the dash.
  */
-export type MorphTrack = [from: number[], to?: number[] | 0, opts?: { r?: number; c?: [number, number]; f?: 1 | 2 }];
+export type MorphTrack = [from: number[], to?: number[] | 0, opts?: { r?: number; c?: [number, number]; f?: 1 | 2; w?: 1 | 2; l?: number }];
 
 /** Two icons that morph into each other, and how each stroke becomes the other's. */
 export interface MorphPair {
