@@ -141,7 +141,10 @@ jobs:
   e2e:
     name: Browser tests
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    # 30 until 2.35.0: a normal run had grown to about 24 minutes (e2e 10-11,
+    # the site crawl 8-14 with the icon, SEO and scrollama pages), and PR #44's
+    # passed every test and was cancelled mid-crawl at 30.
+    timeout-minutes: 45
     # Playwright's own image: the three browsers and every library they need,
     # pulled from Microsoft's registry. On 2026-11-11 the runners could not
     # resolve *.ubuntu.com for hours, so `playwright install --with-deps` sat in
@@ -211,7 +214,7 @@ jobs:
       # no output until the job's limit; the limit here and the axe pass's
       # progress lines make the next one say where it stopped.
       - name: Blocks work on /blocks, every page passes axe, its links and the SEO check, and the showcase sites pass contrast
-        timeout-minutes: 15
+        timeout-minutes: 20
         run: |
           npx next start -p 3100 &
           for i in $(seq 1 60); do curl -sf http://localhost:3100/blocks > /dev/null && break; sleep 1; done
