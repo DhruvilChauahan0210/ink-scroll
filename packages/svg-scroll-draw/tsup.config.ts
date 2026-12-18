@@ -35,6 +35,10 @@ const ENTRIES: Record<string, string> = {
   'follow/index':             'src/follow/index.ts',
   'morph/index':              'src/morph/index.ts',
   'hatch/index':              'src/hatch/index.ts',
+  'border/index':             'src/border/index.ts',
+  'border/react/index':       'src/border/react.ts',
+  'border/vue/index':         'src/border/vue.ts',
+  'border/svelte/index':      'src/border/svelte.ts',
   'annotate/index':           'src/annotate/index.ts',
   'annotate/react/index':     'src/annotate/react.ts',
   'annotate/vue/index':       'src/annotate/vue.ts',
@@ -62,6 +66,8 @@ const ENTRIES: Record<string, string> = {
  * ("use client" ... was ignored).
  */
 const USE_CLIENT = ['react/index', 'aos/react/index', 'scrollreveal/react/index', 'vivus/react/index', 'annotate/react/index'];
+// svg-scroll-draw/border's React wrapper (a line of its own, so entries added beside it merge cleanly).
+USE_CLIENT.push('border/react/index');
 
 const addUseClient = (ext: '.mjs' | '.cjs') => async () => {
   for (const name of USE_CLIENT) {

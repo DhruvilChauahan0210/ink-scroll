@@ -85,6 +85,8 @@ export const SELF_ENTRIES: Record<string, number> = {
   horizontal: 6.0,
   video: 3.3,
   frames: 4.5,
+  // Borders traced round any element (`svg-scroll-draw/border`).
+  border: 4.4,
   // `svg-scroll-draw/react`: every component, engines included.
   react: 15.4,
   // Each framework landing quotes its own entry, wrapper and engines included.

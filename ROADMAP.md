@@ -52,6 +52,7 @@
 - [x] `Cinematic` class — reads `story.json` from Cinematic Studio, builds sticky-stage timeline
 - [x] Dev warnings read the computed stroke, so CSS-stroked paths are not reported as invisible (2.15.1)
 - [x] Zero runtime dependencies, ~4.4 KB gzipped
+- [x] `svg-scroll-draw/border` — `scrollBorder()`: a line traced round any element's real border shape, drawn on scroll, on hover, or as a beam; React/Vue/Svelte wrappers (for 2.35.0, unreleased)
 - [x] `svg-scroll-draw/annotate` — rough-notation drop-in with scroll drawing, seeds, React/Vue/Svelte wrappers (2.34.0)
 
 ### Framework Wrappers
@@ -161,6 +162,7 @@
 `); framework components once the API settles.
 - The rare first-frame flash on Chrome's native CSS path (agreed next, 2026-11-19): no repro yet.
 - Next for SVG and scroll (agreed 2026-11-26, growing the library and scrollfx together): a calligraphic pen (tapering strokes); text along a path and animated dashes; React/Vue `<ScrollWrite>` once it fits their size budgets; `hatch` contour that splits a ring at a neck. scrollfx: route map (`ink-route`) and morphing icon (`ink-morph`) are built, in review; then hatched illustration, timeline/roadmap chart, and process, comparison, locations and 404 blocks.
+- After `svg-scroll-draw/border` (2026-12-18): a `/border` tool page or guide ("animated border in React / Tailwind", "border beam", "shine border" searches) with a copy-paste snippet per mode; a scrollfx block (pricing or feature cards) built on it; a fading beam tail (layered dashes) and an optional glow; `hover` driven by another element (a card drawing its button's border); a Solid and Angular wrapper beside the others'; the entry is 4.4 KB against a 2–3 KB aim: the shared engine chunks are about 1.5 KB of it, and dropping the instance controls and the dev warning would save about 0.4.
 - After `svg-scroll-draw/annotate` (2026-12-18): Vue and Svelte group components; a group drawn along one scroll window; an annotations page in scrollfx built on it; a guide "rough-notation in React and Next.js" beside the other migration guides; a StackBlitz starter in `examples/rough-notation`.
 - scrollDraw on round-capped paths in WebKit: a dot at the end of each path not yet drawn (the dash's gap equals the length, so the next, empty dash starts at the end). Write the gap as twice the length, with a browser test that counts pixels before the draw; then the handwriting generator's scroll version can go back to round caps.
 - Measure the tools before building more: `npm run report:numbers` weekly, Search Console per page after 2–3 weeks; improve the ones with impressions and few clicks.
