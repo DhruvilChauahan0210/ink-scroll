@@ -55,6 +55,17 @@ const KINDS: { k: Kind; label: string }[] = [
  */
 const RELEASES: Release[] = [
   {
+    version: '2.35.0',
+    title: 'Scrollytelling and animated borders',
+    date: '2026-12-18',
+    items: [
+      { type: 'new', text: "svg-scroll-draw/scrollama (3.1 KB, its own entry): scrollama 3.2.0's API, scrollama().setup({ step, offset, progress }) with onStepEnter, onStepExit and onStepProgress, so switching is a one-line import change. On top of it, data-draw on a step draws that step's SVG shapes across its progress, and setup({ draw }) draws a route across the whole story. React and Vue components in react-scrollama's and vue-scrollama's shape, a Svelte action, a script-tag build, and migrate support." },
+      { type: 'new', text: "svg-scroll-draw/border (4.4 KB, its own entry): scrollBorder(element) traces a line round any element's border, following each corner's radius, elliptical and percentage radii included. Three modes: draw as it scrolls into view (or scrub with the scroll), draw on hover or focus, or a beam that runs round it. Gradients, insets, a start corner and direction, and the same hand-drawn wobble as annotate. React, Vue and Svelte wrappers." },
+      { type: 'test', text: 'A browser spec runs scrollama 3.2.0 beside the drop-in and compares the callback logs; the border spec checks with the browser\'s own hit test that the line sits on the rounded border box for nine shapes. Twenty new mutations, each caught.' },
+      { type: 'site', text: '/docs#scrollama and /docs#border with live demos, and /vs-scrollama.' },
+    ],
+  },
+  {
     version: '2.34.0',
     title: 'Hand-drawn annotations, a rough-notation drop-in',
     date: '2026-12-18',

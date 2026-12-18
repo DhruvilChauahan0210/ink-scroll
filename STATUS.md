@@ -1,6 +1,6 @@
 # Project Status — svg-scroll-draw
 
-> Current version: **2.34.0** prepared in PR #39 (`svg-scroll-draw/annotate`: a rough-notation drop-in that draws on scroll); 2.33.0 tagged and on npm (`latest`)
+> Current version: **2.35.0** prepared on branch `release/2.35.0` (`svg-scroll-draw/scrollama`: a scrollama drop-in that draws SVG by steps; `svg-scroll-draw/border`: a line traced round any element); 2.34.0 tagged and on npm (`latest`)
 > Tests: **1335 unit** across 55 suites · **431 browser tests** per engine (1293 runs
 > across Chromium/Firefox/WebKit) · **215 mutations**, each caught by the one test
 > named for it · **91.5% line coverage** (gate 90/90/82/82)
@@ -31,8 +31,9 @@
 - [x] `scrollBorder(el, options)`: `draw` (into view, or `scrub`), `hover` (hover and focus), `beam`; the real `border-radius` (per corner, elliptical, %, the overlap rule), `inset`, `start`, `direction`, gradient `color`, `roughness`/`seed`; ResizeObserver re-measure; reduced motion finished and beam off; `borderPath()` with no DOM. 4.4 KB, its own entry
 - [x] Wrappers: `/border/react` (`<ScrollBorder>`, `useScrollBorder`), `/border/vue`, `/border/svelte`
 - [x] Unit tests (`border.test.ts`), SSR, `e2e/border.spec.ts` in Chromium and WebKit (the path checked against the browser's hit test of the rounded box), mutations `border/*` (12, run by hand on Windows)
-- [x] Both READMEs, `/docs#border` with live demos, CHANGELOG `[Unreleased]` (for 2.35.0); version left at 2.34.0
-- [ ] Firefox and the full browser suite in CI; the owner's push, PR and the 2.35.0 release
+- [x] Both READMEs, `/docs#border` with live demos, CHANGELOG `[2.35.0]`
+- [x] Prepared as 2.35.0 on `release/2.35.0` with scrollama; tagged `v2.35.0` on the merge commit
+- [ ] Firefox and the full browser suite in CI (the 2.35.0 PR)
 
 ## rough-notation drop-in (`svg-scroll-draw/annotate`, branch `claude/annotate-1b4375`, 2026-12-18)
 
@@ -46,7 +47,8 @@
 
 - [x] Entry (scrollama 3.2.0's API plus `data-draw` / `draw`), wrappers (react-scrollama's `<Scrollama>` / `<Step>`, vue-scrollama's `<Scrollama>` / `useScrollama`, Svelte `scrollamaAction`), script-tag build (`window.scrollama`), `migrate` (scrollama, react-scrollama, vue-scrollama), both READMEs, `/docs#scrollama` with a live demo, `/vs-scrollama`
 - [x] Unit tests (`scrollama.test.ts`), SSR, browser suite beside scrollama 3.2.0 on the same page in Chromium and WebKit (line for line in WebKit; frame by frame in Chromium, whose observer order varies per page load), mutations `scrollama/*` (7, run by hand on Windows)
-- [ ] Release as 2.35.0 (entry under `[Unreleased]`; version still 2.34.0); Firefox and the full browser suite in CI
+- [x] Prepared as 2.35.0 on `release/2.35.0` with border
+- [ ] Firefox and the full browser suite in CI (the 2.35.0 PR)
 - [ ] A starter in `examples/` and a migration guide (scrollama in React / Svelte), as the other drop-ins have
 
 ## Core Library (`packages/svg-scroll-draw`)
@@ -70,9 +72,9 @@
 - [x] `svg-scroll-draw/follow` (2.32.0) — `scrollFollow(target, path, options)` moves an HTML or SVG element along any SVG path on scroll: `rotate` to the path's direction on screen, `angle`, `anchor`, `draw` (the path drawn up to the element), `start`/`end`; HTML mapped through `getScreenCTM`, so it stays on a scaled or responsive `<svg>` and in a sticky stage; reduced motion places it at the end. JS only. 4.0 KB, its own entry
 - [x] `svg-scroll-draw/morph` (2.32.0) — `scrollMorph(target, { to })` morphs any shape (any basic shape or path, a `<g>`, or a sequence) into any other on scroll: outlines cut at matching fractions of their length, windings matched, start turned to move points least, holes grown from a point; `interpolatePaths()` and `shapeToPath()` work without scroll; `morphTo` unchanged. 7.0 KB, its own entry
 - [x] `svg-scroll-draw/hatch` (2.33.0) — `hatchFill(shape, options)` generates hatching, cross-hatching or contour fills inside any closed SVG shape and draws them as pen strokes on scroll (holes stay empty, the same fill from the same seed, `hideFill`, `maxStrokes`); `hatchLines()` returns the strokes as path data with no DOM. Contour cannot split a ring where a shape pinches. 6.9 KB, its own entry
-- [x] `svg-scroll-draw/border` (for 2.35.0) — `scrollBorder(el, options)` traces a line round any element's border, its real `border-radius` followed (per corner, elliptical, percentage): drawn in on scroll or with it, on hover or focus, or a beam running round it; gradient colour, inset in/on/out, start corner and direction, a seeded hand-drawn wobble; React, Vue and Svelte wrappers. 4.4 KB, its own entry
+- [x] `svg-scroll-draw/border` (2.35.0) — `scrollBorder(el, options)` traces a line round any element's border, its real `border-radius` followed (per corner, elliptical, percentage): drawn in on scroll or with it, on hover or focus, or a beam running round it; gradient colour, inset in/on/out, start corner and direction, a seeded hand-drawn wobble; React, Vue and Svelte wrappers. 4.4 KB, its own entry
 - [x] `svg-scroll-draw/annotate` (2.34.0; PR #39) — a drop-in for rough-notation 0.5.1: `annotate(el, config)` (`show`/`hide`/`remove`/`isShowing`, live style fields) and `annotationGroup()`, all seven types, its config names and defaults; the same svg, stroke counts and timing, checked beside rough-notation in the browser. On top: `scroll: true` with `start`/`end`/`once`, `seed`, `roughness`, redraw on resize, layout change and font load, reduced motion finished. `/annotate/react` (`<Annotate>`, `<AnnotateGroup>`, `useAnnotate`, plus react-rough-notation's `RoughNotation`/`RoughNotationGroup`), `/annotate/vue`, `/annotate/svelte`, `dist/cdn/annotate.global.js`; `migrate` handles both packages. 3.7 KB, its own entry
-- [x] `svg-scroll-draw/scrollama` (for 2.35.0; branch `claude/scrollama-0d9a54`) — a drop-in for scrollama 3.2.0: `scrollama().setup({ step, offset, progress, threshold, once, debug, parent, container, root })` with its callbacks, order and progress values, plus a step's `data-draw` and `draw` to draw SVG by steps; React / Vue / Svelte wrappers, `window.scrollama`, `migrate`
+- [x] `svg-scroll-draw/scrollama` (2.35.0) — a drop-in for scrollama 3.2.0: `scrollama().setup({ step, offset, progress, threshold, once, debug, parent, container, root })` with its callbacks, order and progress values, plus a step's `data-draw` and `draw` to draw SVG by steps; React / Vue / Svelte wrappers, `window.scrollama`, `migrate`
 - [x] `scrollWrite` v2 (2.33.0) — several lines (`\n`, `width` wrap, `align`, `lineHeight`, `lineBreakPause`), four opt-in faces as separate imports (`write/fonts/gothic`, `sans`, `formal`, `serif`; 1.6–3.9 KB each), `pen: writePen()` (a marker riding the stroke, 0.6 KB). The default `write` entry is 7.4 KB (was 7.0)
 - [x] Native CSS `animation-timeline: view()` fast path with automatic JS fallback
 - [x] Instance API — `destroy`, `replay`, `pause`, `resume`, `seek`, `getProgress`
