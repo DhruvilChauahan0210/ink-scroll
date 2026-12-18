@@ -10,15 +10,17 @@
 
 - [x] v1 on branch `feat/icons` (2026-12-17): all Lucide icons, lucide-react's names and props; React, Vue, Svelte, vanilla, `<draw-icon>`; scroll / view / hover / click / mount / loop; build-time draw order with the top 200 reviewed
 - [x] Name `svg-scroll-draw-icons`; 0.1.0 on npm (2026-12-18)
-- [ ] Publish later versions from CI with provenance (trusted publisher on npmjs.com, a tag path in `release.yml`)
-- [ ] Settle the default trigger (`scroll` or `view`) before 0.2.0
+- [x] Publish later versions from CI with provenance: `.github/workflows/release-icons.yml` on `icons-v*` tags (0.2.0, 2026-12-18); the trusted publisher entry on npmjs.com is the owner's
+- [x] Default trigger settled: `view` (0.2.0)
 - [x] `/icons` gallery on the docs site (2026-12-17, branch `feat/icons`): search, hover / scroll / loop, code per framework
 - [x] One page per icon, `/icons/[name]` (2,199 pages, top 200 prebuilt, the rest on first visit)
 - [ ] Flip `ON_NPM` in `/icons` when the package is published; request indexing for `/icons` and the top icon pages
-- [ ] Morph pairs (`menu` ↔ `x`, `play` ↔ `pause`, …) with `svg-scroll-draw/morph`
+- [x] Morph pairs (0.2.0): 20 pairs, correspondence set by hand and matched at build time on svg-scroll-draw's morph engine; `/react/morph`, `/vue/morph`, `/svelte/morph`, `/morph`, `<draw-icon morph-to>`
+- [ ] More pairs (bookmark ↔ bookmark-check, heart ↔ heart-off, mail ↔ mail-open, toggle-left ↔ toggle-right, align-left ↔ align-center, …), and any icon into any other through `svg-scroll-draw/morph` at runtime
+- [ ] Animated SVG export of a pair (SMIL or CSS `d` keyframes) for Figma, Webflow and README use
 - [ ] Plotted / hand-drawn style (scrollfx's wobble)
 - [ ] Solid and Angular entries; CJS build if asked for
-- [ ] CI: build the library, then `npm run test:icons` and the icons browser suite
+- [x] CI: build the library, then `npm run test:icons` and the icons browser suite (in `ci.yml` since 0.1.0)
 
 ## Shipped ✓
 

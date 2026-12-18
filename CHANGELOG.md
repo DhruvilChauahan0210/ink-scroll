@@ -12,6 +12,75 @@ All notable changes to `svg-scroll-draw` are documented here.
   animated Lucide icons built on this library; every icon page links back
   to the library's docs.
 
+### `svg-scroll-draw-icons` 0.2.0 (`packages/icons`, prepared 2026-12-18)
+
+- **Breaking: the default trigger is `view`, not `scroll`.** An icon with no
+  `trigger` now draws once, over `duration`, when a quarter of it comes into
+  view (again on each re-entry unless `once`), instead of following the scroll
+  position between 95% and 65% of the screen. At 24px a draw that plays out is
+  far easier to see than one that creeps with the scroll. For the old
+  behaviour pass `trigger="scroll"` (or `<LucideProvider trigger="scroll">`,
+  `provide(DRAW_ICON_DEFAULTS, { trigger: 'scroll' })`, `trigger="scroll"` on
+  `<draw-icon>`). Same in every entry; the server still marks the icon for
+  `no-flash.css`.
+- **Morph pairs.** 20 pairs of icons that morph into each other: menu ↔ x,
+  play ↔ pause, sun ↔ moon, eye ↔ eye-off, plus ↔ minus, plus ↔ x,
+  chevron-down ↔ chevron-up, check ↔ x, copy ↔ check, arrow-right ↔ check,
+  search ↔ x, menu ↔ arrow-left, volume-2 ↔ volume-x, lock ↔ lock-open,
+  bell ↔ bell-off, mic ↔ mic-off, maximize ↔ minimize, list ↔ layout-grid,
+  wifi ↔ wifi-off, chevron-right ↔ chevron-down. `<Menu morphTo="x" />` from
+  the new `/react/morph` entry (and `/vue/morph`, `/svelte/morph`; vanilla
+  `createIcon` from `/morph`; `<draw-icon name="menu" morph-to="x">` with the
+  icon registered from `/morph`). `active` drives it from the app's own state
+  (Vue: `v-model:active`; the element: its `active` attribute); without it a
+  click toggles. Triggers `click` (default), `hover`, `scroll` (the morph
+  follows the scroll window), `view`, `mount`, `loop`, `none`; `duration`
+  (400 by default), `delay`, `easing`, `once`, `repeatDelay`,
+  `onActiveChange`. Each pair works both ways (`<X morphTo="menu" />`).
+- **The correspondence is set by hand and worked out at build time.**
+  `data/morphs.mjs` says which stroke becomes which, which part of a stroke
+  (eye's outline breaks where eye-off's slash crosses it), which turn on the
+  way (plus → x 45°, chevron-right → chevron-down 90°) and which grow from a
+  point or shrink into one, fading. `scripts/lib/morph.mjs` turns each pair
+  into strokes of matching cubics on svg-scroll-draw's morph engine (its
+  geometry module: path reader, arc-length matching, start and direction
+  alignment), so the browser only blends numbers. Every element of both icons
+  must be in a track or the build fails. `npm run storyboard:morphs` renders
+  every pair frame by frame. None dropped: all 20 asked for are in.
+- **At rest a morph icon is Lucide's own SVG**, on the server too: the state
+  it is in, byte for byte lucide-react's (with `active`, the other icon's).
+  While it morphs, Lucide's elements are hidden and a `<g data-morph>` draws
+  the in-between shapes; when it lands, the elements are the new icon's
+  exactly and no style is left behind. Reduced motion: state changes are
+  instant, and `scroll`, `view`, `mount` and `loop` show the end state.
+- **Sizes.** The icons from the main entries are unchanged (vanilla 5.28 kB,
+  React 5.58 kB, Vue 5.44 kB gzip with one icon: the morph code lives only in
+  the `/morph` modules); `<draw-icon>` is 34 B gzip bigger for `morph-to`.
+  The first morph icon costs about 2.8 kB gzip on top of a drawing icon in
+  React; a pair's data is 141–720 B gzip (median 310 B).
+- **Released from CI with provenance.** `.github/workflows/release-icons.yml`
+  runs on `icons-v*` tags (`release.yml`'s `v*` does not match them, and is
+  unchanged): build, unit tests, browser tests in Chromium, Firefox and
+  WebKit, tag against `package.json`, refuses a version already on npm,
+  `npm publish --access public` with trusted publishing (npm 11), and a
+  GitHub release from this section (not marked latest: the library keeps
+  that). Its manual run is a dry run. Needs the trusted publisher entry for
+  `svg-scroll-draw-icons` on npmjs.com (repository
+  `DhruvilChauahan0210/ink-scroll`, workflow `release-icons.yml`).
+- 64 unit tests (+23: every pair's tracks lie on both icons' strokes, cover
+  every element whole and run backwards exactly; the runtime's triggers,
+  `active`, `set()`, reduced motion, `<draw-icon morph-to>`; both states
+  rendered on the server in React, Vue and Svelte; the view default), 19
+  browser tests (+7: every pair morphs on click to Lucide's other icon
+  exactly and back; the first and last frames match both icons' geometry;
+  hover; React, Vue, Svelte, the element and a controlled React icon; scroll;
+  reduced motion; `view` draws on entry).
+- **Site:** `/icons` opens with the morph pairs, live (click, hover or loop)
+  with the code for each in React, Vue, Svelte and HTML, and its copy and
+  tables say `view` is the default; the page of each icon in a pair (32)
+  shows its pairs large, with the code, loaded in its own chunk so the other
+  2,167 pages do not carry it.
+
 ### New package: `svg-scroll-draw-icons` 0.1.0 (`packages/icons`, on npm since 2026-12-18)
 
 - **Lucide-compatible icons that draw themselves.** All 2,199 Lucide 1.94.0
