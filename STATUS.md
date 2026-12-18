@@ -34,6 +34,15 @@
 - [ ] Firefox and the full browser suite in CI (PR #39)
 - [ ] Vue and Svelte group components (React has `<AnnotateGroup>`; elsewhere `annotationGroup()` works); a group that shares one scroll window
 
+## Search pages for icons and annotate (site, branch `claude/seo-icons-annotate-c0a20c`, 2026-12-18)
+
+- [x] `/react-animated-icons`, `/vue-animated-icons`, `/svelte-animated-icons`: live demo, the switch from Lucide's package, four samples each, morph pairs and popular icons linked to `/icons/<name>`, size, FAQ (`components/icon-landings/`, `data/icon-landings.ts`)
+- [x] Posts `/blog/animate-lucide-icons-react` and `/blog/replace-rough-notation`
+- [x] Links: nav Resources and footer index, llms.txt, blog index and RSS, `/vs-rough-notation` guide button, related links of five posts; sitemap entries
+- [x] `test-framework-samples.mjs` runs icon and annotate samples (packs `packages/icons`; drawn and morph checks)
+- [ ] A link from `/icons` itself (its frameworks section) once the Solid/Angular/CDN icons work there has merged
+- [ ] Request indexing for the five pages in Search Console
+
 ## Core Library (`packages/svg-scroll-draw`)
 
 ### Architecture

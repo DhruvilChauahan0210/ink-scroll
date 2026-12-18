@@ -19,6 +19,28 @@ export type BlogPost = {
 
 export const POSTS: BlogPost[] = [
   {
+    slug: 'animate-lucide-icons-react',
+    title: 'Animate Lucide icons in React',
+    description:
+      'Swap lucide-react for icons that draw themselves on scroll, hover or click, morph a menu into an x and a sun into a moon, and keep server rendering and reduced motion.',
+    tag: 'How-To',
+    tagColor: '#60a5fa',
+    readTime: '8 min read',
+    date: 'December 2026',
+    published: '2026-12-18',
+  },
+  {
+    slug: 'replace-rough-notation',
+    title: 'A maintained rough-notation alternative that draws on scroll',
+    description:
+      'Move off rough-notation or react-rough-notation in one import, keep every annotate() call, and draw underlines, circles and highlights as the reader scrolls.',
+    tag: 'Migration',
+    tagColor: '#ef4444',
+    readTime: '6 min read',
+    date: 'December 2026',
+    published: '2026-12-18',
+  },
+  {
     slug: 'vue-scroll-animation-components',
     title: 'Scroll-drawn Vue 3 components, installed with shadcn-vue',
     description:

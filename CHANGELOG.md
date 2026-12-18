@@ -22,6 +22,24 @@ All notable changes to `svg-scroll-draw` are documented here.
 
 ### Site
 
+- **Search pages for the icons and the rough-notation drop-in.**
+  `/react-animated-icons`, `/vue-animated-icons` and `/svelte-animated-icons`
+  (one template, `components/icon-landings/`, data in
+  `data/icon-landings.ts`): a live demo, the switch from lucide-react,
+  lucide-vue-next / `@lucide/vue` or `@lucide/svelte`, four whole-file
+  samples each (draw on view / scroll / hover, menu ↔ x, sun ↔ moon,
+  copy ↔ check), every morph pair and the 36 most used icons linked to their
+  pages, a size table and an FAQ with JSON-LD. Two posts:
+  `/blog/animate-lucide-icons-react` and `/blog/replace-rough-notation`
+  (the one-line switch, `scroll: true`, react-rough-notation's
+  `<RoughNotation>`, Vue and Svelte, the matrix from `/vs-rough-notation`).
+  Linked from the nav's Resources, the footer index, llms.txt, the blog index,
+  `/vs-rough-notation` (its guide button) and the related links of five posts.
+  lucide-react's size is a `COMPETITORS` entry and the icons' own in
+  `data/icon-sizes.ts`. `test-framework-samples.mjs` now packs
+  `svg-scroll-draw-icons` when a sample imports it and holds icon and
+  annotate samples to what they draw: every icon or annotation seen fully
+  drawn, and a click on each morph button turning the icon into its partner.
 - **`/vs-rough-notation`**: the comparison page, with the migration snippet
   and a live demo, linked where the other drop-ins are; `/docs#annotate`
   with the seven types drawing as they scroll in.

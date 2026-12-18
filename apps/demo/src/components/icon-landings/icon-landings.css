@@ -1,0 +1,66 @@
+/* The animated-icon landings (/react-animated-icons, /vue-animated-icons,
+   /svelte-animated-icons). Scoped `.site .il`; the opening, sections and
+   questions are compare.css and framework.css, the mode buttons icons.css. */
+
+.site .il .fw-title { max-width: 15ch; }
+
+/* The live demo in the opening's aside. */
+.site .il-demo { border: 1px solid var(--line-2); background: var(--panel); padding: 16px; }
+.site .il-demo .tb { margin-bottom: 12px; }
+.site .il-demo .il-tb2 { margin-top: 24px; }
+.site .il-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+.site .il-note { margin: 10px 0 0; }
+.site .il-draw, .site .il-morph {
+  list-style: none;
+  margin: 14px 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(72px, 1fr));
+  border-top: 1px solid var(--line);
+  border-left: 1px solid var(--line);
+}
+.site .il-morph { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.site .il-draw li, .site .il-morph li { border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.site .il-morph li { display: grid; justify-items: center; gap: 6px; padding-bottom: 10px; }
+.site .il-cell {
+  width: 100%;
+  min-height: 72px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  color: var(--fg);
+}
+.site button.il-cell { cursor: pointer; }
+.site button.il-cell:hover { background: var(--bg-2); }
+.site button.il-cell:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.site .il-morph-btn[aria-pressed='true'] { color: var(--accent); }
+
+/* Every morph pair, as links to both icons' pages. */
+.site .il-pairs {
+  list-style: none;
+  margin: 20px 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 0;
+  border-top: 1px solid var(--line);
+}
+.site .il-pairs li { padding: 10px 0; border-bottom: 1px solid var(--line); font: 400 13px/1.4 var(--mono); color: var(--fg-3); }
+.site .il-pairs a, .site .il-chips a { color: var(--fg); text-decoration: underline; text-decoration-color: var(--line-2); text-underline-offset: 3px; }
+.site .il-pairs a:hover, .site .il-chips a:hover { color: var(--accent); text-decoration-color: currentColor; }
+
+/* The popular icons, as a run of links. */
+.site .il-chips { margin: 20px 0 0; display: flex; flex-wrap: wrap; gap: 8px 18px; font: 400 13px/1.6 var(--mono); }
+.site .il-chips a.is-all { color: var(--accent); }
+
+/* Size, with a bar to one scale in the figure's cell. */
+.site .il-size td:last-child { white-space: nowrap; font-family: var(--mono); color: var(--fg); }
+.site .il-bar-w { display: inline-block; width: 120px; height: 6px; margin-right: 10px; background: var(--bg-2); vertical-align: middle; }
+.site .il-bar-f { display: block; height: 100%; background: var(--fg-2); }
+.site .il-size tr:not(:first-child) .il-bar-f { background: var(--accent); }
+@media (max-width: 640px) { .site .il-bar-w { width: 56px; } }
+
+/* The arrow in each "keep going" row: an icon, rendered on the server. */
+.site .il-go { display: inline-flex; align-items: center; gap: 4px; }
