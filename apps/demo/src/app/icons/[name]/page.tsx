@@ -101,6 +101,7 @@ export default async function IconPage({ params }: Props) {
 
         <div className="gd-body" style={{ display: 'block' }}>
           <IconPlayground icon={icon} pkg={ICONS_PKG} />
+          <CodeBox file="terminal">{`npm install ${ICONS_PKG}`}</CodeBox>
         </div>
 
         <div className="gd-body">
