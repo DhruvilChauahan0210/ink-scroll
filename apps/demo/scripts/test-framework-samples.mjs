@@ -15,7 +15,11 @@
  * mount it between two spacers, scroll to the end in Chromium, and read the
  * library's instance registry. A sample passes when it mounted, at least one
  * engine registered and ran to the end, and nothing was logged as an error or
- * warning. The Nuxt samples are the Vue ones through the module, which
+ * warning. The samples of svg-scroll-draw-icons (the /…-animated-icons pages
+ * and posts) and of svg-scroll-draw/annotate register no engine: they pass
+ * when, scrolled to the middle of the screen, every icon or annotation was
+ * seen fully drawn, and, for a morph icon, a click on its button changed it
+ * into the other icon. The Nuxt samples are the Vue ones through the module, which
  * scripts/nuxt-module-check.mjs builds in a real Nuxt app.
  *
  *   node apps/demo/scripts/test-framework-samples.mjs            # all
@@ -38,6 +42,7 @@ import { chromium } from 'playwright';
 const here = dirname(fileURLToPath(import.meta.url));
 const demo = resolve(here, '..');
 const pkg = resolve(here, '../../../packages/svg-scroll-draw');
+const iconsPkg = resolve(here, '../../../packages/icons');
 const ONLY = process.argv.slice(2);
 // A fresh folder each run: deleting the last one races any server still letting go.
 const work = mkdtempSync(join(tmpdir(), 'svg-scroll-draw-framework-samples-'));
@@ -64,9 +69,11 @@ if (!existsSync(join(pkg, 'dist', 'index.mjs'))) {
 const guides = readdirSync(join(demo, 'src/data/framework-guides')).filter((f) => f.endsWith('.ts') && !['types.ts', 'index.ts'].includes(f));
 const entry = `
 import { FRAMEWORK_LANDINGS } from './src/data/framework-landings';
+import { ICON_LANDINGS } from './src/data/icon-landings';
 ${guides.map((g, i) => `import { GUIDE as G${i} } from './src/data/framework-guides/${g.replace(/\.ts$/, '')}';`).join('\n')}
 export const samples = [];
 for (const f of FRAMEWORK_LANDINGS) f.samples.forEach((s, i) => samples.push({ slug: f.slug, src: 'landing#' + (i + 1), file: s.file, code: s.code }));
+for (const f of ICON_LANDINGS) f.samples.forEach((s, i) => samples.push({ slug: f.slug, src: 'landing#' + (i + 1), file: s.file, code: s.code }));
 for (const g of [${guides.map((_, i) => `G${i}`).join(', ')}]) for (const sec of g.sections) if (sec.sample) samples.push({ slug: g.slug, src: 'guide:' + sec.id, file: sec.sample.file, code: sec.sample.code });
 `;
 const out = join(work, 'samples.mjs');
@@ -111,7 +118,7 @@ for (const f of tsxFiles) {
           const ext = file.split(' ')[0].split('.').pop();
           const kind = ext === 'vue' ? 'vue' : ext === 'svelte' ? 'svelte'
             : ext === 'ts' && code.includes('@Component') ? 'angular'
-            : /^(tsx|jsx)$/.test(ext) ? (/svg-scroll-draw\/solid|solid-js/.test(code) ? 'solid' : /svg-scroll-draw\/react|from 'react'/.test(code) ? 'react' : null)
+            : /^(tsx|jsx)$/.test(ext) ? (/svg-scroll-draw\/solid|solid-js/.test(code) ? 'solid' : /svg-scroll-draw(-icons|\/annotate)?\/react|from 'react'/.test(code) ? 'react' : null)
             : null;
           // Only samples of this library, and only whole files: a fragment with
           // no export is an excerpt of a file shown elsewhere.
@@ -134,6 +141,21 @@ console.log(`· ${samples.length} framework samples (${fromData.length} from the
 
 execFileSync('npm', ['pack', '--silent', '--pack-destination', work], { cwd: pkg, stdio: ['ignore', 'pipe', 'pipe'] });
 const tarball = `file:${join(work, readdirSync(work).find((f) => f.endsWith('.tgz')))}`;
+/** The icon package, packed only when a sample imports it; built here first if it has no dist/ (the weekly workflow builds the library only). */
+const ICONS = (s) => s.code.includes('svg-scroll-draw-icons');
+let iconsTarball = null;
+if (samples.some(ICONS)) {
+  if (!existsSync(join(iconsPkg, 'dist', 'index.js'))) {
+    console.log('· building packages/icons for its samples…');
+    execFileSync('npm', ['run', 'build'], { cwd: iconsPkg, stdio: ['ignore', 'pipe', 'inherit'] });
+  }
+  const iconsDir = join(work, 'icons-pack');
+  mkdirSync(iconsDir);
+  execFileSync('npm', ['pack', '--silent', '--pack-destination', iconsDir], { cwd: iconsPkg, stdio: ['ignore', 'pipe', 'pipe'] });
+  iconsTarball = `file:${join(iconsDir, readdirSync(iconsDir).find((f) => f.endsWith('.tgz')))}`;
+}
+/** Samples whose drawing registers no engine: icons, and svg-scroll-draw/annotate. */
+const DRAWN = (s) => ICONS(s) || /svg-scroll-draw\/annotate/.test(s.code);
 
 // ── One scratch app per framework ────────────────────────────────────────────
 
@@ -238,7 +260,7 @@ try {
     const dir = join(work, fw);
     mkdirSync(join(dir, app.astro ? 'src/pages' : 'samples'), { recursive: true });
     if (app.astro) mkdirSync(join(dir, 'src/components'), { recursive: true });
-    writeFileSync(join(dir, 'package.json'), JSON.stringify({ name: `samples-${fw}`, private: true, type: 'module', dependencies: { ...app.deps, 'svg-scroll-draw': tarball }, devDependencies: app.dev }));
+    writeFileSync(join(dir, 'package.json'), JSON.stringify({ name: `samples-${fw}`, private: true, type: 'module', dependencies: { ...app.deps, 'svg-scroll-draw': tarball, ...(list.some(ICONS) ? { 'svg-scroll-draw-icons': iconsTarball } : {}) }, devDependencies: app.dev }));
     for (const [f, c] of Object.entries(app.files)) writeFileSync(join(dir, f), c);
     // The assets the samples point at (/hero.mp4, /launch.png): the reader's
     // own files, which Vite resolves at build time, so they have to exist. The
@@ -300,7 +322,8 @@ try {
     }
 
     for (const [n, s] of list.entries()) {
-      const tab = await browser.newPage({ viewport: { width: 1000, height: 800 } });
+      // The clipboard, for the copy buttons the icon samples write to.
+      const tab = await browser.newPage({ viewport: { width: 1000, height: 800 }, permissions: ['clipboard-read', 'clipboard-write'] });
       const errors = [];
       tab.on('pageerror', (e) => errors.push(e.message));
       tab.on('console', (m) => {
@@ -323,13 +346,63 @@ try {
         const full = await tab.evaluate(() => [...document.querySelectorAll('#app [style]')].some((el) => el.style.opacity === '1'));
         if (full) engines.push({ type: 'progress hook', p: 1 });
       }
+      // Icons and annotations: bring the sample to the middle of the screen,
+      // where every trigger has fired, and watch for 2.5 s, long enough for a
+      // looping icon to hold drawn once. An icon is drawn when none of its
+      // shapes is hidden and each is undashed or dashed to its full length
+      // (the runtime removes the dash at the end, but a scroll-drawn icon's last
+      // stroke can keep a dash at offset 0, which shows whole); an annotation
+      // when every stroke's dash offset is back to 0.
+      let drawn = null;
+      if (DRAWN(s)) {
+        await tab.evaluate(() => document.getElementById('app')?.scrollIntoView({ block: 'center' }));
+        const seen = new Map();
+        for (let t = 0; t < 25; t++) {
+          const now = await tab.evaluate(() => {
+            const out = [];
+            document.querySelectorAll('#app svg.lucide').forEach((svg, i) => {
+              const kids = [...svg.children].filter((k) => k.tagName !== 'g');
+              out.push(['icon ' + (svg.getAttribute('class') ?? '').replace(/^lucide /, ''), i, kids.length > 0 && kids.every((k) => k.style.visibility !== 'hidden' && (!k.style.strokeDasharray || Math.abs(parseFloat(k.style.strokeDashoffset) || 0) < 0.01))]);
+            });
+            document.querySelectorAll('#app svg.rough-annotation').forEach((svg, i) => {
+              const paths = [...svg.querySelectorAll('path')];
+              out.push(['annotation', i, paths.length > 0 && paths.every((p) => Math.abs(parseFloat(getComputedStyle(p).strokeDashoffset) || 0) < 0.5)]);
+            });
+            return out;
+          });
+          for (const [what, i, ok] of now) seen.set(what.split(' ')[0] + i, { what, ok: ok || seen.get(what.split(' ')[0] + i)?.ok });
+          await tab.waitForTimeout(100);
+        }
+        const all = [...seen.values()];
+        drawn = { count: all.length, missing: all.filter((x) => !x.ok).map((x) => x.what) };
+        // A morph icon in a button: a click must turn it into its partner.
+        if (/\/morph'/.test(s.code)) {
+          const flips = await tab.evaluate(async () => {
+            const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+            const out = [];
+            for (const b of document.querySelectorAll('#app button')) {
+              const before = b.querySelector('svg.lucide')?.getAttribute('class');
+              if (!before) continue;
+              b.click();
+              await wait(900);
+              out.push([before, b.querySelector('svg.lucide')?.getAttribute('class')]);
+            }
+            return out;
+          });
+          drawn.morphed = flips.filter(([a, b]) => a !== b).length;
+        }
+      }
       const mountError = await tab.evaluate(() => window.__mountError);
       await tab.close();
 
       const key = `${s.slug} ${s.src}`;
       const ran = engines.some((e) => e.p > 0.9);
       const problems = [...(mountError ? [`did not mount: ${mountError}`] : []), ...errors];
-      if (!PARTIAL[key] && !ran) problems.push(engines.length ? `never ran to the end (${engines.map((e) => `${e.type} ${e.p.toFixed(2)}`).join(', ')})` : 'no engine started');
+      if (drawn) {
+        if (!drawn.count) problems.push('no icon or annotation rendered');
+        if (drawn.missing.length) problems.push(`never seen fully drawn: ${drawn.missing.join(', ')}`);
+        if (drawn.morphed === 0) problems.push('a click on its button did not morph the icon');
+      } else if (!PARTIAL[key] && !ran) problems.push(engines.length ? `never ran to the end (${engines.map((e) => `${e.type} ${e.p.toFixed(2)}`).join(', ')})` : 'no engine started');
       const r = { key, file: s.file, problems, partial: PARTIAL[key], engines };
       results.push(r);
       report(r);

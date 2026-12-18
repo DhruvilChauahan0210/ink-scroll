@@ -3,6 +3,7 @@ import { BROWSER_TESTS, UNIT_TESTS } from '@/data/facts';
 import { EXAMPLE_COUNT } from '@/data/examples-index';
 import { AOS_EFFECT_COUNT } from '@/data/aos-effects';
 import { TOOLS } from '@/data/tools';
+import iconsMeta from 'svg-scroll-draw-icons/meta.json';
 
 export const dynamic = 'force-static';
 
@@ -123,6 +124,22 @@ ${TOOL_LINES}
 - [Angular](https://svg-scroll-draw.vercel.app/angular-scroll-animation)
 - [Astro](https://svg-scroll-draw.vercel.app/astro-scroll-animation)
 
+## Animated icons (svg-scroll-draw-icons)
+
+\`npm i svg-scroll-draw-icons\`: all ${iconsMeta.count.toLocaleString('en-US')} Lucide icons under lucide-react's names and
+props, drawing themselves in view, on scroll, on hover, on click, on mount or in a loop (\`trigger\`), and
+${iconsMeta.morphs.length} morph pairs such as menu ↔ x, sun ↔ moon, play ↔ pause and copy ↔ check.
+\`import { Check } from 'svg-scroll-draw-icons/react'\` replaces lucide-react's import;
+\`import { Menu } from 'svg-scroll-draw-icons/react/morph'\` then \`<Menu morphTo="x" active={open} />\`.
+Vue 3: '/vue' and '/vue/morph' (\`morph-to\`); Svelte 5: '/svelte' and '/svelte/morph'; plain JS:
+\`createIcon\` and Lucide's \`createIcons\`; a \`<draw-icon>\` element. Reduced motion shows every icon whole.
+
+- [All icons](https://svg-scroll-draw.vercel.app/icons): search, watch each draw, copy its code; one page per icon at /icons/<name>
+- [Animated icons for React](https://svg-scroll-draw.vercel.app/react-animated-icons)
+- [Animated icons for Vue](https://svg-scroll-draw.vercel.app/vue-animated-icons)
+- [Animated icons for Svelte](https://svg-scroll-draw.vercel.app/svelte-animated-icons)
+- [Animate Lucide icons in React](https://svg-scroll-draw.vercel.app/blog/animate-lucide-icons-react): triggers, morph pairs, Server Components, reduced motion and size
+
 ## Comparisons
 
 - [vs GSAP](https://svg-scroll-draw.vercel.app/vs-gsap)
@@ -135,6 +152,7 @@ ${TOOL_LINES}
 - [vs ScrollMagic](https://svg-scroll-draw.vercel.app/vs-scrollmagic)
 - [vs vivus](https://svg-scroll-draw.vercel.app/vs-vivus)
 - [vs rough-notation](https://svg-scroll-draw.vercel.app/vs-rough-notation)
+- [Replace rough-notation, step by step](https://svg-scroll-draw.vercel.app/blog/replace-rough-notation): the import, scroll: true, react-rough-notation's RoughNotation, Vue and Svelte
 
 ## Notes for citation
 

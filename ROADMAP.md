@@ -15,6 +15,8 @@
 - [x] `/icons` gallery on the docs site (2026-12-17, branch `feat/icons`): search, hover / scroll / loop, code per framework
 - [x] One page per icon, `/icons/[name]` (2,199 pages, top 200 prebuilt, the rest on first visit)
 - [ ] Flip `ON_NPM` in `/icons` when the package is published; request indexing for `/icons` and the top icon pages
+- [x] Search pages per framework: `/react-animated-icons`, `/vue-animated-icons`, `/svelte-animated-icons`, and the post `/blog/animate-lucide-icons-react` (2026-12-18)
+- [ ] Solid, Angular and a vanilla/CDN page in the same template, once those entries ship
 - [x] Morph pairs (0.2.0): 20 pairs, correspondence set by hand and matched at build time on svg-scroll-draw's morph engine; `/react/morph`, `/vue/morph`, `/svelte/morph`, `/morph`, `<draw-icon morph-to>`
 - [ ] More pairs (bookmark ↔ bookmark-check, heart ↔ heart-off, mail ↔ mail-open, toggle-left ↔ toggle-right, align-left ↔ align-center, …), and any icon into any other through `svg-scroll-draw/morph` at runtime
 - [ ] Animated SVG export of a pair (SMIL or CSS `d` keyframes) for Figma, Webflow and README use
