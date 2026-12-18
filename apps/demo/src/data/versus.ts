@@ -113,7 +113,7 @@ export const VERSUS: Versus[] = [
     competitorKey: 'roughNotation',
     title: 'rough-notation Alternative: Drop-in, and It Draws on Scroll',
     description:
-      'Switch from rough-notation in one import: svg-scroll-draw/annotate runs your annotate() and annotationGroup() code, tested beside rough-notation 0.5.1, and can draw as the text scrolls in.',
+      'Switch from rough-notation in one import: svg-scroll-draw/annotate runs your annotate() code as is, tested beside rough-notation 0.5.1, and draws on scroll.',
     keywords: [
       'rough-notation alternative',
       'rough notation',
