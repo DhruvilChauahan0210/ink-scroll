@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>svg-scroll-draw/border: React, Vue and Svelte wrappers</title>
+<style>
+  * { box-sizing: border-box; }
+  html { scroll-behavior: auto; }
+  body { margin: 0; padding: 24px; font: 14px/1.4 system-ui, sans-serif; }
+  .row { display: flex; gap: 24px; align-items: flex-start; margin-bottom: 24px; }
+  .card { width: 220px; height: 110px; padding: 12px; border: 1px solid #ccc; border-radius: 14px; background: #f7f5f0; }
+  .btn { padding: 10px 20px; border: 1px solid #333; border-radius: 999px; background: #fff; font: inherit; }
+</style>
+</head>
+<body>
+<div id="react"></div>
+<div id="vue"></div>
+<div class="card" id="s-card">Svelte action</div>
+<script type="module" src="./build/border-wrappers.mjs"></script>
+</body>
+</html>

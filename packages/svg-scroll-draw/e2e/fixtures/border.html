@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>svg-scroll-draw/border</title>
+<style>
+  * { box-sizing: border-box; }
+  html { scroll-behavior: auto; }
+  body { margin: 0; padding: 24px; font: 13px/1.4 ui-monospace, monospace; background: #fff; }
+  .row { display: flex; flex-wrap: wrap; gap: 28px; align-items: flex-start; margin-bottom: 40px; }
+  .card { width: 240px; height: 120px; background: #f4f1ea; border: 1px solid #ccc; padding: 12px; color: #224; }
+  #r16   { border-radius: 16px; }
+  #per   { border-radius: 0 24px 48px 8px; }
+  #ell   { width: 300px; border-radius: 60px / 24px; }
+  #pill  { width: 200px; height: 40px; border-radius: 9999px; padding: 8px 16px; }
+  /* Text outside a rounded border still hit-tests as the element: keep the label well inside the curve. */
+  #oval, #big { display: flex; align-items: center; justify-content: center; text-align: center; }
+  #oval  { width: 200px; height: 100px; border-radius: 50%; }
+  #big   { width: 180px; height: 180px; border-radius: 40% 10% 30% 50% / 20% 50% 10% 40%; }
+  #thick { border: 6px solid #999; border-left-width: 12px; border-radius: 20px; }
+  #out   { border-radius: 12px; }
+  #rough { border-radius: 14px; }
+  #grow  { width: 260px; border-radius: 18px; }
+  #placed { position: absolute; top: 1100px; left: 400px; width: 120px; height: 60px; }
+  /* Sized by its content: the overlay must not take part in the first measure. A whole-pixel
+     height: Chrome hit-tests a rounded box snapped to pixels, up to a pixel off a fractional one. */
+  #chip  { display: inline-block; line-height: 20px; padding: 6px 14px; border: 1px solid #999; border-radius: 999px; background: #eef; }
+  /* Tailwind 4's space-y (every child but the last gets a margin) and a `> *` rule on every child:
+     the overlay must change neither the card's height nor its own box. */
+  #stack { height: auto; border-radius: 12px; line-height: 20px; }
+  #stack > :not(:last-child) { margin-block-end: 10px; }
+  #stack > * { padding: 2px; margin-left: 3px; border: 1px dashed #bbb; max-width: 60%; }
+  #btn   { font: inherit; padding: 10px 22px; border: 1px solid #333; border-radius: 10px; background: #fff; }
+  #beam  { border-radius: 14px; }
+  .lead { height: 1400px; }
+  .gap  { height: 900px; }
+  .tail { height: 2000px; }
+</style>
+</head>
+<body>
+
+<!--
+  Viewport 900x800. The first two rows trace their border with inset 0 (on the
+  border box's edge) for the hit-test check, apart from #thick (default inset,
+  inside its uneven border), #out ('outside', width 4) and #rough (roughness 2).
+  #grow changes width in the resize test. #btn hovers, #beam runs a beam. #draw
+  draws in on scroll (1500ms); #scrub follows it through its window, from its
+  top at 85% of the viewport to its centre at the centre.
+-->
+<div class="row">
+  <div class="card" id="sq">square</div>
+  <div class="card" id="r16">16px</div>
+  <div class="card" id="per">0 24 48 8</div>
+  <div class="card" id="ell">60px / 24px</div>
+</div>
+<div class="row">
+  <div class="card" id="pill">pill</div>
+  <div class="card" id="oval">50%</div>
+  <div class="card" id="big">per-corner elliptical %</div>
+  <div class="card" id="thick">6px border, 12px left</div>
+</div>
+<div class="row">
+  <div class="card" id="out">outside</div>
+  <div class="card" id="rough">rough</div>
+  <div class="card" id="grow">grows</div>
+  <span id="chip">auto-sized chip</span>
+  <button id="btn">Hover me</button>
+  <div class="card" id="beam">beam</div>
+</div>
+<!-- On a row of its own, at a whole-pixel x: Chrome hit-tests a rounded box snapped to pixels. -->
+<div class="row">
+  <div class="card" id="stack"><p>first</p><p>second</p><p>last</p></div>
+</div>
+<div class="card" id="placed">absolute</div>
+<div class="lead"></div>
+<div class="card" id="draw">draws in</div>
+<div class="gap"></div>
+<div class="card" id="scrub">scrubbed</div>
+<div class="tail"></div>
+
+<script type="module">
+import { scrollBorder } from '/dist/border/index.mjs';
+import { publish, drawnFraction } from './_probe.mjs';
+
+const $ = (id) => document.getElementById(id);
+const ids = ['sq', 'r16', 'per', 'ell', 'pill', 'oval', 'big', 'thick', 'out', 'rough', 'grow', 'chip', 'stack', 'btn', 'beam', 'placed', 'draw', 'scrub'];
+const original = Object.fromEntries(ids.map((id) => [id, $(id).outerHTML]));
+const rectOf = (el) => { const r = el.getBoundingClientRect(); return [r.left + scrollX, r.top + scrollY, r.width, r.height].map((n) => Math.round(n * 100) / 100); };
+// Every element on the page, where it was before any border went in.
+const layoutBefore = Array.from(document.querySelectorAll('body *:not(script)'), rectOf);
+
+const instances = {};
+for (const id of ['sq', 'r16', 'per', 'ell', 'pill', 'oval', 'big', 'grow', 'chip', 'stack']) instances[id] = scrollBorder($(id), { mode: 'hover', inset: 0 });
+instances.thick = scrollBorder($('thick'), { mode: 'hover', width: 2 });
+instances.out = scrollBorder($('out'), { mode: 'hover', inset: 'outside', width: 4 });
+instances.rough = scrollBorder($('rough'), { mode: 'hover', inset: 0, roughness: 2, seed: 5 });
+instances.placed = scrollBorder($('placed'), { mode: 'hover' });
+instances.btn = scrollBorder('#btn', { mode: 'hover', duration: 1000, color: '#e11' });
+instances.beam = scrollBorder('#beam', { mode: 'beam', beamLength: 60, speed: 400, color: ['#f0f', '#0ff'] });
+// Long enough that a loaded test machine still sees it animating.
+instances.draw = scrollBorder('#draw', { duration: 1500 });
+instances.scrub = scrollBorder('#scrub', { scrub: true });
+
+const pathOf = (id) => $(id).querySelector(':scope > svg[data-scroll-border] path');
+
+publish({
+  /**
+   * Walk the path and ask the browser, at each point, what is just outside and
+   * just inside it (`eps` px along the normal, clockwise path): the element's
+   * own hit test follows its border-radius, so the path lies on the real
+   * border box when the inside hits the element and the outside does not.
+   */
+  hug(id, eps = 1.5, n = 240) {
+    const el = $(id);
+    el.scrollIntoView({ block: 'center' });
+    const p = pathOf(id);
+    const m = p.getScreenCTM();
+    const len = p.getTotalLength();
+    // No wrapping: a hand-drawn (open) path does not end where it starts.
+    const at = (s) => p.getPointAtLength(Math.min(len, Math.max(0, s))).matrixTransform(m);
+    const misses = [];
+    for (let i = 0; i < n; i++) {
+      const s = (i / n) * len;
+      const q = at(s);
+      const a = at(s - 0.5);
+      const b = at(s + 0.5);
+      const k = Math.hypot(b.x - a.x, b.y - a.y) || 1;
+      const nx = (b.y - a.y) / k;
+      const ny = -(b.x - a.x) / k;
+      const hit = (x, y) => el.contains(document.elementFromPoint(x, y));
+      const inside = hit(q.x - nx * eps, q.y - ny * eps);
+      const outside = hit(q.x + nx * eps, q.y + ny * eps);
+      if (!inside || outside) misses.push({ s: Math.round(s), x: Math.round(q.x), y: Math.round(q.y), inside, outside });
+    }
+    return { misses: misses.slice(0, 6), count: misses.length };
+  },
+  /** The path's geometry box against the element's, from the element's corner, in px. */
+  box(id) {
+    const el = $(id);
+    const r = el.getBoundingClientRect();
+    const svg = el.querySelector(':scope > svg[data-scroll-border]').getBoundingClientRect();
+    // The path's geometry (no stroke), in the svg's px, which start at its corner.
+    const b = pathOf(id).getBBox();
+    const x = svg.left - r.left;
+    const y = svg.top - r.top;
+    const f = (n) => Math.round(n * 100) / 100;
+    return {
+      el: [f(r.width), f(r.height)],
+      path: [f(x + b.x), f(y + b.y), f(x + b.x + b.width), f(y + b.y + b.height)],
+      svg: [f(svg.left - r.left), f(svg.top - r.top), f(svg.width), f(svg.height)],
+    };
+  },
+  overlay(id) {
+    const svg = $(id).querySelector(':scope > svg[data-scroll-border]');
+    if (!svg) return null;
+    const cs = getComputedStyle(svg);
+    return {
+      first: $(id).firstElementChild === svg,
+      count: $(id).querySelectorAll('svg[data-scroll-border]').length,
+      position: cs.position,
+      pointerEvents: cs.pointerEvents,
+      ariaHidden: svg.getAttribute('aria-hidden'),
+      mode: svg.getAttribute('data-scroll-border'),
+      elPosition: getComputedStyle($(id)).position,
+    };
+  },
+  layoutShift() {
+    const after = Array.from(document.querySelectorAll('body *:not(script):not(svg):not(svg *)'), rectOf);
+    const before = layoutBefore;
+    return after.length === before.length ? after.filter((r, i) => String(r) !== String(before[i])).length : `count ${before.length} -> ${after.length}`;
+  },
+  drawn: (id) => { const p = pathOf(id); return p ? Math.round(drawnFraction(p) * 1000) / 1000 + 0 : null; },
+  anims(id) {
+    const p = pathOf(id);
+    if (!p) return null;
+    return p.getAnimations().map((a) => { const t = a.effect.getTiming(); return { iterations: t.iterations, duration: t.duration, state: a.playState }; });
+  },
+  dash(id) {
+    const p = pathOf(id);
+    const cs = getComputedStyle(p);
+    return { array: cs.strokeDasharray.split(/[ ,]+/).map(parseFloat), offset: parseFloat(cs.strokeDashoffset) || 0, len: p.getTotalLength(), stroke: p.getAttribute('stroke') };
+  },
+  gradient(id) {
+    const g = $(id).querySelector('linearGradient');
+    return g && Array.from(g.children, (s) => s.getAttribute('stop-color'));
+  },
+  setWidth: (id, w) => { $(id).style.width = w + 'px'; },
+  yAt(id, p) {
+    const r = $(id).getBoundingClientRect();
+    const top = r.top + scrollY;
+    const start = top - 0.85 * innerHeight;
+    const end = top + r.height / 2 - 0.5 * innerHeight;
+    return start + p * (end - start);
+  },
+  progress: (id) => instances[id].getProgress(),
+  destroy(id) {
+    instances[id].destroy();
+    return { html: $(id).outerHTML, was: original[id], svgs: $(id).querySelectorAll('svg').length };
+  },
+});
+</script>
+</body>
+</html>

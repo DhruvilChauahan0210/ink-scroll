@@ -196,6 +196,18 @@
       "hatch": [
         "./dist/hatch/index.d.ts"
       ],
+      "border": [
+        "./dist/border/index.d.ts"
+      ],
+      "border/react": [
+        "./dist/border/react/index.d.ts"
+      ],
+      "border/vue": [
+        "./dist/border/vue/index.d.ts"
+      ],
+      "border/svelte": [
+        "./dist/border/svelte/index.d.ts"
+      ],
       "annotate": [
         "./dist/annotate/index.d.ts"
       ],
@@ -533,6 +545,46 @@
       "require": {
         "types": "./dist/hatch/index.d.ts",
         "default": "./dist/hatch/index.cjs"
+      }
+    },
+    "./border": {
+      "import": {
+        "types": "./dist/border/index.d.mts",
+        "default": "./dist/border/index.mjs"
+      },
+      "require": {
+        "types": "./dist/border/index.d.ts",
+        "default": "./dist/border/index.cjs"
+      }
+    },
+    "./border/react": {
+      "import": {
+        "types": "./dist/border/react/index.d.mts",
+        "default": "./dist/border/react/index.mjs"
+      },
+      "require": {
+        "types": "./dist/border/react/index.d.ts",
+        "default": "./dist/border/react/index.cjs"
+      }
+    },
+    "./border/vue": {
+      "import": {
+        "types": "./dist/border/vue/index.d.mts",
+        "default": "./dist/border/vue/index.mjs"
+      },
+      "require": {
+        "types": "./dist/border/vue/index.d.ts",
+        "default": "./dist/border/vue/index.cjs"
+      }
+    },
+    "./border/svelte": {
+      "import": {
+        "types": "./dist/border/svelte/index.d.mts",
+        "default": "./dist/border/svelte/index.mjs"
+      },
+      "require": {
+        "types": "./dist/border/svelte/index.d.ts",
+        "default": "./dist/border/svelte/index.cjs"
       }
     },
     "./annotate": {

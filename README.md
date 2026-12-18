@@ -69,6 +69,7 @@ If this saves you time, a ⭐ [on GitHub](https://github.com/DhruvilChauahan0210
 - **Motion along a path** — `scrollFollow('#plane', '#route', { rotate: true })` moves any element, HTML or SVG, along an SVG path as the page scrolls, turned to its direction, optionally drawing the path behind it. [Details](#scrollfollow--an-element-along-a-path)
 - **Morph any shape into any other** — `scrollMorph('#icon', { to: '#star' })`: a circle into a star into a letter with a hole, whatever commands each is drawn with, corners kept at both ends. [Details](#scrollmorph--any-shape-into-any-other)
 - **Plotter fills** — `hatchFill('#heart', { mode: 'cross' })` fills any closed shape with hatching, cross-hatching or contour rings and draws them stroke by stroke as the page scrolls; holes stay empty and a seed makes it repeatable. [Details](#hatchfill--plotter-hatching-on-scroll)
+- **Borders that trace themselves** — `scrollBorder('.card')` draws a line round any element's border, following its real `border-radius`, as it scrolls into view, on hover, or as a beam of light running round it; one line on a card or a button, nothing wrapped. [Details](#scrollborder--a-border-traced-round-any-element)
 - **Reduced motion, followed live** — under `prefers-reduced-motion: reduce` every effect shows its finished state instead of animating, and a reader who turns the setting on while the page is open sees everything still moving finish at once. Scrubbing that moves only with the reader's own scroll (the horizontal strip, a timeline's scroll pass) keeps working, because holding it would hide content
 - **Full playback API** — `pause`, `resume`, `seek`, `replay`, `getProgress`, `destroy`
 - **Presets** — `{ preset: 'reveal' }` for instant one-liner setup; five named presets: `sketch`, `reveal`, `typewriter`, `cinematic`, `spring`
@@ -76,8 +77,8 @@ If this saves you time, a ⭐ [on GitHub](https://github.com/DhruvilChauahan0210
 - **30+ options** — easing, stagger, fade, stroke color/width lerp, fill opacity, clip reveal, morphTo, velocityScale, waypoints, callbacks, repeat, autoReverse, and more
 - **Group / Sequence / Timeline APIs** — animate multiple containers simultaneously, one-after-another, or on independent scroll windows with `loop` for auto-looping after scroll completion
 - **CSS custom property** — `--scroll-draw-progress` is set on every frame so you can drive any CSS animation without a callback
-- **1229 tests across 53 suites** — engine, options, native fast path, group, timeline, framework wrappers, cinematic, and each v2 API
-- **397 browser tests on top of those**, run against Chromium, Firefox and WebKit in CI. The unit suite runs in jsdom, where `getTotalLength` is stubbed and `IntersectionObserver` is faked — it can check the engine's arithmetic but nothing about real browser behaviour. Both counts are derived from the suites themselves and enforced in CI, so neither can quietly drift out of date
+- **1294 tests across 54 suites** — engine, options, native fast path, group, timeline, framework wrappers, cinematic, and each v2 API
+- **410 browser tests on top of those**, run against Chromium, Firefox and WebKit in CI. The unit suite runs in jsdom, where `getTotalLength` is stubbed and `IntersectionObserver` is faked — it can check the engine's arithmetic but nothing about real browser behaviour. Both counts are derived from the suites themselves and enforced in CI, so neither can quietly drift out of date
 
 ---
 
@@ -97,6 +98,7 @@ If this saves you time, a ⭐ [on GitHub](https://github.com/DhruvilChauahan0210
 - [scrollFollow — motion along a path](#scrollfollow--an-element-along-a-path)
 - [scrollMorph — any shape into any other](#scrollmorph--any-shape-into-any-other)
 - [hatchFill — plotter hatching](#hatchfill--plotter-hatching-on-scroll)
+- [scrollBorder — borders traced round any element](#scrollborder--a-border-traced-round-any-element)
 - [rough-notation drop-in — annotations](#rough-notation-drop-in--hand-drawn-annotations-that-draw-on-scroll)
 - [useScrollDrawProgress](#usescrolldrawprogress-react)
 - [Bundle sizes](#bundle-sizes)
@@ -1133,6 +1135,101 @@ The entry is 6.9 KB gzipped, and the main entry carries none of it.
 
 ---
 
+## scrollBorder — a border traced round any element
+
+`svg-scroll-draw/border` draws a line round any HTML element's border, following its real shape: the
+border box with its `border-radius`, every corner its own, elliptical and percentage radii included.
+One line on a card or a button, with no wrapper to add and nothing about its layout to change.
+
+```js
+import { scrollBorder } from 'svg-scroll-draw/border';
+
+scrollBorder('.card');                                           // draws in as it scrolls into view
+scrollBorder('.card', { scrub: true });                          // follows the scroll, both ways
+scrollBorder('.cta', { mode: 'hover', color: '#e11' });          // draws on hover or focus
+scrollBorder('.pro', { mode: 'beam', color: ['#f0f', '#0ff'] }); // a beam of light runs round it
+scrollBorder('.note', { mode: 'hover', roughness: 1.5 });        // hand-drawn, like annotate
+```
+
+- **Three modes.** `draw` traces the outline in over `duration` once the element's top passes the
+  trigger start, and undraws it when it leaves below (`once` keeps it), or with `scrub: true`
+  follows the scroll through the window. `hover` draws while the element is hovered or holds focus
+  and undraws after, from wherever the line is. `beam` runs one stretch of the outline round and
+  round, the "border beam" or "shine border" of component galleries, at `speed` px a second.
+- **The real shape.** The radii are read from the computed style and fitted the way CSS fits them,
+  so a pill's `9999px` and `50%` on a box come out as the browser paints them. The browser suite
+  checks the path against Chromium's and WebKit's own hit test of the rounded box, point by point.
+- **Out of the way.** The line is in an `<svg data-scroll-border aria-hidden="true">` added as the
+  element's first child, absolutely placed over its border box with `pointer-events: none`. A
+  `position: static` element is made `relative` to hold it; nothing else on the page moves.
+  First, not last, because Tailwind 4's `space-y-*` and `divide-y-*` style every child but the last;
+  a `:first-child` rule of your own on the element's children now reaches the second. If a framework
+  replaces the element's text (React does, for a lone text child), the svg goes straight back in.
+  `inset` puts the line inside the CSS border (the default, where an `overflow: hidden` card cannot
+  clip it), on it, or outside the box.
+- **It follows the element.** A change in size, the element's or the page's around it, redraws it
+  (ResizeObserver, as every engine here). `destroy()` takes the svg out and puts the element back.
+
+| Option | Type | Default | Description |
+|---|---|---|---|
+| `mode` | `'draw' \| 'hover' \| 'beam'` | `'draw'` | Draw in on scroll, draw on hover or focus, or run a beam round it |
+| `color` | `string \| string[]` | `'currentColor'` | Ink; a list is a gradient from the top-left corner to the bottom-right |
+| `width` | `number` | `2` | Line width in px |
+| `start` | `'top-left' \| 'top' \| 'top-right' \| 'right' \| 'bottom-right' \| 'bottom' \| 'bottom-left' \| 'left'` | `'top-left'` | The corner, or middle of a side, the line starts from |
+| `direction` | `'clockwise' \| 'counterclockwise'` | `'clockwise'` | Which way round |
+| `inset` | `'inside' \| 'on' \| 'outside' \| number` | `'inside'` | Inside the CSS border, on its middle, or outside the box; a number is px in from the outer edge |
+| `duration` | `number` | `1000` (`hover`: `400`) | Milliseconds to draw the whole outline |
+| `easing` | `string` | `'ease-out'` | A CSS easing for the timed drawing |
+| `scrub` | `boolean` | `false` | `draw`: follow the scroll through the window instead, and undraw scrolling back |
+| `trigger` | `TriggerConfig` | `{ start: 'top 85%', end: 'center center' }` | `draw`: the scroll window. It draws in when the top passes `start`; with `scrub`, through to `end` |
+| `once` | `boolean` | `false` | `draw`: stay drawn once drawn |
+| `roughness` | `number` | `0` | A hand-drawn wobble, as `annotate` draws: px the pen wanders at 1, about 0–3 |
+| `seed` | `number` | random | The same seed draws the same wobble |
+| `beamLength` | `number` | `0.2` | `beam`: a share of the outline (up to 1) or px (over 1) |
+| `speed` | `number` | `240` | `beam`: px per second |
+
+It returns the usual instance: `pause`, `resume`, `seek` (the drawn share, or where the beam is round
+its lap), `replay`, `getProgress`, `refresh` and `destroy`. Under `prefers-reduced-motion: reduce` the
+outline shows finished (on hover, at once) and a beam is off; turned on while the page is open, the
+same then. Without a DOM it does nothing, and `borderPath(box, options)` gives the outline's path
+data for a box and radii with no DOM at all.
+
+**React, Vue and Svelte.**
+
+```tsx
+'use client';
+import { ScrollBorder, useScrollBorder } from 'svg-scroll-draw/border/react';
+
+<ScrollBorder className="card">Traced as it scrolls in</ScrollBorder>
+<ScrollBorder as="button" mode="hover" color="#e11">Buy</ScrollBorder>
+
+const ref = useScrollBorder<HTMLDivElement>({ mode: 'beam', color: ['#f0f', '#0ff'] });
+<div ref={ref} className="plan">…</div>
+```
+
+```vue
+<script setup>
+import { ScrollBorder } from 'svg-scroll-draw/border/vue';
+</script>
+
+<template>
+  <ScrollBorder tag="button" mode="hover" color="#e11">Buy</ScrollBorder>
+</template>
+```
+
+```svelte
+<script>
+  import { scrollBorderAction } from 'svg-scroll-draw/border/svelte';
+</script>
+
+<div class="plan" use:scrollBorderAction={{ mode: 'beam' }}>…</div>
+```
+
+Vue also has `useScrollBorder(() => options)`, which returns the ref to bind. A change to any option
+builds the border again. Gzipped, the entry is 4.4 KB, and the main entry carries none of it.
+
+---
+
 ## useScrollDrawProgress (React)
 
 A hook that exposes reactive scroll progress (0–1) for any element — use it to drive any animation alongside or independent of an SVG draw:
@@ -1457,11 +1554,15 @@ outgrows its budget.
 | `svg-scroll-draw/reveal`             | 14.4 KB | **6.1 KB** |
 | `svg-scroll-draw/horizontal`         | 14.7 KB | **6.0 KB** |
 | `svg-scroll-draw/scrollreveal/react` | 12.3 KB | **4.8 KB** |
+| `svg-scroll-draw/border/vue`         | 9.8 KB | **4.7 KB** |
 | `svg-scroll-draw/scrollreveal`       | 12.1 KB | **4.7 KB** |
 | `svg-scroll-draw/timeline`           | 10.8 KB | **4.7 KB** |
+| `svg-scroll-draw/border/react`       | 9.6 KB | **4.6 KB** |
 | `dist/cdn/scrollreveal.global.js`    | 11.7 KB | **4.6 KB** |
 | `svg-scroll-draw/annotate/react`     | 9.7 KB | **4.5 KB** |
+| `svg-scroll-draw/border/svelte`      | 9.2 KB | **4.5 KB** |
 | `svg-scroll-draw/frames`             | 9.5 KB | **4.5 KB** |
+| `svg-scroll-draw/border`             | 9.1 KB | **4.4 KB** |
 | `svg-scroll-draw/vivus/react`        | 12.0 KB | **4.3 KB** |
 | `svg-scroll-draw/annotate/vue`       | 9.2 KB | **4.3 KB** |
 | `svg-scroll-draw/vivus`              | 11.7 KB | **4.2 KB** |

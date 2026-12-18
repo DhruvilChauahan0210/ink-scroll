@@ -32,6 +32,8 @@ const ENTRIES = [
   { name: 'dropins-react' },
   // svg-scroll-draw/annotate's React, Vue and Svelte wrappers.
   { name: 'annotate-wrappers' },
+  // svg-scroll-draw/border's React, Vue and Svelte wrappers.
+  { name: 'border-wrappers' },
   { name: 'react-extras' },
   // scrollFrames in every wrapper that has it (React, Vue, Svelte, Solid,
   // Angular), one bundle with all five.

@@ -67,6 +67,7 @@ If this saves you time, a ⭐ [on GitHub](https://github.com/DhruvilChauahan0210
 | `scrollFrames` | `svg-scroll-draw/frames` | Scrub an image sequence on a `<canvas>` with the scroll: the frame-by-frame version of the same pattern, for footage a video decoder cannot seek smoothly. |
 | `scrollText` | `svg-scroll-draw/text` | Split text into chars/words/lines and stagger-animate each on scroll. 3.9 KB, nothing else to load. |
 | `scrollFollow` | `svg-scroll-draw/follow` | Move any element, HTML or SVG, along an SVG path as the page scrolls, turned to its direction, optionally drawing the path behind it. |
+| `scrollBorder` | `svg-scroll-draw/border` | Trace a line round any element's border, its real `border-radius` followed: drawn in on scroll, on hover, or as a beam running round it. |
 | `devtools` | `svg-scroll-draw/devtools` | Visual overlay showing every active animation's triggers and progress. Dev-only. |
 | `AOS` | `svg-scroll-draw/aos` | Drop-in replacement for AOS: same `AOS.init()`, same `data-aos` markup, no `aos.css`. |
 | `ScrollReveal` | `svg-scroll-draw/scrollreveal` | Drop-in replacement for ScrollReveal.js 4, MIT instead of GPL-3.0. |
@@ -855,6 +856,101 @@ The entry is 6.9 KB gzipped, and the main entry carries none of it.
 
 ---
 
+## scrollBorder — a border traced round any element
+
+`svg-scroll-draw/border` draws a line round any HTML element's border, following its real shape: the
+border box with its `border-radius`, every corner its own, elliptical and percentage radii included.
+One line on a card or a button, with no wrapper to add and nothing about its layout to change.
+
+```js
+import { scrollBorder } from 'svg-scroll-draw/border';
+
+scrollBorder('.card');                                           // draws in as it scrolls into view
+scrollBorder('.card', { scrub: true });                          // follows the scroll, both ways
+scrollBorder('.cta', { mode: 'hover', color: '#e11' });          // draws on hover or focus
+scrollBorder('.pro', { mode: 'beam', color: ['#f0f', '#0ff'] }); // a beam of light runs round it
+scrollBorder('.note', { mode: 'hover', roughness: 1.5 });        // hand-drawn, like annotate
+```
+
+- **Three modes.** `draw` traces the outline in over `duration` once the element's top passes the
+  trigger start, and undraws it when it leaves below (`once` keeps it), or with `scrub: true`
+  follows the scroll through the window. `hover` draws while the element is hovered or holds focus
+  and undraws after, from wherever the line is. `beam` runs one stretch of the outline round and
+  round, the "border beam" or "shine border" of component galleries, at `speed` px a second.
+- **The real shape.** The radii are read from the computed style and fitted the way CSS fits them,
+  so a pill's `9999px` and `50%` on a box come out as the browser paints them. The browser suite
+  checks the path against Chromium's and WebKit's own hit test of the rounded box, point by point.
+- **Out of the way.** The line is in an `<svg data-scroll-border aria-hidden="true">` added as the
+  element's first child, absolutely placed over its border box with `pointer-events: none`. A
+  `position: static` element is made `relative` to hold it; nothing else on the page moves.
+  First, not last, because Tailwind 4's `space-y-*` and `divide-y-*` style every child but the last;
+  a `:first-child` rule of your own on the element's children now reaches the second. If a framework
+  replaces the element's text (React does, for a lone text child), the svg goes straight back in.
+  `inset` puts the line inside the CSS border (the default, where an `overflow: hidden` card cannot
+  clip it), on it, or outside the box.
+- **It follows the element.** A change in size, the element's or the page's around it, redraws it
+  (ResizeObserver, as every engine here). `destroy()` takes the svg out and puts the element back.
+
+| Option | Type | Default | Description |
+|---|---|---|---|
+| `mode` | `'draw' \| 'hover' \| 'beam'` | `'draw'` | Draw in on scroll, draw on hover or focus, or run a beam round it |
+| `color` | `string \| string[]` | `'currentColor'` | Ink; a list is a gradient from the top-left corner to the bottom-right |
+| `width` | `number` | `2` | Line width in px |
+| `start` | `'top-left' \| 'top' \| 'top-right' \| 'right' \| 'bottom-right' \| 'bottom' \| 'bottom-left' \| 'left'` | `'top-left'` | The corner, or middle of a side, the line starts from |
+| `direction` | `'clockwise' \| 'counterclockwise'` | `'clockwise'` | Which way round |
+| `inset` | `'inside' \| 'on' \| 'outside' \| number` | `'inside'` | Inside the CSS border, on its middle, or outside the box; a number is px in from the outer edge |
+| `duration` | `number` | `1000` (`hover`: `400`) | Milliseconds to draw the whole outline |
+| `easing` | `string` | `'ease-out'` | A CSS easing for the timed drawing |
+| `scrub` | `boolean` | `false` | `draw`: follow the scroll through the window instead, and undraw scrolling back |
+| `trigger` | `TriggerConfig` | `{ start: 'top 85%', end: 'center center' }` | `draw`: the scroll window. It draws in when the top passes `start`; with `scrub`, through to `end` |
+| `once` | `boolean` | `false` | `draw`: stay drawn once drawn |
+| `roughness` | `number` | `0` | A hand-drawn wobble, as `annotate` draws: px the pen wanders at 1, about 0–3 |
+| `seed` | `number` | random | The same seed draws the same wobble |
+| `beamLength` | `number` | `0.2` | `beam`: a share of the outline (up to 1) or px (over 1) |
+| `speed` | `number` | `240` | `beam`: px per second |
+
+It returns the usual instance: `pause`, `resume`, `seek` (the drawn share, or where the beam is round
+its lap), `replay`, `getProgress`, `refresh` and `destroy`. Under `prefers-reduced-motion: reduce` the
+outline shows finished (on hover, at once) and a beam is off; turned on while the page is open, the
+same then. Without a DOM it does nothing, and `borderPath(box, options)` gives the outline's path
+data for a box and radii with no DOM at all.
+
+**React, Vue and Svelte.**
+
+```tsx
+'use client';
+import { ScrollBorder, useScrollBorder } from 'svg-scroll-draw/border/react';
+
+<ScrollBorder className="card">Traced as it scrolls in</ScrollBorder>
+<ScrollBorder as="button" mode="hover" color="#e11">Buy</ScrollBorder>
+
+const ref = useScrollBorder<HTMLDivElement>({ mode: 'beam', color: ['#f0f', '#0ff'] });
+<div ref={ref} className="plan">…</div>
+```
+
+```vue
+<script setup>
+import { ScrollBorder } from 'svg-scroll-draw/border/vue';
+</script>
+
+<template>
+  <ScrollBorder tag="button" mode="hover" color="#e11">Buy</ScrollBorder>
+</template>
+```
+
+```svelte
+<script>
+  import { scrollBorderAction } from 'svg-scroll-draw/border/svelte';
+</script>
+
+<div class="plan" use:scrollBorderAction={{ mode: 'beam' }}>…</div>
+```
+
+Vue also has `useScrollBorder(() => options)`, which returns the ref to bind. A change to any option
+builds the border again. Gzipped, the entry is 4.4 KB, and the main entry carries none of it.
+
+---
+
 ## scrollDraw — SVG path drawing (v1 API, unchanged)
 
 ```js
@@ -1348,6 +1444,10 @@ devtools.highlight('#my-element'); // outline for 2 seconds
 | `svg-scroll-draw/follow` | `scrollFollow` (2.32.0) |
 | `svg-scroll-draw/morph` | `scrollMorph`, `interpolatePaths`, `shapeToPath` (2.32.0) |
 | `svg-scroll-draw/hatch` | `hatchFill`, `hatchLines` (2.33.0) |
+| `svg-scroll-draw/border` | `scrollBorder`, `borderPath` (2.35.0) |
+| `svg-scroll-draw/border/react` | `ScrollBorder`, `useScrollBorder` (`"use client"`) |
+| `svg-scroll-draw/border/vue` | `ScrollBorder`, `useScrollBorder` |
+| `svg-scroll-draw/border/svelte` | `scrollBorderAction` |
 | `svg-scroll-draw/annotate` | `annotate`, `annotationGroup` |
 | `svg-scroll-draw/aos` | `AOS` (default), `init`, `refresh`, `refreshHard`, `destroy` |
 | `svg-scroll-draw/scrollreveal` | `ScrollReveal` (default and named) |

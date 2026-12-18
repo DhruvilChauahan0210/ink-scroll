@@ -86,6 +86,10 @@ describe('SSR — no window, no document', () => {
       '../follow',
       '../morph',
       '../hatch',
+      '../border',
+      '../border/react',
+      '../border/vue',
+      '../border/svelte',
       '../devtools',
       '../aos',
       '../scrollreveal',
@@ -145,6 +149,15 @@ describe('SSR — no window, no document', () => {
     const { hatchFill, hatchLines } = await import('../hatch');
     expectInertInstance(hatchFill('#icon'), 'hatchFill');
     expect(hatchLines('M0 0H20V20H0Z', { spacing: 5 })).toMatch(/^M[\d.]+ [\d.]+L/);
+  });
+
+  it('scrollBorder is inert and borderPath still draws the outline', async () => {
+    const { scrollBorder, borderPath } = await import('../border');
+    const { scrollBorderAction } = await import('../border/svelte');
+    expectInertInstance(scrollBorder('.card', { mode: 'beam' }), 'scrollBorder');
+    expect(() => scrollBorder('.card').refresh()).not.toThrow();
+    expect(() => scrollBorderAction(undefined as unknown as HTMLElement, { mode: 'hover' }).destroy()).not.toThrow();
+    expect(borderPath({ width: 100, height: 40, radii: Array(4).fill([8, 8]), insets: [1, 1, 1, 1] })).toMatch(/^M[\d.]+ [\d.]+L.*Z$/);
   });
 
   it('annotate returns an annotation that does nothing, and a group of them', async () => {

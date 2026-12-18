@@ -4,6 +4,15 @@
 
 
 **Growth (branch `feat/growth`, from `main` at 2.24.0):** README loops in `.github/media/` (hero pen, Groundtrack, Lumen, Atelier Nord, the line drawing generator; recorded from a production build by CDP screencast and converted with ffmpeg palettegen/paletteuse, 720 px wide), both READMEs lead with the hero and a quick start (the npm README's absolute raw URL 404s until `main` has `.github/media/`; npm shows it from the next publish), and `components/site/GitHubStar.tsx` closes every tool and blog post with the hourly cached star count. Next: watch stars and weekly installs for 2–3 weeks before more growth work; re-record a loop whenever its page changes visibly.
+## svg-scroll-draw/border, borders traced round any element (2026-12-18) — branch `claude/border-d77c7b`
+
+Built in its own worktree session, in parallel with the `scrollama` drop-in; committed on the branch, not pushed. The library stays at 2.34.0 with the entry under `[Unreleased]` in CHANGELOG.md, for 2.35.0.
+
+- What it is: `scrollBorder(el, { mode })` with `draw` (into view, or `scrub`), `hover` and `beam`; the computed `border-radius` per corner (elliptical, percentage, fitted as CSS fits overlapping radii), `inset` inside/on/outside, `start`, `direction`, gradient `color`, `roughness`/`seed`; React (`<ScrollBorder>`, `useScrollBorder`), Vue, Svelte wrappers. 4.4 KB (wrappers 4.5–4.7); no other entry moved.
+- Site: `/docs#border` with live demos (`BorderDemo.tsx`); `SELF_ENTRIES.border`. It describes an entry that is not on npm until 2.35.0: merge the site part with the release.
+- Merging beside `scrollama`: both edited tsup ENTRIES, package.json exports, size budgets, `mutation-check.mjs`, both READMEs, `DocsPage.tsx`, CHANGELOG `[Unreleased]` and the test counts. Each border edit is its own block (after `hatch`); the counts in README/STATUS/facts are not additive: re-run `check:claims` after the second merge and take its numbers.
+- Next: CI runs Firefox and the full suite; the owner approves the push and the release; then the ideas under ROADMAP "After `svg-scroll-draw/border`".
+
 ## svg-scroll-draw/annotate, the rough-notation drop-in (2026-12-18) — branch `claude/annotate-1b4375`
 
 Built in its own worktree session; committed on the branch, not pushed. The library stays at 2.33.0 with the entry under `[Unreleased]` in CHANGELOG.md; the release bump to 2.34.0 comes later.

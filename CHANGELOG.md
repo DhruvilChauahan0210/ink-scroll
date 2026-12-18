@@ -13,6 +13,48 @@ All notable changes to `svg-scroll-draw` are documented here.
   `CHANGELOG.md` section in the release container and stopped icons-v0.2.0
   before it published.
 
+### `svg-scroll-draw/border` (for 2.35.0)
+
+- **`scrollBorder(element, options)`**, a new opt-in entry: a line traced
+  round any HTML element's border, following its real shape. The outline is
+  the border box with its computed `border-radius`, every corner its own,
+  elliptical and percentage radii included, fitted by CSS's overlapping-curves
+  rule (a pill's `9999px` comes out as the browser paints it). Three modes:
+  `draw` (the default) traces it in over `duration` once the element's top
+  passes the trigger start and undraws it when it leaves below, or with
+  `scrub: true` follows the scroll through the window; `hover` draws while
+  the element is hovered or holds focus and undraws after; `beam` runs one
+  stretch of the outline round and round at `speed` px a second. Options:
+  `color` (a list is a corner-to-corner gradient), `width`, `start` (a
+  corner or the middle of a side), `direction`, `inset` (`'inside'` the CSS
+  border, `'on'` it, `'outside'` the box, or px), `duration`, `easing`,
+  `trigger`, `once`, `roughness` and `seed` for a hand-drawn wobble in
+  `annotate`'s style, `beamLength`. The usual instance (`pause`, `resume`,
+  `seek`, `replay`, `getProgress`, `refresh`, `destroy`).
+- The line is in an `<svg data-scroll-border aria-hidden="true">` added as
+  the element's first child (Tailwind 4's `space-y-*` and `divide-y-*` style
+  every child but the last), absolutely placed over its border box with
+  `pointer-events: none` and its box set in full; a static element is made
+  `relative` to hold it and put back by `destroy()`. A framework replacing
+  the element's text (React, for a lone text child) takes it out; it goes
+  straight back in. It re-measures when the element or the page
+  around it changes size (the shared ResizeObserver). Reduced motion shows
+  the outline finished (on hover, at once) and turns a beam off, at load or
+  turned on mid-visit. No DOM at import; `borderPath()` builds the outline's
+  path data with no DOM at all.
+- **Wrappers:** `svg-scroll-draw/border/react` (`<ScrollBorder as>`,
+  `useScrollBorder()`, `"use client"`), `svg-scroll-draw/border/vue`
+  (`<ScrollBorder tag>`, `useScrollBorder()`), `svg-scroll-draw/border/svelte`
+  (`use:scrollBorderAction`).
+- 4.4 KB gzipped (React 4.6, Vue 4.7, Svelte 4.5); built with and without it,
+  every other entry is the same to the byte. Tests: `border.test.ts`
+  (geometry and the instance in jsdom), SSR, and `e2e/border.spec.ts` in
+  Chromium and WebKit, which walks each path and asks the browser's own hit
+  test, point by point, that it lies on the rounded border box for square,
+  round, per-corner, elliptical, percentage, pill and content-sized shapes;
+  mutations `border/*` (12).
+- Site: `/docs#border`, live demos of the three modes on cards and buttons.
+
 ### Site
 
 - **`/vs-rough-notation`**: the comparison page, with the migration snippet
