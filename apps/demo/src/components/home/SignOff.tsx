@@ -180,6 +180,7 @@ const PARTS: PartCol[] = [
       { label: 'vs AOS', href: '/vs-aos' },
       { label: 'vs vivus', href: '/vs-vivus' },
       { label: 'vs rough-notation', href: '/vs-rough-notation' },
+      { label: 'vs scrollama', href: '/vs-scrollama' },
     ],
   },
   {

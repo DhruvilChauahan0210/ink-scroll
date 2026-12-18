@@ -1,9 +1,10 @@
 /**
- * `npx svg-scroll-draw migrate` — move a project off AOS, ScrollReveal, vivus and rough-notation.
+ * `npx svg-scroll-draw migrate` — move a project off AOS, ScrollReveal, vivus, rough-notation and scrollama.
  *
  * Each has a drop-in entry point (`svg-scroll-draw/aos`,
  * `/scrollreveal`, `/vivus`, `/annotate` for rough-notation and `/annotate/react`
- * for react-rough-notation) that keeps its API, so migrating is mechanical:
+ * for react-rough-notation; `/scrollama`, `/scrollama/react` for react-scrollama
+ * and `/scrollama/vue` for vue-scrollama) that keeps its API, so migrating is mechanical:
  * point the imports and script tags at the drop-in, drop AOS's stylesheet (the
  * drop-in ships its own), and swap the dependency in package.json. This does
  * exactly that and nothing else — it rewrites module specifiers, CDN URLs and
@@ -16,16 +17,18 @@ import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { execSync } from 'node:child_process';
 
-export type Lib = 'aos' | 'scrollreveal' | 'vivus' | 'rough-notation' | 'react-rough-notation';
-export const LIBS: Lib[] = ['aos', 'scrollreveal', 'vivus', 'rough-notation', 'react-rough-notation'];
+export type Lib = 'aos' | 'scrollreveal' | 'vivus' | 'rough-notation' | 'react-rough-notation' | 'scrollama' | 'react-scrollama' | 'vue-scrollama';
+export const LIBS: Lib[] = ['aos', 'scrollreveal', 'vivus', 'rough-notation', 'react-rough-notation', 'scrollama', 'react-scrollama', 'vue-scrollama'];
 const LABEL: Record<Lib, string> = {
   aos: 'AOS', scrollreveal: 'ScrollReveal', vivus: 'vivus',
   'rough-notation': 'rough-notation', 'react-rough-notation': 'react-rough-notation',
+  scrollama: 'scrollama', 'react-scrollama': 'react-scrollama', 'vue-scrollama': 'vue-scrollama',
 };
 /** Each library's drop-in: `svg-scroll-draw/<entry>`, and `dist/cdn/<entry>.global.js` for a script-tag build. */
 const ENTRY: Record<Lib, string> = {
   aos: 'aos', scrollreveal: 'scrollreveal', vivus: 'vivus',
   'rough-notation': 'annotate', 'react-rough-notation': 'annotate/react',
+  scrollama: 'scrollama', 'react-scrollama': 'scrollama/react', 'vue-scrollama': 'scrollama/vue',
 };
 
 export interface Result {
@@ -39,9 +42,10 @@ const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 /**
  * Rewrite module specifiers. `import … from 'aos'`, `import('aos')` and
- * `require('aos')` all point at the drop-in. For ScrollReveal and vivus a
- * CommonJS `require` gets `.default`: their drop-ins export the function or
- * class as the default, where the originals' UMD builds returned it directly.
+ * `require('aos')` all point at the drop-in. For ScrollReveal, vivus and
+ * scrollama a CommonJS `require` gets `.default`: their drop-ins export the
+ * function or class as the default, where the originals' UMD builds returned
+ * it directly.
  * rough-notation's `annotate` and `annotationGroup` are named exports in both,
  * so a require of it stays as it is.
  */
@@ -61,7 +65,7 @@ function rewriteSpecifiers(src: string, changes: string[]): string {
     out = out.replace(dynRe, (_m, pre, q, post) => { n++; return `${pre}${q}${target}${q}${post}`; });
     out = out.replace(reqRe, (_m, pre, q, post) => {
       n++;
-      return lib === 'scrollreveal' || lib === 'vivus' ? `${pre}${q}${target}${q}${post}.default` : `${pre}${q}${target}${q}${post}`;
+      return lib === 'scrollreveal' || lib === 'vivus' || lib === 'scrollama' ? `${pre}${q}${target}${q}${post}.default` : `${pre}${q}${target}${q}${post}`;
     });
     if (n) changes.push(`${LABEL[lib]}: ${n} import${n === 1 ? '' : 's'} → ${target}`);
   }
@@ -80,11 +84,12 @@ function dropAosCssImports(src: string, changes: string[]): string {
 
 // ── HTML ─────────────────────────────────────────────────────────────────────
 
-/** Where each library is commonly loaded from: unpkg, jsDelivr, cdnjs, or node_modules. react-rough-notation has no script build. */
+/** Where each library is commonly loaded from: unpkg, jsDelivr, cdnjs, or node_modules. react-rough-notation, react-scrollama and vue-scrollama have no script build. */
 const SCRIPT_URL: Partial<Record<Lib, RegExp>> = {
   aos: /^(?:https?:)?\/\/(?:unpkg\.com\/aos(?:@[^/]+)?(?:\/dist\/aos(?:\.min)?\.js)?|cdn\.jsdelivr\.net\/npm\/aos(?:@[^/]+)?(?:\/dist\/aos(?:\.min)?\.js)?|cdnjs\.cloudflare\.com\/ajax\/libs\/aos\/[^/]+\/aos(?:\.min)?\.js)$|(?:^|\/)node_modules\/aos\/dist\/aos(?:\.min)?\.js$/,
   scrollreveal: /^(?:https?:)?\/\/(?:unpkg\.com\/scrollreveal(?:@[^/]+)?(?:\/dist\/scrollreveal(?:\.min)?\.js)?|cdn\.jsdelivr\.net\/npm\/scrollreveal(?:@[^/]+)?(?:\/dist\/scrollreveal(?:\.min)?\.js)?|cdnjs\.cloudflare\.com\/ajax\/libs\/scrollReveal\.js\/[^/]+\/scrollreveal(?:\.min)?\.js)$|(?:^|\/)node_modules\/scrollreveal\/dist\/scrollreveal(?:\.min)?\.js$/i,
   'rough-notation': /^(?:https?:)?\/\/(?:unpkg\.com|cdn\.jsdelivr\.net\/npm)\/rough-notation(?:@[^/]+)?\/lib\/rough-notation\.iife\.js$|(?:^|\/)node_modules\/rough-notation\/lib\/rough-notation\.iife\.js$/,
+  scrollama: /^(?:https?:)?\/\/(?:unpkg\.com\/scrollama(?:@[^/]+)?(?:\/build\/scrollama(?:\.min)?\.js)?|cdn\.jsdelivr\.net\/npm\/scrollama(?:@[^/]+)?(?:\/build\/scrollama(?:\.min)?\.js)?|cdnjs\.cloudflare\.com\/ajax\/libs\/scrollama\/[^/]+\/scrollama(?:\.min)?\.js)$|(?:^|\/)node_modules\/scrollama\/build\/scrollama(?:\.min)?\.js$/,
   vivus: /^(?:https?:)?\/\/(?:unpkg\.com\/vivus(?:@[^/]+)?(?:\/dist\/vivus(?:\.min)?\.js)?|cdn\.jsdelivr\.net\/npm\/vivus(?:@[^/]+)?(?:\/dist\/vivus(?:\.min)?\.js)?|cdnjs\.cloudflare\.com\/ajax\/libs\/vivus\/[^/]+\/vivus(?:\.min)?\.js)$|(?:^|\/)node_modules\/vivus\/dist\/vivus(?:\.min)?\.js$/,
 };
 
@@ -158,7 +163,8 @@ export function migrateSource(src: string, filename: string, version: string): R
 
 /**
  * Swap the dependencies: remove aos, scrollreveal, vivus, rough-notation,
- * react-rough-notation and @types/aos, and add
+ * react-rough-notation, scrollama, react-scrollama, vue-scrollama and
+ * @types/aos, and add
  * svg-scroll-draw where the first of them was (dependencies or devDependencies).
  * Formatting is kept: two-space or tab indentation, trailing newline.
  */
@@ -234,9 +240,10 @@ function gitDirty(dir: string): boolean {
 const HELP = `
   svg-scroll-draw migrate [dir] [--dry-run] [--force]
 
-  Moves a project off AOS, ScrollReveal, vivus and rough-notation onto svg-scroll-draw's drop-ins:
+  Moves a project off AOS, ScrollReveal, vivus, rough-notation and scrollama onto svg-scroll-draw's drop-ins:
     • imports / requires of 'aos', 'scrollreveal', 'vivus' → svg-scroll-draw/<lib>
     • 'rough-notation' → svg-scroll-draw/annotate, 'react-rough-notation' → svg-scroll-draw/annotate/react
+    • 'scrollama' → svg-scroll-draw/scrollama, 'react-scrollama' → /scrollama/react, 'vue-scrollama' → /scrollama/vue
     • CDN <script> tags → svg-scroll-draw's script-tag builds
     • AOS's aos.css imports, <link>s and @imports removed (the drop-in ships its styles)
     • package.json: the old packages swapped for svg-scroll-draw
@@ -266,14 +273,14 @@ export function runMigrate(args: string[], version: string, log: (s: string) => 
     if (!isPkg && !SCRIPT_EXT.test(base) && !HTML_EXT.test(base) && !CSS_EXT.test(base)) continue;
     if (fs.statSync(file).size > MAX_BYTES) continue;
     const text = fs.readFileSync(file, 'utf8');
-    if (!isPkg && !/aos|scrollreveal|vivus|rough-notation/i.test(text)) continue;
+    if (!isPkg && !/aos|scrollreveal|vivus|rough-notation|scrollama/i.test(text)) continue;
     const result = isPkg ? migratePackageJson(text, version) : migrateSource(text, base, version);
     if (result.changes.length && result.code !== text) edits.push({ file, code: result.code, changes: result.changes });
   }
 
   log(`\n  svg-scroll-draw migrate${dryRun ? ' (dry run)' : ''} — ${dir}\n`);
   if (!edits.length) {
-    log('  No AOS, ScrollReveal, vivus or rough-notation usage found. Nothing to do.\n');
+    log('  No AOS, ScrollReveal, vivus, rough-notation or scrollama usage found. Nothing to do.\n');
     return 0;
   }
   for (const { file, changes } of edits) {

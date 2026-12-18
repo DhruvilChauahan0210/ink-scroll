@@ -79,6 +79,7 @@ export const CDN = {
   'cdn-scrollreveal': 'scrollreveal.global.js',
   'cdn-vivus': 'vivus.global.js',
   'cdn-annotate': 'annotate.global.js',
+  'cdn-scrollama': 'scrollama.global.js',
 };
 
 /** Every built entry as `name → file`: `.`, `react`, `aos/react`, …, then the CDN builds. */

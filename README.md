@@ -19,7 +19,7 @@ import { scrollDraw } from 'svg-scroll-draw';
 scrollDraw('#logo'); // every path inside #logo draws as you scroll past it
 ```
 
-**Switch in one line.** Already on AOS, ScrollReveal, vivus or rough-notation? Change the import and keep your markup and calls:
+**Switch in one line.** Already on AOS, ScrollReveal, vivus, rough-notation or scrollama? Change the import and keep your markup and calls:
 
 ```diff
 - import AOS from 'aos';
@@ -30,9 +30,11 @@ scrollDraw('#logo'); // every path inside #logo draws as you scroll past it
 + import Vivus from 'svg-scroll-draw/vivus';
 - import { annotate } from 'rough-notation';
 + import { annotate } from 'svg-scroll-draw/annotate';  // and add scroll: true to draw on scroll
+- import scrollama from 'scrollama';
++ import scrollama from 'svg-scroll-draw/scrollama';     // and data-draw="#line" draws SVG by steps
 ```
 
-Each drop-in is tested side by side against the original in real browsers (AOS 2.3.4, which has had no release since; ScrollReveal 4.0.9, which is GPL-3.0 where this is MIT; vivus 0.4.6; rough-notation 0.5.1). `npx svg-scroll-draw migrate` makes the change across a project. [Details below](#aos-drop-in--switch-from-aos-in-one-line).
+Each drop-in is tested side by side against the original in real browsers (AOS 2.3.4, which has had no release since; ScrollReveal 4.0.9, which is GPL-3.0 where this is MIT; vivus 0.4.6; rough-notation 0.5.1; scrollama 3.2.0). `npx svg-scroll-draw migrate` makes the change across a project. [Details below](#aos-drop-in--switch-from-aos-in-one-line).
 
 <table>
 <tr>
@@ -49,7 +51,7 @@ Each drop-in is tested side by side against the original in real browsers (AOS 2
 
 **Guides by framework:** [React](https://svg-scroll-draw.vercel.app/react-scroll-animation) · [Next.js](https://svg-scroll-draw.vercel.app/nextjs-scroll-animation) · [Vue](https://svg-scroll-draw.vercel.app/vue-scroll-animation) · [Nuxt](https://svg-scroll-draw.vercel.app/nuxt-scroll-animation) · [Svelte](https://svg-scroll-draw.vercel.app/svelte-scroll-animation) · [Solid](https://svg-scroll-draw.vercel.app/solid-scroll-animation) · [Angular](https://svg-scroll-draw.vercel.app/angular-scroll-animation) · [Astro](https://svg-scroll-draw.vercel.app/astro-scroll-animation)
 
-**Compared with:** [GSAP](https://svg-scroll-draw.vercel.app/vs-gsap) · [Framer Motion](https://svg-scroll-draw.vercel.app/vs-framer-motion) · [Motion](https://svg-scroll-draw.vercel.app/vs-motion) · [AOS](https://svg-scroll-draw.vercel.app/vs-aos) · [Locomotive Scroll](https://svg-scroll-draw.vercel.app/vs-locomotive-scroll) · [ScrollMagic](https://svg-scroll-draw.vercel.app/vs-scrollmagic) · [Vivus](https://svg-scroll-draw.vercel.app/vs-vivus) · [rough-notation](https://svg-scroll-draw.vercel.app/vs-rough-notation)
+**Compared with:** [GSAP](https://svg-scroll-draw.vercel.app/vs-gsap) · [Framer Motion](https://svg-scroll-draw.vercel.app/vs-framer-motion) · [Motion](https://svg-scroll-draw.vercel.app/vs-motion) · [AOS](https://svg-scroll-draw.vercel.app/vs-aos) · [Locomotive Scroll](https://svg-scroll-draw.vercel.app/vs-locomotive-scroll) · [ScrollMagic](https://svg-scroll-draw.vercel.app/vs-scrollmagic) · [Vivus](https://svg-scroll-draw.vercel.app/vs-vivus) · [rough-notation](https://svg-scroll-draw.vercel.app/vs-rough-notation) · [scrollama](https://svg-scroll-draw.vercel.app/vs-scrollama)
 
 If this saves you time, a ⭐ [on GitHub](https://github.com/DhruvilChauahan0210/ink-scroll) helps others find it.
 
@@ -63,6 +65,7 @@ If this saves you time, a ⭐ [on GitHub](https://github.com/DhruvilChauahan0210
 - **ScrollReveal drop-in** — `import ScrollReveal from 'svg-scroll-draw/scrollreveal'`: the same API under MIT instead of GPL-3.0, inline styles matched byte for byte against ScrollReveal 4.0.9. [Details](#scrollreveal-drop-in--mit-instead-of-gpl)
 - **vivus drop-in** — `import Vivus from 'svg-scroll-draw/vivus'` keeps your `new Vivus()` code; SVG output matched exactly against vivus 0.4.6. [Details](#vivus-drop-in--keep-your-new-vivus-code)
 - **rough-notation drop-in** — `import { annotate } from 'svg-scroll-draw/annotate'` keeps your `annotate(el, { type: 'circle' }).show()` code; add `scroll: true` and the underline, box, circle or highlight draws as the text scrolls into view. Tested beside rough-notation 0.5.1. [Details](#rough-notation-drop-in--hand-drawn-annotations-that-draw-on-scroll)
+- **scrollama drop-in** — `import scrollama from 'svg-scroll-draw/scrollama'` keeps your `setup()` and `onStepEnter()` code, tested beside scrollama 3.2.0 for the same callbacks in the same order; a step's `data-draw` draws SVG as it scrolls past. [Details](#scrollama-drop-in--scrollytelling-steps-that-draw-svg)
 - **11.9 KB gzipped** for the whole main entry — and you rarely need all of it. Every API is a separate entry point: `scrollReveal` is 6.1 KB, `scrollPin` 1.6 KB, `scrollSnap` 2.5 KB. [Full size table below](#bundle-sizes), measured by `npm run size` and enforced in CI.
 - **Zero dependencies** — no GSAP, no ScrollTrigger, no heavyweight runtime
 - **Handwriting** — `scrollWrite('#signature')` writes a line of text stroke by stroke in a single-stroke font as the page scrolls, the pen at one speed. [Details](#scrollwrite--handwriting-on-scroll)
@@ -72,12 +75,12 @@ If this saves you time, a ⭐ [on GitHub](https://github.com/DhruvilChauahan0210
 - **Reduced motion, followed live** — under `prefers-reduced-motion: reduce` every effect shows its finished state instead of animating, and a reader who turns the setting on while the page is open sees everything still moving finish at once. Scrubbing that moves only with the reader's own scroll (the horizontal strip, a timeline's scroll pass) keeps working, because holding it would hide content
 - **Full playback API** — `pause`, `resume`, `seek`, `replay`, `getProgress`, `destroy`
 - **Presets** — `{ preset: 'reveal' }` for instant one-liner setup; five named presets: `sketch`, `reveal`, `typewriter`, `cinematic`, `spring`
-- **CLI** — `npx svg-scroll-draw init` generates a starter file for your framework; `npx svg-scroll-draw migrate` switches a project from AOS, ScrollReveal, vivus or rough-notation to the drop-ins in one command
+- **CLI** — `npx svg-scroll-draw init` generates a starter file for your framework; `npx svg-scroll-draw migrate` switches a project from AOS, ScrollReveal, vivus, rough-notation or scrollama to the drop-ins in one command
 - **30+ options** — easing, stagger, fade, stroke color/width lerp, fill opacity, clip reveal, morphTo, velocityScale, waypoints, callbacks, repeat, autoReverse, and more
 - **Group / Sequence / Timeline APIs** — animate multiple containers simultaneously, one-after-another, or on independent scroll windows with `loop` for auto-looping after scroll completion
 - **CSS custom property** — `--scroll-draw-progress` is set on every frame so you can drive any CSS animation without a callback
-- **1229 tests across 53 suites** — engine, options, native fast path, group, timeline, framework wrappers, cinematic, and each v2 API
-- **397 browser tests on top of those**, run against Chromium, Firefox and WebKit in CI. The unit suite runs in jsdom, where `getTotalLength` is stubbed and `IntersectionObserver` is faked — it can check the engine's arithmetic but nothing about real browser behaviour. Both counts are derived from the suites themselves and enforced in CI, so neither can quietly drift out of date
+- **1270 tests across 54 suites** — engine, options, native fast path, group, timeline, framework wrappers, cinematic, and each v2 API
+- **418 browser tests on top of those**, run against Chromium, Firefox and WebKit in CI. The unit suite runs in jsdom, where `getTotalLength` is stubbed and `IntersectionObserver` is faked — it can check the engine's arithmetic but nothing about real browser behaviour. Both counts are derived from the suites themselves and enforced in CI, so neither can quietly drift out of date
 
 ---
 
@@ -98,6 +101,7 @@ If this saves you time, a ⭐ [on GitHub](https://github.com/DhruvilChauahan0210
 - [scrollMorph — any shape into any other](#scrollmorph--any-shape-into-any-other)
 - [hatchFill — plotter hatching](#hatchfill--plotter-hatching-on-scroll)
 - [rough-notation drop-in — annotations](#rough-notation-drop-in--hand-drawn-annotations-that-draw-on-scroll)
+- [scrollama drop-in — scrollytelling](#scrollama-drop-in--scrollytelling-steps-that-draw-svg)
 - [useScrollDrawProgress](#usescrolldrawprogress-react)
 - [Bundle sizes](#bundle-sizes)
 - [Browser support](#browser-support)
@@ -121,7 +125,7 @@ npx svg-scroll-draw init
 
 Asks for your framework (React/Vue/Svelte/Solid/Vanilla), preset, easing, and SVG selector — writes a ready-to-use component file.
 
-Moving from AOS, ScrollReveal, vivus or rough-notation? One command switches imports, script tags and `package.json`
+Moving from AOS, ScrollReveal, vivus, rough-notation or scrollama? One command switches imports, script tags and `package.json`
 to the [drop-ins](#aos-drop-in--switch-from-aos-in-one-line):
 
 ```bash
@@ -1429,6 +1433,147 @@ Differences, on purpose:
 
 ---
 
+## scrollama drop-in — scrollytelling steps that draw SVG
+
+On [scrollama](https://github.com/russellgoldenberg/scrollama)? Its last release is 3.2.0, from June
+2022. `svg-scroll-draw/scrollama` runs the same API, so the move is an import change, or
+`npx svg-scroll-draw migrate`:
+
+```diff
+- import scrollama from 'scrollama';
++ import scrollama from 'svg-scroll-draw/scrollama';
+
+  scrollama()
+    .setup({ step: '.step', offset: 0.5, progress: true })
+    .onStepEnter(({ element, index, direction }) => {})
+    .onStepExit(({ element, index, direction }) => {})
+    .onStepProgress(({ element, index, progress }) => {});
+```
+
+**Drawing by steps** is what it adds. A step's `data-draw` names SVG shapes it draws across its own
+progress, from the moment its top reaches the line to the moment its bottom does, and undraws scrolling
+back. The `draw` option names shapes the steps draw together, each step its equal share, so a route can
+be drawn stop by stop. A `<g>` or an `<svg>` draws every shape in it.
+
+```html
+<svg viewBox="0 0 400 300"><path id="axes" d="…"/><path id="line-a" d="…"/><path id="route" d="…"/></svg>
+
+<div class="step" data-draw="#axes">…</div>
+<div class="step" data-draw="#line-a" data-offset="0.3">…</div>
+
+<script type="module">
+  import scrollama from 'svg-scroll-draw/scrollama';
+  scrollama().setup({ step: '.step', draw: '#route' });
+</script>
+```
+
+The drawing follows the scroll, not the callbacks: a jump straight past three steps leaves their shapes
+drawn, though no callback fires for them. With `once` what is drawn stays drawn. Under
+`prefers-reduced-motion: reduce` every shape shows drawn, also when it is turned on mid-visit, and the
+callbacks fire as ever. Shapes are painted at setup, so none flashes in whole first.
+
+- **The API.** `scrollama()` returns scrollama 3.2.0's instance: `setup(options)`, `onStepEnter`,
+  `onStepExit`, `onStepProgress`, `resize()`, `enable()`, `disable()`, `destroy()`, and `offset()` (the
+  getter and setter scrollama's code has), also as `offsetTrigger()` (the name its README and types
+  give it, which its build does not define). Options and defaults are scrollama's: `step` (required),
+  `offset` 0.5 (or `'200px'`), `progress` false, `threshold` 4, `once` false, `debug` false, `parent`,
+  `container` and `root` (`document` too, as its iframe example passes). A step's `data-offset` overrides
+  the offset, and every step gets `data-scrollama-index`. Callbacks receive `{ element, index, direction }`,
+  and `progress` too for onStepProgress. Its TypeScript names are exported, and under `scrollama.` as in
+  its typings.
+- **The same callbacks.** A step is entered while it holds the line, both edges included, and its
+  progress runs from 0 at its top to 1 at its bottom. Progress is reported when it crosses a
+  `threshold`-pixel mark, with a 1 (or 0) just before an exit; coming back into a step reports none until
+  the line crosses a mark, as scrollama's progress observer does. A jump straight past steps fires
+  nothing for them. The direction is the last scroll's.
+- **How.** scrollama asks IntersectionObservers; this reads where the steps are on each frame of the
+  library's frame gate, which runs frames only while the page scrolls or its layout changes, and applies
+  the same rules. Content growing above the story is followed at once, and a step changing size does not
+  repeat its enter.
+
+No bundler? `<script src="https://unpkg.com/svg-scroll-draw/dist/cdn/scrollama.global.js"></script>`
+defines `window.scrollama`, like scrollama's own build.
+
+**React, Vue and Svelte.** `svg-scroll-draw/scrollama/react` has react-scrollama 2.4's `<Scrollama>` and
+`<Step>` with its props: `offset` (0.3 by default, as react-scrollama has it), `threshold`, `debug`,
+`onStepEnter`, `onStepExit` and `onStepProgress` (progress is tracked while it is set), and each step's
+`data`, which the callbacks receive with `element`, `index` and `direction`. `once`, `draw`, `container`
+and `root` work too. There is no IntersectionObserver `entry` in the payload. The built file starts with
+"use client".
+
+```jsx
+import { Scrollama, Step } from 'svg-scroll-draw/scrollama/react';
+
+<Scrollama offset={0.5} onStepEnter={({ data }) => setStep(data)}>
+  {items.map((item, i) => (
+    <Step data={i} key={i}>
+      <div data-draw={`#line-${i}`}>{item}</div>
+    </Step>
+  ))}
+</Scrollama>
+```
+
+`svg-scroll-draw/scrollama/vue` has vue-scrollama 3's `<Scrollama>`, a `div.scrollama__steps` whose
+direct children (or the elements matching `stepSelector`) are the steps, with `step-enter`, `step-exit`
+and `step-progress` events (progress is on when something listens to it); steps added or removed are
+picked up. And `useScrollama({ container, ... })`, which returns `{ resize, destroy, rebuild, isReady }`.
+
+```vue
+<script setup>
+import Scrollama from 'svg-scroll-draw/scrollama/vue';
+</script>
+
+<template>
+  <Scrollama :offset="0.5" @step-enter="({ index }) => (step = index)">
+    <div class="step" data-draw="#line-a">…</div>
+    <div class="step">…</div>
+  </Scrollama>
+</template>
+```
+
+Svelte: `use:scrollamaAction` from `svg-scroll-draw/scrollama/svelte` on the steps' parent. Its children
+are the steps (or the elements in it matching `step`); the callbacks go in the options, and the node
+also dispatches `stepenter`, `stepexit` and `stepprogress` events.
+
+```svelte
+<script>
+  import { scrollamaAction } from 'svg-scroll-draw/scrollama/svelte';
+  let step = 0;
+</script>
+
+<div use:scrollamaAction={{ offset: 0.5, onStepEnter: ({ index }) => (step = index) }}>
+  <section>…</section>
+  <section>…</section>
+</div>
+```
+
+The browser suite runs scrollama 3.2.0 beside it on the same six steps in the same page, set up with
+the same options, so both see the same frames, and requires the same callbacks through slow scrolls
+down and up, jumps over one step and over several, smooth scrolls, a page already scrolled at setup, a
+line exactly on a step's edge and on the edge two steps share, `data-offset`, `once`, `threshold`,
+offset 1, `offset()` changed live, a step growing under a still page, a scrolling box and the
+script-tag build, in Chromium and WebKit.
+
+Differences, on purpose:
+
+- **Order within a frame.** scrollama reports in the order the browser delivers its observers. WebKit
+  delivers them in the order they were made: every enter and exit in step order, then every progress.
+  Chromium delivers them from a hash set, in an order that changes from one page load to the next, so
+  there scrollama's order within a frame varies, and a step's progress observer heard before its own
+  step observer adds a report to an exit or drops one from an enter. Ours always keeps WebKit's order:
+  the logs match line for line in WebKit, and frame by frame in Chromium.
+- **`resize()` and `enable()`** do not repeat an enter for the step you are in, or an exit for steps you
+  have left: scrollama makes its observers again, which reports them again. Window resizes are followed
+  without `resize()`.
+- **In a scrolling box** (`container`) the whole step counts and the direction is the last scroll's.
+  scrollama's observers count only the part of a step inside the box, so a step taller than its line is
+  low leaves early and its progress stops short of 1, and it reads the box's scroll only when a step
+  changes.
+- A step moved by CSS alone (a transform, a new `top`), with no scroll and no size change anywhere, is
+  noticed at the next scroll; scrollama's observers notice it at the next frame.
+- `debug` marks each offset line with a dashed rule and its value, rather than scrollama's box per step.
+
+---
 ## Bundle sizes
 
 Every API is its own entry point, so you only ship what you import. Each figure is the
@@ -1470,14 +1615,19 @@ outgrows its budget.
 | `svg-scroll-draw/text`               | 8.8 KB | **3.9 KB** |
 | `dist/cdn/vivus.global.js`           | 11.1 KB | **3.9 KB** |
 | `svg-scroll-draw/write/fonts/gothic` | 8.5 KB | **3.9 KB** |
+| `svg-scroll-draw/scrollama/vue`      | 8.3 KB | **3.8 KB** |
+| `svg-scroll-draw/scrollama/react`    | 8.1 KB | **3.7 KB** |
 | `svg-scroll-draw/annotate`           | 7.6 KB | **3.7 KB** |
 | `svg-scroll-draw/cinematic`          | 8.2 KB | **3.7 KB** |
 | `dist/cdn/annotate.global.js`        | 7.2 KB | **3.5 KB** |
+| `svg-scroll-draw/scrollama/svelte`   | 7.3 KB | **3.4 KB** |
 | `svg-scroll-draw/aos/react`          | 9.2 KB | **3.4 KB** |
 | `svg-scroll-draw/video`              | 7.1 KB | **3.3 KB** |
 | `svg-scroll-draw/aos`                | 8.9 KB | **3.2 KB** |
 | `dist/cdn/aos.global.js`             | 8.7 KB | **3.2 KB** |
+| `svg-scroll-draw/scrollama`          | 6.7 KB | **3.1 KB** |
 | `svg-scroll-draw/progress`           | 6.2 KB | **2.9 KB** |
+| `dist/cdn/scrollama.global.js`       | 5.5 KB | **2.7 KB** |
 | `svg-scroll-draw/write/fonts/formal` | 5.1 KB | **2.6 KB** |
 | `svg-scroll-draw/snap`               | 5.1 KB | **2.5 KB** |
 | `svg-scroll-draw/write/fonts/serif`  | 4.1 KB | **2.1 KB** |

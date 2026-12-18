@@ -349,6 +349,73 @@ export const VERSUS: Versus[] = [
     sizeNote:
       'These are close enough in size that the number is not the argument. What differs is what you get for it: smooth scrolling and triggers, versus an animation engine.',
   },
+  {
+    slug: 'vs-scrollama',
+    competitorKey: 'scrollama',
+    title: 'scrollama Alternative: Same Steps, and It Draws SVG',
+    description:
+      'Switch from scrollama in one import: svg-scroll-draw/scrollama fires the same step callbacks, tested beside scrollama 3.2.0, and draws SVG step by step.',
+    keywords: [
+      'scrollama alternative',
+      'scrollama',
+      'react-scrollama alternative',
+      'vue-scrollama',
+      'scrollytelling library',
+      'scrollytelling javascript',
+      'scroll step trigger',
+      'svg-scroll-draw vs scrollama',
+    ],
+    headline: 'Keep your scrollama() steps.',
+    intro: `scrollama is the scrollytelling library newsrooms reach for: a callback as each step crosses a line down the window, and its progress through it. Its last release is 3.2.0, from June 2022. svg-scroll-draw/scrollama is a drop-in: import scrollama from 'svg-scroll-draw/scrollama' instead of 'scrollama', and setup(), onStepEnter(), onStepExit(), onStepProgress(), data-offset and the rest keep working. The browser suite runs scrollama 3.2.0 beside it on the same steps, through slow scrolls, jumps and smooth scrolls, and requires the same callbacks in the same order. scrollama is smaller: ${COMPETITORS.scrollama.gzipKb} KB against ${SELF_ENTRIES.scrollama} KB. The difference buys drawing: each step can draw SVG across its own progress, a route can be drawn stop by stop, and under reduced motion the shapes show drawn.`,
+    verdict:
+      ' Keep scrollama if step callbacks are all you need and every byte counts. Switch to draw SVG with your steps, or to use one maintained package with React, Vue and Svelte wrappers.',
+    rows: [
+      { feature: 'scrollama().setup() with onStepEnter, onStepExit, onStepProgress', us: true, them: true, note: 'Same names, defaults and payloads, and its TypeScript names' },
+      { feature: 'offset, data-offset, threshold, once, parent, container, root', us: true, them: true },
+      { feature: 'Same callbacks, in the same order', us: true, them: true, note: 'Tested beside scrollama 3.2.0 on the same steps, in Chromium and WebKit' },
+      { feature: 'Order of one frame\'s callbacks', us: 'Step order', them: 'partial', note: 'scrollama reports in the order the browser delivers its observers: step order in Safari, varying in Chrome' },
+      { feature: 'Draw SVG with the steps', us: true, them: false, note: 'data-draw on a step, or draw for a route shared by all of them' },
+      { feature: 'Shapes shown drawn under reduced motion', us: true, them: false, note: 'scrollama draws nothing itself' },
+      { feature: 'Direction inside a scrolling box', us: 'The last scroll', them: 'partial', note: 'scrollama reads a box\'s scroll only when a step changes' },
+      { feature: 'React, Vue and Svelte wrappers', us: true, them: 'partial', note: 'react-scrollama and vue-scrollama are separate packages; their components are exported here with their props' },
+      { feature: 'Script-tag build (window.scrollama)', us: true, them: true },
+      { feature: 'Bundle size (gzipped)', us: `${SELF_ENTRIES.scrollama} KB`, them: `${COMPETITORS.scrollama.gzipKb} KB`, note: 'The scrollama entry on its own, drawing included' },
+    ],
+    theirWins: [
+      { title: 'Smaller', desc: 'scrollama is about two-thirds the size: IntersectionObservers do its geometry. If step callbacks are all you need, that is a real saving.' },
+      { title: 'It already works', desc: 'scrollama is MIT, stable and widely used. If your story is finished and you never revisit it, there is no urgent reason to change.' },
+    ],
+    faq: [
+      {
+        q: 'Do I need to change my scrollama code?',
+        a: "No. Change the import (or the script tag to dist/cdn/scrollama.global.js, which defines window.scrollama) and keep the rest, or run npx svg-scroll-draw migrate, which makes those edits for scrollama, react-scrollama and vue-scrollama and swaps the dependencies.",
+      },
+      {
+        q: 'How do I draw SVG with my steps?',
+        a: "Give a step data-draw with a selector: <div class=\"step\" data-draw=\"#line-a\"> draws #line-a from the moment the step's top reaches the offset line to the moment its bottom does, and undraws it scrolling back. setup({ step: '.step', draw: '#route' }) draws #route across the whole story, each step its equal share. A jump past a step leaves its shapes drawn.",
+      },
+      {
+        q: 'Is scrollama still maintained?',
+        a: `Its last release was ${COMPETITORS.scrollama.version}, published ${COMPETITORS.scrollama.lastPublish}. It is MIT-licensed and still works.`,
+      },
+      {
+        q: 'Does it fire exactly the same callbacks?',
+        a: 'In the tests, yes: the same enters, exits and progress values, with the same directions. Three things differ on purpose. Within one frame the callbacks always come in step order, as Safari delivers scrollama\'s observers (Chrome delivers them in an order that changes from one page load to the next). resize() and enable() do not repeat an enter for the step you are in. And in a scrolling box the whole step counts and the direction is the last scroll\'s, where scrollama counts only the part inside the box and reads the box\'s scroll only when a step changes.',
+      },
+    ],
+    sizeNote:
+      'Measured from scrollama 3.2.0 build/scrollama.min.js and the built svg-scroll-draw/scrollama entry, gzip level 9.',
+    migration: `- import scrollama from 'scrollama';
++ import scrollama from 'svg-scroll-draw/scrollama';
+
+  scrollama()
+    .setup({ step: '.step', offset: 0.5, progress: true })
+    .onStepEnter(({ element, index, direction }) => {});
++ // To draw with a step: <div class="step" data-draw="#line-a">
+
+- import { Scrollama, Step } from 'react-scrollama';
++ import { Scrollama, Step } from 'svg-scroll-draw/scrollama/react';`,
+  },
 ];
 
 export const VERSUS_SLUGS = VERSUS.map((v) => v.slug);

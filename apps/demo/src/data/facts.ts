@@ -1,11 +1,11 @@
 /**
  * Figures the site quotes outside `data/competitors.ts`: the homepage's
  * chapter 06 and the sign-off sheet that closes every page. check:claims reads
- * this comment, so it fails the build if they drift: 1229 tests, 397 browser
+ * this comment, so it fails the build if they drift: 1270 tests, 418 browser
  * tests per engine.
  */
-export const UNIT_TESTS = 1229;
-export const BROWSER_TESTS = 397;
+export const UNIT_TESTS = 1270;
+export const BROWSER_TESTS = 418;
 /** scrollReveal's named presets, in the order the library defines them
  * (packages/svg-scroll-draw/src/reveal/index.ts, REVEAL_PRESETS). check:claims
  * fails the build if this list and the library drift apart. */

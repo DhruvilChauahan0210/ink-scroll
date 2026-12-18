@@ -103,7 +103,7 @@ function ownVersion(): string {
 
 const USAGE =
   `\n  npx svg-scroll-draw init       scaffold a starter file\n` +
-  `  npx svg-scroll-draw migrate    switch a project from AOS, ScrollReveal, vivus or rough-notation (--dry-run to preview)\n`;
+  `  npx svg-scroll-draw migrate    switch a project from AOS, ScrollReveal, vivus, rough-notation or scrollama (--dry-run to preview)\n`;
 
 const [command, ...rest] = process.argv.slice(2);
 if (command === 'help' || command === '--help' || command === '-h') {

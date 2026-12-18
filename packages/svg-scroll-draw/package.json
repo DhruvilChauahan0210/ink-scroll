@@ -1,7 +1,7 @@
 {
   "name": "svg-scroll-draw",
   "version": "2.34.0",
-  "description": "SVG line drawing on scroll, on the browser's own scroll timeline (CSS animation-timeline, JS fallback). Drop-in for AOS, ScrollReveal, vivus and rough-notation. Plus reveal, pin, snap, text, video and image-sequence scrub. Zero dependencies. React, Vue, Svelte, Solid, Angular, Astro, vanilla JS",
+  "description": "SVG line drawing on scroll, on the browser's own scroll timeline (CSS animation-timeline, JS fallback). Drop-in for AOS, ScrollReveal, vivus, rough-notation and scrollama. Plus reveal, pin, snap, text, video and image-sequence scrub. Zero dependencies. React, Vue, Svelte, Solid, Angular, Astro, vanilla JS",
   "keywords": [
     "svg",
     "scroll",
@@ -82,6 +82,9 @@
     "vivus-react",
     "nextjs-aos",
     "rough-notation",
+    "scrollama",
+    "scrollama-alternative",
+    "scrollytelling",
     "rough-notation-alternative",
     "react-rough-notation",
     "annotation",
@@ -225,6 +228,18 @@
       ],
       "vivus": [
         "./dist/vivus/index.d.ts"
+      ],
+      "scrollama": [
+        "./dist/scrollama/index.d.ts"
+      ],
+      "scrollama/react": [
+        "./dist/scrollama/react/index.d.ts"
+      ],
+      "scrollama/vue": [
+        "./dist/scrollama/vue/index.d.ts"
+      ],
+      "scrollama/svelte": [
+        "./dist/scrollama/svelte/index.d.ts"
       ],
       "aos/react": [
         "./dist/aos/react/index.d.ts"
@@ -625,6 +640,46 @@
         "default": "./dist/scrollreveal/index.cjs"
       }
     },
+    "./scrollama": {
+      "import": {
+        "types": "./dist/scrollama/index.d.mts",
+        "default": "./dist/scrollama/index.mjs"
+      },
+      "require": {
+        "types": "./dist/scrollama/index.d.ts",
+        "default": "./dist/scrollama/index.cjs"
+      }
+    },
+    "./scrollama/react": {
+      "import": {
+        "types": "./dist/scrollama/react/index.d.mts",
+        "default": "./dist/scrollama/react/index.mjs"
+      },
+      "require": {
+        "types": "./dist/scrollama/react/index.d.ts",
+        "default": "./dist/scrollama/react/index.cjs"
+      }
+    },
+    "./scrollama/vue": {
+      "import": {
+        "types": "./dist/scrollama/vue/index.d.mts",
+        "default": "./dist/scrollama/vue/index.mjs"
+      },
+      "require": {
+        "types": "./dist/scrollama/vue/index.d.ts",
+        "default": "./dist/scrollama/vue/index.cjs"
+      }
+    },
+    "./scrollama/svelte": {
+      "import": {
+        "types": "./dist/scrollama/svelte/index.d.mts",
+        "default": "./dist/scrollama/svelte/index.mjs"
+      },
+      "require": {
+        "types": "./dist/scrollama/svelte/index.d.ts",
+        "default": "./dist/scrollama/svelte/index.cjs"
+      }
+    },
     "./vivus": {
       "import": {
         "types": "./dist/vivus/index.d.mts",
@@ -689,6 +744,7 @@
     "esbuild": "^0.28.2",
     "jsdom": "^25.0.0",
     "rough-notation": "^0.5.1",
+    "scrollama": "^3.2.0",
     "scrollreveal": "^4.0.9",
     "solid-js": "^1.9.13",
     "tsup": "^8.0.0",
@@ -705,6 +761,7 @@
     "./src/cdn.ts",
     "./src/scrollreveal/cdn.ts",
     "./src/vivus/cdn.ts",
+    "./src/scrollama/cdn.ts",
     "./src/annotate/cdn.ts"
   ],
   "engines": {

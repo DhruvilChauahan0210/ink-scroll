@@ -1,8 +1,8 @@
 # Project Status — svg-scroll-draw
 
 > Current version: **2.34.0** prepared in PR #39 (`svg-scroll-draw/annotate`: a rough-notation drop-in that draws on scroll); 2.33.0 tagged and on npm (`latest`)
-> Tests: **1229 unit** across 53 suites · **397 browser tests** per engine (1191 runs
-> across Chromium/Firefox/WebKit) · **195 mutations**, each caught by the one test
+> Tests: **1270 unit** across 54 suites · **418 browser tests** per engine (1254 runs
+> across Chromium/Firefox/WebKit) · **202 mutations**, each caught by the one test
 > named for it · **91.5% line coverage** (gate 90/90/82/82)
 > Bundle: **11.9 KB gzipped** (main entry as shipped files, chunks included; per-API entries from 0.3 KB) · zero runtime dependencies
 > Last updated: 2026-12-14
@@ -34,6 +34,13 @@
 - [ ] Firefox and the full browser suite in CI (PR #39)
 - [ ] Vue and Svelte group components (React has `<AnnotateGroup>`; elsewhere `annotationGroup()` works); a group that shares one scroll window
 
+## scrollama drop-in (`svg-scroll-draw/scrollama`, branch `claude/scrollama-0d9a54`, 2026-12-18)
+
+- [x] Entry (scrollama 3.2.0's API plus `data-draw` / `draw`), wrappers (react-scrollama's `<Scrollama>` / `<Step>`, vue-scrollama's `<Scrollama>` / `useScrollama`, Svelte `scrollamaAction`), script-tag build (`window.scrollama`), `migrate` (scrollama, react-scrollama, vue-scrollama), both READMEs, `/docs#scrollama` with a live demo, `/vs-scrollama`
+- [x] Unit tests (`scrollama.test.ts`), SSR, browser suite beside scrollama 3.2.0 on the same page in Chromium and WebKit (line for line in WebKit; frame by frame in Chromium, whose observer order varies per page load), mutations `scrollama/*` (7, run by hand on Windows)
+- [ ] Release as 2.35.0 (entry under `[Unreleased]`; version still 2.34.0); Firefox and the full browser suite in CI
+- [ ] A starter in `examples/` and a migration guide (scrollama in React / Svelte), as the other drop-ins have
+
 ## Core Library (`packages/svg-scroll-draw`)
 
 ### Architecture
@@ -56,6 +63,7 @@
 - [x] `svg-scroll-draw/morph` (2.32.0) — `scrollMorph(target, { to })` morphs any shape (any basic shape or path, a `<g>`, or a sequence) into any other on scroll: outlines cut at matching fractions of their length, windings matched, start turned to move points least, holes grown from a point; `interpolatePaths()` and `shapeToPath()` work without scroll; `morphTo` unchanged. 7.0 KB, its own entry
 - [x] `svg-scroll-draw/hatch` (2.33.0) — `hatchFill(shape, options)` generates hatching, cross-hatching or contour fills inside any closed SVG shape and draws them as pen strokes on scroll (holes stay empty, the same fill from the same seed, `hideFill`, `maxStrokes`); `hatchLines()` returns the strokes as path data with no DOM. Contour cannot split a ring where a shape pinches. 6.9 KB, its own entry
 - [x] `svg-scroll-draw/annotate` (2.34.0; PR #39) — a drop-in for rough-notation 0.5.1: `annotate(el, config)` (`show`/`hide`/`remove`/`isShowing`, live style fields) and `annotationGroup()`, all seven types, its config names and defaults; the same svg, stroke counts and timing, checked beside rough-notation in the browser. On top: `scroll: true` with `start`/`end`/`once`, `seed`, `roughness`, redraw on resize, layout change and font load, reduced motion finished. `/annotate/react` (`<Annotate>`, `<AnnotateGroup>`, `useAnnotate`, plus react-rough-notation's `RoughNotation`/`RoughNotationGroup`), `/annotate/vue`, `/annotate/svelte`, `dist/cdn/annotate.global.js`; `migrate` handles both packages. 3.7 KB, its own entry
+- [x] `svg-scroll-draw/scrollama` (for 2.35.0; branch `claude/scrollama-0d9a54`) — a drop-in for scrollama 3.2.0: `scrollama().setup({ step, offset, progress, threshold, once, debug, parent, container, root })` with its callbacks, order and progress values, plus a step's `data-draw` and `draw` to draw SVG by steps; React / Vue / Svelte wrappers, `window.scrollama`, `migrate`
 - [x] `scrollWrite` v2 (2.33.0) — several lines (`\n`, `width` wrap, `align`, `lineHeight`, `lineBreakPause`), four opt-in faces as separate imports (`write/fonts/gothic`, `sans`, `formal`, `serif`; 1.6–3.9 KB each), `pen: writePen()` (a marker riding the stroke, 0.6 KB). The default `write` entry is 7.4 KB (was 7.0)
 - [x] Native CSS `animation-timeline: view()` fast path with automatic JS fallback
 - [x] Instance API — `destroy`, `replay`, `pause`, `resume`, `seek`, `getProgress`
@@ -83,11 +91,11 @@
 - [x] `scrollAnimateGroup` + `scrollAnimateSequence` + `scrollParallaxGroup` in `svg-scroll-draw/group`
 
 ### Testing
-- [x] 1229 tests across 53 suites — `motionLive` (reduced motion turned on mid-visit, every engine and the React hook), `reactive` (the wrappers' option fingerprint and live callbacks), `directives` (the built files' "use client"), `engine`, `engine-options`, `engine-native`, `css-easing`, `ssr` (no DOM at all), `group`, `timeline`, `framework`, `cinematic`, `utils`, `scrollAnimate` (30), `scrollCounter` (20), `scrollVideo` (17), `scrollFrames` (47), `scrollFramesWrappers` (48), `scrollText` (23)
+- [x] 1270 tests across 54 suites — `motionLive` (reduced motion turned on mid-visit, every engine and the React hook), `reactive` (the wrappers' option fingerprint and live callbacks), `directives` (the built files' "use client"), `engine`, `engine-options`, `engine-native`, `css-easing`, `ssr` (no DOM at all), `group`, `timeline`, `framework`, `cinematic`, `utils`, `scrollAnimate` (30), `scrollCounter` (20), `scrollVideo` (17), `scrollFrames` (47), `scrollFramesWrappers` (48), `scrollText` (23)
 - [x] Initial state fix — `createAnimateEngine` and `scrollCounter` now apply correct alpha immediately on init (no flash before IO fires)
 
 ### Browser tests (Phase 2, `packages/svg-scroll-draw/e2e`)
-397 browser tests per engine, run on Chromium, Firefox and WebKit. Shared harness:
+418 browser tests per engine, run on Chromium, Firefox and WebKit. Shared harness:
 `helpers.ts` (deterministic sweep — scroll to a fixed offset, wait two frames,
 read) and `fixtures/_probe.mjs` (parsing stays in the page, so specs assert on
 numbers).

@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>svg-scroll-draw/scrollama: React, Vue and Svelte wrappers</title>
+<style>
+  * { box-sizing: border-box; }
+  html { scroll-behavior: auto; }
+  body { margin: 0; font: 16px/1.4 sans-serif; height: 9000px; position: relative; }
+  /* Each story's steps are 300px tall and 300px apart: its first holds the line (at 400) from scroll top - 400. */
+  .story { position: absolute; left: 100px; width: 400px; }
+</style>
+</head>
+<body>
+<div class="story" id="react" style="top:1000px"></div>
+<div class="story" id="vue" style="top:3000px"></div>
+<div class="story" id="svelte" style="top:5000px">
+  <div style="height:300px;margin-bottom:300px;border:1px solid #c99">svelte 0</div>
+  <div style="height:300px;margin-bottom:300px;border:1px solid #c99">svelte 1</div>
+</div>
+<script type="module" src="./build/scrollama-wrappers.mjs"></script>
+</body>
+</html>

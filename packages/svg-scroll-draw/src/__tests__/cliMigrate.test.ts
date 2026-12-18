@@ -226,3 +226,50 @@ describe('migrate: rough-notation and react-rough-notation', () => {
     expect(JSON.parse(code).dependencies).toEqual({ react: '^18.3.1', 'svg-scroll-draw': `^${V}` });
   });
 });
+
+describe('migrate: scrollama, react-scrollama and vue-scrollama', () => {
+  it('points imports at svg-scroll-draw/scrollama and its React and Vue entries; a require of scrollama gets .default', () => {
+    const src = [
+      "import scrollama from 'scrollama';",
+      "import { Scrollama, Step } from 'react-scrollama';",
+      "import Scrollama2, { useScrollama } from \"vue-scrollama\";",
+      "const s = require('scrollama');",
+      "const { Step: S } = require('react-scrollama');",
+    ].join('\n');
+    const { code, changes } = migrateSource(src, 'story.tsx', V);
+    expect(code).toBe(
+      [
+        "import scrollama from 'svg-scroll-draw/scrollama';",
+        "import { Scrollama, Step } from 'svg-scroll-draw/scrollama/react';",
+        "import Scrollama2, { useScrollama } from \"svg-scroll-draw/scrollama/vue\";",
+        "const s = require('svg-scroll-draw/scrollama').default;",
+        "const { Step: S } = require('svg-scroll-draw/scrollama/react');",
+      ].join('\n'),
+    );
+    expect(changes).toEqual([
+      'scrollama: 2 imports → svg-scroll-draw/scrollama',
+      'react-scrollama: 2 imports → svg-scroll-draw/scrollama/react',
+      'vue-scrollama: 1 import → svg-scroll-draw/scrollama/vue',
+    ]);
+  });
+
+  it('swaps scrollama\'s script tag for the scrollama script-tag build, from unpkg, jsDelivr, cdnjs or node_modules', () => {
+    const html = [
+      '<script src="https://unpkg.com/scrollama"></script>',
+      '<script src="https://cdn.jsdelivr.net/npm/scrollama@3.2.0/build/scrollama.min.js"></script>',
+      '<script src="https://cdnjs.cloudflare.com/ajax/libs/scrollama/3.2.0/scrollama.min.js"></script>',
+      '<script src="/node_modules/scrollama/build/scrollama.js"></script>',
+      '<script src="https://unpkg.com/intersection-observer"></script>',
+    ].join('\n');
+    const out = migrateSource(html, 'index.html', V).code;
+    expect(out.match(/dist\/cdn\/scrollama\.global\.js/g)).toHaveLength(4);
+    expect(out).toContain('intersection-observer');
+  });
+
+  it('leaves look-alike packages alone, and swaps all three for svg-scroll-draw in package.json', () => {
+    const src = "import x from 'svelte-scrollama';\nimport y from 'scrollama-extra';";
+    expect(migrateSource(src, 'a.js', V).code).toBe(src);
+    const text = '{\n  "dependencies": {\n    "react-scrollama": "^2.4.2",\n    "scrollama": "^3.2.0",\n    "vue": "^3.5.0",\n    "vue-scrollama": "^3.0.1"\n  }\n}\n';
+    expect(JSON.parse(migratePackageJson(text, V).code).dependencies).toEqual({ 'svg-scroll-draw': `^${V}`, vue: '^3.5.0' });
+  });
+});

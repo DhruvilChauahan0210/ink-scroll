@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>scrollama 3.2.0 beside svg-scroll-draw/scrollama</title>
+<style>
+  * { box-sizing: border-box; }
+  html { scroll-behavior: auto; }
+  body { margin: 0; font: 16px/1.4 sans-serif; }
+  #content { position: relative; height: 5800px; }
+  .step { position: absolute; left: 100px; width: 400px; margin: 0; background: #eef; border: 1px solid #99c; }
+  /* ?box: the story scrolls inside a box the size of the viewport, and the page does not scroll. */
+  .boxed #box { position: fixed; top: 0; left: 0; width: 900px; height: 800px; overflow-y: scroll; }
+</style>
+</head>
+<body>
+<!--
+  scrollama 3.2.0's own UMD build (window.scrollama, copied from node_modules
+  into the gitignored build/ folder) and ours on the same steps, in the same
+  page, so both see the same frames: ours from the npm entry
+  (/dist/scrollama/index.mjs), or with ?ours=cdn from the script-tag build.
+  scrollama-pair.js sets both up with the same options and logs every callback.
+
+  Every step top is a multiple of 100 and every height a multiple of 20, so a
+  scroll of 100k + 2 puts each line mid-way between two progress marks (4px
+  or 10px apart) and neither library's rounding decides a mark. Steps 2 and 5
+  are `.tall`: taller than their line is from the top, so in a scrolling box
+  scrollama's observers, which only count the part of a step inside the box,
+  end them early; the box test leaves them out.
+-->
+<div id="box"><div id="content">
+  <div class="step" style="top:1000px;height:400px">0</div>
+  <div class="step" style="top:1600px;height:300px">1</div>
+  <div class="step tall" style="top:2100px;height:600px">2 (taller than the line is low)</div>
+  <div class="step" style="top:2700px;height:400px">3 (touches 2)</div>
+  <div class="step" style="top:3400px;height:200px" data-offset="0.25">4 (offset 0.25)</div>
+  <div class="step tall" style="top:3900px;height:500px" data-offset="160px">5 (offset 160px, taller than the line is low)</div>
+</div></div>
+<script>
+  if (new URLSearchParams(location.search).has('box')) document.documentElement.className = 'boxed';
+</script>
+<script src="build/scrollama-3.2.0.js"></script>
+<script>
+  window.__real = window.scrollama;
+  if (new URLSearchParams(location.search).get('ours') === 'cdn') document.write('<script src="/dist/cdn/scrollama.global.js"><\/script>');
+</script>
+<script type="module" src="scrollama-pair.js"></script>
+</body>
+</html>

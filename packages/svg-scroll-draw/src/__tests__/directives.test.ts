@@ -24,6 +24,9 @@ const DIRECTIVE = '"use client";';
 /** Entries that render React: the components and each drop-in's hooks. */
 const CLIENT_ENTRIES = ['react/index', 'aos/react/index', 'scrollreveal/react/index', 'vivus/react/index', 'annotate/react/index'];
 
+// svg-scroll-draw/scrollama's <Scrollama> and <Step>.
+CLIENT_ENTRIES.push('scrollama/react/index');
+
 function jsFiles(dir: string): string[] {
   return readdirSync(dir).flatMap((name) => {
     const p = join(dir, name);
