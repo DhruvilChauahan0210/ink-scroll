@@ -133,11 +133,7 @@ jobs:
         run: |
           VERSION=$(node -p "require('./packages/icons/package.json').version")
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
-          awk -v v="\`svg-scroll-draw-icons\` $VERSION" '
-            /^#{2,3} / { if (on) exit; if (index($0, v)) { on = 1; next } }
-            on { print }
-          ' CHANGELOG.md > "$RUNNER_TEMP/notes.md"
-          if [ ! -s "$RUNNER_TEMP/notes.md" ]; then
+          if ! node scripts/release-notes.mjs "\`svg-scroll-draw-icons\` $VERSION" > "$RUNNER_TEMP/notes.md"; then
             echo "::error::CHANGELOG.md has no section for svg-scroll-draw-icons $VERSION"
             exit 1
           fi
