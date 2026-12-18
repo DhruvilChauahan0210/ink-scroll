@@ -175,3 +175,41 @@
 .site .ic-az p { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 0 0 14px; }
 .site .ic-az a { font: 12px/1.6 var(--mono); color: var(--fg-2); }
 .site .ic-az a:hover { color: var(--accent); }
+
+/* Morph pairs: the /icons section and the demo on an icon page. */
+.site .im-bar { position: static; }
+.site .im-grid {
+  list-style: none;
+  margin: 0 0 20px;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
+  border-top: 1px solid var(--line);
+  border-left: 1px solid var(--line);
+}
+.site .im-cell {
+  width: 100%;
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  padding: 22px 6px 12px;
+  background: transparent;
+  border: 0;
+  border-right: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  color: var(--fg);
+  cursor: pointer;
+}
+.site .im-cell:hover { background: var(--panel); }
+.site .im-cell.is-sel { background: var(--accent-2); color: var(--accent); }
+.site .im-cell.is-sel .ig-name { color: var(--fg); }
+/* Pair names wrap: "chevron-right ↔ chevron-down" does not fit one line. */
+.site .im-cell .ig-name { white-space: normal; text-align: center; }
+.site .im-cell:focus-visible, .site .im-big:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.site .im-pairs { display: grid; gap: 28px; }
+.site .im-pair { display: grid; gap: 20px; }
+@media (min-width: 900px) { .site .im-pair { grid-template-columns: 300px minmax(0, 1fr); align-items: start; } }
+.site .im-stage { display: grid; justify-items: center; gap: 12px; padding: 20px; border: 1px solid var(--line); background: var(--panel); }
+.site .im-big { display: grid; place-items: center; width: 168px; height: 168px; padding: 0; border: 1px solid var(--line-2); background: var(--bg); color: var(--fg); cursor: pointer; }
+.site .im-small { display: flex; align-items: center; gap: 10px; font: 500 11px/1.4 var(--mono); color: var(--fg-3); }
+.site .im-stage .ig-note { text-align: center; }

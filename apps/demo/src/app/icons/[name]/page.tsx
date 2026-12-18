@@ -8,10 +8,11 @@ import { seoTitle } from '../../_lib/seo';
 import { SiteShell } from '@/components/site/SiteShell';
 import { CodeBox } from '@/components/site/CodeBox';
 import { IconPlayground } from '@/components/icons/IconPlayground';
+import { MorphPairsLazy } from '@/components/icons/MorphPairsLazy';
 import { pascal, sentence, titled } from '@/components/icons/snippets';
 import { jsonLd, SITE_URL } from '@/lib/json-ld';
 import {
-  ICONS_PKG, LUCIDE_VERSION, TOP_ICONS, aliasOf, drawSteps, frameSvg, iconData, iconMeta, neighbours, relatedIcons, stepSvg,
+  ICONS_PKG, LUCIDE_VERSION, TOP_ICONS, aliasOf, drawSteps, frameSvg, iconData, iconMeta, morphPairsOf, neighbours, relatedIcons, stepSvg,
 } from '@/data/icons';
 
 /**
@@ -33,10 +34,21 @@ function title(name: string) {
   const t = titled(name);
   return [`${t} Icon, Animated: React, Vue, Svelte`, `${t} Icon, Animated`, `${t} Icon`].find((x) => x.length <= 60) ?? `${t} Icon`;
 }
+/** A list for prose: `a`, `a or b`, `a, b or c`. */
+const list = (words: string[], last: string) => (words.length < 2 ? words.join('') : `${words.slice(0, -1).join(', ')} ${last} ${words[words.length - 1]}`);
+/** The icons it morphs into, for prose: `x`, `x or arrow-left`. */
+const morphNames = (name: string) => list(morphPairsOf(name).map(([, b]) => b), 'or');
+
 /** 50–160 characters. */
 function description(name: string) {
-  const long = `The ${name} icon, drawn stroke by stroke on scroll, hover or click. Copy it for React, Vue, Svelte or HTML; same props as lucide-react.`;
-  return long.length <= 160 ? long : `The ${name} icon, drawn stroke by stroke on scroll, hover or click, for React, Vue, Svelte or HTML.`;
+  const to = morphNames(name);
+  const candidates = [
+    ...(to ? [`The ${name} icon, drawn stroke by stroke, and morphing into ${to}. Copy it for React, Vue, Svelte or HTML; same props as lucide-react.`,
+      `The ${name} icon, drawn stroke by stroke and morphing into ${to}, for React, Vue, Svelte or HTML.`] : []),
+    `The ${name} icon, drawn stroke by stroke as it comes into view, on hover or click. Copy it for React, Vue, Svelte or HTML; same props as lucide-react.`,
+    `The ${name} icon, drawn stroke by stroke as it comes into view, on hover or click, for React, Vue, Svelte or HTML.`,
+  ];
+  return candidates.find((d) => d.length <= 160) ?? candidates[candidates.length - 1];
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -47,7 +59,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title: seoTitle(t),
     description: d,
-    keywords: [`${name.replace(/-/g, ' ')} icon`, `animated ${name.replace(/-/g, ' ')} icon`, `${pascal(name)} lucide`, 'animated icons', 'lucide react animated'],
+    keywords: [
+      `${name.replace(/-/g, ' ')} icon`, `animated ${name.replace(/-/g, ' ')} icon`, `${pascal(name)} lucide`, 'animated icons', 'lucide react animated',
+      ...morphPairsOf(name).map(([a, b]) => `${a.replace(/-/g, ' ')} to ${b.replace(/-/g, ' ')} animation`),
+    ],
     alternates: { canonical: `/icons/${name}` },
     openGraph: { title: t, description: d, url: `${SITE_URL}/icons/${name}` },
     twitter: { card: 'summary_large_image', title: t, description: d },
@@ -70,6 +85,7 @@ export default async function IconPage({ params }: Props) {
   const [prev, next] = neighbours(name);
   const svg = toSvg(icon);
   const strokes = icon.node.length;
+  const pairs = morphPairsOf(name);
 
   const JSON_LD = {
     '@context': 'https://schema.org',
@@ -107,6 +123,22 @@ export default async function IconPage({ params }: Props) {
             the library these icons are built on: logos, illustrations, charts and handwriting, on scroll.
           </p>
         </div>
+
+        {pairs.length ? (
+          <div className="gd-body" style={{ display: 'block' }}>
+            <section className="gd-sec" aria-labelledby="morph">
+              <p className="pg-kicker"><span>morph</span><span>{pairs.length === 1 ? 'one pair' : `${pairs.length} pairs`}</span></p>
+              <h2 className="gd-h2" id="morph">{P} morphs into {list(pairs.map(([, b]) => pascal(b)), 'and')}</h2>
+              <p className="gd-p">
+                Stroke by stroke, along a correspondence set by hand when the package is built. Import {P} from
+                {' '}<code>{ICONS_PKG}/react/morph</code> (or <code>/vue/morph</code>, <code>/svelte/morph</code>, <code>/morph</code>) and give
+                it <code>morphTo</code>; <code>active</code> drives it from your own state, or a click toggles it. At rest it is
+                Lucide’s static SVG, on the server too. <Link href="/icons#morph" className="underline">Every morph pair</Link>.
+              </p>
+              <MorphPairsLazy pairs={pairs} pkg={ICONS_PKG} />
+            </section>
+          </div>
+        ) : null}
 
         <div className="gd-body">
           <div className="gd-main">

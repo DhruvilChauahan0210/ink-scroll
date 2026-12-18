@@ -24,6 +24,14 @@ export interface IconMeta {
 }
 
 export const ICON_META = meta.icons as IconMeta[];
+
+/** The morph pairs, as [icon, icon] names; each works both ways. */
+export const MORPH_PAIRS = meta.morphs as [string, string][];
+
+/** The pairs an icon is in, each as [this icon, the other]. */
+export function morphPairsOf(name: string): [string, string][] {
+  return MORPH_PAIRS.filter((p) => p.includes(name)).map(([a, b]) => (a === name ? [a, b] : [b, a]));
+}
 const BY_NAME = new Map(ICON_META.map((m) => [m.name, m]));
 const ALIAS = new Map<string, string>();
 for (const m of ICON_META) for (const a of m.aliases) if (!BY_NAME.has(a)) ALIAS.set(a, m.name);
