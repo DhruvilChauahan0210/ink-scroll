@@ -164,28 +164,46 @@ test.describe('morph pairs', () => {
 
   test('scroll maps the morph to the scroll position', async ({ page }) => {
     await open(page);
-    // Scroll until the icon sits where asked: the fixture's framework apps can
-    // still be settling (CI's Chromium measured 0.804 at 0.8 once), so one
-    // scrollTo from a stale top can land a few dozen pixels off.
-    const place = (frac: number) =>
+    // progress() eases toward the scroll position, so a read two frames after
+    // a scroll depended on timing (0.796 here, 0.804 on CI's Chromium against a
+    // limit of 0.8). This waits for it to settle and checks that it is 0 before
+    // the window, 1 after it, and rises with the scroll in between.
+    const at = (frac: number) =>
       page.evaluate(async (frac) => {
         const el = document.getElementById('scroll-sun')!;
         const frame = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
         for (let i = 0; i < 6; i++) {
-          const want = el.getBoundingClientRect().top + scrollY - innerHeight * frac;
-          scrollTo(0, want);
+          scrollTo(0, el.getBoundingClientRect().top + scrollY - innerHeight * frac);
           await frame();
           if (Math.abs(el.getBoundingClientRect().top - innerHeight * frac) < 1) break;
         }
-        return (window as any).morph.scroll.progress();
+        // progress() eases toward the scroll position over a few frames: wait
+        // until it holds still for three frames in a row.
+        const read = () => (window as any).morph.scroll.progress() as number;
+        let last = read();
+        for (let still = 0, i = 0; still < 3 && i < 120; i++) {
+          await new Promise((r) => requestAnimationFrame(r));
+          const now = read();
+          still = Math.abs(now - last) < 1e-6 ? still + 1 : 0;
+          last = now;
+        }
+        return { progress: last, top: el.getBoundingClientRect().top, ih: innerHeight };
       }, frac);
-    expect(await place(1.1)).toBe(0);
+    const before = await at(1.1);
+    expect(before.progress, JSON.stringify(before)).toBe(0);
     expect(await restsAs(page, '#scroll-sun', 'sun')).toBe(true);
-    const mid = await place(0.8);
-    expect(mid).toBeGreaterThan(0.2);
-    expect(mid).toBeLessThan(0.8);
+    const early = await at(0.88);
+    const mid = await at(0.8);
+    const late = await at(0.76);
+    for (const p of [early, mid, late]) {
+      expect(p.progress, JSON.stringify(p)).toBeGreaterThan(0);
+      expect(p.progress, JSON.stringify(p)).toBeLessThan(1);
+    }
+    expect(mid.progress, JSON.stringify({ early, mid })).toBeGreaterThan(early.progress);
+    expect(late.progress, JSON.stringify({ mid, late })).toBeGreaterThan(mid.progress);
     expect(await page.locator('#scroll-sun g[data-morph]').count()).toBe(1);
-    expect(await place(0.4)).toBe(1);
+    const after = await at(0.4);
+    expect(after.progress, JSON.stringify(after)).toBe(1);
     expect(await restsAs(page, '#scroll-sun', 'moon')).toBe(true);
   });
 });
