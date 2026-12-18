@@ -53,7 +53,7 @@ export const SELF: Competitor = {
   label: 'svg-scroll-draw (all APIs)',
   // The site header shows it; check-competitors fails when it is not the
   // package's own version (it read 2.27.3 from 2.28.0 to 2.31.0).
-  version: '2.33.0',
+  version: '2.34.0',
   license: 'MIT',
   gzipKb: 11.9,
   lastPublish: '2026-08-14',
@@ -74,6 +74,8 @@ export const SELF_ENTRIES: Record<string, number> = {
   scrollreveal: 4.7,
   // The vivus drop-in (`svg-scroll-draw/vivus`).
   vivus: 4.2,
+  // The rough-notation drop-in (`svg-scroll-draw/annotate`).
+  annotate: 3.7,
   text: 3.9,
   // The rest of the entries the tool pages import, so each one's next step can
   // quote its own size.
@@ -189,6 +191,19 @@ export const COMPETITORS: Record<string, Competitor> = {
     measuredOn: '2026-10-31',
     caveat:
       'Draws SVG strokes over time (frame-based), started on page load, on viewport entry or by hand — not scrubbed by scroll position.',
+  },
+  roughNotation: {
+    name: 'rough-notation',
+    label: 'rough-notation',
+    version: '0.5.1',
+    license: 'MIT',
+    gzipKb: 3.9,
+    lastPublish: '2020-10-30',
+    command: 'npm pack rough-notation@0.5.1 && gzip -9 package/lib/rough-notation.iife.js',
+    measured: true,
+    measuredOn: '2026-12-18',
+    caveat:
+      'Smaller than our main entry, and a little larger than the annotate drop-in (3.7 KB). Draws its annotations over time when show() is called; nothing follows the scroll.',
   },
   scrollmagic: {
     name: 'scrollmagic',

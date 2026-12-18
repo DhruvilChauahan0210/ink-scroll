@@ -179,6 +179,7 @@ const PARTS: PartCol[] = [
       { label: 'vs GSAP', href: '/vs-gsap' },
       { label: 'vs AOS', href: '/vs-aos' },
       { label: 'vs vivus', href: '/vs-vivus' },
+      { label: 'vs rough-notation', href: '/vs-rough-notation' },
     ],
   },
   {

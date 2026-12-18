@@ -42,6 +42,8 @@ export type Versus = {
   tryUrl?: { href: string; label: string };
   /** A step-by-step migration guide on this site, when there is one. */
   guide?: { href: string; label: string };
+  /** For a drop-in: the switch, as a diff, shown with its own section. */
+  migration?: string;
 };
 
 const us = SELF.gzipKb;
@@ -105,6 +107,73 @@ export const VERSUS: Versus[] = [
       'Measured from vivus 0.4.6 dist/vivus.min.js and the built svg-scroll-draw/vivus entry, gzip level 9.',
     tryUrl: { href: 'https://stackblitz.com/github/DhruvilChauahan0210/ink-scroll/tree/main/examples/vivus', label: 'Try the vivus drop-in on StackBlitz →' },
     guide: { href: '/guides/vivus-react', label: 'vivus in React guide →' },
+  },
+  {
+    slug: 'vs-rough-notation',
+    competitorKey: 'roughNotation',
+    title: 'rough-notation Alternative: Drop-in, and It Draws on Scroll',
+    description:
+      'Switch from rough-notation in one import: svg-scroll-draw/annotate runs your annotate() code as is, tested beside rough-notation 0.5.1, and draws on scroll.',
+    keywords: [
+      'rough-notation alternative',
+      'rough notation',
+      'rough-notation react',
+      'react-rough-notation alternative',
+      'rough-notation scroll',
+      'hand-drawn underline animation',
+      'text highlight animation on scroll',
+      'svg-scroll-draw vs rough-notation',
+    ],
+    headline: 'Keep your annotate() calls.',
+    intro: `rough-notation draws hand-drawn underlines, boxes, circles and highlights over text, and does it charmingly, but its last release is 0.5.1, from October 2020. svg-scroll-draw/annotate is a drop-in: import { annotate, annotationGroup } from 'svg-scroll-draw/annotate' instead of 'rough-notation', and every type, option, group and show() / hide() / remove() call keeps working. The browser suite runs rough-notation 0.5.1 beside it on the same page with the same calls and requires the same svg in the same place, the same strokes, marks within a few pixels and the same timing. It is ${SELF_ENTRIES.annotate} KB against ${COMPETITORS.roughNotation.gzipKb} KB. On top: *scroll: true* draws an annotation as the text scrolls into view and undraws it scrolling back, and a seed draws the same marks on every visit.`,
+    verdict:
+      ' Keep rough-notation if it works and you never touch it. Switch to draw annotations with the scroll, follow reduced motion, or use one maintained package with React, Vue and Svelte wrappers.',
+    rows: [
+      { feature: 'annotate(element, config) and annotationGroup()', us: true, them: true, note: 'Same names, same defaults, same TypeScript types' },
+      { feature: 'underline, box, circle, highlight, strike-through, crossed-off, bracket', us: true, them: true, note: 'The same number of strokes per type' },
+      { feature: 'padding, iterations, multiline, brackets, rtl', us: true, them: true },
+      { feature: 'Live style fields (a.color = …)', us: true, them: true, note: 'color, strokeWidth, padding; brackets too here' },
+      { feature: 'Rough.js strokes', us: false, them: true, note: 'Here a seeded pen wobble of its own: the marks look alike but are not the same lines' },
+      { feature: 'Drawn by the scroll', us: true, them: false, note: 'scroll: true, with start / end windows and once' },
+      { feature: 'The same marks on every visit', us: true, them: false, note: 'seed; rough-notation picks a new random seed per page load' },
+      { feature: 'Reduced motion', us: true, them: false, note: 'Shown finished, also when turned on mid-draw' },
+      { feature: 'Redraw when a web font loads', us: true, them: false, note: 'Both redraw after a resize' },
+      { feature: 'React, Vue and Svelte wrappers', us: true, them: 'partial', note: 'react-rough-notation and others are separate packages; RoughNotation and RoughNotationGroup are exported here with its props' },
+      { feature: 'Script-tag build (window.RoughNotation)', us: true, them: true },
+      { feature: 'Bundle size (gzipped)', us: `${SELF_ENTRIES.annotate} KB`, them: `${COMPETITORS.roughNotation.gzipKb} KB`, note: 'The annotate entry on its own' },
+    ],
+    theirWins: [
+      { title: 'The rough.js look, exactly', desc: 'rough-notation draws with rough.js, the same strokes as Excalidraw-style sketches. These marks are drawn by a pen wobble of their own: close, not identical.' },
+      { title: 'It already works', desc: 'rough-notation is MIT and stable. If your annotations are done and you never revisit them, there is no urgent reason to change.' },
+    ],
+    faq: [
+      {
+        q: 'Do I need to change my rough-notation code?',
+        a: "No. Change the import (or the script tag to dist/cdn/annotate.global.js, which defines window.RoughNotation) and keep the rest, or run npx svg-scroll-draw migrate, which makes those edits and swaps the dependency. react-rough-notation's RoughNotation and RoughNotationGroup are exported from svg-scroll-draw/annotate/react.",
+      },
+      {
+        q: 'How do I draw an annotation on scroll?',
+        a: "Add scroll: true and call show(): annotate(el, { type: 'underline', scroll: true }).show(). The stroke follows the scroll from start ('top 85%') to end ('center center'), undraws when you scroll back, and stays drawn with once: true. In React: <Annotate type=\"underline\" scroll>…</Annotate>.",
+      },
+      {
+        q: 'Is rough-notation still maintained?',
+        a: `Its last release was ${COMPETITORS.roughNotation.version}, published ${COMPETITORS.roughNotation.lastPublish}. It is MIT-licensed and still works.`,
+      },
+      {
+        q: 'Does it look the same?',
+        a: 'Close: the same types, padding, stroke counts and timing, but the lines come from this library rather than rough.js, so a side-by-side shows two different hands. roughness turns the wobble up or down (0 draws ruled lines).',
+      },
+    ],
+    sizeNote:
+      'Measured from rough-notation 0.5.1 lib/rough-notation.iife.js and the built svg-scroll-draw/annotate entry, gzip level 9.',
+    migration: `- import { annotate, annotationGroup } from 'rough-notation';
++ import { annotate, annotationGroup } from 'svg-scroll-draw/annotate';
+
+  annotate(document.querySelector('#price'), { type: 'circle' }).show();
++ annotate(document.querySelector('#claim'), { type: 'underline', scroll: true }).show();
+
+- import { RoughNotation } from 'react-rough-notation';
++ import { RoughNotation } from 'svg-scroll-draw/annotate/react';`,
   },
   {
     slug: 'vs-scrollmagic',

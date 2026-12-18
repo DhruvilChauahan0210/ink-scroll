@@ -13,7 +13,7 @@ const SITE_URL = "https://svg-scroll-draw.vercel.app";
 // template, its component or its data file. `npm run sitemap:dates` rewrites
 // these alongside the literal entries below — never type them by hand.
 const FRAMEWORK_PAGES_DATE = "2026-11-14";
-const VERSUS_PAGES_DATE = "2026-11-13";
+const VERSUS_PAGES_DATE = "2026-12-18";
 const EXAMPLE_PAGES_DATE = "2026-11-14";
 const GUIDE_PAGES_DATE = "2026-11-13";
 // /icons/[name]: one page per icon, from the icon package's data.
@@ -60,7 +60,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     },
     {
       url: `${SITE_URL}/changelog`,
-      lastModified: new Date("2026-12-14"),
+      lastModified: new Date("2026-12-18"),
       changeFrequency: "monthly",
       priority: 0.5,
     },

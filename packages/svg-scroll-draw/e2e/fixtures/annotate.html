@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>svg-scroll-draw/annotate: what it adds to rough-notation</title>
+<style>
+  * { box-sizing: border-box; }
+  html { scroll-behavior: auto; }
+  body { margin: 0; font: 20px/1.7 Georgia, 'Times New Roman', serif; }
+  p { width: 560px; margin: 26px 80px; }
+  .lead { height: 1200px; }
+  .gap { height: 600px; }
+  .tail { height: 2400px; }
+</style>
+</head>
+<body>
+<!--
+  Viewport 900x800. The top paragraph is on screen at load; the scroll
+  annotations are below the fold, 1200px down and further, with the default
+  window (top at 85% to centre at the centre) unless the probe says otherwise.
+-->
+<p>A <span id="t">timed underline</span> and a <span id="r">circle</span>, and
+  <span id="m">a long span of words that wraps over the end of this line and onto the next one</span>.</p>
+<div class="lead"></div>
+<p>Drawn by the scroll: <span id="su">an underline</span>.</p>
+<div class="gap"></div>
+<p>Drawn once: <span id="so">a circle that stays</span>.</p>
+<div class="gap"></div>
+<p>Its own window: <span id="sw">a box</span>.</p>
+<div class="tail"></div>
+
+<script type="module">
+  import { annotate } from '/dist/annotate/index.mjs';
+
+  const made = {};
+  const $ = (id) => document.getElementById(id);
+  const svgOf = (id) =>
+    [$(id).nextElementSibling, $(id).previousElementSibling].find((n) => n?.matches?.('svg.rough-annotation')) ?? null;
+
+  window.__probe = {
+    make(id, config) {
+      made[id]?.remove();
+      made[id] = annotate($(id), config);
+    },
+    show: (id) => made[id].show(),
+    hide: (id) => made[id].hide(),
+    remove: (id) => made[id].remove(),
+    style: (id, css) => { $(id).style.cssText += css; },
+    fontsLoaded: () => document.fonts.dispatchEvent(new Event('loadingdone')),
+    /** The scroll at which an element's default window (top 85% → centre at centre) is `p` of the way through. */
+    yAt(id, p, start = 0.85, end = 0.5) {
+      const r = $(id).getBoundingClientRect();
+      const top = r.top + scrollY;
+      const from = top - start * innerHeight;
+      const to = top + r.height / 2 - end * innerHeight;
+      return from + (to - from) * p;
+    },
+    /** How much of the strokes is drawn, 0–1, by length. */
+    drawn(id) {
+      const svg = svgOf(id);
+      let total = 0;
+      let drawn = 0;
+      for (const p of svg?.querySelectorAll('path') ?? []) {
+        const len = p.getTotalLength();
+        const off = parseFloat(getComputedStyle(p).strokeDashoffset) || 0;
+        total += len;
+        drawn += Math.min(len, Math.max(0, len - off));
+      }
+      return total ? drawn / total : 0;
+    },
+    count: (id) => svgOf(id)?.querySelectorAll('path').length ?? 0,
+    d: (id) => Array.from(svgOf(id)?.querySelectorAll('path') ?? [], (p) => p.getAttribute('d')),
+    lines: (id) => $(id).getClientRects().length,
+    /** Each stroke's box, relative to the element. */
+    boxes(id) {
+      const er = $(id).getBoundingClientRect();
+      const sr = svgOf(id).getBoundingClientRect();
+      return Array.from(svgOf(id).querySelectorAll('path'), (p) => {
+        const b = p.getBBox();
+        return [sr.left + b.x - er.left, sr.top + b.y - er.top, b.width, b.height].map(Math.round);
+      });
+    },
+    lineBoxes: (id) => {
+      const er = $(id).getBoundingClientRect();
+      return Array.from($(id).getClientRects(), (r) => [r.left - er.left, r.top - er.top, r.width, r.height].map(Math.round));
+    },
+    animations: () => document.getAnimations().length,
+    pauseAt(t) {
+      document.getAnimations().forEach((a) => { a.pause(); a.currentTime = t; });
+    },
+  };
+  window.__ready = true;
+</script>
+</body>
+</html>

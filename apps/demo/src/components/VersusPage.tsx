@@ -27,6 +27,9 @@ function sizeBars(v: Versus, them: Competitor): SizeBar[] {
   if (v.competitorKey === 'vivus') {
     bars.push({ label: 'svg-scroll-draw/vivus', sub: 'The drop-in entry on its own', kb: SELF_ENTRIES.vivus, ours: true });
   }
+  if (v.competitorKey === 'roughNotation') {
+    bars.push({ label: 'svg-scroll-draw/annotate', sub: 'The drop-in entry on its own', kb: SELF_ENTRIES.annotate, ours: true });
+  }
   bars.push({ label: `${them.name} ${them.version}`, sub: them.gzipKb < SELF.gzipKb ? `smaller than our main entry · ${them.license}` : them.license, kb: them.gzipKb });
   if (v.competitorKey === 'scrollmagic') {
     const gsap = COMPETITORS.gsapScroll;
@@ -84,7 +87,11 @@ function Head({ n, k, id, children }: { n: number; k: string; id: string; childr
   );
 }
 
-export function VersusPage({ slug }: { slug: string }) {
+/**
+ * `demo`, when a page passes one, is shown under the switch: a live example of
+ * the drop-in, rendered by the page so its client code stays out of the others.
+ */
+export function VersusPage({ slug, demo }: { slug: string; demo?: React.ReactNode }) {
   const v = VERSUS.find((x) => x.slug === slug);
   if (!v) return null;
   const them = COMPETITORS[v.competitorKey];
@@ -123,7 +130,11 @@ export function VersusPage({ slug }: { slug: string }) {
     { href: '/guides', t: 'Migration guides', d: 'AOS, ScrollReveal and vivus in React and Next.js, step by step.' },
   ];
 
+  // A drop-in page opens with the switch (and a live demo, when there is one).
+  const switchFirst = !!(v.migration || demo);
+  const n = (i: number) => i + (switchFirst ? 1 : 0);
   const toc: [string, string][] = [
+    ...(switchFirst ? [['vs-switch', 'The switch'] as [string, string]] : []),
     ['vs-size', 'Size, measured'],
     ['vs-matrix', `Feature matrix · ${v.rows.length}`],
     ['vs-theirs', `Where ${them.label} wins`],
@@ -183,9 +194,18 @@ export function VersusPage({ slug }: { slug: string }) {
           </nav>
           <div className="cmp-main">
 
+            {/* ── The switch, on a drop-in's page ─────────────── */}
+            {switchFirst && (
+              <section className="cmp-sec" aria-labelledby="vs-switch">
+                <Head n={1} k="one import" id="vs-switch">The switch</Head>
+                {v.migration && <pre className="vs-diff"><code>{v.migration}</code></pre>}
+                {demo}
+              </section>
+            )}
+
             {/* ── 01 Size ────────────────────────────────────── */}
             <section className="cmp-sec" aria-labelledby="vs-size">
-              <Head n={1} k="size" id="vs-size">What each figure measures</Head>
+              <Head n={n(1)} k="size" id="vs-size">What each figure measures</Head>
               <p className="cmp-p">{v.sizeNote}</p>
               <div className="vs-parts" role="table" aria-label="Packages measured">
                 <div className="vs-parts-row vs-parts-hd" role="row">
@@ -216,7 +236,7 @@ export function VersusPage({ slug }: { slug: string }) {
 
             {/* ── 02 Matrix ──────────────────────────────────── */}
             <section className="cmp-sec" aria-labelledby="vs-matrix">
-              <Head n={2} k={`${v.rows.length} rows`} id="vs-matrix">Feature matrix</Head>
+              <Head n={n(2)} k={`${v.rows.length} rows`} id="vs-matrix">Feature matrix</Head>
               <div className="tb vs-tally" aria-label="Tally of the matrix">
                 <span className="tb-n">Σ</span>
                 <span>both {both}</span>
@@ -258,7 +278,7 @@ export function VersusPage({ slug }: { slug: string }) {
 
             {/* ── 03 Where they win ──────────────────────────── */}
             <section className="cmp-sec" aria-labelledby="vs-theirs">
-              <Head n={3} k={`where ${them.label.toLowerCase()} wins`} id="vs-theirs">When {them.label} is the right call</Head>
+              <Head n={n(3)} k={`where ${them.label.toLowerCase()} wins`} id="vs-theirs">When {them.label} is the right call</Head>
               <ol className="vs-wins">
                 {v.theirWins.map((w, i) => (
                   <li key={w.title}>
@@ -274,7 +294,7 @@ export function VersusPage({ slug }: { slug: string }) {
 
             {/* ── 04 Questions ───────────────────────────────── */}
             <section className="cmp-sec" aria-labelledby="vs-faq">
-              <Head n={4} k="questions" id="vs-faq">Questions</Head>
+              <Head n={n(4)} k="questions" id="vs-faq">Questions</Head>
               <div className="cmp-faq">
                 {v.faq.map((item, i) => (
                   <div key={item.q} className="cmp-q">
@@ -290,7 +310,7 @@ export function VersusPage({ slug }: { slug: string }) {
 
             {/* ── 05 Other comparisons ───────────────────────── */}
             <section className="cmp-sec" aria-labelledby="vs-more">
-              <Head n={5} k="Other comparisons" id="vs-more">Other comparisons</Head>
+              <Head n={n(5)} k="Other comparisons" id="vs-more">Other comparisons</Head>
               <div className="ex-rel-list">
                 {others.map((o, i) => (
                   <Link key={o.href} href={o.href} className="ex-rel-row">

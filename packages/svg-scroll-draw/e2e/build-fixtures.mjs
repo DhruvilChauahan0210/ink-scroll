@@ -30,6 +30,8 @@ const OUT = join(HERE, 'fixtures', 'build');
 const ENTRIES = [
   { name: 'react' },
   { name: 'dropins-react' },
+  // svg-scroll-draw/annotate's React, Vue and Svelte wrappers.
+  { name: 'annotate-wrappers' },
   { name: 'react-extras' },
   // scrollFrames in every wrapper that has it (React, Vue, Svelte, Solid,
   // Angular), one bundle with all five.
@@ -83,5 +85,7 @@ const require = createRequire(import.meta.url);
 copyFileSync(require.resolve('scrollreveal/dist/scrollreveal.js'), join(OUT, 'scrollreveal-4.0.9.js'));
 // vivus 0.4.6 itself (MIT), the reference for the vivus drop-in's parity spec.
 copyFileSync(require.resolve('vivus/dist/vivus.js'), join(OUT, 'vivus-0.4.6.js'));
+// rough-notation 0.5.1's own script-tag file (MIT), the reference for the annotate drop-in.
+copyFileSync(require.resolve('rough-notation/lib/rough-notation.iife.js'), join(OUT, 'rough-notation-0.5.1.js'));
 
 console.log(`✓ Bundled ${ENTRIES.length} framework fixtures → e2e/fixtures/build/`);

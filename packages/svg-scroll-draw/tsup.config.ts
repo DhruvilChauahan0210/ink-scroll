@@ -35,6 +35,10 @@ const ENTRIES: Record<string, string> = {
   'follow/index':             'src/follow/index.ts',
   'morph/index':              'src/morph/index.ts',
   'hatch/index':              'src/hatch/index.ts',
+  'annotate/index':           'src/annotate/index.ts',
+  'annotate/react/index':     'src/annotate/react.ts',
+  'annotate/vue/index':       'src/annotate/vue.ts',
+  'annotate/svelte/index':    'src/annotate/svelte.ts',
   'reveal/index':             'src/reveal/index.ts',
   'aos/index':                'src/aos/index.ts',
   'scrollreveal/index':       'src/scrollreveal/index.ts',
@@ -57,7 +61,7 @@ const ENTRIES: Record<string, string> = {
  * client module. Tsup's Rollup pass strips the directive from source anyway
  * ("use client" ... was ignored).
  */
-const USE_CLIENT = ['react/index', 'aos/react/index', 'scrollreveal/react/index', 'vivus/react/index'];
+const USE_CLIENT = ['react/index', 'aos/react/index', 'scrollreveal/react/index', 'vivus/react/index', 'annotate/react/index'];
 
 const addUseClient = (ext: '.mjs' | '.cjs') => async () => {
   for (const name of USE_CLIENT) {
@@ -189,6 +193,16 @@ export default defineConfig([
   /* The vivus drop-in as a script-tag build: `window.Vivus` is the class. */
   {
     entry: { vivus: 'src/vivus/cdn.ts' },
+    format: ['iife'],
+    outExtension: () => ({ js: '.global.js' }),
+    outDir: 'dist/cdn',
+    minify: true,
+    clean: false,
+    define: { __SVG_SCROLL_DRAW_DEV__: 'false' },
+  },
+  /* The rough-notation drop-in as a script-tag build: `window.RoughNotation` holds annotate and annotationGroup. */
+  {
+    entry: { annotate: 'src/annotate/cdn.ts' },
     format: ['iife'],
     outExtension: () => ({ js: '.global.js' }),
     outDir: 'dist/cdn',

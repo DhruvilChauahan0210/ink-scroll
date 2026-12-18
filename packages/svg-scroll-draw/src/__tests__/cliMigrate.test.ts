@@ -180,3 +180,49 @@ describe('migrate: the command', () => {
     expect(runMigrate([path.join(dir, 'nope')], V, log)).toBe(1);
   });
 });
+
+describe('migrate: rough-notation and react-rough-notation', () => {
+  it('points imports and requires at svg-scroll-draw/annotate (named exports, so no .default)', () => {
+    const src = [
+      "import { annotate, annotationGroup } from 'rough-notation';",
+      "import { RoughNotation, RoughNotationGroup } from \"react-rough-notation\";",
+      "const { annotate: a } = require('rough-notation');",
+      "const rn = await import('rough-notation');",
+    ].join('\n');
+    const { code, changes } = migrateSource(src, 'App.tsx', V);
+    expect(code).toBe(
+      [
+        "import { annotate, annotationGroup } from 'svg-scroll-draw/annotate';",
+        "import { RoughNotation, RoughNotationGroup } from \"svg-scroll-draw/annotate/react\";",
+        "const { annotate: a } = require('svg-scroll-draw/annotate');",
+        "const rn = await import('svg-scroll-draw/annotate');",
+      ].join('\n'),
+    );
+    expect(changes).toEqual([
+      'rough-notation: 3 imports → svg-scroll-draw/annotate',
+      'react-rough-notation: 1 import → svg-scroll-draw/annotate/react',
+    ]);
+  });
+
+  it('swaps the IIFE script tag for the annotate script-tag build, from unpkg, jsDelivr or node_modules', () => {
+    const html = [
+      '<script src="https://unpkg.com/rough-notation/lib/rough-notation.iife.js"></script>',
+      '<script src="https://cdn.jsdelivr.net/npm/rough-notation@0.5.1/lib/rough-notation.iife.js"></script>',
+      '<script src="./node_modules/rough-notation/lib/rough-notation.iife.js"></script>',
+    ].join('\n');
+    const out = migrateSource(html, 'index.html', V).code;
+    expect(out.match(/dist\/cdn\/annotate\.global\.js/g)).toHaveLength(3);
+    expect(out).not.toContain('rough-notation');
+  });
+
+  it('leaves look-alike packages alone', () => {
+    const src = "import x from 'svelte-rough-notation';\nimport y from 'vue-rough-notation';\nimport z from 'rough-notation-extra';";
+    expect(migrateSource(src, 'a.js', V).code).toBe(src);
+  });
+
+  it('swaps both packages for svg-scroll-draw in package.json', () => {
+    const text = '{\n  "dependencies": {\n    "react": "^18.3.1",\n    "react-rough-notation": "^1.0.8",\n    "rough-notation": "^0.5.1"\n  }\n}\n';
+    const { code } = migratePackageJson(text, V);
+    expect(JSON.parse(code).dependencies).toEqual({ react: '^18.3.1', 'svg-scroll-draw': `^${V}` });
+  });
+});

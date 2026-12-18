@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>rough-notation 0.5.1, or svg-scroll-draw/annotate in its place</title>
+<style>
+  * { box-sizing: border-box; }
+  html { scroll-behavior: auto; }
+  body { margin: 0; font: 20px/1.7 Georgia, 'Times New Roman', serif; }
+  p, div.block { width: 560px; margin: 26px 80px; }
+  div.block { padding: 6px 0; }
+</style>
+</head>
+<body>
+<!--
+  The same page twice: ?lib=real loads rough-notation 0.5.1's own IIFE file,
+  ?lib=ours the drop-in's script-tag build (dist/cdn/annotate.global.js). Both
+  define window.RoughNotation; annotate-pair.js makes the annotations and
+  publishes the probe, so the spec runs the same calls on both.
+-->
+<p>An <span id="u">underlined phrase</span> in a sentence.</p>
+<p>A <span id="b">boxed</span> word and a <span id="c">circled one</span>.</p>
+<p>A <span id="h">highlighted run of words</span>.</p>
+<p>Something <span id="s">struck through</span>, and something <span id="x">crossed off</span>.</p>
+<div class="block" id="k">A bracketed block of text: two lines of it, so the bracket has a height to cover on either side.</div>
+<p>This paragraph has <span id="m">one long annotated span that runs on across the end of this line and on to the next one</span> and stops.</p>
+<p><span id="g1">first</span>, <span id="g2">second</span> and <span id="g3">third</span>, in a group.</p>
+<p><span id="w">Width</span> changes.</p>
+<script>
+  document.write('<script src="' + (new URLSearchParams(location.search).get('lib') === 'real'
+    ? 'build/rough-notation-0.5.1.js'
+    : '/dist/cdn/annotate.global.js') + '"><\/script>');
+</script>
+<script src="annotate-pair.js"></script>
+</body>
+</html>

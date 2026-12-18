@@ -46,7 +46,8 @@ export function Hero({ gzipKb, unitTests, browserTests }: Props) {
             </div>
             <p className="he-alt">
               <span>
-                Switch from <Link href="/vs-aos">AOS, ScrollReveal</Link> or <Link href="/vs-vivus">vivus</Link> in
+                Switch from <Link href="/vs-aos">AOS, ScrollReveal</Link>, <Link href="/vs-vivus">vivus</Link> or{' '}
+                <Link href="/vs-rough-notation">rough-notation</Link> in
                 one line
               </span>
               <span className="he-alt-more" aria-hidden="true">·</span>
