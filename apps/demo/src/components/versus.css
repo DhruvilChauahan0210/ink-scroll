@@ -81,6 +81,8 @@
 }
 
 /* 03 — where they win */
+/* A drop-in's switch, as a diff. */
+.site .vs-diff { margin: 0 0 20px; padding: 16px 18px; overflow-x: auto; border: 1px solid var(--line); font: 13px/1.7 var(--mono); white-space: pre; }
 .site .vs-wins { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--fg-3); }
 .site .vs-wins li { display: grid; grid-template-columns: 52px minmax(0, 1fr); padding: 20px 0 8px; border-bottom: 1px solid var(--line); }
 .site .vs-wins-n { font: 500 12px/1.9 var(--mono); color: var(--accent); }

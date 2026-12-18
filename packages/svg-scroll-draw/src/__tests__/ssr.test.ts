@@ -93,6 +93,10 @@ describe('SSR — no window, no document', () => {
       '../aos/react',
       '../scrollreveal/react',
       '../vivus/react',
+      '../annotate',
+      '../annotate/react',
+      '../annotate/vue',
+      '../annotate/svelte',
     ];
 
     for (const entry of entries) {
@@ -141,6 +145,13 @@ describe('SSR — no window, no document', () => {
     const { hatchFill, hatchLines } = await import('../hatch');
     expectInertInstance(hatchFill('#icon'), 'hatchFill');
     expect(hatchLines('M0 0H20V20H0Z', { spacing: 5 })).toMatch(/^M[\d.]+ [\d.]+L/);
+  });
+
+  it('annotate returns an annotation that does nothing, and a group of them', async () => {
+    const { annotate, annotationGroup } = await import('../annotate');
+    const a = annotate(undefined as unknown as HTMLElement, { type: 'circle', scroll: true });
+    expect(() => { a.show(); a.hide(); a.remove(); annotationGroup([a]).show(); }).not.toThrow();
+    expect(a.color).toBeUndefined();
   });
 
   it('the core APIs return inert instances rather than throwing', async () => {

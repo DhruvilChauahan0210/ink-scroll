@@ -10,6 +10,7 @@ import { formal } from 'svg-scroll-draw/write/fonts/formal';
 import { scrollFollow } from 'svg-scroll-draw/follow';
 import { scrollMorph } from 'svg-scroll-draw/morph';
 import { hatchFill } from 'svg-scroll-draw/hatch';
+import { AnnotateDemo } from './AnnotateDemo';
 import Link from 'next/link';
 import { CopyButton } from './CopyButton';
 import { CopyCommand } from './home/CopyCommand';
@@ -43,6 +44,7 @@ const NAV_GROUPS = [
       { id: 'follow',                   label: 'Along a path' },
       { id: 'morph',                    label: 'Morphing' },
       { id: 'hatch',                    label: 'Hatching' },
+      { id: 'annotate',                 label: 'Annotations' },
     ],
   },
   {
@@ -1334,6 +1336,77 @@ const d = hatchLines('M0 0H100V100H0Z', { angle: 30, seed: 7 });`}
               <code className="font-mono">{'<g>'}</code> of them can be filled. Contour rings stop where a shape pinches
               (a dumbbell is ringed up to its neck). Under reduced motion every stroke shows at once. The entry is
               6.9 KB gzipped; the main entry carries none of it.
+            </Note>
+          </DocSection>
+
+          {/* ── Annotations ──────────────────────────────────── */}
+          <DocSection id="annotate" tag="v2.34.0" heading="Annotations: annotate (rough-notation drop-in)">
+            <p className="text-sm text-graphite-border leading-relaxed mb-4">
+              <code className="font-mono text-pitch-black">svg-scroll-draw/annotate</code> draws hand-drawn marks on
+              text: underlines, boxes, circles, highlights, strike-throughs, crosses and brackets. It speaks{' '}
+              <Link href="/vs-rough-notation" className="underline underline-offset-2">rough-notation</Link>&rsquo;s
+              API, so switching is an import change, and adds{' '}
+              <code className="font-mono text-pitch-black">scroll: true</code> to draw a mark as the text scrolls in.
+              Scroll the sentence below, or play it as a group.
+            </p>
+            <AnnotateDemo />
+            <CodeBlock file="annotate.js">
+{`import { annotate, annotationGroup } from 'svg-scroll-draw/annotate'; // was 'rough-notation'
+
+annotate(document.querySelector('#price'), { type: 'circle', color: '#e11' }).show();
+
+// Drawn by the scroll through its window, undrawn scrolling back.
+annotate(document.querySelector('#claim'), { type: 'underline', scroll: true }).show();
+
+// One after another, each when the one before has finished.
+annotationGroup([a, b, c]).show();`}
+            </CodeBlock>
+            <OptGroup>
+              <Opt name="type" type="'underline' | 'box' | 'circle' | 'highlight' | 'strike-through' | 'crossed-off' | 'bracket'">
+                The mark. Required.
+              </Opt>
+              <Opt name="animate" type="boolean" defaultVal="true">Animate the drawing; false shows it at once.</Opt>
+              <Opt name="animationDuration" type="number" defaultVal="800">Milliseconds for the whole annotation.</Opt>
+              <Opt name="color" type="string" defaultVal="'currentColor'">Ink.</Opt>
+              <Opt name="strokeWidth" type="number" defaultVal="2">Pen width; a highlight is as thick as the line is high, less 5%.</Opt>
+              <Opt name="padding" type="number | number[]" defaultVal="5">Space round the element, or [top &amp; bottom, sides] … [top, right, bottom, left].</Opt>
+              <Opt name="iterations" type="number" defaultVal="2">Passes of the pen.</Opt>
+              <Opt name="multiline" type="boolean" defaultVal="false">Inline text: a mark per line box.</Opt>
+              <Opt name="brackets" type="'left' | 'right' | 'top' | 'bottom' | array" defaultVal="'right'">For bracket: which sides.</Opt>
+              <Opt name="rtl" type="boolean" defaultVal="false">Start from the right.</Opt>
+              <Opt name="scroll" type="boolean" defaultVal="false">After show(), draw with the scroll through the window, and undraw scrolling back.</Opt>
+              <Opt name="start / end" type="string" defaultVal="top 85% → center center">The scroll window, as trigger.start and trigger.end elsewhere.</Opt>
+              <Opt name="once" type="boolean" defaultVal="false">With scroll: stay drawn once drawn.</Opt>
+              <Opt name="seed" type="number" defaultVal="random">The same seed draws the same marks on every visit.</Opt>
+              <Opt name="roughness" type="number" defaultVal="1">How far the pen wanders; 0 rules straight lines.</Opt>
+            </OptGroup>
+            <CodeBlock file="Pitch.tsx">
+{`'use client';
+import { Annotate, AnnotateGroup } from 'svg-scroll-draw/annotate/react';
+// or, unchanged: import { RoughNotation, RoughNotationGroup } from 'svg-scroll-draw/annotate/react';
+
+<p>
+  Pay <Annotate type="circle" show={seen}>once</Annotate>, keep it{' '}
+  <Annotate type="underline" scroll>forever</Annotate>.
+</p>
+
+<AnnotateGroup show={seen}>
+  <Annotate type="highlight" color="#fd4">first</Annotate> then <Annotate type="box">second</Annotate>
+</AnnotateGroup>`}
+            </CodeBlock>
+            <Note>
+              <code className="font-mono">annotate()</code> returns rough-notation&rsquo;s annotation:{' '}
+              <code className="font-mono">show()</code>, <code className="font-mono">hide()</code>,{' '}
+              <code className="font-mono">remove()</code>, <code className="font-mono">isShowing()</code>, and{' '}
+              <code className="font-mono">color</code>, <code className="font-mono">strokeWidth</code> and{' '}
+              <code className="font-mono">padding</code> as live fields. Vue has{' '}
+              <code className="font-mono">{'<Annotate>'}</code> and <code className="font-mono">useAnnotate()</code> from{' '}
+              <code className="font-mono">svg-scroll-draw/annotate/vue</code>, Svelte{' '}
+              <code className="font-mono">use:annotateAction</code> from{' '}
+              <code className="font-mono">svg-scroll-draw/annotate/svelte</code>. It redraws where the text now is after
+              a resize or a web font loading, and under reduced motion shows the marks finished. The strokes are this
+              library&rsquo;s own seeded wobble, not rough.js. The entry is {SELF_ENTRIES.annotate} KB gzipped; the main
+              entry carries none of it.
             </Note>
           </DocSection>
 

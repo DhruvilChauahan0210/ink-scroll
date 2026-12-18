@@ -4,6 +4,14 @@
 
 
 **Growth (branch `feat/growth`, from `main` at 2.24.0):** README loops in `.github/media/` (hero pen, Groundtrack, Lumen, Atelier Nord, the line drawing generator; recorded from a production build by CDP screencast and converted with ffmpeg palettegen/paletteuse, 720 px wide), both READMEs lead with the hero and a quick start (the npm README's absolute raw URL 404s until `main` has `.github/media/`; npm shows it from the next publish), and `components/site/GitHubStar.tsx` closes every tool and blog post with the hourly cached star count. Next: watch stars and weekly installs for 2–3 weeks before more growth work; re-record a loop whenever its page changes visibly.
+## svg-scroll-draw/annotate, the rough-notation drop-in (2026-12-18) — branch `claude/annotate-1b4375`
+
+Built in its own worktree session; committed on the branch, not pushed. The library stays at 2.33.0 with the entry under `[Unreleased]` in CHANGELOG.md; the release bump to 2.34.0 comes later.
+
+- What it is: `annotate()` / `annotationGroup()` with rough-notation 0.5.1's API and output (svg, stroke counts, timing), `scroll: true` with `start`/`end`/`once`, `seed`, `roughness`; React (`<Annotate>`, `<AnnotateGroup>`, `useAnnotate`, `RoughNotation`/`RoughNotationGroup`), Vue, Svelte wrappers; `dist/cdn/annotate.global.js`; `migrate` handles rough-notation and react-rough-notation. 3.7 KB.
+- Site: `/vs-rough-notation` (switch, live demo, matrix), `/docs#annotate`, links in the hero, footer, comparison set and llms.txt. These describe an entry that is not on npm until 2.34.0: merge the site part with the release.
+- Next: CI runs Firefox and the full suite; owner approves the push and the 2.34.0 release; then a migration guide and a StackBlitz starter (see ROADMAP).
+
 ---
 
 ## Tool kit, three tools and 2.23.4 (2026-11-12) — branch `feat/tools-kit-and-fixes`

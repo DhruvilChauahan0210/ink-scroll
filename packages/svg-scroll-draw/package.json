@@ -1,7 +1,7 @@
 {
   "name": "svg-scroll-draw",
   "version": "2.33.0",
-  "description": "SVG line drawing on scroll, on the browser's own scroll timeline (CSS animation-timeline, JS fallback). Drop-in for AOS, ScrollReveal and vivus. Plus reveal, pin, snap, text, video and image-sequence scrub. Zero dependencies. React, Vue, Svelte, Solid, Angular, Astro, vanilla JS",
+  "description": "SVG line drawing on scroll, on the browser's own scroll timeline (CSS animation-timeline, JS fallback). Drop-in for AOS, ScrollReveal, vivus and rough-notation. Plus reveal, pin, snap, text, video and image-sequence scrub. Zero dependencies. React, Vue, Svelte, Solid, Angular, Astro, vanilla JS",
   "keywords": [
     "svg",
     "scroll",
@@ -80,7 +80,15 @@
     "aos-react",
     "scrollreveal-react",
     "vivus-react",
-    "nextjs-aos"
+    "nextjs-aos",
+    "rough-notation",
+    "rough-notation-alternative",
+    "react-rough-notation",
+    "annotation",
+    "text-annotation",
+    "hand-drawn",
+    "highlight-text",
+    "underline-animation"
   ],
   "homepage": "https://svg-scroll-draw.vercel.app",
   "repository": {
@@ -187,6 +195,18 @@
       ],
       "hatch": [
         "./dist/hatch/index.d.ts"
+      ],
+      "annotate": [
+        "./dist/annotate/index.d.ts"
+      ],
+      "annotate/react": [
+        "./dist/annotate/react/index.d.ts"
+      ],
+      "annotate/vue": [
+        "./dist/annotate/vue/index.d.ts"
+      ],
+      "annotate/svelte": [
+        "./dist/annotate/svelte/index.d.ts"
       ],
       "reveal": [
         "./dist/reveal/index.d.ts"
@@ -515,6 +535,46 @@
         "default": "./dist/hatch/index.cjs"
       }
     },
+    "./annotate": {
+      "import": {
+        "types": "./dist/annotate/index.d.mts",
+        "default": "./dist/annotate/index.mjs"
+      },
+      "require": {
+        "types": "./dist/annotate/index.d.ts",
+        "default": "./dist/annotate/index.cjs"
+      }
+    },
+    "./annotate/react": {
+      "import": {
+        "types": "./dist/annotate/react/index.d.mts",
+        "default": "./dist/annotate/react/index.mjs"
+      },
+      "require": {
+        "types": "./dist/annotate/react/index.d.ts",
+        "default": "./dist/annotate/react/index.cjs"
+      }
+    },
+    "./annotate/vue": {
+      "import": {
+        "types": "./dist/annotate/vue/index.d.mts",
+        "default": "./dist/annotate/vue/index.mjs"
+      },
+      "require": {
+        "types": "./dist/annotate/vue/index.d.ts",
+        "default": "./dist/annotate/vue/index.cjs"
+      }
+    },
+    "./annotate/svelte": {
+      "import": {
+        "types": "./dist/annotate/svelte/index.d.mts",
+        "default": "./dist/annotate/svelte/index.mjs"
+      },
+      "require": {
+        "types": "./dist/annotate/svelte/index.d.ts",
+        "default": "./dist/annotate/svelte/index.cjs"
+      }
+    },
     "./reveal": {
       "import": {
         "types": "./dist/reveal/index.d.mts",
@@ -628,6 +688,7 @@
     "@vitest/coverage-v8": "^2.0.0",
     "esbuild": "^0.28.2",
     "jsdom": "^25.0.0",
+    "rough-notation": "^0.5.1",
     "scrollreveal": "^4.0.9",
     "solid-js": "^1.9.13",
     "tsup": "^8.0.0",
@@ -643,7 +704,8 @@
     "./src/web-component/*",
     "./src/cdn.ts",
     "./src/scrollreveal/cdn.ts",
-    "./src/vivus/cdn.ts"
+    "./src/vivus/cdn.ts",
+    "./src/annotate/cdn.ts"
   ],
   "engines": {
     "node": ">=18"

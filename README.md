@@ -19,7 +19,7 @@ import { scrollDraw } from 'svg-scroll-draw';
 scrollDraw('#logo'); // every path inside #logo draws as you scroll past it
 ```
 
-**Switch in one line.** Already on AOS, ScrollReveal or vivus? Change the import and keep your markup and calls:
+**Switch in one line.** Already on AOS, ScrollReveal, vivus or rough-notation? Change the import and keep your markup and calls:
 
 ```diff
 - import AOS from 'aos';
@@ -28,9 +28,11 @@ scrollDraw('#logo'); // every path inside #logo draws as you scroll past it
 + import ScrollReveal from 'svg-scroll-draw/scrollreveal';
 - import Vivus from 'vivus';
 + import Vivus from 'svg-scroll-draw/vivus';
+- import { annotate } from 'rough-notation';
++ import { annotate } from 'svg-scroll-draw/annotate';  // and add scroll: true to draw on scroll
 ```
 
-Each drop-in is tested side by side against the original in real browsers (AOS 2.3.4, which has had no release since; ScrollReveal 4.0.9, which is GPL-3.0 where this is MIT; vivus 0.4.6). `npx svg-scroll-draw migrate` makes the change across a project. [Details below](#aos-drop-in--switch-from-aos-in-one-line).
+Each drop-in is tested side by side against the original in real browsers (AOS 2.3.4, which has had no release since; ScrollReveal 4.0.9, which is GPL-3.0 where this is MIT; vivus 0.4.6; rough-notation 0.5.1). `npx svg-scroll-draw migrate` makes the change across a project. [Details below](#aos-drop-in--switch-from-aos-in-one-line).
 
 <table>
 <tr>
@@ -47,7 +49,7 @@ Each drop-in is tested side by side against the original in real browsers (AOS 2
 
 **Guides by framework:** [React](https://svg-scroll-draw.vercel.app/react-scroll-animation) · [Next.js](https://svg-scroll-draw.vercel.app/nextjs-scroll-animation) · [Vue](https://svg-scroll-draw.vercel.app/vue-scroll-animation) · [Nuxt](https://svg-scroll-draw.vercel.app/nuxt-scroll-animation) · [Svelte](https://svg-scroll-draw.vercel.app/svelte-scroll-animation) · [Solid](https://svg-scroll-draw.vercel.app/solid-scroll-animation) · [Angular](https://svg-scroll-draw.vercel.app/angular-scroll-animation) · [Astro](https://svg-scroll-draw.vercel.app/astro-scroll-animation)
 
-**Compared with:** [GSAP](https://svg-scroll-draw.vercel.app/vs-gsap) · [Framer Motion](https://svg-scroll-draw.vercel.app/vs-framer-motion) · [Motion](https://svg-scroll-draw.vercel.app/vs-motion) · [AOS](https://svg-scroll-draw.vercel.app/vs-aos) · [Locomotive Scroll](https://svg-scroll-draw.vercel.app/vs-locomotive-scroll) · [ScrollMagic](https://svg-scroll-draw.vercel.app/vs-scrollmagic) · [Vivus](https://svg-scroll-draw.vercel.app/vs-vivus)
+**Compared with:** [GSAP](https://svg-scroll-draw.vercel.app/vs-gsap) · [Framer Motion](https://svg-scroll-draw.vercel.app/vs-framer-motion) · [Motion](https://svg-scroll-draw.vercel.app/vs-motion) · [AOS](https://svg-scroll-draw.vercel.app/vs-aos) · [Locomotive Scroll](https://svg-scroll-draw.vercel.app/vs-locomotive-scroll) · [ScrollMagic](https://svg-scroll-draw.vercel.app/vs-scrollmagic) · [Vivus](https://svg-scroll-draw.vercel.app/vs-vivus) · [rough-notation](https://svg-scroll-draw.vercel.app/vs-rough-notation)
 
 If this saves you time, a ⭐ [on GitHub](https://github.com/DhruvilChauahan0210/ink-scroll) helps others find it.
 
@@ -60,6 +62,7 @@ If this saves you time, a ⭐ [on GitHub](https://github.com/DhruvilChauahan0210
 - **AOS drop-in** — `import AOS from 'svg-scroll-draw/aos'` runs your existing `data-aos` markup with no `aos.css`; tested side by side against AOS 2.3.4. [Details](#aos-drop-in--switch-from-aos-in-one-line)
 - **ScrollReveal drop-in** — `import ScrollReveal from 'svg-scroll-draw/scrollreveal'`: the same API under MIT instead of GPL-3.0, inline styles matched byte for byte against ScrollReveal 4.0.9. [Details](#scrollreveal-drop-in--mit-instead-of-gpl)
 - **vivus drop-in** — `import Vivus from 'svg-scroll-draw/vivus'` keeps your `new Vivus()` code; SVG output matched exactly against vivus 0.4.6. [Details](#vivus-drop-in--keep-your-new-vivus-code)
+- **rough-notation drop-in** — `import { annotate } from 'svg-scroll-draw/annotate'` keeps your `annotate(el, { type: 'circle' }).show()` code; add `scroll: true` and the underline, box, circle or highlight draws as the text scrolls into view. Tested beside rough-notation 0.5.1. [Details](#rough-notation-drop-in--hand-drawn-annotations-that-draw-on-scroll)
 - **11.9 KB gzipped** for the whole main entry — and you rarely need all of it. Every API is a separate entry point: `scrollReveal` is 6.1 KB, `scrollPin` 1.6 KB, `scrollSnap` 2.5 KB. [Full size table below](#bundle-sizes), measured by `npm run size` and enforced in CI.
 - **Zero dependencies** — no GSAP, no ScrollTrigger, no heavyweight runtime
 - **Handwriting** — `scrollWrite('#signature')` writes a line of text stroke by stroke in a single-stroke font as the page scrolls, the pen at one speed. [Details](#scrollwrite--handwriting-on-scroll)
@@ -69,12 +72,12 @@ If this saves you time, a ⭐ [on GitHub](https://github.com/DhruvilChauahan0210
 - **Reduced motion, followed live** — under `prefers-reduced-motion: reduce` every effect shows its finished state instead of animating, and a reader who turns the setting on while the page is open sees everything still moving finish at once. Scrubbing that moves only with the reader's own scroll (the horizontal strip, a timeline's scroll pass) keeps working, because holding it would hide content
 - **Full playback API** — `pause`, `resume`, `seek`, `replay`, `getProgress`, `destroy`
 - **Presets** — `{ preset: 'reveal' }` for instant one-liner setup; five named presets: `sketch`, `reveal`, `typewriter`, `cinematic`, `spring`
-- **CLI** — `npx svg-scroll-draw init` generates a starter file for your framework; `npx svg-scroll-draw migrate` switches a project from AOS, ScrollReveal or vivus to the drop-ins in one command
+- **CLI** — `npx svg-scroll-draw init` generates a starter file for your framework; `npx svg-scroll-draw migrate` switches a project from AOS, ScrollReveal, vivus or rough-notation to the drop-ins in one command
 - **30+ options** — easing, stagger, fade, stroke color/width lerp, fill opacity, clip reveal, morphTo, velocityScale, waypoints, callbacks, repeat, autoReverse, and more
 - **Group / Sequence / Timeline APIs** — animate multiple containers simultaneously, one-after-another, or on independent scroll windows with `loop` for auto-looping after scroll completion
 - **CSS custom property** — `--scroll-draw-progress` is set on every frame so you can drive any CSS animation without a callback
-- **1179 tests across 52 suites** — engine, options, native fast path, group, timeline, framework wrappers, cinematic, and each v2 API
-- **384 browser tests on top of those**, run against Chromium, Firefox and WebKit in CI. The unit suite runs in jsdom, where `getTotalLength` is stubbed and `IntersectionObserver` is faked — it can check the engine's arithmetic but nothing about real browser behaviour. Both counts are derived from the suites themselves and enforced in CI, so neither can quietly drift out of date
+- **1229 tests across 53 suites** — engine, options, native fast path, group, timeline, framework wrappers, cinematic, and each v2 API
+- **397 browser tests on top of those**, run against Chromium, Firefox and WebKit in CI. The unit suite runs in jsdom, where `getTotalLength` is stubbed and `IntersectionObserver` is faked — it can check the engine's arithmetic but nothing about real browser behaviour. Both counts are derived from the suites themselves and enforced in CI, so neither can quietly drift out of date
 
 ---
 
@@ -94,6 +97,7 @@ If this saves you time, a ⭐ [on GitHub](https://github.com/DhruvilChauahan0210
 - [scrollFollow — motion along a path](#scrollfollow--an-element-along-a-path)
 - [scrollMorph — any shape into any other](#scrollmorph--any-shape-into-any-other)
 - [hatchFill — plotter hatching](#hatchfill--plotter-hatching-on-scroll)
+- [rough-notation drop-in — annotations](#rough-notation-drop-in--hand-drawn-annotations-that-draw-on-scroll)
 - [useScrollDrawProgress](#usescrolldrawprogress-react)
 - [Bundle sizes](#bundle-sizes)
 - [Browser support](#browser-support)
@@ -117,7 +121,7 @@ npx svg-scroll-draw init
 
 Asks for your framework (React/Vue/Svelte/Solid/Vanilla), preset, easing, and SVG selector — writes a ready-to-use component file.
 
-Moving from AOS, ScrollReveal or vivus? One command switches imports, script tags and `package.json`
+Moving from AOS, ScrollReveal, vivus or rough-notation? One command switches imports, script tags and `package.json`
 to the [drop-ins](#aos-drop-in--switch-from-aos-in-one-line):
 
 ```bash
@@ -1314,6 +1318,117 @@ fires its callbacks. When you want the stroke to follow the scroll instead of a 
 
 ---
 
+## rough-notation drop-in — hand-drawn annotations that draw on scroll
+
+On [rough-notation](https://github.com/rough-stuff/rough-notation)? Its last release is 0.5.1, from
+October 2020. `svg-scroll-draw/annotate` runs the same API, so the move is an import change, or
+`npx svg-scroll-draw migrate`. 3.7 KB gzipped (the script-tag build 3.5 KB), against 3.9 KB.
+
+```diff
+- import { annotate, annotationGroup } from 'rough-notation';
++ import { annotate, annotationGroup } from 'svg-scroll-draw/annotate';
+
+  annotate(document.querySelector('#price'), { type: 'circle', color: '#e11' }).show();
+```
+
+What it adds: the drawing can follow the scroll instead of a clock, and a seed makes the marks repeatable.
+
+```js
+// Drawn as the text comes up the page, and undrawn scrolling back.
+annotate(el, { type: 'underline', scroll: true }).show();
+// Its own window, and it stays drawn.
+annotate(el, { type: 'highlight', color: '#fd4', scroll: true, start: 'top 90%', end: 'top 55%', once: true }).show();
+// The same marks on every visit.
+annotate(el, { type: 'box', seed: 7 }).show();
+```
+
+- **Every type.** `underline`, `box`, `circle`, `highlight`, `strike-through`, `crossed-off` and
+  `bracket` (`brackets`: `'left'`, `'right'`, `'top'`, `'bottom'`, or several).
+- **The same config and defaults.** `animate` (true), `animationDuration` (800), `color`
+  (`currentColor`), `strokeWidth` (2: what rough-notation draws, though its README says 1), `padding`
+  (5, or `[top & bottom, sides]`, `[top, sides, bottom]`, `[top, right, bottom, left]`), `multiline`,
+  `iterations` (2), `brackets` (`'right'`) and `rtl`. The style fields are live on the annotation:
+  setting `color`, `strokeWidth`, `padding` or `brackets` redraws a showing one.
+- **The same output.** An `<svg class="rough-annotation">` beside the element (before it for a highlight,
+  with the element positioned so the text stays on top), as many `<path>` strokes per type as
+  rough-notation draws, each easing out over its share of the duration, and a group that starts each
+  annotation when the one before it has finished.
+- **Follows the text.** It redraws where the text now is after a resize, a layout change around it, or a
+  web font loading.
+- **Reduced motion.** Under `prefers-reduced-motion: reduce` it is shown finished, also when the setting
+  is turned on mid-draw. Nothing touches the DOM on import, so it is safe to import on a server.
+
+| Option | Type | Default | Description |
+|---|---|---|---|
+| `scroll` | `boolean` | `false` | After `show()`, draw with the scroll through the window, and undraw scrolling back |
+| `start` | `string` | `'top 85%'` | Where the window starts, as `trigger.start` elsewhere in the library |
+| `end` | `string` | `'center center'` | Where it ends |
+| `once` | `boolean` | `false` | With `scroll`: stay drawn once drawn |
+| `seed` | `number` | random | The same seed draws the same wobble on every visit |
+| `roughness` | `number` | `1` | How far the pen wanders: `0` rules straight lines, `2` is rougher |
+
+No bundler? `<script src="https://unpkg.com/svg-scroll-draw/dist/cdn/annotate.global.js"></script>`
+defines `window.RoughNotation` with `annotate` and `annotationGroup`, like rough-notation's IIFE file.
+
+**React, Vue and Svelte.** `svg-scroll-draw/annotate/react` has `<Annotate>`, `<AnnotateGroup>` and
+`useAnnotate()`. The two components are also exported as `RoughNotation` and `RoughNotationGroup`, with
+react-rough-notation's props and defaults (`strokeWidth` 1, `customElement`, `animationDelay`, `order`,
+`getAnnotationObject`), so that import switches too:
+
+```tsx
+'use client';
+import { Annotate } from 'svg-scroll-draw/annotate/react';
+
+export function Pitch({ seen }: { seen: boolean }) {
+  return (
+    <p>
+      Pay <Annotate type="circle" show={seen} color="#e11">once</Annotate>, keep it{' '}
+      <Annotate type="underline" scroll>forever</Annotate>.
+    </p>
+  );
+}
+```
+
+```vue
+<script setup>
+import { Annotate } from 'svg-scroll-draw/annotate/vue';
+</script>
+
+<template>
+  <p>Keep it <Annotate type="highlight" color="#fd4" scroll>forever</Annotate>.</p>
+</template>
+```
+
+```svelte
+<script>
+  import { annotateAction } from 'svg-scroll-draw/annotate/svelte';
+</script>
+
+<p>Pay <span use:annotateAction={{ type: 'box', show: true }}>once</span>.</p>
+```
+
+`show` is false by default, as in react-rough-notation, and true with `scroll`. Changing `type`,
+`multiline`, `rtl` or a scroll option builds a new annotation; the style options update the live one.
+
+The browser suite runs rough-notation 0.5.1 beside it on the same page with the same calls and requires
+the same svg in the same place, the same number of strokes with the same attributes, marks within a few
+pixels of rough-notation's, each annotation's first stroke starting and last stroke ending at the same
+moments, as much drawn at every point in between, and the same group timing, live fields, redraw after
+a resize, and `show` / `hide` / `remove` / `isShowing` states (its quirk included: `isShowing()` is true
+again after `remove()`).
+
+Differences, on purpose:
+
+- The strokes are drawn by this library, a seeded pen wobble rather than rough.js, so they look alike but
+  are not the same lines. Without a `seed` each annotation gets its own, as in rough-notation; with one,
+  the marks are the same on every visit.
+- The svg carries `aria-hidden="true"`: it is decoration.
+- Reduced motion and web fonts, as above.
+- The React components build a new annotation when `type`, `multiline` or `rtl` changes;
+  react-rough-notation reads them once, on mount.
+
+---
+
 ## Bundle sizes
 
 Every API is its own entry point, so you only ship what you import. Each figure is the
@@ -1345,14 +1460,19 @@ outgrows its budget.
 | `svg-scroll-draw/scrollreveal`       | 12.1 KB | **4.7 KB** |
 | `svg-scroll-draw/timeline`           | 10.8 KB | **4.7 KB** |
 | `dist/cdn/scrollreveal.global.js`    | 11.7 KB | **4.6 KB** |
+| `svg-scroll-draw/annotate/react`     | 9.7 KB | **4.5 KB** |
 | `svg-scroll-draw/frames`             | 9.5 KB | **4.5 KB** |
 | `svg-scroll-draw/vivus/react`        | 12.0 KB | **4.3 KB** |
+| `svg-scroll-draw/annotate/vue`       | 9.2 KB | **4.3 KB** |
 | `svg-scroll-draw/vivus`              | 11.7 KB | **4.2 KB** |
 | `svg-scroll-draw/follow`             | 8.5 KB | **4.0 KB** |
+| `svg-scroll-draw/annotate/svelte`    | 8.3 KB | **3.9 KB** |
 | `svg-scroll-draw/text`               | 8.8 KB | **3.9 KB** |
 | `dist/cdn/vivus.global.js`           | 11.1 KB | **3.9 KB** |
 | `svg-scroll-draw/write/fonts/gothic` | 8.5 KB | **3.9 KB** |
+| `svg-scroll-draw/annotate`           | 7.6 KB | **3.7 KB** |
 | `svg-scroll-draw/cinematic`          | 8.2 KB | **3.7 KB** |
+| `dist/cdn/annotate.global.js`        | 7.2 KB | **3.5 KB** |
 | `svg-scroll-draw/aos/react`          | 9.2 KB | **3.4 KB** |
 | `svg-scroll-draw/video`              | 7.1 KB | **3.3 KB** |
 | `svg-scroll-draw/aos`                | 8.9 KB | **3.2 KB** |

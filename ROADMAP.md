@@ -52,6 +52,7 @@
 - [x] `Cinematic` class — reads `story.json` from Cinematic Studio, builds sticky-stage timeline
 - [x] Dev warnings read the computed stroke, so CSS-stroked paths are not reported as invisible (2.15.1)
 - [x] Zero runtime dependencies, ~4.4 KB gzipped
+- [x] `svg-scroll-draw/annotate` — rough-notation drop-in with scroll drawing, seeds, React/Vue/Svelte wrappers (Unreleased, for 2.34.0)
 
 ### Framework Wrappers
 - [x] React (`svg-scroll-draw/react`) — `<ScrollDraw>`, `useScrollDrawProgress`
@@ -160,6 +161,7 @@
 `); framework components once the API settles.
 - The rare first-frame flash on Chrome's native CSS path (agreed next, 2026-11-19): no repro yet.
 - Next for SVG and scroll (agreed 2026-11-26, growing the library and scrollfx together): a calligraphic pen (tapering strokes); text along a path and animated dashes; React/Vue `<ScrollWrite>` once it fits their size budgets; `hatch` contour that splits a ring at a neck. scrollfx: route map (`ink-route`) and morphing icon (`ink-morph`) are built, in review; then hatched illustration, timeline/roadmap chart, and process, comparison, locations and 404 blocks.
+- After `svg-scroll-draw/annotate` (2026-12-18): Vue and Svelte group components; a group drawn along one scroll window; an annotations page in scrollfx built on it; a guide "rough-notation in React and Next.js" beside the other migration guides; a StackBlitz starter in `examples/rough-notation`.
 - scrollDraw on round-capped paths in WebKit: a dot at the end of each path not yet drawn (the dash's gap equals the length, so the next, empty dash starts at the end). Write the gap as twice the length, with a browser test that counts pixels before the draw; then the handwriting generator's scroll version can go back to round caps.
 - Measure the tools before building more: `npm run report:numbers` weekly, Search Console per page after 2–3 weeks; improve the ones with impressions and few clicks.
 - GitHub Sponsors: the owner sets up the profile; the footer link and FUNDING.yml are on the branch. Ads: not at this traffic (see the 2026-11-11 discussion: about $1–5 a month, a consent banner, Vercel Hobby is non-commercial); revisit a single developer ad network (Carbon, EthicalAds) past ~10k views a month on a custom domain.

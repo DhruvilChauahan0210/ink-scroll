@@ -218,6 +218,19 @@ const BUDGETS_KB = {
   // chunks the rest. An entry of its own; its geometry is not shared with morph's
   // so neither entry's chunks move. Rounded up with 0.1 KB more.
   hatch:             7.0,
+  // annotate and annotationGroup, the rough-notation drop-in with scroll drawing:
+  // 3.68 KB at its first build (rough-notation 0.5.1 is 3.9 KB, 4,002 bytes for
+  // its IIFE). Its own code is about 1.9 of it (seeded strokes and loops for the
+  // seven types, Web Animations timing, re-layout), the shared trigger,
+  // frame-gate, layout-watch and reduced-motion chunks the rest. The script-tag
+  // build is 3.55, the wrappers carry React 4.48, Vue 4.27, Svelte 3.95, each
+  // with the drop-in inside. An entry of its own: every other entry built to the
+  // byte as before it. Rounded up with 0.1 KB more.
+  annotate:          3.8,
+  'cdn-annotate':    3.7,
+  'annotate/react':  4.6,
+  'annotate/vue':    4.4,
+  'annotate/svelte': 4.1,
 };
 
 /*
