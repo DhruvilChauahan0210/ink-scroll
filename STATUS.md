@@ -1,6 +1,6 @@
 # Project Status — svg-scroll-draw
 
-> Current version: **2.33.0** prepared on branch `release/2.33.0` (`svg-scroll-draw/hatch`: plotter fills; `scrollWrite` v2: lines, four opt-in faces, a pen tip); 2.32.0 tagged and on npm (`latest`)
+> Current version: **2.34.0** prepared in PR #39 (`svg-scroll-draw/annotate`: a rough-notation drop-in that draws on scroll); 2.33.0 tagged and on npm (`latest`)
 > Tests: **1229 unit** across 53 suites · **397 browser tests** per engine (1191 runs
 > across Chromium/Firefox/WebKit) · **195 mutations**, each caught by the one test
 > named for it · **91.5% line coverage** (gate 90/90/82/82)
@@ -30,7 +30,8 @@
 
 - [x] Entry, wrappers (React, Vue, Svelte), script-tag build, `migrate`, both READMEs, `/docs#annotate`, `/vs-rough-notation`
 - [x] Unit tests (`annotate.test.ts`), SSR, browser suite beside rough-notation 0.5.1 in Chromium and WebKit, mutations `annotate/*` (7, run by hand on Windows)
-- [ ] Firefox and the full browser suite in CI; release as 2.34.0 (site pages go live with the npm release)
+- [x] Prepared as 2.34.0 (PR #39); the site pages go live with the merge, and `v2.34.0` is tagged on the merge commit
+- [ ] Firefox and the full browser suite in CI (PR #39)
 - [ ] Vue and Svelte group components (React has `<AnnotateGroup>`; elsewhere `annotationGroup()` works); a group that shares one scroll window
 
 ## Core Library (`packages/svg-scroll-draw`)
@@ -54,7 +55,7 @@
 - [x] `svg-scroll-draw/follow` (2.32.0) — `scrollFollow(target, path, options)` moves an HTML or SVG element along any SVG path on scroll: `rotate` to the path's direction on screen, `angle`, `anchor`, `draw` (the path drawn up to the element), `start`/`end`; HTML mapped through `getScreenCTM`, so it stays on a scaled or responsive `<svg>` and in a sticky stage; reduced motion places it at the end. JS only. 4.0 KB, its own entry
 - [x] `svg-scroll-draw/morph` (2.32.0) — `scrollMorph(target, { to })` morphs any shape (any basic shape or path, a `<g>`, or a sequence) into any other on scroll: outlines cut at matching fractions of their length, windings matched, start turned to move points least, holes grown from a point; `interpolatePaths()` and `shapeToPath()` work without scroll; `morphTo` unchanged. 7.0 KB, its own entry
 - [x] `svg-scroll-draw/hatch` (2.33.0) — `hatchFill(shape, options)` generates hatching, cross-hatching or contour fills inside any closed SVG shape and draws them as pen strokes on scroll (holes stay empty, the same fill from the same seed, `hideFill`, `maxStrokes`); `hatchLines()` returns the strokes as path data with no DOM. Contour cannot split a ring where a shape pinches. 6.9 KB, its own entry
-- [x] `svg-scroll-draw/annotate` (Unreleased, for 2.34.0; branch `claude/annotate-1b4375`) — a drop-in for rough-notation 0.5.1: `annotate(el, config)` (`show`/`hide`/`remove`/`isShowing`, live style fields) and `annotationGroup()`, all seven types, its config names and defaults; the same svg, stroke counts and timing, checked beside rough-notation in the browser. On top: `scroll: true` with `start`/`end`/`once`, `seed`, `roughness`, redraw on resize, layout change and font load, reduced motion finished. `/annotate/react` (`<Annotate>`, `<AnnotateGroup>`, `useAnnotate`, plus react-rough-notation's `RoughNotation`/`RoughNotationGroup`), `/annotate/vue`, `/annotate/svelte`, `dist/cdn/annotate.global.js`; `migrate` handles both packages. 3.7 KB, its own entry
+- [x] `svg-scroll-draw/annotate` (2.34.0; PR #39) — a drop-in for rough-notation 0.5.1: `annotate(el, config)` (`show`/`hide`/`remove`/`isShowing`, live style fields) and `annotationGroup()`, all seven types, its config names and defaults; the same svg, stroke counts and timing, checked beside rough-notation in the browser. On top: `scroll: true` with `start`/`end`/`once`, `seed`, `roughness`, redraw on resize, layout change and font load, reduced motion finished. `/annotate/react` (`<Annotate>`, `<AnnotateGroup>`, `useAnnotate`, plus react-rough-notation's `RoughNotation`/`RoughNotationGroup`), `/annotate/vue`, `/annotate/svelte`, `dist/cdn/annotate.global.js`; `migrate` handles both packages. 3.7 KB, its own entry
 - [x] `scrollWrite` v2 (2.33.0) — several lines (`\n`, `width` wrap, `align`, `lineHeight`, `lineBreakPause`), four opt-in faces as separate imports (`write/fonts/gothic`, `sans`, `formal`, `serif`; 1.6–3.9 KB each), `pen: writePen()` (a marker riding the stroke, 0.6 KB). The default `write` entry is 7.4 KB (was 7.0)
 - [x] Native CSS `animation-timeline: view()` fast path with automatic JS fallback
 - [x] Instance API — `destroy`, `replay`, `pause`, `resume`, `seek`, `getProgress`

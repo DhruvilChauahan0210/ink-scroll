@@ -60,7 +60,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     },
     {
       url: `${SITE_URL}/changelog`,
-      lastModified: new Date("2026-12-14"),
+      lastModified: new Date("2026-12-18"),
       changeFrequency: "monthly",
       priority: 0.5,
     },

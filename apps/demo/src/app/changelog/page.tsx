@@ -55,6 +55,17 @@ const KINDS: { k: Kind; label: string }[] = [
  */
 const RELEASES: Release[] = [
   {
+    version: '2.34.0',
+    title: 'Hand-drawn annotations, a rough-notation drop-in',
+    date: '2026-12-18',
+    items: [
+      { type: 'new', text: "svg-scroll-draw/annotate (3.7 KB, its own entry): rough-notation's API, annotate(element, config) with show, hide, remove and annotationGroup, and all seven types (underline, box, circle, highlight, strike-through, crossed-off, bracket). Switching is a one-line import change, and the CLI's migrate command does it for you." },
+      { type: 'new', text: "On top of rough-notation: scroll: true draws a mark as its text scrolls in, a seed repeats the same wobble on every visit, marks redraw after a resize or a web font loads, and reduced motion shows them finished. React, Vue and Svelte wrappers, including react-rough-notation's RoughNotation component, and a script-tag build that sets window.RoughNotation." },
+      { type: 'test', text: 'A browser spec runs rough-notation 0.5.1 beside the drop-in with the same calls and compares the SVG, the strokes and how much is drawn at every moment; 50 new unit tests and seven new mutations, each caught.' },
+      { type: 'site', text: '/docs#annotate with the seven types drawing as they scroll in, and /vs-rough-notation. Both READMEs and the docs page link to the animated icons, svg-scroll-draw-icons.' },
+    ],
+  },
+  {
     version: '2.33.0',
     title: 'Handwriting in lines, and plotter fills',
     date: '2026-12-14',

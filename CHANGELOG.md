@@ -13,69 +13,11 @@ All notable changes to `svg-scroll-draw` are documented here.
   `CHANGELOG.md` section in the release container and stopped icons-v0.2.0
   before it published.
 
-### Added: `svg-scroll-draw/annotate`, a drop-in for rough-notation (library, for 2.34.0)
-
-- **Hand-drawn annotations on text and elements, rough-notation's API.**
-  `annotate(element, config)` with `show()`, `hide()`, `remove()` and
-  `isShowing()`, and `annotationGroup(annotations)`, with rough-notation
-  0.5.1's config names and defaults (`type` underline, box, circle,
-  highlight, strike-through, crossed-off or bracket; `animate`,
-  `animationDuration` 800, `color`, `strokeWidth` 2, `padding` 5 or an array,
-  `multiline`, `iterations` 2, `brackets`, `rtl`), its live style fields
-  (`a.color = 'red'` redraws a showing annotation) and its TypeScript names
-  (`RoughAnnotation`, `RoughAnnotationConfig`, …). rough-notation has not
-  shipped since 0.5.1 (October 2020); switching is an import change.
-- **Same output.** An `<svg class="rough-annotation">` beside the element
-  (before it for a highlight, the element positioned so the text paints on
-  top), as many `<path>` strokes per type, each easing out over its share of
-  the duration (by line box width, then by stroke length), and a group that
-  starts each annotation when the one before has finished. The strokes are
-  the library's own: a seeded pen wobble, not rough.js.
-- **On top:** `scroll: true` draws it with the scroll through a window
-  (`start` / `end`, `'top 85%'` to `'center center'` by default, on the
-  shared frame gate, so a jump past it draws it all) and undraws it scrolling
-  back, `once` holds it; `seed` gives the same marks on every visit;
-  `roughness` (0 rules straight lines). It redraws where the text now is
-  after a resize, a layout change around it or a web font loading. Under
-  reduced motion it is shown finished, also when the setting is turned on
-  mid-draw. Nothing touches the DOM on import.
-- **Wrappers.** `svg-scroll-draw/annotate/react`: `<Annotate>`,
-  `<AnnotateGroup>`, `useAnnotate()`, also exported as `RoughNotation` and
-  `RoughNotationGroup` with react-rough-notation 1.0's props and defaults
-  (`strokeWidth` 1, `customElement`, `animationDelay`, `order`,
-  `getAnnotationObject`); `"use client"`. `svg-scroll-draw/annotate/vue`:
-  `<Annotate>` and `useAnnotate()`. `svg-scroll-draw/annotate/svelte`:
-  `annotateAction`. `dist/cdn/annotate.global.js` defines
-  `window.RoughNotation`, as rough-notation's IIFE file does.
-- **`npx svg-scroll-draw migrate`** also moves `rough-notation` imports and
-  requires to `svg-scroll-draw/annotate`, `react-rough-notation` to
-  `svg-scroll-draw/annotate/react`, the IIFE `<script>` tag to the script-tag
-  build, and both packages out of `package.json`.
-- 3.7 KB gzipped (rough-notation's own file is 3.9 KB), the script-tag build
-  3.5, React 4.5, Vue 4.3, Svelte 3.9; an entry of its own, so every other
-  entry builds to the byte as before.
-- Tests: `annotate.test.ts` (43), the SSR import and an inert annotation, four
-  migrate cases; `e2e/annotate.spec.ts` (13 per browser) runs rough-notation
-  0.5.1 beside it on one page with the same calls and requires the same svg
-  in the same place, the same strokes and attributes, marks within a few
-  pixels, the same first start and last end per annotation and as much drawn
-  at every moment, the same group timing, states, live fields and resize
-  redraw; then scroll drawing, reduced motion (at load and mid-draw), a font
-  loading, seeds, multiline line boxes, and the React, Vue and Svelte
-  wrappers from the built files. Mutations `annotate/*` (7). Firefox not run
-  locally.
-
 ### Site
 
 - **`/vs-rough-notation`**: the comparison page, with the migration snippet
   and a live demo, linked where the other drop-ins are; `/docs#annotate`
   with the seven types drawing as they scroll in.
-
-### Docs
-
-- Both READMEs and the docs page link to `svg-scroll-draw-icons`, the
-  animated Lucide icons built on this library; every icon page links back
-  to the library's docs.
 
 ### `svg-scroll-draw-icons` 0.2.0 (`packages/icons`, prepared 2026-12-18)
 
@@ -1435,6 +1377,66 @@ All notable changes to `svg-scroll-draw` are documented here.
   allowed, followed by `check-jsx-text` and `check-nav`.
 
 ---
+
+## [2.34.0] — 2026-12-18
+
+### Added: `svg-scroll-draw/annotate`, a drop-in for rough-notation
+
+- **Hand-drawn annotations on text and elements, rough-notation's API.**
+  `annotate(element, config)` with `show()`, `hide()`, `remove()` and
+  `isShowing()`, and `annotationGroup(annotations)`, with rough-notation
+  0.5.1's config names and defaults (`type` underline, box, circle,
+  highlight, strike-through, crossed-off or bracket; `animate`,
+  `animationDuration` 800, `color`, `strokeWidth` 2, `padding` 5 or an array,
+  `multiline`, `iterations` 2, `brackets`, `rtl`), its live style fields
+  (`a.color = 'red'` redraws a showing annotation) and its TypeScript names
+  (`RoughAnnotation`, `RoughAnnotationConfig`, …). rough-notation has not
+  shipped since 0.5.1 (October 2020); switching is an import change.
+- **Same output.** An `<svg class="rough-annotation">` beside the element
+  (before it for a highlight, the element positioned so the text paints on
+  top), as many `<path>` strokes per type, each easing out over its share of
+  the duration (by line box width, then by stroke length), and a group that
+  starts each annotation when the one before has finished. The strokes are
+  the library's own: a seeded pen wobble, not rough.js.
+- **On top:** `scroll: true` draws it with the scroll through a window
+  (`start` / `end`, `'top 85%'` to `'center center'` by default, on the
+  shared frame gate, so a jump past it draws it all) and undraws it scrolling
+  back, `once` holds it; `seed` gives the same marks on every visit;
+  `roughness` (0 rules straight lines). It redraws where the text now is
+  after a resize, a layout change around it or a web font loading. Under
+  reduced motion it is shown finished, also when the setting is turned on
+  mid-draw. Nothing touches the DOM on import.
+- **Wrappers.** `svg-scroll-draw/annotate/react`: `<Annotate>`,
+  `<AnnotateGroup>`, `useAnnotate()`, also exported as `RoughNotation` and
+  `RoughNotationGroup` with react-rough-notation 1.0's props and defaults
+  (`strokeWidth` 1, `customElement`, `animationDelay`, `order`,
+  `getAnnotationObject`); `"use client"`. `svg-scroll-draw/annotate/vue`:
+  `<Annotate>` and `useAnnotate()`. `svg-scroll-draw/annotate/svelte`:
+  `annotateAction`. `dist/cdn/annotate.global.js` defines
+  `window.RoughNotation`, as rough-notation's IIFE file does.
+- **`npx svg-scroll-draw migrate`** also moves `rough-notation` imports and
+  requires to `svg-scroll-draw/annotate`, `react-rough-notation` to
+  `svg-scroll-draw/annotate/react`, the IIFE `<script>` tag to the script-tag
+  build, and both packages out of `package.json`.
+- 3.7 KB gzipped (rough-notation's own file is 3.9 KB), the script-tag build
+  3.5, React 4.5, Vue 4.3, Svelte 3.9; an entry of its own, so every other
+  entry builds to the byte as before.
+- Tests: `annotate.test.ts` (43), the SSR import and an inert annotation, four
+  migrate cases; `e2e/annotate.spec.ts` (13 per browser) runs rough-notation
+  0.5.1 beside it on one page with the same calls and requires the same svg
+  in the same place, the same strokes and attributes, marks within a few
+  pixels, the same first start and last end per annotation and as much drawn
+  at every moment, the same group timing, states, live fields and resize
+  redraw; then scroll drawing, reduced motion (at load and mid-draw), a font
+  loading, seeds, multiline line boxes, and the React, Vue and Svelte
+  wrappers from the built files. Mutations `annotate/*` (7). Firefox not run
+  locally.
+
+### Docs
+
+- Both READMEs and the docs page link to `svg-scroll-draw-icons`, the
+  animated Lucide icons built on this library; every icon page links back
+  to the library's docs.
 
 ## [2.33.0] — 2026-12-14
 

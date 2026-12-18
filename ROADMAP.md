@@ -52,7 +52,7 @@
 - [x] `Cinematic` class — reads `story.json` from Cinematic Studio, builds sticky-stage timeline
 - [x] Dev warnings read the computed stroke, so CSS-stroked paths are not reported as invisible (2.15.1)
 - [x] Zero runtime dependencies, ~4.4 KB gzipped
-- [x] `svg-scroll-draw/annotate` — rough-notation drop-in with scroll drawing, seeds, React/Vue/Svelte wrappers (Unreleased, for 2.34.0)
+- [x] `svg-scroll-draw/annotate` — rough-notation drop-in with scroll drawing, seeds, React/Vue/Svelte wrappers (2.34.0)
 
 ### Framework Wrappers
 - [x] React (`svg-scroll-draw/react`) — `<ScrollDraw>`, `useScrollDrawProgress`
