@@ -12,12 +12,6 @@ import { IconGallery, type IndexRow } from '@/components/icons/IconGallery';
 import Link from 'next/link';
 import { jsonLd, SITE_URL } from '@/lib/json-ld';
 
-/**
- * The package is not on npm yet: until it is, the page says so next to the
- * install line. Flip this when `npm publish` has run.
- */
-const ON_NPM = false;
-
 const NAME = pkg.name;
 const COUNT = meta.count.toLocaleString('en-US');
 const TITLE = 'Animated Icons, Lucide-Compatible: React, Vue, Svelte';
@@ -130,9 +124,6 @@ export default function IconsPage() {
             <div><dt>Triggers</dt><dd>{TRIGGERS.length}</dd></div>
             <div><dt>Lucide</dt><dd>{meta.lucide}</dd></div>
           </dl>
-          {!ON_NPM ? (
-            <p className="ig-prerelease">Not on npm yet: {NAME} is being prepared for its first release.</p>
-          ) : null}
         </header>
 
         <div className="gd-body" style={{ display: 'block' }}>

@@ -123,7 +123,6 @@
 .site .ig-table td { padding: 10px 12px 10px 0; border-bottom: 1px solid var(--line); color: var(--fg-2); vertical-align: top; line-height: 1.55; }
 .site .ig-table td:first-child { white-space: nowrap; }
 .site .ig-table code, .site .gd-p code, .site .gd-notes code { font: 12.5px var(--mono); color: var(--fg); }
-.site .ig-prerelease { margin-top: 16px; display: inline-block; padding: 6px 12px; font: 500 11px/1.5 var(--mono); color: var(--fg); border: 1px solid var(--accent); }
 
 /* /icons/[name] — the playground */
 .site .ip { display: grid; gap: 24px; padding: 32px 0 8px; }
