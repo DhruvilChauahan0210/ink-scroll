@@ -6,6 +6,13 @@ All notable changes to `svg-scroll-draw` are documented here.
 
 ## [Unreleased]
 
+### CI
+
+- The icons release workflow reads its release notes with
+  `scripts/release-notes.mjs` instead of awk: the awk version found no
+  `CHANGELOG.md` section in the release container and stopped icons-v0.2.0
+  before it published.
+
 ### Docs
 
 - Both READMEs and the docs page link to `svg-scroll-draw-icons`, the
