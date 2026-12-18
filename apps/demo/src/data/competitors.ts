@@ -56,7 +56,9 @@ export const SELF: Competitor = {
   version: '2.34.0',
   license: 'MIT',
   gzipKb: 11.9,
-  lastPublish: '2026-08-14',
+  // The release date of `version`, from its CHANGELOG heading; check-competitors
+  // fails when they differ (it read 2026-08-14 from 2.x in August to 2.34.0).
+  lastPublish: '2026-12-18',
   command: 'npm run size',
   measured: true,
   caveat:
