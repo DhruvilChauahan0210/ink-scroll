@@ -229,6 +229,7 @@ const SET: { href: string; name: string; key: string }[] = [
   { href: '/vs-motion', name: 'vs Motion', key: 'motionOne' },
   { href: '/vs-vivus', name: 'vs vivus', key: 'vivus' },
   { href: '/vs-rough-notation', name: 'vs rough-notation', key: 'roughNotation' },
+  { href: '/vs-scrollama', name: 'vs scrollama', key: 'scrollama' },
   { href: '/vs-scrollmagic', name: 'vs ScrollMagic', key: 'scrollmagic' },
   { href: '/vs-locomotive-scroll', name: 'vs Locomotive Scroll', key: 'locomotive' },
 ];

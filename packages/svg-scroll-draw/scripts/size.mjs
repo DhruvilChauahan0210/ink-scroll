@@ -218,6 +218,18 @@ const BUDGETS_KB = {
   // chunks the rest. An entry of its own; its geometry is not shared with morph's
   // so neither entry's chunks move. Rounded up with 0.1 KB more.
   hatch:             7.0,
+  // scrollBorder, a line traced round any element's border (draw on scroll,
+  // hover, beam): 4.44 KB at its first build (4,542 bytes). Its own code is
+  // about 2.8 of it (the outline from the computed radii with CSS's overlap
+  // rule, insets and a seeded wobble; the three modes; the instance), the
+  // shared trigger, frame-gate, layout-watch and reduced-motion chunks the rest.
+  // Built with and without it, every other entry is the same to the byte. The
+  // wrappers carry React 4.63, Vue 4.72, Svelte 4.46, each with the entry
+  // inside. Rounded up with 0.1 KB more.
+  border:            4.6,
+  'border/react':    4.8,
+  'border/vue':      4.9,
+  'border/svelte':   4.6,
   // annotate and annotationGroup, the rough-notation drop-in with scroll drawing:
   // 3.68 KB at its first build (rough-notation 0.5.1 is 3.9 KB, 4,002 bytes for
   // its IIFE). Its own code is about 1.9 of it (seeded strokes and loops for the
@@ -231,6 +243,21 @@ const BUDGETS_KB = {
   'annotate/react':  4.6,
   'annotate/vue':    4.4,
   'annotate/svelte': 4.1,
+  // scrollama(), the scrollama drop-in with drawing by steps: 3.15 KB (3,221 bytes)
+  // at its first build, 2.66 as one file (the script-tag build); scrollama 3.2.0's
+  // build/scrollama.min.js is 2.0 KB (2,073 bytes), its IntersectionObservers doing
+  // the geometry. Its own code is about 2.1 of it (the observers' rules each frame,
+  // progress marks, data-draw and draw, debug marks), the shared trigger,
+  // frame-gate, layout-watch and reduced-motion chunks the rest. It takes the
+  // drawn share from core/trigger, and writes the dash and the length itself, so
+  // no shared chunk splits: every other entry built to the byte as before it. The
+  // wrappers carry React 3.70, Vue 3.78, Svelte 3.44, each with the drop-in
+  // inside. Rounded up with 0.1 KB more.
+  scrollama:          3.3,
+  'cdn-scrollama':    2.8,
+  'scrollama/react':  3.8,
+  'scrollama/vue':    3.9,
+  'scrollama/svelte': 3.6,
 };
 
 /*

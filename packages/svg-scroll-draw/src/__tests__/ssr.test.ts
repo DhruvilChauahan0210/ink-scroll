@@ -86,6 +86,10 @@ describe('SSR — no window, no document', () => {
       '../follow',
       '../morph',
       '../hatch',
+      '../border',
+      '../border/react',
+      '../border/vue',
+      '../border/svelte',
       '../devtools',
       '../aos',
       '../scrollreveal',
@@ -93,6 +97,10 @@ describe('SSR — no window, no document', () => {
       '../aos/react',
       '../scrollreveal/react',
       '../vivus/react',
+      '../scrollama',
+      '../scrollama/react',
+      '../scrollama/vue',
+      '../scrollama/svelte',
       '../annotate',
       '../annotate/react',
       '../annotate/vue',
@@ -147,6 +155,15 @@ describe('SSR — no window, no document', () => {
     expect(hatchLines('M0 0H20V20H0Z', { spacing: 5 })).toMatch(/^M[\d.]+ [\d.]+L/);
   });
 
+  it('scrollBorder is inert and borderPath still draws the outline', async () => {
+    const { scrollBorder, borderPath } = await import('../border');
+    const { scrollBorderAction } = await import('../border/svelte');
+    expectInertInstance(scrollBorder('.card', { mode: 'beam' }), 'scrollBorder');
+    expect(() => scrollBorder('.card').refresh()).not.toThrow();
+    expect(() => scrollBorderAction(undefined as unknown as HTMLElement, { mode: 'hover' }).destroy()).not.toThrow();
+    expect(borderPath({ width: 100, height: 40, radii: Array(4).fill([8, 8]), insets: [1, 1, 1, 1] })).toMatch(/^M[\d.]+ [\d.]+L.*Z$/);
+  });
+
   it('annotate returns an annotation that does nothing, and a group of them', async () => {
     const { annotate, annotationGroup } = await import('../annotate');
     const a = annotate(undefined as unknown as HTMLElement, { type: 'circle', scroll: true });
@@ -154,6 +171,13 @@ describe('SSR — no window, no document', () => {
     expect(a.color).toBeUndefined();
   });
 
+  it('scrollama() hands back an instance whose setup and every method do nothing', async () => {
+    const { default: scrollama } = await import('../scrollama');
+    const s = scrollama();
+    expect(s.setup({ step: '.step', progress: true, draw: '#route' })).toBe(s);
+    expect(() => { s.onStepEnter(() => {}).resize().disable().enable().offset(0.3); s.destroy(); }).not.toThrow();
+    expect(s.offsetTrigger()).toBe(0.3);
+  });
   it('the core APIs return inert instances rather than throwing', async () => {
     const { scrollDraw, scrollAnimate, scrollParallax, scrollCounter } = await import('../index');
 

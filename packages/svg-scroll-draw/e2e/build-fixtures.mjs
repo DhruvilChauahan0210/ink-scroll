@@ -32,7 +32,11 @@ const ENTRIES = [
   { name: 'dropins-react' },
   // svg-scroll-draw/annotate's React, Vue and Svelte wrappers.
   { name: 'annotate-wrappers' },
+  // svg-scroll-draw/border's React, Vue and Svelte wrappers.
+  { name: 'border-wrappers' },
   { name: 'react-extras' },
+  // svg-scroll-draw/scrollama's React, Vue and Svelte wrappers.
+  { name: 'scrollama-wrappers' },
   // scrollFrames in every wrapper that has it (React, Vue, Svelte, Solid,
   // Angular), one bundle with all five.
   { name: 'frames-wrappers' },
@@ -87,5 +91,7 @@ copyFileSync(require.resolve('scrollreveal/dist/scrollreveal.js'), join(OUT, 'sc
 copyFileSync(require.resolve('vivus/dist/vivus.js'), join(OUT, 'vivus-0.4.6.js'));
 // rough-notation 0.5.1's own script-tag file (MIT), the reference for the annotate drop-in.
 copyFileSync(require.resolve('rough-notation/lib/rough-notation.iife.js'), join(OUT, 'rough-notation-0.5.1.js'));
+// scrollama 3.2.0's own UMD build (MIT), the reference for the scrollama drop-in.
+copyFileSync(require.resolve('scrollama/build/scrollama.js'), join(OUT, 'scrollama-3.2.0.js'));
 
 console.log(`✓ Bundled ${ENTRIES.length} framework fixtures → e2e/fixtures/build/`);

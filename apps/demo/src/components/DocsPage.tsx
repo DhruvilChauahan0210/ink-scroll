@@ -10,7 +10,9 @@ import { formal } from 'svg-scroll-draw/write/fonts/formal';
 import { scrollFollow } from 'svg-scroll-draw/follow';
 import { scrollMorph } from 'svg-scroll-draw/morph';
 import { hatchFill } from 'svg-scroll-draw/hatch';
+import { BorderDemo } from './BorderDemo';
 import { AnnotateDemo } from './AnnotateDemo';
+import { ScrollamaDemo } from './ScrollamaDemo';
 import Link from 'next/link';
 import { CopyButton } from './CopyButton';
 import { CopyCommand } from './home/CopyCommand';
@@ -44,7 +46,9 @@ const NAV_GROUPS = [
       { id: 'follow',                   label: 'Along a path' },
       { id: 'morph',                    label: 'Morphing' },
       { id: 'hatch',                    label: 'Hatching' },
+      { id: 'border',                   label: 'Borders' },
       { id: 'annotate',                 label: 'Annotations' },
+      { id: 'scrollama',                label: 'Scrollytelling' },
     ],
   },
   {
@@ -1339,6 +1343,76 @@ const d = hatchLines('M0 0H100V100H0Z', { angle: 30, seed: 7 });`}
             </Note>
           </DocSection>
 
+          {/* ── Borders ──────────────────────────────────────── */}
+          <DocSection id="border" tag="v2.35.0" heading="Borders: scrollBorder">
+            <p className="text-sm text-graphite-border leading-relaxed mb-4">
+              <code className="font-mono text-pitch-black">svg-scroll-draw/border</code> traces a line round any
+              element’s border, following its real shape: its <code className="font-mono">border-radius</code>,
+              each corner its own, elliptical and percentage radii included. It draws the outline in as the element
+              scrolls into view, draws it on hover, or runs a beam of light round it. One line on a card or a button,
+              nothing to wrap: the line sits in an <code className="font-mono">{'<svg>'}</code> laid over the
+              element, so its layout never moves and every click still lands.
+            </p>
+            <BorderDemo />
+            <CodeBlock file="border.js">
+{`import { scrollBorder } from 'svg-scroll-draw/border';
+
+// Draws in as the card scrolls into view; with scrub: true it follows the scroll.
+scrollBorder('.card', { color: '#e11' });
+
+// Draws while hovered or focused, undraws after. Hand-drawn, like annotate.
+scrollBorder('.cta', { mode: 'hover', roughness: 1.5 });
+
+// A beam of light round the card, for as long as it is on the page.
+scrollBorder('.pro', { mode: 'beam', color: ['#f0f', '#0ff'], speed: 200 });`}
+            </CodeBlock>
+            <OptGroup>
+              <Opt name="mode" type="'draw' | 'hover' | 'beam'" defaultVal="'draw'">
+                Draw in on scroll, draw on hover or focus, or run a beam round it.
+              </Opt>
+              <Opt name="color" type="string | string[]" defaultVal="'currentColor'">Ink; a list is a gradient from the top-left corner to the bottom-right.</Opt>
+              <Opt name="width" type="number" defaultVal="2">Line width in px.</Opt>
+              <Opt name="start" type="'top-left' | 'top' | 'top-right' | 'right' | … | 'left'" defaultVal="'top-left'">The corner, or middle of a side, it starts from.</Opt>
+              <Opt name="direction" type="'clockwise' | 'counterclockwise'" defaultVal="'clockwise'">Which way round.</Opt>
+              <Opt name="inset" type="'inside' | 'on' | 'outside' | number" defaultVal="'inside'">
+                Inside the CSS border (where an overflow: hidden card cannot clip it), on its middle, or outside the box; a number is px in from the outer edge.
+              </Opt>
+              <Opt name="duration" type="number" defaultVal="1000 (hover 400)">Milliseconds to draw the whole outline.</Opt>
+              <Opt name="easing" type="string" defaultVal="'ease-out'">A CSS easing for the timed drawing.</Opt>
+              <Opt name="scrub" type="boolean" defaultVal="false">draw: follow the scroll through the window instead, and undraw scrolling back.</Opt>
+              <Opt name="trigger" type="TriggerConfig" defaultVal="top 85% → center center">draw: the scroll window. It draws in when the top passes start; with scrub, through to end.</Opt>
+              <Opt name="once" type="boolean" defaultVal="false">draw: stay drawn once drawn.</Opt>
+              <Opt name="roughness" type="number" defaultVal="0">A hand-drawn wobble, as annotate draws: px the pen wanders at 1.</Opt>
+              <Opt name="seed" type="number" defaultVal="random">The same seed draws the same wobble.</Opt>
+              <Opt name="beamLength" type="number" defaultVal="0.2">beam: a share of the outline (up to 1) or px (over 1).</Opt>
+              <Opt name="speed" type="number" defaultVal="240">beam: px per second.</Opt>
+            </OptGroup>
+            <CodeBlock file="Pricing.tsx">
+{`'use client';
+import { ScrollBorder, useScrollBorder } from 'svg-scroll-draw/border/react';
+
+<ScrollBorder className="card">Traced as it scrolls in</ScrollBorder>
+<ScrollBorder as="button" mode="hover" color="#e11">Buy</ScrollBorder>
+
+const ref = useScrollBorder<HTMLDivElement>({ mode: 'beam', color: ['#f0f', '#0ff'] });
+<div ref={ref} className="plan">…</div>`}
+            </CodeBlock>
+            <Note>
+              The <code className="font-mono">{'<svg data-scroll-border aria-hidden="true">'}</code> goes in as the
+              element’s first child, absolutely placed over its border box with{' '}
+              <code className="font-mono">pointer-events: none</code>; a static element is made{' '}
+              <code className="font-mono">position: relative</code> to hold it.{' '}
+              <code className="font-mono">destroy()</code> takes it out and puts the element back as it was. It
+              re-measures when the element or the page around it changes size. Vue has{' '}
+              <code className="font-mono">{'<ScrollBorder>'}</code> and <code className="font-mono">useScrollBorder()</code>{' '}
+              from <code className="font-mono">svg-scroll-draw/border/vue</code>, Svelte{' '}
+              <code className="font-mono">use:scrollBorderAction</code> from{' '}
+              <code className="font-mono">svg-scroll-draw/border/svelte</code>. Under reduced motion the outline shows
+              finished, on hover at once, and a beam is off. The entry is {SELF_ENTRIES.border} KB gzipped; the main
+              entry carries none of it.
+            </Note>
+          </DocSection>
+
           {/* ── Annotations ──────────────────────────────────── */}
           <DocSection id="annotate" tag="v2.34.0" heading="Annotations: annotate (rough-notation drop-in)">
             <p className="text-sm text-graphite-border leading-relaxed mb-4">
@@ -1407,6 +1481,69 @@ import { Annotate, AnnotateGroup } from 'svg-scroll-draw/annotate/react';
               a resize or a web font loading, and under reduced motion shows the marks finished. The strokes are this
               library&rsquo;s own seeded wobble, not rough.js. The entry is {SELF_ENTRIES.annotate} KB gzipped; the main
               entry carries none of it.
+            </Note>
+          </DocSection>
+
+          {/* ── Scrollytelling ───────────────────────────────── */}
+          <DocSection id="scrollama" tag="v2.35.0" heading="Scrollytelling: scrollama (drop-in)">
+            <p className="text-sm text-graphite-border leading-relaxed mb-4">
+              <code className="font-mono text-pitch-black">svg-scroll-draw/scrollama</code> runs scrollytelling steps:
+              a callback as each step reaches a line across the window, and its progress through it. It speaks{' '}
+              <Link href="/vs-scrollama" className="underline underline-offset-2">scrollama</Link>’s API, so
+              switching is an import change, and each step can draw SVG as it scrolls past. Scroll the steps below.
+            </p>
+            <ScrollamaDemo />
+            <CodeBlock file="story.js">
+{`import scrollama from 'svg-scroll-draw/scrollama'; // was 'scrollama'
+
+scrollama()
+  .setup({ step: '.step', offset: 0.5, progress: true, draw: '#route' })
+  .onStepEnter(({ element, index, direction }) => element.classList.add('is-active'))
+  .onStepExit(({ element, index, direction }) => element.classList.remove('is-active'))
+  .onStepProgress(({ index, progress }) => chart.update(index, progress));
+
+// Each step can draw its own shapes across its own progress:
+// <div class="step" data-draw="#line-a">…</div>
+// and a step's data-offset="0.25" or "100px" moves its own line.`}
+            </CodeBlock>
+            <OptGroup>
+              <Opt name="step" type="string | Element | NodeList | Element[]">The steps. Required.</Opt>
+              <Opt name="offset" type="number | 'Npx'" defaultVal="0.5">Where the line is: 0 (top) to 1 (bottom) of the window, or pixels from the top.</Opt>
+              <Opt name="progress" type="boolean" defaultVal="false">Report onStepProgress, 0 when a step’s top reaches the line to 1 when its bottom does.</Opt>
+              <Opt name="threshold" type="number" defaultVal="4">Pixels of scroll between progress reports.</Opt>
+              <Opt name="once" type="boolean" defaultVal="false">onStepEnter fires once per step; exits still fire. What a step has drawn stays drawn.</Opt>
+              <Opt name="debug" type="boolean" defaultVal="false">Mark the line on the page.</Opt>
+              <Opt name="parent" type="ParentNode" defaultVal="document">Where to look for a step selector, a shadow root say.</Opt>
+              <Opt name="container / root" type="Element">The element that scrolls, and the one the offset is measured from, for a story inside a scrolling box.</Opt>
+              <Opt name="draw" type="string | Element | Element[]">SVG shapes the steps draw together, each step its equal share. A step’s data-draw draws its own.</Opt>
+            </OptGroup>
+            <CodeBlock file="Story.tsx">
+{`'use client';
+import { Scrollama, Step } from 'svg-scroll-draw/scrollama/react'; // was 'react-scrollama'
+
+<Scrollama offset={0.5} onStepEnter={({ data }) => setStep(data)}>
+  {items.map((item, i) => (
+    <Step data={i} key={i}>
+      <div data-draw={\`#line-\${i}\`}>{item}</div>
+    </Step>
+  ))}
+</Scrollama>`}
+            </CodeBlock>
+            <Note>
+              <code className="font-mono">scrollama()</code> returns scrollama’s instance:{' '}
+              <code className="font-mono">setup()</code>, <code className="font-mono">onStepEnter()</code>,{' '}
+              <code className="font-mono">onStepExit()</code>, <code className="font-mono">onStepProgress()</code>,{' '}
+              <code className="font-mono">resize()</code>, <code className="font-mono">enable()</code>,{' '}
+              <code className="font-mono">disable()</code>, <code className="font-mono">destroy()</code> and{' '}
+              <code className="font-mono">offset()</code>, also as <code className="font-mono">offsetTrigger()</code>. The
+              browser suite runs scrollama 3.2.0 beside it on the same steps and requires the same callbacks in the
+              same order. React’s <code className="font-mono">{'<Scrollama>'}</code> and{' '}
+              <code className="font-mono">{'<Step>'}</code> take react-scrollama’s props (its default offset is
+              0.3); Vue has vue-scrollama’s <code className="font-mono">{'<Scrollama>'}</code> and{' '}
+              <code className="font-mono">useScrollama()</code> from{' '}
+              <code className="font-mono">svg-scroll-draw/scrollama/vue</code>, Svelte{' '}
+              <code className="font-mono">use:scrollamaAction</code>. Under reduced motion the shapes show drawn and the
+              callbacks fire as ever. The entry is {SELF_ENTRIES.scrollama} KB gzipped; the main entry carries none of it.
             </Note>
           </DocSection>
 

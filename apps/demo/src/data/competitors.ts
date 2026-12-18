@@ -53,7 +53,7 @@ export const SELF: Competitor = {
   label: 'svg-scroll-draw (all APIs)',
   // The site header shows it; check-competitors fails when it is not the
   // package's own version (it read 2.27.3 from 2.28.0 to 2.31.0).
-  version: '2.34.0',
+  version: '2.35.0',
   license: 'MIT',
   gzipKb: 11.9,
   // The release date of `version`, from its CHANGELOG heading; check-competitors
@@ -78,6 +78,8 @@ export const SELF_ENTRIES: Record<string, number> = {
   vivus: 4.2,
   // The rough-notation drop-in (`svg-scroll-draw/annotate`).
   annotate: 3.7,
+  // The scrollama drop-in (`svg-scroll-draw/scrollama`), drawing by steps included.
+  scrollama: 3.1,
   text: 3.9,
   // The rest of the entries the tool pages import, so each one's next step can
   // quote its own size.
@@ -85,6 +87,8 @@ export const SELF_ENTRIES: Record<string, number> = {
   horizontal: 6.0,
   video: 3.3,
   frames: 4.5,
+  // Borders traced round any element (`svg-scroll-draw/border`).
+  border: 4.4,
   // `svg-scroll-draw/react`: every component, engines included.
   react: 15.4,
   // Each framework landing quotes its own entry, wrapper and engines included.
@@ -206,6 +210,19 @@ export const COMPETITORS: Record<string, Competitor> = {
     measuredOn: '2026-12-18',
     caveat:
       'Smaller than our main entry, and a little larger than the annotate drop-in (3.7 KB). Draws its annotations over time when show() is called; nothing follows the scroll.',
+  },
+  scrollama: {
+    name: 'scrollama',
+    label: 'scrollama',
+    version: '3.2.0',
+    license: 'MIT',
+    gzipKb: 2.0,
+    lastPublish: '2022-06-17',
+    command: 'npm pack scrollama@3.2.0 && gzip -9 package/build/scrollama.min.js',
+    measured: true,
+    measuredOn: '2026-12-18',
+    caveat:
+      'Smaller than the scrollama drop-in (3.1 KB, 2.7 as one file), which also draws SVG by steps and follows reduced motion. Step callbacks only: it draws nothing itself.',
   },
   scrollmagic: {
     name: 'scrollmagic',
