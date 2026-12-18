@@ -20,7 +20,7 @@ export interface SampleProps {
   color?: string;
 }
 
-const DEFAULTS: Required<SampleProps> = { trigger: 'scroll', size: 24, strokeWidth: 2, duration: 800, color: '' };
+const DEFAULTS: Required<SampleProps> = { trigger: 'view', size: 24, strokeWidth: 2, duration: 800, color: '' };
 
 function changed(p: SampleProps): [keyof SampleProps, string | number][] {
   return (Object.keys(DEFAULTS) as (keyof SampleProps)[])
@@ -50,5 +50,24 @@ export function snippet(lang: Lang, name: string, pkg: string, props: SampleProp
       const attrs = changed(props).map(([k, v]) => ` ${kebab(k)}="${v}"`).join('');
       return `<script type="module">\n  import { registerIcons } from '${pkg}/element';\n  import { ${P} } from '${pkg}';\n  registerIcons({ ${P} });\n</script>\n\n<draw-icon name="${name}"${attrs}></draw-icon>`;
     }
+  }
+}
+
+/**
+ * A morph pair in use: the icon in a button, morphing as `on` changes (the
+ * state a menu, a player or a copy button keeps anyway). `a` is the icon
+ * rendered, `b` the one it morphs to.
+ */
+export function morphSnippet(lang: Lang, a: string, b: string, pkg: string): string {
+  const A = pascal(a);
+  switch (lang) {
+    case 'react':
+      return `import { useState } from 'react';\nimport { ${A} } from '${pkg}/react/morph';\n\nconst [on, setOn] = useState(false);\n\n<button onClick={() => setOn(!on)} aria-pressed={on}>\n  <${A} morphTo="${b}" active={on} />\n</button>`;
+    case 'vue':
+      return `<script setup>\nimport { ref } from 'vue';\nimport { ${A} } from '${pkg}/vue/morph';\nconst on = ref(false);\n</script>\n\n<template>\n  <button @click="on = !on" :aria-pressed="on">\n    <${A} morph-to="${b}" :active="on" />\n  </button>\n</template>`;
+    case 'svelte':
+      return `<script>\n  import { ${A} } from '${pkg}/svelte/morph';\n  let on = $state(false);\n</script>\n\n<button onclick={() => (on = !on)} aria-pressed={on}>\n  <${A} morphTo="${b}" active={on} />\n</button>`;
+    case 'html':
+      return `<script type="module">\n  import { registerIcons } from '${pkg}/element';\n  import { ${A} } from '${pkg}/morph';\n  registerIcons({ ${A} });\n</script>\n\n<!-- Morphs on click; set or remove \`active\` to drive it yourself. -->\n<button><draw-icon name="${a}" morph-to="${b}"></draw-icon></button>`;
   }
 }

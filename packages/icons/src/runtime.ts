@@ -13,7 +13,7 @@ import type { DrawController, DrawOptions, IconData, IconProps, Trigger } from '
 export { drawIcon, svgAttributes, toSvg, getIcon, registerIcons, registeredNames, toKebab, PENDING };
 export { DEFAULTS, startsHidden } from './core/draw.js';
 export { timing, paintStep, EASINGS } from './core/paint.js';
-export type { DrawController, DrawOptions, DrawStep, IconData, IconNode, IconProps, Trigger, EasingName } from './core/types.js';
+export type { DrawController, DrawOptions, DrawStep, IconData, IconNode, IconProps, Trigger, EasingName, MorphController, MorphIconProps, MorphOptions, MorphPair, MorphTrack } from './core/types.js';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 

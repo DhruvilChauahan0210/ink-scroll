@@ -1,12 +1,15 @@
 {
   "name": "svg-scroll-draw-icons",
-  "version": "0.1.0",
-  "description": "Lucide-compatible icons that draw themselves: on scroll, hover, click, mount or in a loop. Same names and props as lucide-react, built on svg-scroll-draw. React, Vue, Svelte, vanilla JS and a web component.",
+  "version": "0.2.0",
+  "description": "Lucide-compatible icons that draw themselves, and morph pairs (menu to x, play to pause, sun to moon). Same names and props as lucide-react, built on svg-scroll-draw. React, Vue, Svelte, vanilla JS and a web component.",
   "keywords": [
     "icons",
     "lucide",
     "lucide-react",
     "animated-icons",
+    "morphing-icons",
+    "icon-morph",
+    "hamburger-menu-animation",
     "svg-icons",
     "svg-animation",
     "draw-on-scroll",
@@ -61,6 +64,27 @@
       "types": "./dist/icons/*.d.ts",
       "default": "./dist/icons/*.js"
     },
+    "./morph": {
+      "types": "./dist/morph/index.d.ts",
+      "default": "./dist/morph/index.js"
+    },
+    "./morph/icons/*": {
+      "types": "./dist/morph/icons/*.d.ts",
+      "default": "./dist/morph/icons/*.js"
+    },
+    "./react/morph": {
+      "types": "./dist/react/morph/index.d.ts",
+      "default": "./dist/react/morph/index.js"
+    },
+    "./vue/morph": {
+      "types": "./dist/vue/morph/index.d.ts",
+      "default": "./dist/vue/morph/index.js"
+    },
+    "./svelte/morph": {
+      "types": "./dist/svelte/morph/index.d.ts",
+      "svelte": "./dist/svelte/morph/index.js",
+      "default": "./dist/svelte/morph/index.js"
+    },
     "./meta.json": "./dist/meta.json",
     "./package.json": "./package.json"
   },
@@ -78,6 +102,7 @@
     "test:e2e": "playwright test --config e2e/playwright.config.ts",
     "size": "node scripts/size.mjs",
     "storyboard": "node scripts/storyboard.mjs",
+    "storyboard:morphs": "node scripts/morph-sheet.mjs",
     "rename": "node scripts/rename.mjs",
     "prepublishOnly": "npm run build && npm test"
   },

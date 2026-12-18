@@ -59,7 +59,7 @@ export function svgAttributes(icon: IconData, p: SvgAttributeInput): Record<stri
   };
   if (p.color) attrs.stroke = p.color;
   if (!hasA11yProp(p.rest ?? {})) attrs['aria-hidden'] = 'true';
-  if (startsHidden(p.trigger ?? 'scroll')) attrs[PENDING] = '';
+  if (startsHidden(p.trigger ?? 'view')) attrs[PENDING] = '';
   return attrs;
 }
 

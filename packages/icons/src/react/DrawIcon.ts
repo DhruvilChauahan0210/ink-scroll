@@ -44,7 +44,7 @@ export const DrawIcon = forwardRef<SVGSVGElement, DrawIconBaseProps>(function Dr
     absoluteStrokeWidth = ctx.absoluteStrokeWidth,
     nonScalingStroke = ctx.nonScalingStroke,
     className,
-    trigger = ctx.trigger ?? 'scroll',
+    trigger = ctx.trigger ?? 'view',
     duration = ctx.duration,
     delay = ctx.delay,
     stagger = ctx.stagger,

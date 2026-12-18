@@ -1,0 +1,173 @@
+name: Release icons
+
+# svg-scroll-draw-icons (packages/icons), released from CI with provenance, as
+# release.yml releases the library. 0.1.0 was published by hand, without
+# provenance; every version from 0.2.0 is built, tested and published here.
+# Its own file, so the library's release.yml stays as it is, and its own tag
+# prefix: release.yml's `v*` filter does not match `icons-v0.2.0`.
+#
+# To cut a release:
+#   1. bump "version" in packages/icons/package.json
+#   2. give it its section in CHANGELOG.md ("### `svg-scroll-draw-icons` 0.2.0")
+#   3. commit, then: git tag icons-v0.2.0 <sha> && git push origin icons-v0.2.0
+#
+# Dry run: Actions → Release icons → Run workflow (dry run is on by default).
+# It runs every check and lists the files that would ship; it never publishes,
+# because publishing also needs an icons-v* tag.
+#
+# Authenticates with npm's trusted publishing: npm trusts this workflow
+# (DhruvilChauahan0210/ink-scroll, release-icons.yml; svg-scroll-draw-icons →
+# Settings → Trusted Publisher on npmjs.com) and swaps the job's OIDC token for
+# a short-lived publish token, so no npm token exists anywhere. There is no
+# fallback: if that setting is missing or this file is renamed, the publish
+# step fails rather than reaching for a token.
+
+on:
+  push:
+    tags: ['icons-v*']
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Run every check but do not publish'
+        type: boolean
+        default: true
+
+# One release per tag at a time, never cancelled mid-publish (see release.yml).
+# Its own group, so a dry run of each workflow on the same branch does not wait
+# on the other.
+concurrency:
+  group: release-icons-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Verify & publish svg-scroll-draw-icons
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    # CI's browser image: Chromium, Firefox and WebKit and their libraries come
+    # with it. Its tag must match the lockfile's playwright (check-playwright-image).
+    container:
+      image: mcr.microsoft.com/playwright:v1.65.0-noble
+      options: --user 1001
+
+    permissions:
+      # write: the last step creates the GitHub release.
+      contents: write
+      # The OIDC token npm exchanges for a publish token, and signs the provenance with.
+      id-token: write
+
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # Every tag, for the dist-tag decision below.
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          registry-url: 'https://registry.npmjs.org'
+
+      - name: Install dependencies
+        run: npm ci
+
+      # The icons' scroll trigger and their browser fixtures use the library's
+      # dist/, and the morph pairs are matched on its morph engine's source.
+      - name: Build the library
+        run: npm run build:lib
+
+      - name: Type check the icons
+        run: npm run typecheck --workspace=packages/icons
+
+      # 2,199 icon modules from the pinned Lucide, and the morph pairs.
+      - name: Build the icons
+        run: npm run build:icons
+
+      - name: Unit tests
+        run: npm run test:icons
+
+      # Chromium, Firefox and WebKit: the config's three projects. The browser
+      # tests import dist/, the files that ship.
+      - name: Browser tests
+        run: npm run test:e2e:icons
+
+      - name: Check tag matches package version
+        if: startsWith(github.ref, 'refs/tags/icons-v')
+        run: |
+          TAG="${GITHUB_REF_NAME#icons-v}"
+          PKG=$(node -p "require('./packages/icons/package.json').version")
+          if [ "$TAG" != "$PKG" ]; then
+            echo "::error::Tag icons-v$TAG does not match packages/icons/package.json version $PKG"
+            exit 1
+          fi
+          echo "Releasing svg-scroll-draw-icons $PKG"
+
+      # Compares the output, not the exit code: `npm view` of a version that
+      # does not exist is not an error on every npm.
+      - name: Confirm this version is not already published
+        run: |
+          PKG=$(node -p "require('./packages/icons/package.json').version")
+          FOUND=$(npm view "svg-scroll-draw-icons@$PKG" version 2>/dev/null || true)
+          if [ "$FOUND" = "$PKG" ]; then
+            echo "::error::svg-scroll-draw-icons@$PKG is already on npm"
+            exit 1
+          fi
+
+      # Trusted publishing needs npm 11.5.1 or later; Node 22 ships npm 10.
+      - name: Use npm 11
+        run: npm install -g npm@11 && npm --version
+
+      # The library's rule (scripts/release-dist-tag.mjs), over the icons' own
+      # tags: only the newest version takes `latest`, a prerelease takes `next`.
+      - name: Decide the dist-tag
+        id: disttag
+        run: |
+          git fetch --force --tags --quiet origin
+          VERSION=$(node -p "require('./packages/icons/package.json').version")
+          NPM_LATEST=$(npm view svg-scroll-draw-icons dist-tags.latest 2>/dev/null || true)
+          node scripts/release-dist-tag.mjs "$VERSION" "$NPM_LATEST" $(git tag --list 'icons-v*' | sed 's/^icons-v//') | tee -a "$GITHUB_OUTPUT"
+
+      # The release notes: the version's section of CHANGELOG.md.
+      - name: Release notes
+        id: notes
+        run: |
+          VERSION=$(node -p "require('./packages/icons/package.json').version")
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          awk -v v="\`svg-scroll-draw-icons\` $VERSION" '
+            /^#{2,3} / { if (on) exit; if (index($0, v)) { on = 1; next } }
+            on { print }
+          ' CHANGELOG.md > "$RUNNER_TEMP/notes.md"
+          if [ ! -s "$RUNNER_TEMP/notes.md" ]; then
+            echo "::error::CHANGELOG.md has no section for svg-scroll-draw-icons $VERSION"
+            exit 1
+          fi
+          {
+            echo
+            echo "Published to npm with [provenance](https://docs.npmjs.com/generating-provenance-statements): \`npm install svg-scroll-draw-icons@$VERSION\`, verify with \`npm audit signatures\`."
+          } >> "$RUNNER_TEMP/notes.md"
+          cat "$RUNNER_TEMP/notes.md"
+
+      - name: Publish to npm with provenance
+        if: startsWith(github.ref, 'refs/tags/icons-v') && inputs.dry_run != true
+        # Trusted publishing signs the provenance statement by itself.
+        run: npm publish --access public --tag "${{ steps.disttag.outputs.tag }}"
+        working-directory: packages/icons
+
+      - name: Dry run summary
+        if: inputs.dry_run == true
+        run: |
+          echo "### Dry run — nothing published" >> $GITHUB_STEP_SUMMARY
+          echo "All checks passed. Files that would ship:" >> $GITHUB_STEP_SUMMARY
+          echo '```' >> $GITHUB_STEP_SUMMARY
+          npm pack --dry-run --workspace=packages/icons 2>&1 | tail -40 >> $GITHUB_STEP_SUMMARY
+          echo '```' >> $GITHUB_STEP_SUMMARY
+
+      - name: Create GitHub release
+        if: startsWith(github.ref, 'refs/tags/icons-v') && inputs.dry_run != true
+        uses: softprops/action-gh-release@v3
+        with:
+          name: svg-scroll-draw-icons ${{ steps.notes.outputs.version }}
+          body_path: ${{ runner.temp }}/notes.md
+          # The library keeps the repository's "latest release".
+          make_latest: false
+          prerelease: ${{ steps.disttag.outputs.prerelease }}

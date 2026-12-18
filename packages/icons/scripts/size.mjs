@@ -35,6 +35,11 @@ const cases = [
   ['Vue: `<Check />`', `import { Check } from '${dist}/vue/index.js'; export default Check;`],
   ['`<draw-icon>` + Check registered', `import { registerIcons } from '${dist}/element/define.js'; import { Check } from '${dist}/index.js'; registerIcons({ Check });`],
   ['`svg-scroll-draw-icons/all` (every icon)', `import { icons } from '${dist}/all.js'; export default icons;`],
+  ['morph, vanilla: `createIcon` + Menu (menu ↔ x, menu ↔ arrow-left)', `import { createIcon, Menu } from '${dist}/morph/index.js'; createIcon(Menu, document.body, { morphTo: 'x' });`],
+  ['morph, React: `<Menu morphTo="x" />`', `import { Menu } from '${dist}/react/morph/index.js'; export default Menu;`],
+  ['morph, React: `<Menu />` + `<Copy />` + `<Play />`', `import { Menu, Copy, Play } from '${dist}/react/morph/index.js'; export default [Menu, Copy, Play];`],
+  ['morph, Vue: `<Menu morph-to="x" />`', `import { Menu } from '${dist}/vue/morph/index.js'; export default Menu;`],
+  ['morph, `<draw-icon morph-to>` + Menu registered', `import { registerIcons } from '${dist}/element/define.js'; import { Menu } from '${dist}/morph/index.js'; registerIcons({ Menu });`],
 ];
 
 const out = ['| Import | min | gzip | brotli |', '|---|---|---|---|'];
@@ -58,3 +63,12 @@ console.log(out.join('\n'));
 console.log();
 console.log(`Per icon, in a bundle (10 icons minus 1, over 9): vanilla ${kb(tenMinusOne('vanilla: `createIcon` + Check', 'vanilla: `createIcon` + 10 icons').gz)} gzip, React ${kb(tenMinusOne('React: `<Check />`', 'React: 10 icons').gz)} gzip`);
 console.log(`One icon module on its own (${files.length} icons): median ${median.raw} B raw / ${median.gz} B gzip, mean ${Math.round(mean)} B raw, largest ${sizes[sizes.length - 1].raw} B raw`);
+
+// Morph: the runtime on top of a drawing icon, and each pair's own data.
+const diff = (a, b) => res[b].gz - res[a].gz;
+const pairs = readdirSync(join(root, 'dist/morph/pairs')).filter((f) => f.endsWith('.js')).map((f) => {
+  const b = readFileSync(join(root, 'dist/morph/pairs', f), 'utf8').replace(/^\/\/.*\n/, '');
+  return { f, raw: b.length, gz: gzipSync(b, { level: 9 }).length };
+}).sort((a, b) => a.gz - b.gz);
+console.log(`Morph: React <Menu morphTo="x" /> costs ${kb(diff('React: `<Check />`', 'morph, React: `<Menu morphTo="x" />`'))} gzip more than React <Check /> (the morph runtime, MorphIcon, Menu's two pairs and the X and ArrowLeft data)`);
+console.log(`Morph pair data (${pairs.length} pairs, gzip each): smallest ${pairs[0].gz} B (${pairs[0].f}), median ${pairs[Math.floor(pairs.length / 2)].gz} B, largest ${pairs[pairs.length - 1].gz} B (${pairs[pairs.length - 1].f})`);

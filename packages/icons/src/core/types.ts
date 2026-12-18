@@ -22,13 +22,37 @@ export interface IconData {
   plan?: DrawStep[];
   /** Lucide's older names for the icon, which Lucide also writes as classes. */
   aliases?: string[];
+  /** The icon from a `/morph` entry: its morph pairs, by the other icon's name. */
+  morphs?: Record<string, MorphPair>;
+  /**
+   * The icon from a `/morph` entry: the morph runtime, which `<draw-icon morph-to>`
+   * hands over to (`host`: the element, whose `active` attribute is the state).
+   */
+  morph?: (svg: Element, icon: IconData, options: DrawOptions & MorphOptions & { host?: Element }) => MorphController;
+}
+
+/**
+ * One stroke of a morph pair, worked out at build time: `[from, to?, opts?]`.
+ * `from` and `to` are the stroke in the two icons as the same number of cubics
+ * (start point, then three points per cubic, viewBox units); `to` is 0 when
+ * it is `from`. opts: `r`, a turn in degrees on the way (`to` is stored turned
+ * back by it); `c`, the turn's centre (default 12, 12); `f`, 1 when the
+ * stroke shrinks away (fading out), 2 when it grows from a point (fading in).
+ */
+export type MorphTrack = [from: number[], to?: number[] | 0, opts?: { r?: number; c?: [number, number]; f?: 1 | 2 }];
+
+/** Two icons that morph into each other, and how each stroke becomes the other's. */
+export interface MorphPair {
+  a: IconData;
+  b: IconData;
+  t: MorphTrack[];
 }
 
 /**
  * What starts the draw.
  *
- * - `scroll` (default): drawn by the scroll position as the icon moves up the screen.
- * - `view`: drawn over `duration` when it scrolls into view.
+ * - `view` (default): drawn over `duration` when it scrolls into view.
+ * - `scroll`: drawn by the scroll position as the icon moves up the screen.
  * - `hover`: shown whole; redraws when the pointer enters it (or the button or link around it) or it gets keyboard focus.
  * - `click`: shown whole; redraws on click.
  * - `mount`: drawn once, as soon as it is on the page.
@@ -39,10 +63,29 @@ export type Trigger = 'scroll' | 'view' | 'hover' | 'click' | 'mount' | 'loop' |
 
 export type EasingName = 'linear' | 'ease-in' | 'ease-out' | 'ease-in-out';
 
+/**
+ * The morph props, for an icon from a `/morph` entry. With `morphTo` the
+ * trigger starts the morph instead of the draw: `click` (the default) toggles,
+ * `hover` morphs while hovered or focused, `scroll` follows the scroll window,
+ * `view` and `mount` morph once, `loop` morphs back and forth, `none` waits
+ * for `active` to change.
+ */
+export interface MorphOptions {
+  /** The icon to morph into: `'x'`, `'arrow-left'`, `'ArrowLeft'`. */
+  morphTo?: string;
+  /**
+   * The state: `true` shows the `morphTo` icon, `false` this one; changing it
+   * morphs. Given, it is controlled: a trigger only calls `onActiveChange`.
+   */
+  active?: boolean;
+  /** Called when a trigger morphs the icon, with the state it morphs to. */
+  onActiveChange?: (active: boolean) => void;
+}
+
 export interface DrawOptions {
-  /** What starts the draw. Default `'scroll'`. */
+  /** What starts the draw. Default `'view'`. */
   trigger?: Trigger;
-  /** Milliseconds the whole icon takes to draw, for every trigger except `scroll`. Default 800. */
+  /** Milliseconds the whole icon takes to draw, for every trigger except `scroll`. Default 800 (a morph: 400). */
   duration?: number;
   /** Milliseconds to wait before drawing. Default 0. */
   delay?: number;
@@ -79,6 +122,14 @@ export interface DrawController {
   destroy(): void;
 }
 
+/** A drawing icon that morphs: `play()` toggles, `set()` morphs to a state. */
+export interface MorphController extends DrawController {
+  /** Morph to this state (`true`: the `morphTo` icon). */
+  set(active: boolean): void;
+  /** The state it is morphing to, or rests at. */
+  active(): boolean;
+}
+
 /** The props every framework's icon takes: Lucide's, plus the draw options. */
 export interface IconProps extends Omit<DrawOptions, 'target'> {
   size?: number | string;
@@ -86,3 +137,6 @@ export interface IconProps extends Omit<DrawOptions, 'target'> {
   strokeWidth?: number | string;
   absoluteStrokeWidth?: boolean;
 }
+
+/** The props of an icon from a `/morph` entry: an icon's, plus `morphTo`, `active` and `onActiveChange`. */
+export interface MorphIconProps extends IconProps, MorphOptions {}

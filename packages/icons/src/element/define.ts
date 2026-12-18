@@ -11,6 +11,11 @@
  * reach it as they reach a Lucide icon. Attributes: name, size, color,
  * stroke-width, absolute-stroke-width, trigger, duration, delay, stagger,
  * once, scroll-start, scroll-end, repeat-delay.
+ *
+ * Morph pairs: register the icon from `svg-scroll-draw-icons/morph` and
+ * `<draw-icon name="menu" morph-to="x">` morphs on click (or its `trigger`).
+ * Setting or removing `active` morphs it; a trigger fires `activechange`
+ * (`detail`: the new state).
  */
 import { drawIcon } from '../core/draw.js';
 import { svgAttributes } from '../core/svg.js';
@@ -20,7 +25,7 @@ import type { DrawController, DrawOptions, Trigger } from '../core/types.js';
 export { registerIcons, getIcon };
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
-const ATTRS = ['name', 'size', 'color', 'stroke-width', 'absolute-stroke-width', 'trigger', 'duration', 'delay', 'stagger', 'once', 'scroll-start', 'scroll-end', 'repeat-delay'];
+const ATTRS = ['name', 'size', 'color', 'stroke-width', 'absolute-stroke-width', 'trigger', 'duration', 'delay', 'stagger', 'once', 'scroll-start', 'scroll-end', 'repeat-delay', 'morph-to'];
 
 const Base: typeof HTMLElement = typeof HTMLElement === 'undefined' ? (class {} as typeof HTMLElement) : HTMLElement;
 
@@ -48,7 +53,7 @@ export class DrawIconElement extends Base {
     });
   }
 
-  /** Draw again from empty. */
+  /** Draw again from empty (a morph: morph to the other icon). */
   play(): void {
     this.controller?.play();
   }
@@ -68,7 +73,8 @@ export class DrawIconElement extends Base {
       if (name) console.warn(`[svg-scroll-draw-icons] <draw-icon name="${name}">: not registered. Call registerIcons({ … }) or import 'svg-scroll-draw-icons/all'.`);
       return;
     }
-    const trigger = (this.getAttribute('trigger') ?? 'scroll') as Trigger;
+    // Absent: each runtime's own default (a drawing icon's is view, a morph's click).
+    const trigger = this.getAttribute('trigger') as Trigger;
     const svg = document.createElementNS(SVG_NS, 'svg');
     const attrs = svgAttributes(icon, {
       size: this.getAttribute('size') ?? undefined,
@@ -98,7 +104,8 @@ export class DrawIconElement extends Base {
       target: this.closest('button, a, [role="button"], label, summary') ?? this,
       onComplete: () => this.dispatchEvent(new Event('drawcomplete')),
     };
-    this.controller = drawIcon(svg, icon, opts);
+    // An icon from svg-scroll-draw-icons/morph brings its own runtime: it reads morph-to, and `active` off this element.
+    this.controller = (icon.morph ?? drawIcon)(svg, icon, { ...opts, morphTo: this.getAttribute('morph-to') ?? undefined, host: this });
   }
 }
 

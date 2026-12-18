@@ -56,7 +56,7 @@ export function IconPlayground({ icon, pkg }: { icon: IconData; pkg: string }) {
               </button>
             ))}
           </div>
-          <p className="ig-note">{TRIGGERS.find((t) => t.key === trigger)!.note} On a page, the default is scroll.</p>
+          <p className="ig-note">{TRIGGERS.find((t) => t.key === trigger)!.note} On a page, the default is view: it draws once as it scrolls into view.</p>
         </fieldset>
         <label className="ip-range">
           <span>size <b>{size}</b></span>

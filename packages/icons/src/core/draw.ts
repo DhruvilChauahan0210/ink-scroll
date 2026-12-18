@@ -12,7 +12,8 @@ export function startsHidden(trigger: DrawOptions['trigger']): boolean {
   return trigger !== 'hover' && trigger !== 'click' && trigger !== 'none';
 }
 
-const HOVER_HOST = 'button, a, [role="button"], [role="menuitem"], [role="tab"], label, summary';
+/** What hover and click listen on, around the icon: the control it sits in. */
+export const HOVER_HOST = 'button, a, [role="button"], [role="menuitem"], [role="tab"], label, summary';
 
 export const DEFAULTS = {
   duration: 800,
@@ -23,7 +24,7 @@ export const DEFAULTS = {
   scrollEnd: 'top 65%',
 } as const;
 
-function reducedMotion(): boolean {
+export function reducedMotion(): boolean {
   return typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
 
@@ -61,7 +62,7 @@ const NOOP: DrawController = { play() {}, seek() {}, progress: () => 1, destroy(
  */
 export function drawIcon(svg: SVGSVGElement | Element, icon: Pick<IconData, 'plan' | 'node'> | null, options: DrawOptions = {}): DrawController {
   if (typeof window === 'undefined' || !svg) return NOOP;
-  const trigger = options.trigger ?? 'scroll';
+  const trigger = options.trigger ?? 'view';
   const count = icon?.plan?.length ?? icon?.node.length ?? Infinity;
   const els = geometryChildren(svg, count);
   const plan = icon?.plan ?? measuredPlan(els);

@@ -10,7 +10,7 @@
     color = undefined,
     strokeWidth = undefined,
     absoluteStrokeWidth = undefined,
-    trigger = 'scroll',
+    trigger = 'view',
     duration = undefined,
     delay = undefined,
     stagger = undefined,

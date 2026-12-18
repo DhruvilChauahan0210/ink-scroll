@@ -7,7 +7,8 @@ const NAMES = [
   'Eye', 'Lock', 'Sun', 'Moon', 'CircleCheck', 'CircleAlert', 'Info', 'RefreshCw', 'User', 'ShoppingCart',
 ];
 const params = new URLSearchParams(location.search);
-const trigger = params.get('trigger') ?? 'scroll';
+// ?trigger=default leaves it out: the package's default (view).
+const trigger = params.get('trigger') === 'default' ? undefined : params.get('trigger') ?? 'scroll';
 const grid = document.getElementById('grid');
 window.icons = {};
 for (const n of NAMES) {
@@ -25,7 +26,7 @@ for (const n of ['Check', 'Download', 'Bell']) {
   b.append(I.createIcon(I[n], null, { trigger: 'hover', duration: 600 }).element, n);
   buttons.append(b);
 }
-const footer = I.createIcon(I.ArrowUp, document.getElementById('footer'), { size: 48, attributes: { id: 'footer-icon' } });
+const footer = I.createIcon(I.ArrowUp, document.getElementById('footer'), { trigger: 'scroll', size: 48, attributes: { id: 'footer-icon' } });
 window.footer = footer;
 window.lib = I;
 window.ready = true;
