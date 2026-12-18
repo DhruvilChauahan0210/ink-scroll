@@ -1,0 +1,60 @@
+<!doctype html>
+<!--
+  The script-tag build, as a page with no bundler and no module imports uses
+  it: one <script src>, then <draw-icon> tags and Lucide's <i data-lucide>
+  placeholders. On a site the src is
+  https://unpkg.com/svg-scroll-draw-icons@0.3.0 (or jsDelivr's equivalent).
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>svg-scroll-draw-icons from a script tag</title>
+<script src="../../dist/cdn/draw-icons.global.js"></script>
+<script>
+  // Listening before any icon exists (capture: the events do not bubble), so a draw that
+  // finishes while the page is still parsing is not missed.
+  window.events = [];
+  document.addEventListener('drawcomplete', (e) => e.target.id === 'c-check' && events.push('check'), true);
+  document.addEventListener('activechange', (e) => e.target.id === 'c-menu' && events.push('menu:' + e.detail), true);
+</script>
+<style>
+  body { margin: 0; padding: 40px 48px; font: 15px/1.5 system-ui, sans-serif; color: #18181b; background: #fafaf9; }
+  h1 { font-size: 22px; margin: 0 0 4px; }
+  p { margin: 0 0 24px; color: #52525b; }
+  code { font: 13px ui-monospace, monospace; background: #f4f4f5; padding: 2px 6px; border-radius: 4px; }
+  .row { display: flex; flex-wrap: wrap; gap: 28px; align-items: center; margin: 0 0 28px; }
+  .row > draw-icon, .row > svg { color: #0f766e; }
+  button { display: inline-flex; gap: 8px; align-items: center; padding: 10px 14px; border: 1px solid #d4d4d8; border-radius: 10px; background: #fff; font: inherit; color: #18181b; cursor: pointer; }
+</style>
+</head>
+<body>
+<h1>Lucide icons that draw themselves, from one <code>&lt;script&gt;</code> tag</h1>
+<p>No bundler, no imports: <code>&lt;draw-icon name="check"&gt;</code>, or Lucide's own <code>&lt;i data-lucide&gt;</code> placeholders.</p>
+
+<div class="row" id="grid">
+  <draw-icon name="check" trigger="mount" size="40" id="c-check"></draw-icon>
+  <draw-icon name="calendar" trigger="mount" size="40" delay="80"></draw-icon>
+  <draw-icon name="settings" trigger="mount" size="40" delay="160"></draw-icon>
+  <draw-icon name="rocket" trigger="mount" size="40" delay="240"></draw-icon>
+  <draw-icon name="heart" trigger="mount" size="40" delay="320"></draw-icon>
+  <draw-icon name="mail" trigger="mount" size="40" delay="400"></draw-icon>
+  <draw-icon name="camera" trigger="mount" size="40" delay="480"></draw-icon>
+  <draw-icon name="map-pin" trigger="mount" size="40" delay="560"></draw-icon>
+  <i data-lucide="trophy" data-trigger="mount" data-size="40" id="c-placeholder"></i>
+</div>
+
+<div class="row">
+  <button id="c-btn"><draw-icon name="bell" trigger="hover" id="c-bell"></draw-icon> Hover me</button>
+  <button id="c-menu-btn" aria-label="Menu"><draw-icon name="menu" morph-to="x" size="28" id="c-menu"></draw-icon> Click me</button>
+  <button id="c-play-btn"><draw-icon name="play" morph-to="pause" size="28"></draw-icon> Play</button>
+  <draw-icon name="edit" trigger="none" id="c-alias"></draw-icon>
+  <draw-icon name="a-arrow-down" trigger="none" id="c-rare"></draw-icon>
+</div>
+
+<script>
+  // Lucide's createIcons(), drawing: replaces the <i data-lucide> placeholders.
+  DrawIcons.createIcons();
+  window.ready = true;
+</script>
+</body>
+</html>
