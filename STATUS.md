@@ -9,7 +9,7 @@
 
 ---
 
-## Icons (`packages/icons`, svg-scroll-draw-icons 0.1.0, branch `feat/icons`, unpublished)
+## Icons (`packages/icons`, svg-scroll-draw-icons 0.1.0, on npm since 2026-12-18)
 
 - [x] Pipeline: `scripts/generate.mjs` reads lucide-react / lucide-static 1.94.0 (pinned devDependencies) and writes 2,199 icon modules + React, Vue, Svelte modules + `meta.json`
 - [x] Draw order: auto rules (`scripts/lib/plan.mjs`) + 9 overrides; top 200 reviewed (`data/`)
@@ -19,7 +19,8 @@
 - [x] Size: 5.3 KB gzip runtime, ~75 B gzip per further icon
 - [x] Site: `/icons` gallery (`apps/demo/src/app/icons`, `components/icons/IconGallery.tsx`)
 - [x] Site: `/icons/[name]`, one page per icon (`apps/demo/src/app/icons/[name]`, `data/icons.ts`, `components/icons/IconPlayground.tsx`)
-- [ ] Name decided, published, in CI
+- [x] Name decided (`svg-scroll-draw-icons`), in CI (unit tests and Chromium/WebKit browser tests), 0.1.0 on npm (2026-12-18, published by hand, no provenance)
+- [ ] Trusted publishing for the icons package on npmjs.com, and a release path for its tags in `release.yml`, so later versions ship with provenance
 
 ## Core Library (`packages/svg-scroll-draw`)
 
