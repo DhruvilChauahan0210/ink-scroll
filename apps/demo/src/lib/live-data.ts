@@ -18,7 +18,11 @@ import { unstable_cache } from 'next/cache';
 
 export const GH_REPO = 'DhruvilChauahan0210/ink-scroll';
 export const NPM_PKG = 'svg-scroll-draw';
-const REVALIDATE = 3600;
+// A day: the homepage takes its revalidate from these figures, and an hourly
+// refresh re-rendered the whole 770 KB page every hour, each copy fetched again
+// by every CDN region with visitors. That Fast Origin Transfer went over the
+// Hobby plan's 10 GB in 30 days and paused the site on 2026-12-21.
+const REVALIDATE = 86400;
 
 /** A figure and when its source answered (its `Date` header, in ms). */
 export type Got<T> = { data: T; at: number };

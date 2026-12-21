@@ -8,6 +8,17 @@ All notable changes to `svg-scroll-draw` are documented here.
 
 ### Site
 
+- **Vercel paused both sites on 2026-12-21** (HTTP 402): the account went over
+  the Hobby plan's 10 GB of Fast Origin Transfer in 30 days. Most of it was
+  the homepage re-rendering every hour for its live figures (a 770 KB page,
+  fetched again by every CDN region with visitors), plus preview images that
+  were rendered on every request. The live figures now refresh once a day,
+  the framework, example and guide preview images are prerendered, and every
+  icon page shares the prerendered `/icons` image instead of a per-icon one
+  rendered per request. The build's route table has no `ƒ` route left.
+
+### Site
+
 - The comparison pages' "Last publish" for svg-scroll-draw read 2026-08-14
   through every release since August; it is 2026-12-18 (2.34.0) now, and
   `check-competitors` fails when it differs from the current version's
