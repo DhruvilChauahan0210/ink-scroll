@@ -23,8 +23,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
   return [
     // ── Core pages ─────────────────────────────────────────────────────────
     {
-      url: SITE_URL,
-      lastModified: new Date("2026-10-30"),
+      // Written like the others so refresh-sitemap-dates.mjs finds it.
+      url: `${SITE_URL}`,
+      lastModified: new Date("2026-12-23"),
       changeFrequency: "weekly",
       priority: 1,
     },

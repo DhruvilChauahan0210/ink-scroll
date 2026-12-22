@@ -4,8 +4,8 @@
  * laboratory panel meter for the bundle budget and an engraved maker's plate.
  *
  * Built from geometry, not traced: every scale is laid out from its real range
- * (0–195 tests, 0–12 KB), every tick sits on its value, the redline starts at
- * the CI budget. Pure module, no DOM and no randomness, so the server and the
+ * (the tests up to the next whole mark, 0–12 KB), every tick sits on its value,
+ * the redline starts at the CI budget. Pure module, no DOM and no randomness, so the server and the
  * client compute byte-identical `d` strings. Every number has one decimal.
  *
  * Draw order matters: the library staggers strokes in document order, and a
@@ -28,8 +28,12 @@ export interface Piece {
    * `clip` is clipped to the instrument's `clip` region (evenodd).
    */
   g?: 'needle' | 'clip';
-  /** Filled — with the dial colour, so it hides what it passes over, or with the accent. */
-  solid?: true | 'accent';
+  /**
+   * Filled, so that it hides what is under it: `true` once its own outline is
+   * inked (a needle, its cap), a named part once the whole instrument is: its
+   * case, the face in it, the well cut into that; `mark` with the ink itself.
+   */
+  solid?: true | 'accent' | 'case' | 'face' | 'well' | 'mark';
   /** Left out of the pencil underdrawing (the needle gets a phantom instead). */
   moving?: boolean;
 }
@@ -40,12 +44,12 @@ export interface Engraving {
   y: number;
   text: string;
   /** Class suffix: `ga-e-<kind>`. */
-  kind: 'num' | 'num-end' | 'plate' | 'unit' | 'small' | 'zero';
+  kind: 'num' | 'count' | 'plate' | 'unit' | 'small';
   anchor: 'start' | 'middle' | 'end';
   /** Local piece index; the type fades in once that piece is inked. */
   at: number;
-  /** A key numeral, kept where the dial is too small for every one. */
-  key?: boolean;
+  /** Which numerals stay as the dial gets smaller: every second one, then only the ends and the middle. */
+  keep?: 'half' | 'few';
 }
 
 export interface Note {
@@ -61,7 +65,7 @@ export interface Note {
 export interface Needle {
   /** Pivot. */
   c: P;
-  /** Degrees swept at full scale. */
+  /** Degrees swept to its reading: the count on a dial, full scale on the meter. */
   sweep: number;
   /** The needle at rest, as a phantom line for the pencil underdrawing. */
   phantom: string;
@@ -87,34 +91,20 @@ export interface Odometer {
   at: number;
 }
 
-/** A dimension's text, set over its line once that line is inked. */
-export interface Dim {
-  key: string;
-  x: number;
-  y: number;
-  /** Local index of the dimension line. */
-  at: number;
-}
-
 export interface Instrument {
   w: number;
   h: number;
   /** Height of the label band across the top, cropped away where labels hide. */
   top: number;
-  /** Height of the dimension band across the bottom, cropped away likewise. */
-  bottom: number;
   pieces: Piece[];
   engr: Engraving[];
   notes: Note[];
-  dims: Dim[];
   /** Engravings (and the odometer's digits) are layered just before this piece. */
   layerAt: number;
   needle?: Needle;
   odo?: Odometer;
   /** Region the `clip` group is cut to: the redline band, or a face with its windows cut out. */
   clip?: string;
-  /** Vignette centre as fractions of the box. */
-  glow: [number, number];
 }
 
 /* ── Primitives ───────────────────────────────────────────────────────────── */
@@ -252,7 +242,6 @@ class Sheet {
   pieces: Piece[] = [];
   engr: Engraving[] = [];
   notes: Note[] = [];
-  dims: Dim[] = [];
   put(d: string, w: Weight, tone: Tone, extra: Partial<Piece> = {}): number {
     this.pieces.push({ d, w, tone, ...extra });
     return this.pieces.length - 1;
@@ -266,98 +255,104 @@ class Sheet {
 
 /* ── Browser gauge: a chronograph sub-dial ────────────────────────────────── */
 
-export const GAUGE = { w: 400, h: 484, top: 64, bottom: 36 } as const;
-const GC: P = [200, 248];
+export const GAUGE = { w: 400, h: 392, top: 32 } as const;
+const GC: P = [200, 212];
 /** Scale runs clockwise from the lower left, through the top, to the lower right. */
 const G_A0 = 135;
 const G_SWEEP = 270;
-/** Outer edge of the tick track. */
+/** The bezel's outer and inner edge, and the outer edge of the tick track. */
+const G_RIM = 172;
+const G_FACE = 156;
 const G_TRACK = 124;
-/** The row's dimension line, under the dials; its text sits under the middle one. */
-const G_DIM = 448;
+
+/** Steps between numerals that read as a scale. */
+const STEPS = [1, 2, 5, 10, 25, 50, 100, 250, 500, 1000, 2500, 5000];
 
 /**
- * A matched sub-dial for one engine. `max` is the number of browser tests:
- * minor ticks every 5, majors every 25, and the full-scale mark at `max`.
- * `side` is where its leader note goes, so the outer dials of a row frame it.
- * `dim` is the dial's place in a row of three: the row shares one dimension
- * line from the first centre to the last, arrowed at both ends, and each dial
- * draws its own stretch of it, so it grows across the row as the dials ink.
+ * The scale for a count: numerals every `step`, up to the first one at or past
+ * the count. As many as fit round the dial, and fewer once they have four digits.
  */
-export function buildGauge(
-  max: number,
-  name: string,
-  side: 'left' | 'right' = 'left',
-  dim: 'start' | 'mid' | 'end' = 'mid',
-): Instrument {
-  const s = new Sheet();
-  const ang = (v: number): number => G_A0 + (G_SWEEP * v) / max;
+export function dialScale(count: number): { step: number; end: number } {
+  const last = (step: number): number => Math.max(1, Math.ceil(count / step)) * step;
+  const step = STEPS.find((n) => last(n) / n <= (last(n) >= 1000 ? 16 : 20)) ?? count;
+  return { step, end: last(step) };
+}
 
-  // 1 · Centre lines: the datum all three dials share.
-  s.put(`M0.0 ${f(GC[1])}L${f(GAUGE.w)} ${f(GC[1])}`, 'h', 'faint');
-  s.put(`M${f(GC[0])} ${f(GC[1] - 184)}L${f(GC[0])} ${f(G_DIM)}`, 'h', 'faint');
+/**
+ * A matched sub-dial for one engine. Its scale is regular from end to end (see
+ * `dialScale`); the number of browser tests, `count`, is not one of its
+ * numerals. An index on the bezel marks where it falls, clear of them, and a
+ * leader takes it to a plate of its own in the empty corner at the lower right.
+ * `side` is where the engine's note goes, so the outer dials of a row frame it.
+ */
+export function buildGauge(count: number, name: string, side: 'left' | 'right' = 'left'): Instrument {
+  const s = new Sheet();
+  const { step, end } = dialScale(count);
+  const ang = (v: number): number => G_A0 + (G_SWEEP * v) / end;
+
+  // 1 · Centre marks, just off the bezel.
+  s.put(
+    [180, 270, 0].map((a) => `M${xy(polar(GC, G_RIM + 7, a))}L${xy(polar(GC, G_RIM + 19, a))}`).join(''),
+    'h',
+    'mute',
+  );
 
   // 2 · Bezel: outer edge, a coin-edge knurl as one comb, the inner edge.
-  s.put(circle(GC, 172, 180), 'p', 'ink');
+  s.put(circle(GC, G_RIM, 180), 'p', 'ink', { solid: 'case' });
   {
     const ticks: [number, number][] = [];
     for (let a = 183; a < 540; a += 3) ticks.push([a, 162]);
     s.put(comb(GC, 168, 180, 540, ticks), 'h', 'mute');
   }
-  s.put(circle(GC, 156, 180), 's', 'ink');
+  s.put(circle(GC, G_FACE, 180), 's', 'ink', { solid: 'face' });
 
   // 3 · Chapter ring: minors as a hairline comb, majors traced over it. The
   //     numerals stand outside the track, where the needle never covers them.
-  const vals: number[] = [];
-  for (let v = 0; v < max; v += 5) vals.push(v);
-  vals.push(max);
-  const isMajor = (v: number): boolean => v % 25 === 0 || v === max;
-  s.put(
-    comb(GC, G_TRACK, ang(0), ang(max), vals.filter((v) => !isMajor(v)).map((v) => [ang(v), G_TRACK - 8])),
-    'h',
-    'mute',
-  );
+  const majors = Math.round(end / step);
+  const minor: [number, number][] = [];
+  for (let i = 1; i < majors * 5; i++) if (i % 5) minor.push([ang((i * step) / 5), G_TRACK - 8]);
+  s.put(comb(GC, G_TRACK, ang(0), ang(end), minor), 'h', 'mute');
   // The inner rail closes the minors into a railway track.
-  s.put(`M${xy(polar(GC, G_TRACK - 8, ang(0)))}${arcTo(GC, G_TRACK - 8, ang(0), ang(max))}`, 'h', 'mute');
-  const ring = s.put(
-    comb(GC, G_TRACK, ang(0), ang(max), vals.filter(isMajor).map((v) => [ang(v), G_TRACK - 19])),
-    's',
-    'ink',
-  );
-  const mid = Math.round(max / 50) * 25;
-  for (const v of vals.filter(isMajor)) {
-    const p = polar(GC, 140, ang(v));
-    const key = v === 0 || v === mid || v === max;
-    s.engr.push({ x: p[0], y: p[1], text: String(v), kind: v === max ? 'num-end' : 'num', anchor: 'middle', at: ring, key });
-  }
+  s.put(`M${xy(polar(GC, G_TRACK - 8, ang(0)))}${arcTo(GC, G_TRACK - 8, ang(0), ang(end))}`, 'h', 'mute');
+  const major = Array.from({ length: majors + 1 }, (_, i): [number, number] => [ang(i * step), G_TRACK - 19]);
+  const ring = s.put(comb(GC, G_TRACK, ang(0), ang(end), major), 's', 'ink');
+  const mid = Math.round(majors / 2);
+  major.forEach(([a], i) => {
+    const p = polar(GC, 140, a);
+    const keep = i === 0 || i === mid || i === majors ? 'few' : i % 2 ? undefined : 'half';
+    s.engr.push({ x: p[0], y: p[1], text: String(i * step), kind: 'num', anchor: 'middle', at: ring, keep });
+  });
 
-  // 4 · Snailed centre, cut as one spiral and sunk into a recessed register.
+  // 4 · A register sunk into the face, its floor snailed as one spiral.
+  s.put(circle(GC, 78, 90), 'h', 'mute', { solid: 'well' });
   s.put(spiral(GC, 16, 72, 7, -90), 'h', 'faint');
-  s.put(circle(GC, 78, 90), 'h', 'mute');
 
   // 5 · Name plate in the lower gap of the scale.
-  const plate = s.put(rrect(GC[0] - 70, GC[1] + 94, 140, 30, 6), 'h', 'ink');
+  const plate = s.put(rrect(GC[0] - 70, GC[1] + 94, 140, 30, 6), 'h', 'ink', { solid: 'case' });
   s.engr.push({ x: GC[0], y: GC[1] + 109, text: name, kind: 'plate', anchor: 'middle', at: plate });
-  s.engr.push({ x: GC[0], y: GC[1] - 88, text: 'TESTS', kind: 'unit', anchor: 'middle', at: ring });
+  s.engr.push({ x: GC[0], y: GC[1] - 91, text: 'TESTS', kind: 'unit', anchor: 'middle', at: ring });
 
-  // 6 · Leader to the engine, from the bezel's upper left (or right).
-  if (side === 'left') s.note('engine', polar(GC, 172, -122), [70, 44], [16, 44]);
-  else s.note('engine', polar(GC, 172, -58), [GAUGE.w - 70, 44], [GAUGE.w - 16, 44]);
-
-  // 7 · This dial's stretch of the row's dimension line, drawn left to right:
-  //     an arrowhead on the first centre line, one on the last.
+  // 6 · The count: an index let into the bezel, its leader and its plate. The
+  //     scale ends at the first mark past it, so it is always at the lower right.
   {
-    const y = G_DIM;
-    const x = GC[0];
-    const d =
-      dim === 'start'
-        ? `M${f(x + 9)} ${f(y - 4)}L${f(x)} ${f(y)}L${f(x + 9)} ${f(y + 4)}L${f(x)} ${f(y)}L${f(GAUGE.w)} ${f(y)}`
-        : dim === 'end'
-          ? `M0.0 ${f(y)}L${f(x)} ${f(y)}L${f(x - 9)} ${f(y - 4)}L${f(x)} ${f(y)}L${f(x - 9)} ${f(y + 4)}`
-          : `M0.0 ${f(y)}L${f(GAUGE.w)} ${f(y)}`;
-    const at = s.put(d, 'h', 'mute', { lead: true });
-    if (dim === 'mid') s.dims.push({ key: 'dim', x, y: y + 20, at });
+    const a = ang(count);
+    const root = polar(GC, G_RIM, a);
+    s.put(
+      `M${xy(polar(GC, G_FACE + 1, a))}L${xy(polar(GC, G_RIM, a - 3.4))}A${f(G_RIM)} ${f(G_RIM)} 0 0 1 ${xy(polar(GC, G_RIM, a + 3.4))}Z`,
+      's',
+      'ink',
+      { solid: 'mark' },
+    );
+    const [w, h] = [String(count).length * 11 + 20, 26];
+    const [x, y] = [382 - w, 345];
+    s.put(`M${xy(root)}L${f(Math.min(382 - 12, Math.max(x + 10, root[0] + 14)))} ${f(y)}`, 'h', 'ink');
+    const at = s.put(rrect(x, y, w, h, 5), 's', 'ink', { solid: 'case' });
+    s.engr.push({ x: x + w / 2, y: y + h / 2, text: String(count), kind: 'count', anchor: 'middle', at });
   }
+
+  // 7 · Leader to the engine, from the bezel's upper left (or right).
+  if (side === 'left') s.note('engine', polar(GC, G_RIM, -124), [74, 44], [0, 44]);
+  else s.note('engine', polar(GC, G_RIM, -56), [GAUGE.w - 74, 44], [GAUGE.w, 44]);
 
   // 8 · Needle, counterweight, cap.
   const layerAt = s.pieces.length;
@@ -375,14 +370,11 @@ export function buildGauge(
     w: GAUGE.w,
     h: GAUGE.h,
     top: GAUGE.top,
-    bottom: GAUGE.bottom,
     pieces: s.pieces,
     engr: s.engr,
     notes: s.notes,
-    dims: s.dims,
     layerAt,
-    needle: { c: GC, sweep: G_SWEEP, phantom: pointer(GC, ang(0), G_TRACK + 2, 2.8, 30, 8.5), at: needleAt },
-    glow: [GC[0] / GAUGE.w, GC[1] / GAUGE.h],
+    needle: { c: GC, sweep: ang(count) - G_A0, phantom: pointer(GC, ang(0), G_TRACK + 2, 2.8, 30, 8.5), at: needleAt },
   };
 }
 
@@ -406,7 +398,7 @@ export function buildOdometer(drums: number): Instrument {
 
   // 1 · Housing, its bevel, the four mounting screws.
   s.put(`M${f(hx0 - 40)} ${f(cy)}L${f(x0 - 16)} ${f(cy)}M${f(x1 + 16)} ${f(cy)}L${f(ODO.w)} ${f(cy)}`, 'h', 'faint');
-  s.put(rrect(hx0, cy - 112, hx1 - hx0, 224, 22), 'p', 'ink');
+  s.put(rrect(hx0, cy - 112, hx1 - hx0, 224, 22), 'p', 'ink', { solid: 'case' });
   s.put(rrect(hx0 + 10, cy - 102, hx1 - hx0 - 20, 204, 14), 'h', 'mute');
   // Côtes de Genève across the face, as one serpentine: cut away at the
   // window and under the engraving, the way chapter 02 stripes its bridges.
@@ -421,8 +413,8 @@ export function buildOdometer(drums: number): Instrument {
   s.put(screw([hx0 + 32, cy + 80], 8.5, 10), 'h', 'ink');
 
   // 2 · Window bezel, in two steps.
-  s.put(rrect(x0 - 16, y0 - 16, winW + 32, DH + 32, 12), 's', 'ink');
-  s.put(rrect(x0 - 9, y0 - 9, winW + 18, DH + 18, 7), 'h', 'mute');
+  s.put(rrect(x0 - 16, y0 - 16, winW + 32, DH + 32, 12), 's', 'ink', { solid: 'face' });
+  s.put(rrect(x0 - 9, y0 - 9, winW + 18, DH + 18, 7), 'h', 'mute', { solid: 'well' });
 
   // 3 · The drums: an outline each, then cylinder shading — lines that close
   //     up toward the edges, where the drum turns away — as one serpentine.
@@ -431,7 +423,7 @@ export function buildOdometer(drums: number): Instrument {
   for (let i = 0; i < drums; i++) {
     const x = x0 + i * (DW + GAP);
     out.push({ x, w: DW });
-    lastDrum = s.put(rrect(x, y0, DW, DH, 5), 's', 'ink');
+    lastDrum = s.put(rrect(x, y0, DW, DH, 5), 's', 'ink', { solid: 'face' });
   }
   for (const { x } of out) {
     const ys = [y0 + 4, y0 + 9, y0 + 16, y0 + DH - 16, y0 + DH - 9, y0 + DH - 4];
@@ -456,7 +448,7 @@ export function buildOdometer(drums: number): Instrument {
   s.put(`M${f(hx1 - 1)} ${f(cy - 9)}L${f(hx1 + 14)} ${f(cy - 9)}L${f(hx1 + 14)} ${f(cy + 9)}L${f(hx1 - 1)} ${f(cy + 9)}`, 'h', 'mute');
   const kx0 = hx1 + 14;
   const kx1 = kx0 + 30;
-  s.put(rrect(kx0, cy - 44, kx1 - kx0, 88, 7), 'p', 'ink');
+  s.put(rrect(kx0, cy - 44, kx1 - kx0, 88, 7), 'p', 'ink', { solid: 'case' });
   {
     let d = '';
     const rows = 13;
@@ -479,15 +471,12 @@ export function buildOdometer(drums: number): Instrument {
     w: ODO.w,
     h: ODO.h,
     top: ODO.top,
-    bottom: 0,
     pieces: s.pieces,
     engr: s.engr,
     notes: s.notes,
-    dims: s.dims,
     layerAt,
     odo: { drums: out, y: y0, h: DH, pitch: 78, base: cy + 26, at: lastDrum },
     clip: face,
-    glow: [0.5, cy / ODO.h],
   };
 }
 
@@ -510,8 +499,8 @@ export function buildMeter(full: number, budget: number): Instrument {
   const ang = (v: number): number => 180 + (180 * v) / full;
 
   // 1 · Housing, bevel, screws.
-  s.put(rrect(20, 84, 480, 308, 20), 'p', 'ink');
-  s.put(rrect(30, 94, 460, 288, 12), 'h', 'mute');
+  s.put(rrect(20, 84, 480, 308, 20), 'p', 'ink', { solid: 'case' });
+  s.put(rrect(30, 94, 460, 288, 12), 'h', 'mute', { solid: 'face' });
   s.put(screw([48, 112], 8, 30), 'h', 'ink');
   s.put(screw([472, 112], 8, -15), 'h', 'ink');
   s.put(screw([472, 364], 8, 70), 'h', 'ink');
@@ -547,7 +536,7 @@ export function buildMeter(full: number, budget: number): Instrument {
   //     like the watch's bridges. It shares the clip with the redline, which
   //     it never meets.
   const hoodRegion = `M${xy(polar(MP, M_HOOD, 180))}${arcTo(MP, M_HOOD, 180, 360)}Z`;
-  s.put(hoodRegion, 's', 'ink');
+  s.put(hoodRegion, 's', 'ink', { solid: 'case' });
   s.put(hatch(MP[0] - M_HOOD, MP[1] - M_HOOD, MP[0] + M_HOOD, MP[1], -58, 9), 'h', 'faint', { g: 'clip' });
 
   // 6 · Engraving, above the hood.
@@ -572,15 +561,12 @@ export function buildMeter(full: number, budget: number): Instrument {
     w: METER.w,
     h: METER.h,
     top: METER.top,
-    bottom: 0,
     pieces: s.pieces,
     engr: s.engr,
     notes: s.notes,
-    dims: s.dims,
     layerAt,
     needle: { c: MP, sweep: 180, phantom: `${body}${tip}`, at: needleAt },
     clip: redRegion + hoodRegion,
-    glow: [0.5, 0.64],
   };
 }
 
@@ -591,8 +577,8 @@ export const PLATE = { w: 380, h: 120, top: 0 } as const;
 /** A riveted plate whose zero is drawn, not typeset. */
 export function buildPlate(): Instrument {
   const s = new Sheet();
-  s.put(rrect(6, 8, 368, 104, 10), 's', 'ink');
-  s.put(rrect(14, 16, 352, 88, 5), 'h', 'mute');
+  s.put(rrect(6, 8, 368, 104, 10), 's', 'ink', { solid: 'case' });
+  s.put(rrect(14, 16, 352, 88, 5), 'h', 'mute', { solid: 'face' });
   for (const c of [[28, 30], [352, 30], [352, 90], [28, 90]] as P[]) s.put(circle(c, 4.5), 'h', 'ink');
   // The zero, drawn like a slashed numeral.
   s.put(`M78.0 26.0C98.0 26.0 104.0 44.0 104.0 60.0C104.0 76.0 98.0 94.0 78.0 94.0C58.0 94.0 52.0 76.0 52.0 60.0C52.0 44.0 58.0 26.0 78.0 26.0Z`, 'p', 'ink');
@@ -604,12 +590,9 @@ export function buildPlate(): Instrument {
     w: PLATE.w,
     h: PLATE.h,
     top: PLATE.top,
-    bottom: 0,
     pieces: s.pieces,
     engr: s.engr,
     notes: s.notes,
-    dims: s.dims,
     layerAt: s.pieces.length,
-    glow: [0.5, 0.5],
   };
 }

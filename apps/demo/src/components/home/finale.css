@@ -1,154 +1,161 @@
-/* ── Finale: one more plate — a star by compass and scroll ──────────────────
-   The sheet's rules (signoff.css), but no pencil underdrawing: here the tools
-   make every line, so nothing is on the paper before they reach it. Butt
-   caps, labels that appear once their line is inked, the accent on one line. .fin is the scroll track (ScrollDraw's wrapper);
-   .fin-pin holds the plate still while it passes. --fin-p is the track's
-   progress, written by Finale.tsx; with no script it stays 1, the finished
-   plate. */
+/* ── Finale: five shooting stars that leave one behind them ─────────────────
+   .fin is the scroll track (ScrollDraw's wrapper); .fin-pin holds the sky still
+   while it passes. The section has no ground: the film's night is behind it, so
+   what is read keeps to the sky, above --sky, where no hill or tree comes.
+   --fin-t is how many screens have gone by, written by Finale.tsx; with no script
+   all of them have, and the star is whole. */
 
-.home .fin { position: relative; height: 320svh; }
+/* As many screens as it takes (WHEN, in journey/star.ts), and the one it is pinned in. */
+.home .fin { position: relative; height: 420svh; }
+.home .fin-fill { height: 100%; }
 
 .home .fin-pin {
-  --fin-p: 1;
+  --fin-t: 9;
+  /* How much of the star is filled: it goes on past 1. */
+  --fin-f: 9;
+  --sky: 63svh;
+  /* When the copy comes: with the star's lines, or once they are out of its way. */
+  --fin-in: 0.75;
   position: sticky;
   top: 0;
   height: 100svh;
-  display: grid;
-  grid-template-columns: minmax(260px, 380px) minmax(0, 1fr);
-  align-items: center;
-  gap: clamp(24px, 5vw, 96px);
-  padding: calc(var(--nav-h) + 24px) var(--gutter) 32px;
-  border-top: 1px solid var(--line);
   overflow: hidden;
 }
 
-/* ── The plate ───────────────────────────────────────────────────────────── */
+/* ── The copy, in clear sky ──────────────────────────────────────────────── */
 
-.home .fin-plate {
-  justify-self: center;
-  width: min(100%, calc(100svh - var(--nav-h) - 72px));
-  height: auto;
-  overflow: visible;
+.home .fin-copy {
+  position: absolute;
+  z-index: 1;
+  left: calc(max(var(--gutter), (100% - 1560px) / 2) - 24px);
+  top: calc((var(--nav-h) + var(--sky)) / 2);
+  transform: translateY(-50%);
+  box-sizing: border-box;
+  width: min(40vw, 560px);
+  padding: 16px 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: clamp(12px, 2svh, 20px);
 }
-
-.home .fin-ink { fill: none; stroke-linecap: butt; stroke-linejoin: round; }
-.home .fin-rest { visibility: hidden; }
-.home .fin-w-p { stroke-width: 2.6; }
-.home .fin-w-s { stroke-width: 1.5; }
-.home .fin-w-h { stroke-width: 1; }
-
-.home .fin-t-ink { stroke: var(--fg); }
-.home .fin-t-mute { stroke: var(--fg-2); }
-.home .fin-t-faint { stroke: var(--line-2); }
-.home .fin-t-accent { stroke: var(--accent); }
-
-.home .fin-fade { opacity: clamp(0, calc((var(--fin-p) - var(--fin-at, 1)) * 25), 1); }
-.home .fin-dot { fill: var(--fg); }
-.home .fin-label {
-  font: 500 24px/1 var(--mono);
-  letter-spacing: 0;
-  fill: var(--fg);
+/* Each part comes up on its own; whoever gets there by the keyboard finds it lit. */
+.home .fin-copy > * {
+  --on: clamp(0, calc((var(--fin-t) - var(--fin-in) - var(--late, 0)) * 5), 1);
+  opacity: var(--on);
+  translate: 0 calc((1 - var(--on)) * 20px);
 }
-.home .fin-note { font-size: 19px; fill: var(--fg-3); letter-spacing: 0; }
-.home .fin-note-accent { fill: var(--accent); }
+/* No star of the film's shines through the words; and no more than the words is in the mountains' way. */
+.home .fin-copy > :not(.btn) { background: var(--bg); box-shadow: 0 0 0 6px var(--bg); }
+.home .fin-copy:focus-within > * { opacity: 1; translate: none; }
+.home .fin-title { --late: 0.07; }
+.home .fin-say { --late: 0.15; }
+.home .fin-cta { --late: 0.24; }
 
-/* ── The instruments ─────────────────────────────────────────────────────
-   Drawn like the sheet's set square and nib: cream line-art over a body of
-   the page's own colour, so they hide what they lie on. Only the tool the
-   current stroke needs is shown (data-tool, set by placeTools). */
-.home .fin-tool { display: none; }
-.home .fin-plate[data-tool='compass'] .fin-compass,
-.home .fin-plate[data-tool='rule'] .fin-rule,
-.home .fin-plate[data-tool='rule'] .fin-nib,
-.home .fin-plate[data-tool='nib'] .fin-nib { display: inline; }
-
-.home .fin-compass line { stroke: var(--fg-2); stroke-width: 2.2; stroke-linecap: round; }
-.home .fin-compass .fin-c-grip { stroke-width: 4; }
-.home .fin-c-hinge { fill: var(--bg); stroke: var(--fg-2); stroke-width: 2; }
-.home .fin-c-point { fill: var(--fg); }
-
-.home .fin-r-body { fill: var(--bg); fill-opacity: 0.88; stroke: var(--fg-3); stroke-width: 1.2; }
-.home .fin-r-ticks { fill: none; stroke: var(--fg-3); stroke-width: 1; }
-
-.home .fin-nib-body { fill: var(--fg); }
-.home .fin-nib-slit { stroke: var(--bg); stroke-width: 1.4; }
-.home .fin-nib-hole { fill: var(--bg); }
-
-/* ── The copy: kicker, title, the steps as they are drawn, the ask ───────── */
-
-.home .fin-copy { display: flex; flex-direction: column; align-items: flex-start; gap: 16px; }
-
-.home .fin-k {
-  margin: 0;
-  font: 500 11px/1.4 var(--mono);
-  letter-spacing: 0;
-  color: var(--fg-3);
-}
-
+.home .fin-k { margin: 0; font: 500 11px/1.4 var(--mono); letter-spacing: 0; color: var(--fg-3); }
 .home .fin-title {
   margin: 0;
   font-family: var(--sans);
   font-weight: 500;
-  font-size: clamp(30px, 3.2vw, 50px);
-  line-height: 1.04;
+  font-size: clamp(30px, min(4vw, 7svh), 64px);
+  line-height: 1.03;
   letter-spacing: -0.035em;
   color: var(--fg);
   text-wrap: balance;
 }
+.home .fin-say { margin: 0; max-width: 40ch; font-size: clamp(14px, 1.15vw, 17px); line-height: 1.5; color: var(--fg-2); text-wrap: pretty; }
 
-.home .fin-steps {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  display: grid;
-  gap: 8px;
-  font: 500 11px/1.4 var(--mono);
-  letter-spacing: 0;
-}
-/* A step is faint until its first stroke starts, bright while it draws, then settles. */
-.home .fin-step {
-  --on: clamp(0, calc((var(--fin-p) - var(--fin-at)) * 40), 1);
-  --off: clamp(0, calc((var(--fin-p) - var(--fin-end)) * 40), 1);
-  display: flex;
-  gap: 16px;
-  color: color-mix(in srgb, var(--fg) calc((var(--on) - var(--off) * 0.45) * 100%), var(--fg-3));
-}
-.home .fin-step-n { color: var(--fg-3); }
-.home .fin-step:last-child { color: color-mix(in srgb, var(--accent) calc(var(--on) * 100%), var(--fg-3)); }
+.home .btn.fin-cta { height: 46px; padding: 0 20px; margin-top: 4px; font-size: 12px; gap: 10px; }
+.home .fin-cta-star { width: 16px; height: 16px; fill: var(--accent); }
+.home .fin-cta:hover .fin-cta-star { fill: currentColor; }
+.home .fin-cta-n { padding-left: 10px; border-left: 1px solid color-mix(in oklab, currentColor 35%, transparent); font-variant-numeric: tabular-nums; }
 
-.home .fin-cta {
-  margin-top: 8px;
-  /* A link is readable before the star is drawn: only the hairline and the
-     star are pencil until then, never the label (it failed AA at 0.35 opacity). */
-  border-color: var(--line-2);
-  transition: border-color 0.3s, background 0.25s, color 0.25s, transform 0.35s var(--ease);
-}
-.home .fin-cta-star { color: var(--fg-3); transition: color 0.3s; }
-.home .fin-cta-n {
-  padding-left: 8px;
-  border-left: 1px solid var(--line-2);
-  color: var(--fg-2);
-  font-variant-numeric: tabular-nums;
-}
-.home .fin-pin[data-ready] .fin-cta { border-color: var(--accent); }
-.home .fin-pin[data-ready] .fin-cta-star { color: var(--accent); }
+/* ── The sky ─────────────────────────────────────────────────────────────── */
 
-@media (max-width: 860px) {
-  .home .fin { height: 280svh; }
+.home .fin-plate {
+  --u: 1.75;
+  position: absolute;
+  left: 71%;
+  top: calc((var(--nav-h) + var(--sky)) / 2 + 10px);
+  width: min(46vw, (var(--sky) - var(--nav-h)) * 1.12);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  overflow: visible;
+  color: var(--fg);
+}
+.home .fin-plate path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.home .fin-plate .fin-tail { fill: url(#fin-tail); }
+.home #fin-tail stop { stop-color: var(--fg); }
+.home .fin-plate .fin-head { fill: var(--fg); }
+
+.home .fin-burn { --fat: calc(var(--u) * 1.4px); }
+.home .fin-lines { --fat: calc(var(--u) * 2.2px); }
+/* What a streak leaves outside the star goes out behind it. */
+.home .fin-burn { opacity: clamp(0, calc(0.75 - (var(--fin-t) - var(--fin-at)) * 4), 0.75); }
+
+/* The star is solid, light on one side of each point and dark on the other. It
+   begins in ink, and is the one thing in this sky that ends in the accent: its
+   faces from halfway on, its outline as the last turns reach it. */
+.home { --star-dim: color-mix(in oklab, var(--bg) 66%, var(--accent)); --star-lit: color-mix(in oklab, var(--bg) 30%, var(--accent)); }
+.home .fin-star {
+  --warm: calc(clamp(0, (var(--fin-f) - 0.54) / 0.46, 1) * 100%);
+  --ink: color-mix(in oklab, var(--fg), var(--accent) calc(clamp(0, (var(--fin-f) - 0.8) / 0.22, 1) * 100%));
+  --fat: 1.7px;
+}
+.home .fin-swell { --fat: 4.6px; }
+.home .fin-plate .fin-lit { fill: color-mix(in oklab, color-mix(in oklab, var(--bg) 78%, var(--fg)), var(--star-lit) var(--warm)); }
+.home .fin-plate .fin-dim { fill: color-mix(in oklab, color-mix(in oklab, var(--bg) 92%, var(--fg)), var(--star-dim) var(--warm)); }
+.home .fin-body path { stroke: color-mix(in oklab, var(--fg), var(--accent) var(--warm)); stroke-width: 2px; }
+.home .fin-rim { stroke: var(--ink); stroke-width: calc(var(--u) * 2.4px); opacity: clamp(0, calc((var(--fin-f) - 0.93) * 14), 1); }
+/* Out of its place it is the film's, as it was left. */
+.home .fin-pin[data-loose] .fin-star { visibility: hidden; }
+.home .jn-svg .jn-star-dim { fill: var(--star-dim); stroke: none; }
+.home .jn-svg .jn-star-lit { fill: var(--star-lit); stroke: none; }
+.home .jn-svg .jn-star-cut { stroke: var(--accent); stroke-width: 1px; }
+.home .jn-svg .jn-star-swell { stroke: var(--accent); stroke-width: 2.6px; }
+.home .jn-svg .jn-star-rim { stroke: var(--accent); stroke-width: 2.4px; }
+.home .jn-svg .jn-star-tail { fill: var(--accent); stroke: none; }
+.home .jn-svg .jn-star-glow { fill: url(#fin-glow); stroke: none; }
+.home #fin-glow stop { stop-color: var(--accent); }
+/* Out of the light: the same in both themes. */
+.home .jn-svg .jn-star-shade { fill: #1c0905; stroke: none; }
+
+/* Its light. */
+.home .fin-ray { stroke: var(--accent); stroke-width: calc(var(--u) * 1px); }
+.home .fin-pin[data-ready][data-seen] .fin-ray { animation: fin-twinkle 2.6s steps(6) infinite alternate; }
+.home .fin-pin[data-ready] .fin-ray-1 { animation-duration: 1.9s; animation-delay: -1.1s; }
+.home .fin-pin[data-ready] .fin-ray-2 { animation-duration: 3.4s; animation-delay: -2.3s; }
+@keyframes fin-twinkle { from { opacity: 1; } to { opacity: 0.28; } }
+.home .fin-plate .fin-near { fill: var(--fg); }
+.home .fin-pin[data-seen] .fin-near { animation: fin-twinkle 2.2s steps(6) infinite alternate; }
+.home .fin-pin .fin-near-1 { animation-duration: 3.1s; animation-delay: -1.4s; }
+.home .fin-pin .fin-near-2 { animation-duration: 2.7s; animation-delay: -0.6s; }
+
+/* It shines for whoever has their hand on the button. */
+.home .fin-pin:has(.fin-cta:is(:hover, :focus-visible)) .fin-ray { animation: none; stroke-width: calc(var(--u) * 1.7px); }
+
+/* Upright, the words are over the star, and come once nothing falls through them. */
+@media (max-aspect-ratio: 1/1) {
   .home .fin-pin {
-    grid-template-columns: minmax(0, 1fr);
+    --sky: 78svh;
+    --fin-in: 1.23;
+    box-sizing: border-box;
+    display: grid;
     grid-template-rows: auto minmax(0, 1fr);
-    align-content: start;
-    gap: 8px;
-    padding-top: calc(var(--nav-h) + 12px);
+    gap: clamp(12px, 2svh, 24px);
+    padding: calc(var(--nav-h) + clamp(14px, 2.6svh, 44px)) var(--gutter) calc(100svh - var(--sky));
   }
-  .home .fin-copy { gap: 8px; }
-  .home .fin-steps { display: none; }
-  .home .fin-plate { width: min(100%, 62svh); }
+  .home .fin-copy { position: relative; left: auto; top: auto; width: auto; transform: none; padding: 0; }
+  .home .fin-title { font-size: clamp(28px, 6vw, 52px); }
+  .home .fin-say { font-size: clamp(14px, 2.2vw, 18px); }
+  .home .fin-plate { --u: 3; position: static; place-self: center; width: auto; height: 100%; max-width: 100%; transform: none; }
+}
+/* A phone on its side has room for the ask and the star. */
+@media (max-height: 480px) {
+  .home .fin-k, .home .fin-say { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .home .fin { height: auto; }
-  .home .fin-pin { position: relative; }
-  .home .fin-cta { transition: none; }
+  .home .fin-pin { position: relative; --sky: 100svh; }
+  .home .fin-pin :is(.fin-ray, .fin-near) { animation: none !important; }
 }

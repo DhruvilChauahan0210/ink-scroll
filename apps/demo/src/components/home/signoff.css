@@ -681,6 +681,365 @@
   .home .so-corner { display: block; }
 }
 
+/* ── The homepage's sheet: the whole footer, in one screen ────────────────
+   With the site's index on it (SignOff's `index`), the sheet stands on one rule
+   across its full width: the title block hangs under it on the right, and on the
+   left the index, in registers whose flags stick up over the rule. Narrower than
+   that the registers fold, one above the other. */
+
+.home .is-index {
+  --so-flag: 0px;
+  --so-split: 0px;
+  --so-g: clamp(8px, 1.5svh, 18px);
+  /* How much of the foot's rules is inked: the registers' own follow the sheet's. */
+  --so-in: 1;
+  padding-top: calc(var(--nav-h) + 14px);
+  border-top: 0;
+}
+/* A centring mark stays in its band where there is a table on the other side of the frame. */
+.home .is-index .so-pin-b { clip-path: inset(var(--so-pin) -2px 0); }
+@media (max-width: 1079px) {
+  .home .is-index .so-pin-l { clip-path: inset(-2px var(--so-pin) -2px 0); }
+  .home .is-index .so-pin-r { clip-path: inset(-2px 0 -2px var(--so-pin)); }
+}
+.home .is-index .so-sheet { padding-block: var(--so-band); }
+.home .is-index .so-foot-draw {
+  --so-in: clamp(0, calc((var(--so-p) - 0.3) * 2), 1);
+  margin-bottom: 0;
+}
+.home .is-index .so-foot { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; }
+
+.home .is-index .so-title { font-size: clamp(26px, 4.8vw, 44px); }
+/* On a phone the three asks are as wide as the word over them. */
+@media (max-width: 599px) {
+  .home .is-index .so-cta { align-self: stretch; }
+  .home .is-index .so-cta > * { flex: 1 1 auto; justify-content: center; padding-inline: 12px; }
+  .home .is-index .so-cta > .chip { flex-basis: 100%; justify-content: space-between; gap: 8px; padding-inline: 14px 4px; white-space: nowrap; }
+}
+
+.home .so-ix { position: relative; min-width: 0; }
+.home .so-ix-g { border-bottom: 1px solid var(--line-2); }
+.home .so-ix-g:last-child { border-bottom: 0; }
+.home .so-ix-flag {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 48px;
+  padding: 0 14px;
+  list-style: none;
+  font: 500 15px/1 var(--sans);
+  letter-spacing: -0.01em;
+  color: var(--fg);
+  cursor: pointer;
+  user-select: none;
+  transition: color 0.25s var(--ease), background-color 0.25s var(--ease);
+}
+.home .so-ix-flag::-webkit-details-marker { display: none; }
+.home .so-ix-n {
+  font: 500 11px/1 var(--mono);
+  color: var(--fg-3);
+  font-variant-numeric: tabular-nums;
+}
+/* Folded, a register says so: a plus, whose upright goes when it opens. */
+.home .so-ix-flag::after {
+  content: '';
+  width: 11px;
+  height: 11px;
+  margin-left: auto;
+  background:
+    linear-gradient(var(--fg-2), var(--fg-2)) center / 11px 1px no-repeat,
+    linear-gradient(var(--fg-2), var(--fg-2)) center / 1px 11px no-repeat;
+}
+.home .so-ix-g[open] > .so-ix-flag::after { background-size: 11px 1px, 1px 0; }
+.home .so-ix-flag:focus-visible,
+.home .so-ix-a:focus-visible { outline: 2px solid var(--accent); outline-offset: -3px; }
+
+.home .so-ix-page {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  list-style: none;
+  border-top: 1px solid var(--line-2);
+}
+/* Each cell rules its own left and top edge; those of the first column and the
+   first row fall outside the page, which cuts them off. */
+.home .so-ix-page > li { position: relative; min-width: 0; }
+.home .so-ix-page > li::before,
+.home .so-ix-page > li::after {
+  content: '';
+  position: absolute;
+  left: -1px;
+  top: -1px;
+  background: var(--line-2);
+  pointer-events: none;
+}
+.home .so-ix-page > li::before { width: 1px; bottom: 0; transform: scaleY(var(--so-in)); transform-origin: 0 0; }
+.home .so-ix-page > li::after { height: 1px; right: 0; transform: scaleX(var(--so-in)); transform-origin: 0 0; }
+/* An odd one takes the whole first row. */
+.home .so-ix-page > li:first-child:nth-last-child(odd) { grid-column: 1 / -1; }
+.home .so-ix-a {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 100%;
+  min-height: 44px;
+  padding: 6px 14px;
+  font-size: 14px;
+  line-height: 1.25;
+  letter-spacing: 0;
+  color: var(--fg-2);
+  transition: color 0.25s var(--ease), background-color 0.25s var(--ease);
+}
+.home .so-ix-a:hover { color: var(--fg); background: color-mix(in srgb, var(--bg-2) 80%, transparent); }
+.home .so-ix-a:hover .so-pl-ext { color: var(--accent); transform: translate(2px, -2px); }
+
+/* The title block, one form at every width: field over value. */
+.home .is-index .so-tb {
+  max-width: none;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-template-rows: none;
+  grid-auto-rows: minmax(48px, auto);
+}
+.home .is-index .so-tb-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: space-between;
+  gap: 4px;
+  min-height: 0;
+  padding: 8px 12px 7px;
+}
+.home .is-index .so-tb-k { padding: 0; font-size: 9.5px; line-height: 1; white-space: nowrap; }
+.home .is-index .so-tb-v { padding: 0; font-size: 12px; line-height: 1.25; }
+.home .is-index .so-tb-name { display: block; font-size: 21px; line-height: 1; letter-spacing: -0.03em; }
+.home .is-index .so-tb-project .so-tb-v { overflow: visible; }
+.home .is-index .so-tb-projection .so-tb-v { display: flex; align-items: flex-end; }
+.home .is-index .so-proj { width: 46px; }
+.home .is-index .so-tb-projection .so-tb-top .so-ink { stroke: var(--fg); stroke-width: 1; }
+.home .is-index .so-tb-project { grid-column: 1 / 5; }
+.home .is-index .so-tb-projection { grid-column: 5 / 7; }
+.home .is-index .so-tb-drawn { grid-column: 1 / 4; }
+.home .is-index .so-tb-rev { grid-column: 4 / 7; }
+.home .is-index .so-tb-strokes { grid-column: 1 / 4; }
+.home .is-index .so-tb-weight { grid-column: 4 / 7; }
+.home .is-index .so-tb-tests { grid-column: 1 / 7; }
+.home .is-index .so-tb-licence { grid-column: 1 / 3; }
+.home .is-index .so-tb-support { grid-column: 3 / 7; }
+.home .so-tb-a::after { content: ''; position: absolute; inset: 0; }
+.home .so-tb-a { text-decoration: underline; text-decoration-color: var(--line-2); text-underline-offset: 3px; transition: text-decoration-color 0.25s var(--ease); }
+.home .so-tb-a:hover { text-decoration-color: var(--fg); }
+
+@media (min-width: 600px) {
+  .home .is-index .so-plate .so-pencil,
+  .home .is-index .so-plate .so-w-h { stroke-width: 1.2; }
+  .home .is-index .so-plate .so-w-s { stroke-width: 1.8; }
+  .home .so-ix-page { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .home .so-ix-page > li:first-child:nth-last-child(odd) { grid-column: auto; }
+  .home .so-ix-page > li:first-child:nth-last-child(3n + 2) { grid-column: span 2; }
+  .home .so-ix-page > li:first-child:nth-last-child(3n + 1) { grid-column: span 3; }
+  .home .is-index .so-tb-drawn,
+  .home .is-index .so-tb-weight { grid-column: 1 / 3; }
+  .home .is-index .so-tb-rev { grid-column: 3 / 5; }
+  .home .is-index .so-tb-strokes { grid-column: 5 / 7; }
+  .home .is-index .so-tb-tests { grid-column: 3 / 7; }
+}
+
+/* Room for the flags side by side: exactly one screen. Whatever the frame, the
+   foot and the lines of type leave of its height is the signed word's. */
+@media (min-width: 1080px) {
+  .home .is-index {
+    --so-bottom: clamp(24px, 3.2svh, 36px);
+    --so-flag: clamp(30px, 3.6svh, 38px);
+    --so-page: clamp(194px, 21.6svh, 264px);
+    --so-crop: 9px;
+    --so-crop-gap: 5px;
+    --so-block: 96px;
+    --so-type: clamp(30px, min(3.2vw, 5svh), 60px);
+    --so-lines: 2;
+    --so-room: calc(100svh - var(--nav-h) - 14px - var(--so-bottom) - 2 * var(--so-band) - var(--so-flag) - var(--so-page) - var(--so-block));
+    --so-plate: clamp(320px, calc((var(--so-room) - 58px - var(--so-type) * 1.04 * var(--so-lines) - var(--so-g) * 8) * 3.18), 92svh);
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    min-height: 100svh;
+  }
+  .home .is-index .so-sheet { flex: 1 0 auto; min-height: 0; }
+  .home .is-index .so-head { padding: calc(var(--so-g) * 1.5) 0 calc(var(--so-g) * 2.5); }
+  .home .is-index .so-kicker { width: max(264px, calc(var(--so-plate) * 0.6277)); white-space: nowrap; }
+  .home .is-index .so-plate-clip,
+  .home .is-index .so-title { margin-top: var(--so-g); }
+  .home .is-index .so-title { max-width: none; font-size: var(--so-type); }
+  .home .is-index .so-plate .so-pencil,
+  .home .is-index .so-plate .so-w-h { stroke-width: 1; }
+  .home .is-index .so-plate .so-w-s { stroke-width: 1.5; }
+  .home .is-index .so-cta { margin-top: calc(var(--so-g) * 2); }
+
+  .home .so-ix { display: flex; align-items: flex-end; padding-bottom: var(--so-page); }
+  .home .so-ix-g { border-bottom: 0; }
+  .home .so-ix-flag {
+    position: relative;
+    height: calc(var(--so-flag) - 4px);
+    padding: 0 16px;
+    border: solid var(--line-2);
+    border-width: 1px 1px 0;
+    font-size: clamp(13px, 0.8vw, 15px);
+    letter-spacing: 0;
+    color: var(--fg-2);
+  }
+  .home .so-ix-g + .so-ix-g { margin-left: -1px; }
+  .home .so-ix-g:first-of-type > .so-ix-flag { border-left: 0; }
+  .home .so-ix-flag:hover { color: var(--fg); background: var(--bg-2); }
+  /* The open one stands a little taller, and no rule parts it from its page. */
+  .home .so-ix-g[open] > .so-ix-flag {
+    z-index: 1;
+    height: var(--so-flag);
+    border-color: color-mix(in srgb, var(--fg) calc(var(--so-in) * 100%), var(--line-2));
+    background: var(--bg);
+    color: var(--fg);
+    cursor: default;
+  }
+  .home .so-ix-flag::after { display: none; }
+  .home .so-ix-g[open] > .so-ix-flag::after {
+    display: block;
+    position: absolute;
+    left: 1px;
+    right: 0;
+    bottom: -2px;
+    width: auto;
+    height: 3px;
+    background: var(--bg);
+  }
+  .home .so-ix-page {
+    position: absolute;
+    inset: auto 0 0;
+    height: calc(var(--so-page) - 1px);
+    border-top: 0;
+    grid-template-columns: repeat(var(--c), minmax(0, 1fr));
+    grid-template-rows: repeat(var(--r), minmax(0, 1fr));
+    grid-auto-flow: column;
+  }
+  .home .so-ix-page > li:first-child:nth-last-child(n) { grid-column: auto; grid-row: span var(--first); }
+  .home .so-ix-a { min-height: 0; padding: 4px 16px; font-size: clamp(15px, 1.2vw, 18px); }
+  .home .so-ix-sections .so-ix-a {
+    align-items: flex-end;
+    padding-bottom: 14px;
+    font-size: clamp(20px, 1.75vw, 30px);
+    font-weight: 500;
+    line-height: 1;
+    letter-spacing: -0.03em;
+    color: var(--fg);
+  }
+  .home .so-ix-sections .so-ix-page { counter-reset: so-sheet; }
+  .home .so-ix-sections .so-ix-a::before {
+    counter-increment: so-sheet;
+    content: counter(so-sheet, decimal-leading-zero);
+    position: absolute;
+    left: 16px;
+    top: 14px;
+    font: 500 11px/1 var(--mono);
+    letter-spacing: 0;
+    color: var(--fg-3);
+  }
+  /* Two dozen names of up to five words: small, a line each, as wide as they need. */
+  .home .so-ix-tools .so-ix-page { grid-template-columns: repeat(var(--c), minmax(max-content, 1fr)); }
+  .home .so-ix-tools .so-ix-a { padding: 0 clamp(8px, calc(2.6vw - 25px), 16px); font-size: clamp(12.5px, 0.9vw, 14.5px); line-height: 1; letter-spacing: -0.01em; white-space: nowrap; }
+  .home .so-ix-tools li:first-child .so-ix-a { font-size: clamp(15px, 1.2vw, 18px); color: var(--fg); }
+
+  .home .is-index .so-tb {
+    height: var(--so-block);
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    grid-template-rows: repeat(2, minmax(0, 1fr));
+  }
+  .home .is-index .so-tb-v { white-space: nowrap; }
+  .home .is-index .so-tb-project { grid-column: 1 / 5; }
+  .home .is-index .so-tb-projection { grid-column: 5 / 7; }
+  .home .is-index .so-tb-drawn { grid-column: 7 / 9; }
+  .home .is-index .so-tb-rev { grid-column: 9 / 11; }
+  .home .is-index .so-tb-strokes { grid-column: 11 / 13; }
+  .home .is-index .so-tb-weight { grid-column: 1 / 3; }
+  .home .is-index .so-tb-tests { grid-column: 3 / 7; }
+  .home .is-index .so-tb-licence { grid-column: 7 / 9; }
+  .home .is-index .so-tb-support { grid-column: 9 / 13; }
+}
+
+/* Short of height, the headline takes one line and the word keeps its size. */
+@media (min-width: 1080px) and (max-height: 839px) {
+  .home .is-index { --so-type: clamp(28px, min(3vw, 5svh), 40px); --so-lines: 1; }
+  .home .is-index .so-title > span { display: inline; }
+  /* A smaller plate: its labels keep the size they can be read at. */
+  .home .is-index .so-label { font-size: 25px; }
+  .home .is-index .so-label-t { font-size: 19.5px; }
+  .home .is-index .so-dim { font-size: 25px; }
+  .home .is-index .so-flank .so-label { font-size: 21px; }
+  .home .is-index .so-flank .so-label-t { font-size: 16.5px; }
+}
+
+/* Lower still, the drawings are too small for their notes to be read. */
+@media (min-width: 1080px) and (max-height: 699px) {
+  .home .is-index :is(.so-lead, .so-notes) { visibility: hidden; }
+}
+
+/* A strip of two rows: one rule over all of it, and no wall in the middle. */
+@media (min-width: 1080px) and (max-width: 1279px) {
+  .home .is-index :is(.so-tb-drawn, .so-tb-rev, .so-tb-strokes) .so-tb-top .so-ink { stroke: var(--fg); stroke-width: 1; }
+  .home .is-index .so-tb-drawn .so-tb-left .so-ink { stroke: var(--fg-2); stroke-width: 0.75; }
+}
+
+/* The title block beside the index, under the same rule. */
+@media (min-width: 1280px) {
+  .home .is-index { --so-block: 0px; }
+  .home .is-index .so-foot { grid-template-columns: minmax(0, 1fr) clamp(312px, 24.5vw, 620px); align-items: end; }
+  .home .is-index .so-tb { height: var(--so-page); grid-template-columns: repeat(6, minmax(0, 1fr)); grid-template-rows: repeat(4, minmax(0, 1fr)); }
+  .home .is-index .so-tb-cell { padding: 7px clamp(8px, 0.75vw, 14px) 8px; }
+  .home .is-index .so-tb-k { font-size: clamp(9.5px, 0.7vw, 12px); }
+  .home .is-index .so-tb-name { font-size: clamp(21px, 1.5vw, 30px); }
+  .home .is-index .so-tb-v { font-size: clamp(11px, 0.85vw, 13px); }
+  .home .is-index .so-tb-project { grid-column: 1 / 5; }
+  .home .is-index .so-tb-projection { grid-column: 5 / 7; }
+  .home .is-index .so-tb-drawn,
+  .home .is-index .so-tb-weight,
+  .home .is-index .so-tb-licence { grid-column: 1 / 3; }
+  .home .is-index .so-tb-rev { grid-column: 3 / 5; }
+  .home .is-index .so-tb-strokes { grid-column: 5 / 7; }
+  .home .is-index .so-tb-tests,
+  .home .is-index .so-tb-support { grid-column: 3 / 7; }
+  .home .is-index .so-tb-licence .so-tb-left .so-ink { stroke: var(--fg); stroke-width: 1; }
+}
+
+/* The corner notes and the instruments share the margins: on a low screen the
+   instruments have them, down to the headline that crosses the sheet there. */
+@media (max-height: 859px) {
+  .home .is-index .so-corner { display: none; }
+}
+@media (min-width: 1080px) {
+  .home .is-index .so-flank { bottom: calc(var(--so-g) * 2.5); }
+}
+@media (min-width: 1080px) and (max-height: 859px) {
+  .home .is-index .so-flank { top: var(--so-g); }
+  .home .is-index .so-flank-art { opacity: 1; }
+}
+@media (min-width: 1080px) and (max-height: 839px) {
+  .home .is-index .so-flank { bottom: calc(var(--so-g) * 6 + 40px + var(--so-type)); }
+}
+
+/* A register that is opened rules its page as it comes up. */
+@media (prefers-reduced-motion: no-preference) {
+  .home .so-ix-g[open] .so-ix-page > li::before { animation: so-rule-y 0.55s var(--ease) backwards; }
+  .home .so-ix-g[open] .so-ix-page > li::after { animation: so-rule-x 0.55s var(--ease) backwards; }
+  .home .so-ix-g[open] .so-ix-page .so-ix-a { animation: so-set 0.4s var(--ease) 0.08s backwards; }
+}
+@keyframes so-rule-y { from { transform: scaleY(0); } }
+@keyframes so-rule-x { from { transform: scaleX(0); } }
+@keyframes so-set { from { opacity: 0; } }
+
+/* Without a script nobody takes the pen: the word is simply there, and nothing counts. */
+@media (scripting: none) {
+  .home .is-index .hs-ink { opacity: 1; }
+  .home .is-index .so-count { visibility: hidden; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .home .so-pl-a,
   .home .so-pl-ext,

@@ -40,6 +40,7 @@ const CHECK = process.argv.includes('--check');
  * too (paths relative to src/, a directory counts as every file in it).
  */
 const ALSO = {
+  '/': ['components/home'],
   '/docs': ['components/DocsPage.tsx'],
   '/examples': ['components/ExamplesPage.tsx'],
   '/blocks': ['../registry'],

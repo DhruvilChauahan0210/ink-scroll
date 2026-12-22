@@ -1,0 +1,131 @@
+/* The journey. One fixed drawing behind the page; its inks are the site's, and
+   red is only ever the live line's: the car's lamps, and what it draws. */
+
+.home { isolation: isolate; }
+.home .jn { position: fixed; inset: 0; z-index: -1; pointer-events: none; }
+/* The page's sections are solid: the road is what is under them. */
+.home main > :not(.jn-stretch):not([data-open]):not(:has(> .he[data-live])), .home .he-foot { position: relative; background: var(--bg); }
+
+/* Solids, with a border: every face one flat tone, by the way it points. */
+.home {
+  --jn-top: color-mix(in oklab, var(--bg) 82%, var(--fg));
+  --jn-side: color-mix(in oklab, var(--bg) 88.5%, var(--fg));
+  --jn-end: color-mix(in oklab, var(--bg) 93.5%, var(--fg));
+}
+.home .jn > .jn-svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* A plate's own legs: they hang from it, all the way down to the ground. */
+.home .jn-legs { position: absolute; left: 0; top: 0; width: 1px; height: 1px; overflow: visible; pointer-events: none; }
+.home .jn-svg path { fill: none; stroke: var(--fg); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+/* A tone is only a tone, drawn a hair over its edge so that no seam shows. */
+.home .jn-svg .jn-top { fill: var(--jn-top); stroke: var(--jn-top); stroke-width: 0.8; }
+.home .jn-svg .jn-side { fill: var(--jn-side); stroke: var(--jn-side); stroke-width: 0.8; }
+.home .jn-svg .jn-end { fill: var(--jn-end); stroke: var(--jn-end); stroke-width: 0.8; }
+.home .jn-svg .jn-glass { fill: color-mix(in oklab, var(--bg) 99%, var(--fg)); stroke: none; }
+.home .jn-svg .jn-page { fill: var(--bg); stroke: none; }
+.home .jn-svg .jn-lit { fill: color-mix(in oklab, var(--bg) 42%, var(--fg)); stroke: color-mix(in oklab, var(--bg) 42%, var(--fg)); stroke-width: 0.8; }
+.home .jn-svg .jn-dark { fill: color-mix(in oklab, var(--bg) 97.5%, var(--fg)); stroke: none; }
+.home .jn-svg .jn-shade { fill: color-mix(in oklab, var(--bg) 97.5%, var(--fg)); stroke: none; }
+/* A tone and the lines on it in one path: half as many things on the page. */
+.home .jn-svg .jn-top-line { fill: var(--jn-top); }
+.home .jn-svg .jn-side-line { fill: var(--jn-side); }
+.home .jn-svg .jn-end-line { fill: var(--jn-end); }
+.home .jn-svg .jn-glass-line { fill: color-mix(in oklab, var(--bg) 99%, var(--fg)); }
+.home .jn-svg .jn-lit-line { fill: color-mix(in oklab, var(--bg) 42%, var(--fg)); }
+.home .jn-svg :is(.jn-top-line, .jn-side-line, .jn-end-line, .jn-glass-line, .jn-lit-line) { stroke-width: 1.2; }
+/* Behind on its frames: no hidden edges round the tones, and lines a pixel wide, which cost half as much. */
+.home .jn-svg[data-lite] :is(.jn-top, .jn-side, .jn-end, .jn-lit) { stroke: none; }
+.home .jn-svg[data-lite] :is(.jn-detail, .jn-top-line, .jn-side-line, .jn-end-line, .jn-glass-line, .jn-lit-line, .jn-thin, .jn-leaf, .jn-leaf-in, .jn-leaf-far, .jn-rock) { stroke-width: 1px; }
+@media (min-resolution: 1.2dppx) { .home .jn-svg[data-lite] :is(.jn-detail, .jn-top-line, .jn-side-line, .jn-end-line, .jn-glass-line, .jn-lit-line, .jn-thin, .jn-leaf, .jn-leaf-in, .jn-leaf-far, .jn-rock) { stroke-width: 0.8px; } }
+@media (min-resolution: 1.7dppx) { .home .jn-svg[data-lite] :is(.jn-detail, .jn-top-line, .jn-side-line, .jn-end-line, .jn-glass-line, .jn-lit-line, .jn-thin, .jn-leaf, .jn-leaf-in, .jn-leaf-far, .jn-rock) { stroke-width: 0.5px; } }
+/* On paper a shadow is darker than the road, not the paper showing through. */
+html:not(.dark) .home .jn-svg .jn-shade { fill: color-mix(in oklab, var(--bg) 72%, var(--fg)); }
+.home .jn-svg .jn-hole { fill: var(--jn-side); stroke: none; fill-rule: evenodd; }
+.home .jn-svg .jn-earth { fill: color-mix(in oklab, var(--bg) 96%, var(--fg)); stroke: none; }
+.home .jn-svg .jn-field { fill: color-mix(in oklab, var(--bg) 94.5%, var(--fg)); stroke: none; }
+.home .jn-svg .jn-ground { fill: color-mix(in oklab, var(--bg) 91%, var(--fg)); stroke: none; }
+.home .jn-svg .jn-ridge-0 { stroke: none; fill: color-mix(in oklab, var(--bg) 98.6%, var(--fg)); }
+.home .jn-svg .jn-ridge-1 { stroke: none; fill: color-mix(in oklab, var(--bg) 97%, var(--fg)); }
+.home .jn-svg .jn-ridge-2 { stroke: none; fill: color-mix(in oklab, var(--bg) 95%, var(--fg)); }
+/* What grows: the shade side of it, the light on it, the edges inside its outline, and far off. On paper the light side is the paler one. */
+.home .jn-svg .jn-leaf { fill: color-mix(in oklab, var(--bg) 93%, var(--fg)); stroke: color-mix(in oklab, var(--bg) 33%, var(--fg)); stroke-width: 1; }
+.home .jn-svg .jn-leaf-lit { fill: color-mix(in oklab, var(--bg) 81%, var(--fg)); stroke: none; }
+.home .jn-svg .jn-leaf-in { stroke: color-mix(in oklab, var(--bg) 62%, var(--fg)); stroke-width: 1; }
+.home .jn-svg .jn-leaf-far { fill: color-mix(in oklab, var(--bg) 93.5%, var(--fg)); stroke: color-mix(in oklab, var(--bg) 50%, var(--fg)); stroke-width: 1; }
+html:not(.dark) .home .jn-svg :is(.jn-leaf, .jn-leaf-far) { fill: color-mix(in oklab, var(--bg) 84%, var(--fg)); }
+html:not(.dark) .home .jn-svg .jn-leaf-lit { fill: color-mix(in oklab, var(--bg) 95%, var(--fg)); }
+.home .jn-svg .jn-rock { fill: color-mix(in oklab, var(--bg) 90%, var(--fg)); stroke-width: 1.1; }
+.home .jn-svg .jn-cliff { fill: color-mix(in oklab, var(--bg) 93%, var(--fg)); stroke: color-mix(in oklab, var(--bg) 60%, var(--fg)); stroke-width: 1; }
+.home .jn-svg .jn-detail { stroke-width: 1.2; }
+.home .jn-svg .jn-thin { stroke: color-mix(in oklab, var(--bg) 58%, var(--fg)); stroke-width: 1; }
+.home .jn-svg .jn-red { stroke: var(--accent); stroke-width: 2.2; }
+.home .jn-svg .jn-red-fill { fill: var(--accent); stroke: none; }
+.home .jn-svg .jn-glow { stroke: var(--accent); stroke-width: 3.6; }
+.home .jn-svg .jn-beam { fill: color-mix(in oklab, var(--bg) 78%, var(--fg)); stroke: none; }
+.home .jn-svg .jn-trail { stroke: var(--accent); stroke-width: 3; }
+.home .jn-svg .jn-heavy { stroke: var(--accent); stroke-width: 7; }
+.home .jn-svg .jn-star { stroke-width: 1.7; }
+.home .jn-svg .jn-star-big { stroke-width: 3; }
+
+/* Laid out once, at one size, and only ever moved: any other way every sign is set again on every frame, as it comes nearer. */
+.home .jn-svg text { font-family: var(--sans); font-size: 100px; font-weight: 500; letter-spacing: -0.035em; fill: var(--fg); text-rendering: geometricPrecision; }
+.home .jn-svg :is(.jn-word-red, .jn-tag-red) { fill: var(--accent); }
+/* A label in the open keeps the hills behind it off its letters. */
+.home .jn-svg :is(.jn-tag, .jn-tag-red, .jn-note) { stroke: var(--bg); stroke-width: 26px; stroke-linejoin: round; paint-order: stroke; }
+.home .jn-svg :is(.jn-note, .jn-mono) { font-family: var(--mono); font-weight: 400; letter-spacing: 0; fill: var(--fg-2); }
+
+/* What is nearer than a section hung in the world goes over it. */
+.home .jn-over { z-index: 1; }
+.home main > :has(> .he[data-live]) + .jn-stretch { margin-top: -100svh; }
+/* A section in the open: the journey goes on under it. */
+.home main > [data-open] { position: relative; background: none; }
+
+/* The next stop, as a road sign would have it. */
+.home .jn-sign {
+  position: absolute;
+  left: max(var(--gutter), calc((100% - 1560px) / 2));
+  top: calc(var(--nav-h) + clamp(20px, 4svh, 40px));
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 16px 10px 12px;
+  border: 1px solid var(--line-2);
+  border-radius: 8px;
+  background: var(--bg);
+  opacity: 0;
+}
+.home .jn-sign svg { width: 24px; height: 24px; fill: none; stroke: var(--fg); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.home .jn-sign p { margin: 0; display: flex; flex-direction: column; gap: 2px; font-size: 14px; line-height: 1.25; color: var(--fg-2); }
+.home .jn-sign b { font-weight: 500; font-size: 20px; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; color: var(--fg); }
+
+/* A phone on its side: the boards are at the top there. */
+@media (max-height: 480px) {
+  .home .jn-sign { top: auto; bottom: 16px; }
+  .home .jn-sign span { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .home .jn, .home .jn-stretch { display: none; }
+}
+
+/* The instruments, on hoardings by the road: the film stands them on their legs. */
+@media (min-width: 900px) and (prefers-reduced-motion: no-preference) {
+  .home [data-live='rail'] .tk-pin { justify-content: flex-start; padding-top: calc(var(--nav-h) + clamp(28px, 6svh, 60px)); padding-bottom: 0; }
+  .home [data-live='rail'] .tk-rail { align-items: stretch; }
+  .home [data-live='rail'] :is(.tk-head, .tk-card) {
+    box-sizing: border-box;
+    padding: clamp(14px, 1.3vw, 22px);
+    border: 1px solid color-mix(in oklab, var(--fg) 62%, var(--bg));
+    outline: 1px solid var(--line-2);
+    outline-offset: -7px;
+    background: var(--bg);
+  }
+  .home [data-live='rail'] .tk-head { display: flex; flex-direction: column; justify-content: center; width: clamp(400px, 36vw, 600px); padding: clamp(24px, 2.4vw, 40px); }
+  .home [data-live='rail'] .tk-list { align-items: stretch; }
+  .home [data-live='rail'] .tk-card { width: min(40vw, 640px, calc((100svh - 470px) * 4 / 3 + 40px)); }
+  .home [data-live='rail'] .tk-end { width: clamp(300px, 24vw, 400px); justify-content: center; }
+  .home [data-live='rail'] .tk-plate::before { display: none; }
+  .home [data-live='rail'] .tk-entry { margin-top: 6px; }
+  .home [data-live='rail'] .tk-foot { display: none; }
+}
+@media (max-width: 899px) {
+  .home main > [data-live='rail'][data-open] { background: var(--bg); }
+}

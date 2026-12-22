@@ -2,7 +2,7 @@
 
 import './signoff.css';
 import Link from 'next/link';
-import { useCallback, useEffect, useRef, useSyncExternalStore, type CSSProperties, type ReactNode } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useSyncExternalStore, type CSSProperties, type KeyboardEvent, type MouseEvent, type ReactNode } from 'react';
 import { ScrollDraw } from 'svg-scroll-draw/react';
 import { CopyCommand } from './CopyCommand';
 import { HeroScript } from './HeroScript';
@@ -38,6 +38,10 @@ import {
  * inks the tables as the foot itself comes on screen. The hand-lettered word
  * is HeroScript in scroll mode, with its own trigger and nib.
  *
+ * The homepage hands it the site's index as well (`index`): there the sheet is
+ * the whole footer, one screen tall, with a drawing index in registers where
+ * the parts list is, on one rule with the title block.
+ *
  * Everything on the frame is axis-aligned, so each line is its own one-axis
  * SVG stretched along its length only: the stroke keeps its pixel width at
  * any sheet size, and the dash maths runs on the path's own length. Lines are
@@ -46,6 +50,7 @@ import {
 
 const GH = 'https://github.com/DhruvilChauahan0210/ink-scroll';
 const NPM = 'https://www.npmjs.com/package/svg-scroll-draw';
+const SPONSOR = 'https://github.com/sponsors/DhruvilChauahan0210';
 
 const EASING = 'ease-in-out' as const;
 /** The trigger the brief sets: the sheet's top at 90% of the screen until its bottom meets the screen's. */
@@ -128,9 +133,9 @@ function zone(z: number): Mark[] {
   const y = zy(z + 1);
   if (z === 2) {
     marks.push(
-      h(y, '0px', `calc(${B} + ${PIN})`, 's', 'ink'),
+      h(y, '0px', `calc(${B} + ${PIN})`, 's', 'ink', false, 'so-pin-l'),
       { kind: 'arrow', side: 'l' },
-      h(y, `calc(100% - ${B} - ${PIN})`, `calc(${B} + ${PIN})`, 's', 'ink', true),
+      h(y, `calc(100% - ${B} - ${PIN})`, `calc(${B} + ${PIN})`, 's', 'ink', true, 'so-pin-r'),
       { kind: 'arrow', side: 'r' },
     );
   } else {
@@ -142,7 +147,7 @@ const ZONES: Mark[][] = [0, 1, 2, 3, 4, 5].map(zone);
 
 const BOTTOM: Mark[] = [
   ...[...TICK_ORDER].reverse().map((k) => v(zx(k), `calc(100% - ${B})`, B, 'h', 'mute', true, tickCls(k))),
-  v('50%', `calc(100% - ${B} - ${PIN})`, `calc(${B} + ${PIN})`, 's', 'ink', true),
+  v('50%', `calc(100% - ${B} - ${PIN})`, `calc(${B} + ${PIN})`, 's', 'ink', true, 'so-pin-b'),
   { kind: 'arrow', side: 'b' },
   // frame, then trim line, each from the corners in to the centre: the sheet closes
   h(`calc(100% - ${B})`, B, `calc(50% - ${B})`, 'p', 'ink'),
@@ -218,8 +223,9 @@ const PARTS_STROKES = COL_RULES.reduce((sum, r) => sum + r.length, 0);
 /** The graphic scale between the tables: its outline, then its divisions. */
 const SCALE_STROKES = 2;
 
-type CellKey = 'project' | 'projection' | 'drawn' | 'rev' | 'licence' | 'weight' | 'tests' | 'scale' | 'sheet' | 'strokes';
-const CELLS: { key: CellKey; title: string; extra: number }[] = [
+type CellKey = 'project' | 'projection' | 'drawn' | 'rev' | 'licence' | 'weight' | 'tests' | 'scale' | 'sheet' | 'strokes' | 'support';
+type Cell = { key: CellKey; title: string; extra: number };
+const CELLS: Cell[] = [
   { key: 'project', title: 'Project', extra: 0 },
   { key: 'projection', title: 'Projection', extra: PROJECTION.pieces.length },
   { key: 'drawn', title: 'Drawn by', extra: 0 },
@@ -231,7 +237,21 @@ const CELLS: { key: CellKey; title: string; extra: number }[] = [
   { key: 'sheet', title: 'Sheet', extra: 0 },
   { key: 'strokes', title: 'Strokes', extra: 0 },
 ];
-const TB_STROKES = CELLS.reduce((s, c) => s + 2 + c.extra, 0);
+/** Beside the index the block is four rows of one height, and the last one asks. */
+const CELLS_BY_INDEX: Cell[] = [
+  { key: 'project', title: 'Project', extra: 0 },
+  { key: 'projection', title: 'Projection', extra: PROJECTION.pieces.length },
+  { key: 'drawn', title: 'Drawn by', extra: 0 },
+  { key: 'rev', title: 'Rev', extra: 1 },
+  { key: 'strokes', title: 'Strokes', extra: 0 },
+  { key: 'weight', title: 'Weight', extra: 0 },
+  { key: 'tests', title: 'Tests', extra: 0 },
+  { key: 'licence', title: 'Licence', extra: 0 },
+  { key: 'support', title: 'Free. If it saves you time', extra: 0 },
+];
+
+/** The one rule the index and the title block stand under, the sheet's full width. */
+const INDEX_RULES: Rule[] = [hr('var(--so-flag)', 's', 'ink')];
 
 /* ── Corner notes: general notes top left, the line weights top right ──── */
 
@@ -295,32 +315,53 @@ const AT_BOTTOM = take(BOTTOM.length);
 
 /** The sheet: the last stroke lands at 0.94, a short hold before the page ends. */
 const SHEET = ledger(n, 9, 0.94);
-/** The foot: parts list, the scale, then the title block, filled in row by row. */
-const FOOT = ledger(PARTS_STROKES + SCALE_STROKES + TB_STROKES, 6, 0.92);
-const AT_PARTS = 0;
-const AT_SCALE = PARTS_STROKES;
-const AT_TB = AT_SCALE + SCALE_STROKES;
-/** First stroke of each parts-list column (item numbers first) and of each title-block cell. */
+/** First stroke of each parts-list column (item numbers first). */
 const COL_AT: number[] = [];
-for (let c = 0, k = AT_PARTS; c < COLS.length; c++) {
+for (let c = 0, k = 0; c < COLS.length; c++) {
   COL_AT.push(k);
   k += COL_RULES[c].length;
 }
-const CELL_AT: number[] = [];
-for (let c = 0, k = AT_TB; c < CELLS.length; c++) {
-  CELL_AT.push(k);
-  k += 2 + CELLS[c].extra;
+const AT_SCALE = PARTS_STROKES;
+
+/** The foot: the table's strokes, then the title block, filled in row by row. */
+function planFoot(table: number, cells: Cell[]) {
+  const cellAt: number[] = [];
+  let k = table;
+  for (const c of cells) {
+    cellAt.push(k);
+    k += 2 + c.extra;
+  }
+  const own = ledger(k, 6, 0.92);
+  return {
+    cells,
+    cellAt,
+    ledger: own,
+    total: SHEET.count + k,
+    at: (i: number): CSSProperties => ({ '--so-at': own.doneAt(i) }) as CSSProperties,
+  };
 }
-const TOTAL = SHEET.count + FOOT.count;
+type Foot = ReturnType<typeof planFoot>;
+const FOOT = planFoot(PARTS_STROKES + SCALE_STROKES, CELLS);
+const FOOT_BY_INDEX = planFoot(INDEX_RULES.length, CELLS_BY_INDEX);
 
 const SHEET_SELECTOR = '.so-layer .so-ink, .so-corner .so-ink, .so-flank .so-ink, .so-plate .so-ink';
 const FOOT_SELECTOR = '.so-ink';
 /** The tables start inking as the foot's top edge comes on screen. */
 const FOOT_TRIGGER = { start: 'top bottom', end: 'bottom bottom' } as const;
 
-const pad = (x: number): string => String(x).padStart(String(TOTAL).length, '0');
+const pad = (x: number): string => String(x).padStart(String(FOOT.total).length, '0');
 const at = (i: number): CSSProperties => ({ '--so-at': SHEET.doneAt(i) }) as CSSProperties;
-const atFoot = (i: number): CSSProperties => ({ '--so-at': FOOT.doneAt(i) }) as CSSProperties;
+
+/**
+ * Where an element's top is on the screen as the page is laid out. Its rect
+ * would not do: on the homepage the journey hangs this section on a board down
+ * the road, and the engine draws by the scroll, not by the board.
+ */
+function laidTop(el: HTMLElement): number {
+  let y = -window.scrollY;
+  for (let e: Element | null = el; e instanceof HTMLElement; e = e.offsetParent) y += e.offsetTop;
+  return y;
+}
 
 /* ── Drawing primitives ───────────────────────────────────────────────────── */
 
@@ -542,7 +583,7 @@ function ScaleBar() {
     <div className="so-scale" aria-hidden="true">
       <span className="so-scale-t">Scale 1:1</span>
       <svg className="so-scale-svg" viewBox="0 0 100 6" focusable="false">
-        <path className="so-scale-fill so-fade" d="M0 0H25V6H0ZM50 0H75V6H50Z" style={atFoot(AT_SCALE + 1)} />
+        <path className="so-scale-fill so-fade" d="M0 0H25V6H0ZM50 0H75V6H50Z" style={FOOT.at(AT_SCALE + 1)} />
         <path className="so-pencil" d={SCALE_BOX} />
         <path className="so-ink so-w-s so-t-ink" stroke="currentColor" d={SCALE_BOX} />
         <path className="so-ink so-w-h so-t-ink" stroke="currentColor" d="M25 0V6M50 0V6M75 0V6" />
@@ -626,7 +667,7 @@ function PartsList() {
             {isNo ? (
               <ol className="so-pl-list">
                 {Array.from({ length: ROWS }, (_, r) => (
-                  <li key={r} className="so-pl-num so-fade" style={atFoot(base + 2 + r)}>
+                  <li key={r} className="so-pl-num so-fade" style={FOOT.at(base + 2 + r)}>
                     {String(r + 1).padStart(2, '0')}
                   </li>
                 ))}
@@ -658,13 +699,48 @@ function PartsList() {
   );
 }
 
+/* ── The drawing index ────────────────────────────────────────────────────── */
+
+/** Wide enough for the registers' flags to stand side by side on the rule (signoff.css). */
+const FLAGS = '(min-width: 1080px)';
+
+/** An open register is not shut by its own flag there: the page under it would be blank. */
+function keepOpen(e: MouseEvent<HTMLElement>) {
+  const flag = (e.target as HTMLElement).closest('summary');
+  if (flag?.parentElement?.hasAttribute('open') && window.matchMedia(FLAGS).matches) e.preventDefault();
+}
+
+/** Left and right go from flag to flag and open it, as tabs do. */
+function stepFlags(e: KeyboardEvent<HTMLElement>) {
+  const step = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+  const flags = Array.from(e.currentTarget.querySelectorAll('summary'));
+  const i = flags.indexOf(e.target as HTMLElement);
+  if (!step || i < 0 || !window.matchMedia(FLAGS).matches) return;
+  e.preventDefault();
+  const next = flags[(i + step + flags.length) % flags.length];
+  next.focus();
+  next.parentElement?.setAttribute('open', '');
+}
+
+/** The registers come from the server, every link in them (SiteIndex); this rules the line they stand on. */
+function DrawingIndex({ children }: { children: ReactNode }) {
+  return (
+    <nav className="so-ix" aria-label="Site index" onClick={keepOpen} onKeyDown={stepFlags}>
+      {INDEX_RULES.map((r, i) => (
+        <Line key={i} r={r} />
+      ))}
+      {children}
+    </nav>
+  );
+}
+
 /* ── Title block ──────────────────────────────────────────────────────────── */
 
-function TitleBlock({ values }: { values: Record<CellKey, ReactNode> }) {
+function TitleBlock({ foot, values }: { foot: Foot; values: Record<CellKey, ReactNode> }) {
   return (
     <dl className="so-tb">
-      {CELLS.map((c, ci) => {
-        const base = CELL_AT[ci];
+      {foot.cells.map((c, ci) => {
+        const base = foot.cellAt[ci];
         return (
           <div key={c.key} className={`so-tb-cell so-tb-${c.key}`}>
             {/* The field names are printed on the form from the start; each
@@ -682,7 +758,7 @@ function TitleBlock({ values }: { values: Record<CellKey, ReactNode> }) {
             </dt>
             <dd
               className={`so-tb-v${c.key === 'projection' ? '' : ' so-fade'}`}
-              style={c.key === 'projection' ? undefined : atFoot(base + 1 + c.extra)}
+              style={c.key === 'projection' ? undefined : foot.at(base + 1 + c.extra)}
             >
               {c.key === 'projection' ? (
                 <svg className="so-proj" viewBox={PROJECTION.viewBox} role="img" aria-label="Third-angle projection">
@@ -726,9 +802,12 @@ type Props = {
   kicker?: string;
   /** The first button. Pages that are the docs point it somewhere else. */
   cta?: { href: string; label: string };
+  /** Every page of the site, as registers: the sheet is then the whole footer, in one screen. */
+  index?: ReactNode;
 };
 
-export function SignOff({ version, gzipKb, unitTests, browserTests, kicker = '10 / your turn', cta = { href: '/docs', label: 'Read the docs' } }: Props) {
+export function SignOff({ version, gzipKb, unitTests, browserTests, kicker = '10 / your turn', cta = { href: '/docs', label: 'Read the docs' }, index }: Props) {
+  const plan = index ? FOOT_BY_INDEX : FOOT;
   const stageRef = useRef<HTMLElement>(null);
   const countRef = useRef<HTMLSpanElement>(null);
   /** Strokes inked by each instance, and the last count written to the page. */
@@ -741,21 +820,20 @@ export function SignOff({ version, gzipKb, unitTests, browserTests, kicker = '10
       c.shown = total;
       countRef.current.textContent = pad(total);
       // The last stroke has landed: the star on the GitHub button inks.
-      stageRef.current?.toggleAttribute('data-done', total === TOTAL);
+      stageRef.current?.toggleAttribute('data-done', total === plan.total);
     }
-  }, []);
+  }, [plan]);
 
   /* The engine reports stroke 0's eased alpha, which finishes early, so each
-     callback is used as the per-frame tick and its element's own position is
+     callback is used as the per-frame tick and its element's own place is
      read here, over the same window as its trigger. One style write per frame;
      the counter's text only changes with the count. */
   const onSheet = useCallback(() => {
     const sheet = stageRef.current?.querySelector<HTMLElement>('.so-sheet');
     if (!sheet) return;
-    const r = sheet.getBoundingClientRect();
     const vh = window.innerHeight;
-    const span = r.height - vh * 0.1; // top 90% → bottom bottom
-    const p = span > 0 ? Math.min(1, Math.max(0, (vh * 0.9 - r.top) / span)) : 1;
+    const span = sheet.offsetHeight - vh * 0.1; // top 90% → bottom bottom
+    const p = span > 0 ? Math.min(1, Math.max(0, (vh * 0.9 - laidTop(sheet)) / span)) : 1;
     sheet.style.setProperty('--so-p', p.toFixed(4));
     inked.current.sheet = SHEET.inkedAt(p);
     writeCount();
@@ -764,13 +842,25 @@ export function SignOff({ version, gzipKb, unitTests, browserTests, kicker = '10
   const onFoot = useCallback(() => {
     const foot = stageRef.current?.querySelector<HTMLElement>('.so-foot-draw');
     if (!foot) return;
-    const r = foot.getBoundingClientRect();
-    const vh = window.innerHeight;
-    const p = r.height > 0 ? Math.min(1, Math.max(0, (vh - r.top) / r.height)) : 1; // top bottom → bottom bottom
+    const tall = foot.offsetHeight;
+    const p = tall > 0 ? Math.min(1, Math.max(0, (window.innerHeight - laidTop(foot)) / tall)) : 1; // top bottom → bottom bottom
     foot.style.setProperty('--so-p', p.toFixed(4));
-    inked.current.foot = FOOT.inkedAt(p);
+    inked.current.foot = plan.ledger.inkedAt(p);
     writeCount();
-  }, [writeCount]);
+  }, [writeCount, plan]);
+
+  /* An engine measures itself again after a reload, a resize or a late font. If
+     the sheet hangs on its board then, that rect is the board's, and the drawing
+     would be over before the reader is there. So on the homepage its three
+     drawings answer with the place they are laid out at. */
+  const hangs = Boolean(index);
+  useLayoutEffect(() => {
+    const drawings = hangs ? stageRef.current?.querySelectorAll<HTMLElement>('.so-sheet, .so-foot-draw, .hs-draw') : null;
+    drawings?.forEach((el) => {
+      el.getBoundingClientRect = () => new DOMRect(el.offsetLeft, laidTop(el), el.offsetWidth, el.offsetHeight);
+    });
+    return () => drawings?.forEach((el) => { Reflect.deleteProperty(el, 'getBoundingClientRect'); });
+  }, [hangs]);
 
   /* Reduced motion: the library draws everything at once and never ticks, so
      the finished sheet shows (the CSS default for --so-p is 1); the counter
@@ -778,10 +868,10 @@ export function SignOff({ version, gzipKb, unitTests, browserTests, kicker = '10
   const reduced = useSyncExternalStore(subscribeReduced, getReduced, getReducedOnServer);
   useEffect(() => {
     if (reduced && countRef.current) {
-      countRef.current.textContent = pad(TOTAL);
+      countRef.current.textContent = pad(plan.total);
       stageRef.current?.setAttribute('data-done', '');
     }
-  }, [reduced]);
+  }, [reduced, plan]);
 
   const values: Record<CellKey, ReactNode> = {
     project: <span className="so-tb-name">svg-scroll-draw</span>,
@@ -793,11 +883,16 @@ export function SignOff({ version, gzipKb, unitTests, browserTests, kicker = '10
     tests: `${unitTests} unit + ${browserTests} × 3 browsers`,
     scale: '1:1',
     sheet: '1 / 1',
-    strokes: String(TOTAL),
+    strokes: String(plan.total),
+    support: (
+      <a className="so-tb-a" href={SPONSOR} target="_blank" rel="noopener">
+        sponsor it on GitHub <span aria-hidden="true">↗</span>
+      </a>
+    ),
   };
 
   return (
-    <section className="so-stage" aria-labelledby="so-title" ref={stageRef}>
+    <section className={index ? 'so-stage is-index' : 'so-stage'} aria-labelledby="so-title" ref={stageRef}>
       <ScrollDraw
         className="so-sheet"
         selector={SHEET_SELECTOR}
@@ -820,7 +915,7 @@ export function SignOff({ version, gzipKb, unitTests, browserTests, kicker = '10
           <p className="so-kicker">
             <span>{kicker}</span>
             <span className="so-count" aria-hidden="true">
-              <span ref={countRef}>{pad(0)}</span> / {TOTAL} strokes
+              <span ref={countRef}>{pad(0)}</span> / {plan.total} strokes
             </span>
           </p>
           <Flank side="l" view={FLANK_SQUARE} base={AT_FLANK_L} />
@@ -845,15 +940,21 @@ export function SignOff({ version, gzipKb, unitTests, browserTests, kicker = '10
           className="so-foot-draw"
           selector={FOOT_SELECTOR}
           trigger={FOOT_TRIGGER}
-          stagger={FOOT.stagger}
-          speed={FOOT.speed}
+          stagger={plan.ledger.stagger}
+          speed={plan.ledger.speed}
           easing={EASING}
           onProgress={onFoot}
         >
           <footer className="so-foot">
-            <PartsList />
-            <ScaleBar />
-            <TitleBlock values={values} />
+            {index ? (
+              <DrawingIndex>{index}</DrawingIndex>
+            ) : (
+              <>
+                <PartsList />
+                <ScaleBar />
+              </>
+            )}
+            <TitleBlock foot={plan} values={values} />
           </footer>
         </ScrollDraw>
 

@@ -1,380 +1,246 @@
 'use client';
 
 import './finale.css';
-import { useCallback, useEffect, useRef, type CSSProperties } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useSyncExternalStore, type CSSProperties } from 'react';
 import { ScrollDraw } from 'svg-scroll-draw/react';
+import { garage, listen } from './journey/garage';
+import { handover } from './journey/link';
+import { clamp, lerp, part, soft } from './journey/stage';
+import { on, R, STAR, TURNS, WHEN, WIND } from './journey/star';
 import { prefersReducedMotion } from './useStageFlag';
 import { shortCount, useStars } from './useStars';
 
 /**
- * One more plate before the sign-off: a five-pointed star constructed with
- * compass and straightedge, drawn by scroll. It follows the sheet's rules —
- * a pencil underdrawing the ink covers exactly, labels that appear once their
- * line is inked, the accent kept for one line only: the finished star, whose
- * leader points at "Star on GitHub".
+ * The open sky, before the last tunnel. Five shooting stars fall across it, one
+ * after another; each leaves its line glowing, and where the five cross they
+ * are a star. From its heart one more line winds out, round and round without
+ * lifting, until it is the star's own edge and the star is solid. All of that
+ * starts in ink; from halfway on every turn comes in more of the colour, and
+ * those before it follow, so that it has all of it once it is whole, and
+ * shines. Then it breaks loose, and shoots away behind the mountains the road
+ * goes on into: from there it is the film's, which is behind all of this
+ * (`data-live="sky"`, `journey/star.ts`). With no film it stays.
  *
- * The construction (circle radius R about O, A at the top, B on the right):
- * M bisects OB; the arc about M through A meets the diameter at N; AN is the
- * pentagon's side, stepped five times round the circle; joining every second
- * point gives the pentagram, and its outline is the star.
- *
- * Timing is the library's: one ScrollDraw over the pinned track, stroke i
- * starts at i × stagger and takes 1 / speed of the window. --fin-p (the
- * track's progress) drives the labels and the steps, as --so-p does on the sheet.
+ * The lines are the library's: two ScrollDraws over the same pinned track, one
+ * for the five streaks, one for the winding line, cut into its turns.
+ * Everything else is placed from the same progress, in screens of scroll
+ * (`WHEN`), and the sheet reads it as --fin-t.
  */
 
 const GH = 'https://github.com/DhruvilChauahan0210/ink-scroll';
 
-type Tone = 'ink' | 'mute' | 'faint' | 'accent';
-/**
- * `about`: an arc's centre: the compass draws it, needle there. `freehand`:
- * inked with the nib alone. Any other stroke is ruled: the straightedge lies
- * along it and the nib inks. `rest`: an invisible stroke, a pause.
- */
-type Stroke = { d: string; tone: Tone; w: 'p' | 's' | 'h'; about?: Pt; freehand?: boolean; rest?: boolean };
 type Pt = [number, number];
-
 const f = (n: number) => n.toFixed(1);
-const O: Pt = [500, 510];
-const R = 400;
-const rad = (deg: number) => (deg * Math.PI) / 180;
-const onCircle = (deg: number, r = R): Pt => [O[0] + r * Math.cos(rad(deg)), O[1] + r * Math.sin(rad(deg))];
+const TIP = (k: number) => STAR[k * 2];
+const path = (pts: Pt[]) => `M${pts.map((p) => `${f(p[0])} ${f(p[1])}`).join('L')}`;
 
-const A = onCircle(-90);
-const B = onCircle(0);
-const M: Pt = [(O[0] + B[0]) / 2, O[1]];
-const MA = Math.hypot(A[0] - M[0], A[1] - M[1]);
-const N: Pt = [M[0] - MA, O[1]];
-const SIDE = Math.hypot(A[0] - N[0], A[1] - N[1]);
-/** The five points, A first, clockwise. */
-const V: Pt[] = [0, 1, 2, 3, 4].map((k) => onCircle(-90 + 72 * k));
-/** The star's inner corners: where the pentagram's lines cross. */
-const INNER = R * (Math.cos(rad(72)) / Math.cos(rad(36)));
-const STAR = Array.from({ length: 10 }, (_, j) => onCircle(-90 + 36 * j, j % 2 ? INNER : R));
+/* ── What falls ────────────────────────────────────────────────────────── */
 
-/** A short compass mark across the circle at V[k], swung from V[k - 1]. */
-function tick(k: number): string {
-  const c = V[(k + 4) % 5];
-  const t = Math.atan2(V[k][1] - c[1], V[k][0] - c[0]);
-  const p = (dt: number): Pt => [c[0] + SIDE * Math.cos(t + dt), c[1] + SIDE * Math.sin(t + dt)];
-  const [a, b] = [p(-0.07), p(0.07)];
-  return `M${f(a[0])} ${f(a[1])} A${f(SIDE)} ${f(SIDE)} 0 0 1 ${f(b[0])} ${f(b[1])}`;
-}
-const line = (a: Pt, b: Pt) => `M${f(a[0])} ${f(a[1])} L${f(b[0])} ${f(b[1])}`;
-
-/** A held breath between steps: an invisible stroke that takes one slot of time. */
-const REST: Stroke = { d: 'M-40 -40 h10', tone: 'faint', w: 'h', rest: true };
-/** The circle about O in four quarter-turns from A, so it draws at a hand's pace. */
-const QUARTERS = [-90, 0, 90, 180].map((deg): Stroke => {
-  const a = onCircle(deg);
-  const b = onCircle(deg + 90);
-  return { d: `M${f(a[0])} ${f(a[1])} A${R} ${R} 0 0 1 ${f(b[0])} ${f(b[1])}`, tone: 'mute', w: 's', about: O };
-});
-/** The star's outline, point to point: five pieces, each out, in and out again. */
-const OUTLINE = [0, 1, 2, 3, 4].map((m): Stroke => {
-  const [a, b, c] = [STAR[2 * m], STAR[2 * m + 1], STAR[(2 * m + 2) % 10]];
-  return { d: `M${f(a[0])} ${f(a[1])} L${f(b[0])} ${f(b[1])} L${f(c[0])} ${f(c[1])}`, tone: 'accent', w: 'p', freehand: true };
-});
-
-/**
- * Every stroke, in the order it inks, grouped by the step that draws it. One
- * stroke at a time: each takes one slot (STAGGER × SPEED = 1), so nothing
- * overlaps, and each step ends on a REST, the tool held where it stopped.
- */
-const STEPS: { label: string; strokes: Stroke[] }[] = [
-  { label: 'Circle about O', strokes: [...QUARTERS, REST] },
-  {
-    label: 'Diameter, and the radius OA',
-    strokes: [{ d: line(onCircle(180), B), tone: 'faint', w: 'h' }, { d: line(O, A), tone: 'faint', w: 'h' }, REST],
-  },
-  {
-    label: 'Bisect OB at M',
-    strokes: [{ d: line([M[0], M[1] - 14], [M[0], M[1] + 14]), tone: 'mute', w: 's' }, REST],
-  },
-  {
-    label: 'Swing MA down to N',
-    strokes: [
-      { d: `M${f(A[0])} ${f(A[1])} A${f(MA)} ${f(MA)} 0 0 0 ${f(N[0])} ${f(N[1])}`, tone: 'faint', w: 'h', about: M },
-      REST,
-    ],
-  },
-  {
-    label: 'Step AN round the circle',
-    strokes: [
-      { d: line(A, N), tone: 'mute', w: 'h' },
-      ...[1, 2, 3, 4, 0].map((k): Stroke => ({ d: tick(k), tone: 'mute', w: 's', about: V[(k + 4) % 5] })),
-      REST,
-    ],
-  },
-  {
-    label: 'Join every second point',
-    strokes: [
-      ...[
-        [0, 2],
-        [2, 4],
-        [4, 1],
-        [1, 3],
-        [3, 0],
-      ].map(([a, b]): Stroke => ({ d: line(V[a], V[b]), tone: 'ink', w: 's' })),
-      REST,
-      REST,
-    ],
-  },
-  {
-    label: 'Ink the outline. It’s yours.',
-    strokes: [...OUTLINE, { d: line(V[4], [40, V[4][1]]), tone: 'accent', w: 'h' }],
-  },
-];
-
-const ALL = STEPS.flatMap((s) => s.strokes);
-const COUNT = ALL.length;
-/** The last stroke lands at 92% of the pin, a short hold before the sign-off. */
-const END = 0.92;
-const STAGGER = Number((END / COUNT).toFixed(5));
-const SPEED = 1 / STAGGER;
-const doneAt = (i: number) => Math.min(1, (i + 1) * STAGGER).toFixed(3);
-const startAt = (i: number) => (i * STAGGER).toFixed(3);
-/** First stroke of each step. */
-const STEP_AT = STEPS.map((_, s) => STEPS.slice(0, s).reduce((n, x) => n + x.strokes.length, 0));
-const LAST = COUNT - 1;
-
-const at = (v: string): CSSProperties => ({ '--fin-at': v }) as CSSProperties;
-
-/** Construction letters and notes, each shown once the stroke it names is inked. */
-const NOTES: { x: number; y: number; t: string; i: number; anchor?: 'start' | 'middle' | 'end'; cls?: string }[] = [
-  { x: O[0] + 14, y: O[1] + 30, t: 'O', i: STEP_AT[1] },
-  { x: A[0] + 16, y: A[1] - 12, t: 'A', i: STEP_AT[1] + 1 },
-  { x: B[0] + 16, y: B[1] - 12, t: 'B', i: STEP_AT[1] },
-  { x: M[0] + 12, y: M[1] + 40, t: 'M', i: STEP_AT[2] },
-  { x: N[0] - 12, y: N[1] + 40, t: 'N', i: STEP_AT[3], anchor: 'end' },
-  // Outside the arc about M, level with its highest-left reach.
-  { x: M[0] - MA * Math.cos(rad(40)) - 18, y: O[1] - MA * Math.sin(rad(40)), t: '|MA| = |MN|', i: STEP_AT[3], anchor: 'end', cls: 'fin-note' },
-  // Under N, where the chord AN starts: the open space below the diameter.
-  { x: N[0] - 12, y: N[1] + 76, t: 'AN = side · 72°', i: STEP_AT[4], anchor: 'end', cls: 'fin-note' },
-  { x: V[2][0] + 24, y: V[2][1] + 34, t: 'φ = 1.618', i: STEP_AT[5] + 4, cls: 'fin-note' },
-  { x: 40, y: V[4][1] - 16, t: 'Yours →', i: LAST, cls: 'fin-note fin-note-accent' },
-];
-/** The construction points, each shown with the stroke that finds it. */
-const DOTS: { p: Pt; i: number }[] = [
-  { p: O, i: STEP_AT[1] },
-  { p: A, i: STEP_AT[1] + 1 },
-  { p: B, i: STEP_AT[1] },
-  { p: M, i: STEP_AT[2] },
-  { p: N, i: STEP_AT[3] },
-];
-
-
-/* ── The instruments: a compass for arcs, a straightedge and nib for lines ── */
-
-const LEG = 300;
-const set = (el: Element | null, attrs: Record<string, string | number>) => {
-  if (el) for (const k in attrs) el.setAttribute(k, String(attrs[k]));
+type Fall = { from: Pt; to: Pt; at: number; long: number; size: number; tail: number };
+/** From one point of the star to another, lit so far before the first and out so far past the second. */
+const streak = (a: number, b: number, before: number, after: number, i: number, size: number, tail: number): Fall => {
+  const [p, q] = [TIP(a), TIP(b)];
+  const l = Math.hypot(q[0] - p[0], q[1] - p[1]);
+  const [x, y] = [(q[0] - p[0]) / l, (q[1] - p[1]) / l];
+  return { from: [p[0] - x * before, p[1] - y * before], to: [q[0] + x * after, q[1] + y * after], at: i * EVERY, long: EACH, size, tail };
 };
+/** Screens of scroll: how far apart the five start, and how long each takes. */
+const EVERY = 0.2;
+const EACH = 0.4;
+const FIVE = [
+  streak(0, 3, 860, 90, 0, 2.1, 620),
+  streak(4, 2, 420, 110, 1, 1.05, 300),
+  streak(1, 3, 760, 80, 2, 1.1, 320),
+  streak(0, 2, 860, 100, 3, 1.05, 300),
+  streak(1, 4, 780, 70, 4, 1.15, 340),
+];
+/** The rest of the shower, far off: all from the one place in the sky, as they do. */
+const RADIANT: Pt = [500, -1700];
+const SMALL: Fall[] = (
+  [[-1180, -250, 0.11, 330], [-820, -60, 0.26, 260], [-1460, 60, 0.37, 300], [560, -330, 0.44, 190], [-700, -330, 0.53, 240], [-1120, 40, 0.59, 280], [650, -80, 0.81, 200], [470, 210, 1.08, 170]] as const
+).map(([x, y, at, l]): Fall => {
+  const d = Math.hypot(x - RADIANT[0], y - RADIANT[1]);
+  return { from: [x, y], to: [x + ((x - RADIANT[0]) / d) * l, y + ((y - RADIANT[1]) / d) * l], at, long: 0.165, size: 0.55, tail: 130 };
+});
+const FALLS = [...FIVE, ...SMALL];
 
-/** How much of each ink stroke is down, read from the engine's own dash. */
-function inked(path: SVGPathElement): number {
-  const arr = parseFloat(path.style.strokeDasharray);
-  const off = parseFloat(path.style.strokeDashoffset);
-  if (!(arr > 0) || Number.isNaN(off)) return 1;
-  return Math.min(1, Math.max(0, 1 - off / arr));
-}
+/* ── What they leave ───────────────────────────────────────────────────── */
 
-/**
- * Puts the right tool on the stroke being drawn: the compass with its needle
- * on the arc's centre and its pencil on the ink's tip, or the straightedge
- * along the line with the nib at the tip. Between strokes and once the star
- * is done the tools are put away.
- */
-function placeTools(svg: SVGSVGElement) {
-  const inks = svg.querySelectorAll<SVGPathElement>('.fin-ink');
-  // The tool follows the stroke being drawn; through a rest it stays where the
-  // last real stroke ended, the way a hand pauses before the next step.
-  let k = -1;
-  let t = 0;
-  let all = true;
-  inks.forEach((el, i) => {
-    const x = inked(el);
-    if (x < 0.998) all = false;
-    if (x > 0.002 && !ALL[i].rest) {
-      k = i;
-      t = x;
-    }
-  });
-  const s = ALL[k];
-  if (!s || all) {
-    svg.dataset.tool = '';
-    return;
-  }
-  const el = inks[k];
-  const len = el.getTotalLength();
-  const tip = el.getPointAtLength(t * len);
-  const T: Pt = [tip.x, tip.y];
+/** The line it is filled with, a turn at a time: the last one is its edge. */
+const RINGS = Array.from({ length: TURNS + 1 }, (_, i) => path(WIND.slice(i * 10, i * 10 + 11)));
+/** How much of that is out at `t`; it goes on past 1. */
+const wound = (t: number) => (t - WHEN.wind[0]) / (WHEN.wind[1] - WHEN.wind[0]);
+/** Screens for one turn; and for the first, with all there is before it, as the library counts from where the sky is pinned. */
+const RING = (WHEN.wind[1] - WHEN.wind[0]) / RINGS.length;
+const FIRST = WHEN.wind[0] + RING;
+const turn = (p: number) => part(p, WHEN.wind[0] / FIRST, 1);
 
-  if (s.about) {
-    svg.dataset.tool = 'compass';
-    const P = s.about;
-    const d = Math.hypot(T[0] - P[0], T[1] - P[1]);
-    const mx = (P[0] + T[0]) / 2;
-    const my = (P[1] + T[1]) / 2;
-    let nx = -(T[1] - P[1]) / d;
-    let ny = (T[0] - P[0]) / d;
-    if (ny > 0) [nx, ny] = [-nx, -ny]; // the hinge rides above the line between the points
-    const h = Math.sqrt(Math.max(0, LEG * LEG - (d / 2) ** 2));
-    const H: Pt = [mx + nx * h, my + ny * h];
-    set(svg.querySelector('.fin-c-needle'), { x1: f(P[0]), y1: f(P[1]), x2: f(H[0]), y2: f(H[1]) });
-    set(svg.querySelector('.fin-c-pencil'), { x1: f(H[0]), y1: f(H[1]), x2: f(T[0]), y2: f(T[1]) });
-    set(svg.querySelector('.fin-c-hinge'), { cx: f(H[0]), cy: f(H[1]) });
-    set(svg.querySelector('.fin-c-grip'), { x1: f(H[0]), y1: f(H[1]), x2: f(H[0] + nx * 40), y2: f(H[1] + ny * 40) });
-    set(svg.querySelector('.fin-c-point'), { cx: f(P[0]), cy: f(P[1]) });
-    return;
-  }
+/** Its ten faces, light and dark by turns. */
+const face = (j: number) => `${path([[0, 0], STAR[j], STAR[(j + 1) % 10]])}Z`;
+const [LIT, DIM] = [1, 0].map((n) => STAR.map((_, j) => (j % 2 === n ? face(j) : '')).join(''));
 
-  svg.dataset.tool = s.freehand ? 'nib' : 'rule';
-  set(svg.querySelector('.fin-nib'), { transform: `translate(${f(T[0])} ${f(T[1])})` });
-  if (svg.dataset.tool !== 'rule') return;
-  // The straightedge lies along the whole line, on the side away from the centre.
-  const a = el.getPointAtLength(0);
-  const b = el.getPointAtLength(len);
-  const ux = (b.x - a.x) / len;
-  const uy = (b.y - a.y) / len;
-  let nx = -uy;
-  let ny = ux;
-  const mid: Pt = [(a.x + b.x) / 2, (a.y + b.y) / 2];
-  if ((mid[0] + nx - O[0]) ** 2 + (mid[1] + ny - O[1]) ** 2 < (mid[0] - O[0]) ** 2 + (mid[1] - O[1]) ** 2) [nx, ny] = [-nx, -ny];
-  const E = 40;
-  const W = 30;
-  const p0: Pt = [a.x - ux * E, a.y - uy * E];
-  const p1: Pt = [b.x + ux * E, b.y + uy * E];
-  const q = (p: Pt, w: number) => `${f(p[0] + nx * w)} ${f(p[1] + ny * w)}`;
-  set(svg.querySelector('.fin-r-body'), { d: `M${q(p0, 3)} L${q(p1, 3)} L${q(p1, 3 + W)} L${q(p0, 3 + W)}Z` });
-  // Graduations along the working edge, every 20 units, longer every 100.
-  let ticks = '';
-  const n = Math.floor((len + 2 * E) / 20);
-  for (let i = 0; i <= n; i++) {
-    const c: Pt = [p0[0] + ux * i * 20, p0[1] + uy * i * 20];
-    ticks += `M${q(c, 3)} L${q(c, i % 5 ? 9 : 15)}`;
-  }
-  set(svg.querySelector('.fin-r-ticks'), { d: ticks });
-}
+/** How far out the star's edge is, at an angle from one of its points. */
+const edge = (a: number) => {
+  const [[x0, y0], [x1, y1]] = [STAR[0], STAR[1]].map(([x, y]) => [-y, x]);
+  const [c, d] = [Math.cos((a * Math.PI) / 180), Math.sin((a * Math.PI) / 180)];
+  return (x0 * (y1 - y0) - y0 * (x1 - x0)) / (c * (y1 - y0) - d * (x1 - x0));
+};
+/** Its light: fine lines out from it, longest at the points, in three sets that twinkle each in its own time. */
+const RAYS = [0, 1, 2].map((set) =>
+  Array.from({ length: 180 }, (_, i) => i).filter((i) => (i % 4 ? i % 3 : (i / 4) % 3) === set).map((i) => {
+    const off = Math.abs((i * 2 + 36) % 72 - 36);
+    const near = edge(off) + 20;
+    return path([on(i * 2 - 90, near), on(i * 2 - 90, near + [1, 0.3, 0.62, 0.3][i % 4] * (30 + 66 * (1 - off / 36) ** 2.5))]);
+  }).join(''),
+);
+/** Brighter stars about it, and how big. */
+const NEAR: [x: number, y: number, r: number][] = [[-560, -300, 13], [-455, 250, 9], [468, -372, 16], [560, 60, 10], [395, 330, 12], [-330, -420, 8], [700, -190, 8]];
+const glint = ([x, y, r]: (typeof NEAR)[number]) => `M${x} ${y - r}Q${x} ${y} ${x + r} ${y}Q${x} ${y} ${x} ${y + r}Q${x} ${y} ${x - r} ${y}Q${x} ${y} ${x} ${y - r}Z`;
+
+/** Inline, as the copies `use` makes of these lines are out of reach of the sheet's rules; each group says what of and how fat its own are. */
+const FAT: CSSProperties = { stroke: 'var(--ink)', strokeWidth: 'var(--fat)', strokeLinecap: 'round', strokeLinejoin: 'round' };
+const at = (v: number): CSSProperties => ({ '--fin-at': v.toFixed(3) }) as CSSProperties;
+/** From ink to the colour, as the star fills: the first turn of all is the last to have it, and begins when nearly three quarters are out. */
+const inked = (i: number): CSSProperties => ({ ...FAT, '--ink': `color-mix(in oklab, var(--fg), var(--accent) calc(clamp(0, (var(--fin-f) - ${(0.72 - (0.22 * i) / TURNS).toFixed(3)}) / 0.3, 1) * 100%))` }) as CSSProperties;
 
 export function Finale() {
   const ref = useRef<HTMLElement>(null);
-  const svgRef = useRef<SVGSVGElement>(null);
-  const toolFrame = useRef(0);
+  const svg = useRef<SVGSVGElement>(null);
   const stars = useStars();
 
-  const write = useCallback((p: number) => {
-    const el = ref.current;
-    if (!el) return;
-    el.style.setProperty('--fin-p', p.toFixed(4));
-    el.toggleAttribute('data-ready', p >= Number(doneAt(LAST)) - 0.02);
-    // onProgress runs before the engine writes this frame's dashes; place the
-    // tools on the next frame, from the ink as it now stands, or they would
-    // freeze one stroke behind when the scroll stops.
-    cancelAnimationFrame(toolFrame.current);
-    toolFrame.current = requestAnimationFrame(() => {
-      if (svgRef.current) placeTools(svgRef.current);
-    });
+  /** Puts everything that is not a line of the library's where it is, `t` screens on. */
+  const write = useCallback((t: number) => {
+    const [pin, el] = [ref.current, svg.current];
+    if (!pin || !el) return;
+    pin.style.setProperty('--fin-t', t.toFixed(4));
+    pin.style.setProperty('--fin-f', wound(t).toFixed(4));
+    pin.toggleAttribute('data-ready', t > WHEN.shine[0] && t < WHEN.dim[1]);
+    if (handover.star) handover.star.t = t;
+    const u = Number(el.dataset.u ?? 1.75);
+    const put = (g: Element | null, to: string) => { if (g && g.getAttribute('transform') !== to) g.setAttribute('transform', to); };
+    // It hangs a little askew until the line is round it.
+    put(el.querySelector('.fin-star'), `rotate(${(-9 * (1 - soft(clamp(wound(t))))).toFixed(2)})`);
+    // The solid star grows a turn behind the line.
+    put(el.querySelector('.fin-body'), `scale(${clamp(wound(t) * (RINGS.length / TURNS) - 1 / TURNS).toFixed(4)})`);
+    el.querySelector('.fin-shine')?.setAttribute('r', f(lerp(100, 490, (1 - (1 - part(t, ...WHEN.shine)) ** 2) * (1 - soft(part(t, ...WHEN.dim))))));
+    const fly = (g: Element, { from, to, at: start, long, size, tail }: Fall) => {
+      const q = (t - start) / long;
+      if (q <= 0 || q >= 1) { put(g, 'scale(0)'); return; }
+      const [dx, dy] = [to[0] - from[0], to[1] - from[1]];
+      const l = Math.hypot(dx, dy);
+      // It catches light, and goes out.
+      const k = u * size * part(q, 0, 0.12) ** 0.5 * (1 - part(q, 0.86, 1)) ** 0.5;
+      put(g, `translate(${f(from[0] + dx * q)} ${f(from[1] + dy * q)}) rotate(${f((Math.atan2(dy, dx) * 180) / Math.PI)}) scale(${k.toFixed(3)})`);
+      put(g.firstElementChild, `scale(${(Math.min(l * q, tail * u) / Math.max(k, 0.01) / 100).toFixed(3)} 1)`);
+    };
+    el.querySelectorAll('.fin-fall').forEach((g, i) => fly(g, FALLS[i]));
   }, []);
 
-  // The engine reports its first stroke's alpha; the track's own position over
-  // the trigger window is what the labels and steps follow.
-  const onProgress = useCallback(() => {
-    const track = ref.current?.parentElement;
-    if (!track) return;
-    const r = track.getBoundingClientRect();
+  const read = useCallback(() => {
+    const r = ref.current?.closest('.fin')?.getBoundingClientRect();
+    if (!r) return;
     const span = r.height - window.innerHeight;
-    write(span > 0 ? Math.min(1, Math.max(0, -r.top / span)) : 1);
+    // Standing still it is whole, and shines.
+    const film = ref.current!.closest('[data-open]') && !prefersReducedMotion() && span > 0;
+    write(film ? clamp(-r.top / span) * WHEN.end : WHEN.dim[0]);
   }, [write]);
+
+  // How many units a pixel is, and where the star hangs: both are the window's.
+  useLayoutEffect(() => {
+    const fit = () => {
+      const [pin, el] = [ref.current, svg.current];
+      if (!pin || !el) return;
+      const [b, box] = [el.getBoundingClientRect(), pin.getBoundingClientRect()];
+      const u = 1000 / Math.min(b.width, b.height);
+      el.dataset.u = u.toFixed(3);
+      el.style.setProperty('--u', u.toFixed(3));
+      handover.star = { at: [b.left - box.left + b.width / 2, b.top - box.top + b.height / 2], size: 1 / u, t: 0, gone: handover.star?.gone ?? 0, then: 0, pin };
+      read();
+    };
+    fit();
+    window.addEventListener('resize', fit);
+    return () => { window.removeEventListener('resize', fit); handover.star = null; };
+  }, [read]);
 
   useEffect(() => {
-    if (prefersReducedMotion()) write(1);
-    return () => cancelAnimationFrame(toolFrame.current);
-  }, [write]);
+    // Twinkling is only for whoever is looking.
+    const el = ref.current;
+    if (!el) return;
+    const io = new IntersectionObserver(([e]) => el.toggleAttribute('data-seen', e.isIntersecting));
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
+  const way = useSyncExternalStore(listen, () => (garage.ride.flies ? 'flight' : 'drive'), () => 'drive');
+
+  const head = (key: number) => (
+    <g key={key} className="fin-fall" transform="scale(0)">
+      <g><path className="fin-tail" d="M0 -2.4L-100 0L0 2.4ZM-7 -6.4L-62 -4.6L-7 -5.4ZM-13 5.2L-80 4L-13 6.2Z" /></g>
+      <path className="fin-head" d="M10 0L2.2 2L0 7L-2.2 2L-9 0L-2.2 -2L0 -7L2.2 -2Z" />
+    </g>
+  );
 
   return (
-    <ScrollDraw
-      className="fin"
-      selector=".fin-ink"
-      trigger={{ start: 'top top', end: 'bottom bottom' }}
-      stagger={STAGGER}
-      speed={SPEED}
-      easing="ease-in-out"
-      onProgress={onProgress}
-    >
-      <section ref={ref} className="fin-pin" aria-labelledby="fin-title">
-        <div className="fin-copy">
-          <p className="fin-k">★ / one more plate</p>
-          <h2 id="fin-title" className="fin-title">
-            A star, by compass and scroll
-          </h2>
-          <ol className="fin-steps">
-            {STEPS.map((s, k) => (
-              <li
-                key={s.label}
-                className="fin-step"
-                style={{ '--fin-at': startAt(STEP_AT[k]), '--fin-end': doneAt(STEP_AT[k] + s.strokes.length - 1) } as CSSProperties}
-              >
-                <span className="fin-step-n">{String(k + 1).padStart(2, '0')}</span>
-                <span>{s.label}</span>
-              </li>
-            ))}
-          </ol>
-          <a href={GH} target="_blank" rel="noopener noreferrer" className="btn fin-cta" data-magnetic>
-            <span className="fin-cta-star" aria-hidden="true">
-              ★
-            </span>
-            <span>Star on GitHub</span>
-            {stars !== null ? <span className="fin-cta-n">{shortCount(stars)}</span> : null}
-          </a>
-        </div>
+    <ScrollDraw className="fin" selector=".fin-wind" trigger={TRACK} stagger={RING / WHEN.end} speed={WHEN.end / FIRST} easing={turn} progressVar={false} onProgress={read}>
+      <ScrollDraw className="fin-fill" selector=".fin-streak" trigger={TRACK} stagger={EVERY / WHEN.end} speed={WHEN.end / EACH} progressVar={false}>
+        <section ref={ref} className="fin-pin" aria-labelledby="fin-title">
+          <div className="fin-copy">
+            <p className="fin-k">★ / on the way home</p>
+            <h2 id="fin-title" className="fin-title">If you liked the {way}, leave a star</h2>
+            <p className="fin-say">svg-scroll-draw is free and MIT licensed. A star on GitHub is how the next person finds it.</p>
+            <a href={GH} target="_blank" rel="noopener noreferrer" className="btn btn-solid fin-cta" data-magnetic>
+              <svg className="fin-cta-star" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <path d="M12 2.6l2.85 5.95 6.55.85-4.8 4.55 1.2 6.5L12 17.3l-5.8 3.15 1.2-6.5-4.8-4.55 6.55-.85z" />
+              </svg>
+              <span>Star on GitHub</span>
+              {stars !== null ? <span className="fin-cta-n" aria-label={`${stars} stars`}>{shortCount(stars)}</span> : null}
+            </a>
+          </div>
 
-        <svg ref={svgRef} className="fin-plate" viewBox="0 0 1000 1000" aria-hidden="true" focusable="false" data-tool="">
-          {ALL.map((s, k) => (
-            <path
-              key={k}
-              className={`fin-ink fin-t-${s.tone} fin-w-${s.w}${s.rest ? ' fin-rest' : ''}`}
-              stroke="currentColor"
-              d={s.d}
-            />
-          ))}
-          {DOTS.map(({ p, i }, k) => (
-            <circle key={k} className="fin-fade fin-dot" cx={f(p[0])} cy={f(p[1])} r="4.5" style={at(doneAt(i))} />
-          ))}
-          {NOTES.map((n) => (
-            <text
-              key={n.t}
-              className={`fin-fade fin-label ${n.cls ?? ''}`}
-              x={f(n.x)}
-              y={f(n.y)}
-              textAnchor={n.anchor ?? 'start'}
-              style={at(doneAt(n.i))}
-            >
-              {n.t}
-            </text>
-          ))}
-
-          {/* The instruments, placed each frame by placeTools(). */}
-          <g className="fin-tool fin-compass">
-            <line className="fin-c-needle" />
-            <line className="fin-c-pencil" />
-            <line className="fin-c-grip" />
-            <circle className="fin-c-hinge" r="9" />
-            <circle className="fin-c-point" r="3" />
-          </g>
-          <g className="fin-tool fin-rule">
-            <path className="fin-r-body" />
-            <path className="fin-r-ticks" />
-          </g>
-          <g className="fin-tool fin-nib">
-            <g transform="rotate(32)">
-              <path className="fin-nib-body" d="M0 0 L-9 -24 Q-10 -34 0 -42 Q10 -34 9 -24 Z" />
-              <path className="fin-nib-slit" d="M0 -3 V-24" />
-              <circle className="fin-nib-hole" cx="0" cy="-27" r="2.6" />
+          <svg ref={svg} className="fin-plate" viewBox="-500 -500 1000 1000" aria-hidden="true" focusable="false">
+            <defs>
+              <linearGradient id="fin-tail" gradientUnits="userSpaceOnUse" x1="-100" y1="0" x2="0" y2="0">
+                <stop offset="0" stopOpacity="0" />
+                <stop offset="1" />
+              </linearGradient>
+              {/* What comes up from behind the mountains: the film's. */}
+              <radialGradient id="fin-glow"><stop offset="0" stopOpacity="0.5" /><stop offset="0.45" stopOpacity="0.18" /><stop offset="1" stopOpacity="0" /></radialGradient>
+              <clipPath id="fin-in"><circle r={R + 1} /></clipPath>
+              <clipPath id="fin-day"><path d={LIT} /></clipPath>
+              <clipPath id="fin-lit"><circle className="fin-shine" r="480" /></clipPath>
+            </defs>
+            {NEAR.map((n, i) => <path key={i} className={`fin-near fin-near-${i % 3}`} d={glint(n)} />)}
+            <g className="fin-star">
+              <g clipPath="url(#fin-lit)">
+                {RAYS.map((d, i) => <path key={i} className={`fin-ray fin-ray-${i}`} d={d} />)}
+              </g>
+              {FIVE.map((s, i) => (
+                <g key={i} className="fin-burn" style={at(s.at + s.long)}>
+                  <path id={`fin-s${i}`} className="fin-streak" fill="none" stroke="currentColor" style={FAT} d={path([s.from, s.to])} />
+                </g>
+              ))}
+              {/* What is left of the five inside the star stays lit. */}
+              <g className="fin-lines" clipPath="url(#fin-in)">
+                {FIVE.map((_, i) => <use key={i} href={`#fin-s${i}`} />)}
+              </g>
+              <g className="fin-body">
+                <path className="fin-dim" d={DIM} />
+                <path className="fin-lit" d={LIT} />
+              </g>
+              {/* A line that swells where the light falls on it, as an engraver's does. */}
+              <g id="fin-wind">
+                {RINGS.map((d, i) => <path key={i} className="fin-wind" fill="none" stroke="currentColor" style={inked(i)} d={d} />)}
+              </g>
+              <g className="fin-swell" clipPath="url(#fin-day)"><use href="#fin-wind" /></g>
+              <path className="fin-rim" d={`${path(STAR)}Z`} />
+              {FIVE.map((_, i) => head(i))}
             </g>
-          </g>
-        </svg>
-      </section>
+            {SMALL.map((_, i) => head(i))}
+          </svg>
+        </section>
+      </ScrollDraw>
     </ScrollDraw>
   );
 }
+
+const TRACK = { start: 'top top', end: 'bottom bottom' };

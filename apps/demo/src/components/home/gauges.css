@@ -2,20 +2,32 @@
    colours come only from the tokens the lead defines on `.home`. Type values
    for kicker, title, code and labels are chapter 02's, so the book reads as one. */
 
-/* Content caps at 1560px, chapter 02's measure, so the two chapters share
-   their left edge on a wide screen. */
+/* Content caps at 1560px, chapter 02's measure, so the two chapters share their
+   left edge; on a very large screen the measure grows with its height, or the
+   dials would stand small in the middle of it. */
 .home .sec.ga-stage {
+  --ga-m: max(1560px, 160svh);
+  /* Solids: a case, the face let into it, and the well cut into the face. */
+  --ga-case: color-mix(in oklab, var(--bg) 91%, var(--fg));
+  --ga-face: color-mix(in oklab, var(--bg) 96.5%, var(--fg));
+  --ga-well: color-mix(in oklab, var(--bg) 99%, var(--fg));
   position: relative;
-  padding: clamp(88px, 11vw, 176px) max(var(--gutter), calc((100% - 1560px) / 2));
+  padding: 0 max(var(--gutter), calc((100% - var(--ga-m)) / 2)) clamp(88px, 11vw, 176px);
   overflow-x: clip;
 }
 
-/* ── Head: kicker across, title left, the library call right ─────────────── */
+/* ── The first screen: kicker, title, the library call and the three dials ── */
 
-.home .ga-head {
+/* A phone: the dials right under the title, the call after them. */
+.home .ga-first {
   display: grid;
-  margin: 0 0 clamp(40px, 6vw, 96px);
+  grid-template: 'kick' 'title' 'bank' 'code' / minmax(0, 1fr);
+  padding-top: calc(var(--nav-h) + 24px);
 }
+.home .ga-kicker { grid-area: kick; }
+.home .ga-title { grid-area: title; }
+.home .ga-code { grid-area: code; }
+.home .ga-bank-dials { grid-area: bank; margin-top: 24px; }
 
 .home .ga-kicker {
   display: flex;
@@ -49,7 +61,7 @@
 
 .home .ga-code {
   display: block;
-  margin-top: clamp(16px, 3vw, 28px);
+  margin-top: 28px;
   padding-top: 16px;
   border-top: 1px solid var(--line);
   font-family: var(--mono);
@@ -83,16 +95,39 @@
   row-gap: 32px;
 }
 
-/* Phone first: the dials two by two, the third centred under the pair. */
+/* Two by two, and what they add up to in the fourth place. */
 .home .ga-grid-dials {
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  column-gap: 8px;
-  row-gap: 24px;
+  column-gap: 10px;
+  row-gap: 20px;
 }
-.home .ga-grid-dials .ga-fig-gauge:nth-child(3) {
-  grid-column: 1 / -1;
+/* What is set in a dial goes by the size it is shown at. */
+.home .ga-fig-gauge { container: dial / inline-size; }
+/* Only the case itself, not the margin its notes stand in. */
+.home .ga-fig-gauge .ga-art {
+  width: 112.4%;
+  margin-inline: -6.2%;
+}
+
+/* The sum, as it is done on paper. */
+.home .ga-sum {
+  align-self: center;
   justify-self: center;
-  width: calc(50% - 5px);
+  display: grid;
+  margin: 0;
+  font-family: var(--mono);
+  font-size: 17px;
+  line-height: 1;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  color: var(--fg-2);
+}
+.home .ga-sum-e { display: none; }
+.home .ga-sum-t {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--fg-2);
+  color: var(--fg);
 }
 
 .home .ga-fig {
@@ -112,18 +147,9 @@
 .home .ga-art {
   position: relative;
   aspect-ratio: var(--ga-ar);
-  /* The label band across the top only holds the leader notes, which hide
-     below 1180px: crop it away there. Margin percentages are of the width. */
+  /* The label band across the top only holds the leader notes: cropped away
+     where they hide. Margin percentages are of the width. */
   margin-top: calc(var(--ga-crop) * -1);
-  margin-bottom: calc(var(--ga-cropb) * -1);
-}
-
-.home .ga-art::before {
-  content: '';
-  position: absolute;
-  inset: -4% -6%;
-  background: radial-gradient(closest-side at var(--ga-gx) var(--ga-gy), var(--bg-2), transparent);
-  pointer-events: none;
 }
 
 .home .ga-svg {
@@ -160,13 +186,17 @@
 .home .ga-t-faint { stroke: var(--line-2); }
 .home .ga-t-accent { stroke: var(--accent); }
 
-/* A needle and the caps are solid: they hide the dial they pass over, once
-   their outline is inked (before that, the phantom beneath must show). */
+/* Everything here is solid and hides what is under it: a needle and its cap
+   once their outline is inked (before that, the phantom beneath must show), a
+   case and its face once all that is drawn on them is. */
 .home .ga-solid {
-  fill: var(--bg-2);
+  fill: var(--ga-case);
   fill-opacity: clamp(0, calc((var(--ga-p) - var(--ga-at, 1)) * 25), 1);
 }
-.home .ga-solid-a { fill: var(--accent); }
+.home .ga-solid-accent { fill: var(--accent); }
+.home .ga-solid-face { fill: var(--ga-face); }
+.home .ga-solid-well { fill: var(--ga-well); }
+.home .ga-solid-mark { fill: var(--fg); }
 
 .home .ga-lead,
 .home .ga-notes { visibility: hidden; }
@@ -177,6 +207,7 @@
 .home .ga-note,
 .home .ga-e,
 .home .ga-digits,
+.home .ga-sum,
 .home .ga-cap {
   opacity: clamp(0, calc((var(--ga-p) - var(--ga-at, 1)) * 25), 1);
 }
@@ -191,45 +222,52 @@
   letter-spacing: 0;
   fill: var(--fg-3);
 }
-.home .ga-dim {
-  font-family: var(--mono);
-  fill: var(--fg-2);
-}
 /* Chapter 02's notes render at 13 / 18 units of a 1000-unit drawing shown
    ~836px wide on a 1440 screen. Each instrument is shown at its own scale, so
    each gets the units that land on the same pixels. */
-.home .ga-fig-gauge .ga-label-t { font-size: 10px; }
-.home .ga-fig-gauge .ga-label-v { font-size: 13.75px; }
-/* Chapter 02 sets its dimension a unit under its notes: 17 against 18. */
-.home .ga-fig-gauge .ga-dim { font-size: 13px; }
 .home .ga-fig-odo .ga-label-t,
-.home .ga-fig-meter .ga-label-t { font-size: 11px; }
+.home .ga-fig-meter .ga-label-t { font-size: 12px; }
 .home .ga-fig-odo .ga-label-v,
 .home .ga-fig-meter .ga-label-v { font-size: 15px; }
 
-/* Engraving. Sizes are in each drawing's own units, set per breakpoint so the
-   type never renders under 8px. */
+/* Engraving. Sizes are in each drawing's own units, set for the size it is
+   shown at, so that the type never renders under 10px. */
 .home .ga-e {
   font-family: var(--mono);
   fill: var(--fg-2);
   font-variant-numeric: tabular-nums;
 }
-.home .ga-e-num-end { fill: var(--fg); }
-.home .ga-e-plate,
-.home .ga-e-unit,
-.home .ga-e-small { letter-spacing: 0; fill: var(--fg-3); }
-.home .ga-e-plate { fill: var(--fg-2); }
+.home .ga-e-count,
+.home .ga-e-plate { fill: var(--fg); }
 
-.home .ga-fig-gauge .ga-e-num,
-.home .ga-fig-gauge .ga-e-num-end { font-size: 22px; }
-/* A phone shows the dial at ~165px: only the key numerals have room. */
-.home .ga-fig-gauge .ga-e-num:not(.ga-e-key) { display: none; }
-.home .ga-fig-gauge .ga-e-plate { font-size: 20px; letter-spacing: 0; }
+/* A dial, from the smallest up: its ends and its middle, every second numeral, all of them. */
+.home .ga-fig-gauge :is(.ga-e-num, .ga-e-count, .ga-e-plate) { font-size: 21.5px; letter-spacing: -0.03em; }
+.home .ga-fig-gauge .ga-e-num:not(.ga-e-few) { display: none; }
 .home .ga-fig-gauge .ga-e-unit { display: none; }
+@container dial (min-width: 215px) {
+  .home .ga-fig-gauge :is(.ga-e-num, .ga-e-count, .ga-e-plate) { font-size: 18px; letter-spacing: 0; }
+  .home .ga-fig-gauge .ga-e-num.ga-e-half { display: inline; }
+  .home .ga-fig-gauge .ga-label-t { font-size: 15.5px; }
+  .home .ga-fig-gauge .ga-label-v { font-size: 17.5px; }
+}
+@container dial (min-width: 270px) {
+  .home .ga-fig-gauge :is(.ga-e-num, .ga-e-count, .ga-e-plate) { font-size: 15.5px; }
+  .home .ga-fig-gauge .ga-e-num:not(.ga-e-few) { display: inline; }
+  .home .ga-fig-gauge .ga-e-unit { display: inline; font-size: 13.5px; }
+  .home .ga-fig-gauge .ga-label-t { font-size: 13.5px; }
+  .home .ga-fig-gauge .ga-label-v { font-size: 16px; }
+}
+@container dial (min-width: 350px) {
+  .home .ga-fig-gauge .ga-e-num { font-size: 13.5px; }
+  .home .ga-fig-gauge .ga-e-plate { font-size: 13.5px; }
+  .home .ga-fig-gauge .ga-e-unit { font-size: 11px; }
+  .home .ga-fig-gauge .ga-label-t { font-size: 12px; }
+  .home .ga-fig-gauge .ga-label-v { font-size: 14.5px; }
+}
 .home .ga-fig-meter .ga-e-num { font-size: 17px; }
-.home .ga-fig-meter .ga-e-unit { font-size: 14px; letter-spacing: 0; }
-.home .ga-fig-odo .ga-e-small { font-size: 19px; letter-spacing: 0; }
-.home .ga-fig-plate .ga-e-plate { font-size: 17px; letter-spacing: 0; }
+.home .ga-fig-meter .ga-e-unit { font-size: 15.5px; }
+.home .ga-fig-odo .ga-e-small { font-size: 22px; }
+.home .ga-fig-plate .ga-e-plate { font-size: 17px; }
 
 /* The odometer's digits: set in the mono face, rolled by onProgress. */
 .home .ga-drum text {
@@ -249,10 +287,10 @@
   margin-top: 8px;
   font-family: var(--mono);
   text-align: center;
+  white-space: nowrap;
 }
 .home .ga-cap-t {
-  font-size: 10px;
-  letter-spacing: 0;
+  font-size: 11px;
   color: var(--fg-3);
 }
 .home .ga-cap-v {
@@ -268,18 +306,44 @@
   .home .ga-c-t { display: inline; padding-left: 0; }
 }
 
-/* ── Tablet and up: one row of dials, then the odometer beside the meter ─── */
+/* ── Tablet and up: one screen, then the odometer beside the meter ───────── */
 
 @media (min-width: 720px) {
+  .home .ga-first {
+    grid-template: 'kick kick' auto 'title code' auto 'bank bank' minmax(0, 1fr) / minmax(0, 1fr) auto;
+    column-gap: clamp(32px, 5vw, 96px);
+    height: max(100svh, 600px);
+    padding-top: calc(var(--nav-h) + clamp(16px, 5svh, 76px));
+    padding-bottom: clamp(12px, 3svh, 44px);
+  }
+  .home .ga-title { font-size: clamp(34px, 3.2vw, 52px); }
+  .home .ga-code {
+    margin-top: 0;
+    padding-top: 0;
+    border-top: 0;
+  }
+  /* What the head leaves of the screen is the dials', whichever way it is tall. */
+  .home .ga-bank-dials {
+    container: bank / size;
+    margin-top: clamp(14px, 4svh, 64px);
+  }
   .home .ga-grid-dials {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    column-gap: 0;
+    /* A dial is as large as its column, or its row less a line of type, allows. */
+    --ga-d: min(46cqw, (50cqh - 40px) / 0.98);
+    grid-template-columns: repeat(2, var(--ga-d));
+    justify-content: space-between;
+    align-content: center;
+    gap: 16px 0;
+    height: 100%;
   }
-  .home .ga-grid-dials .ga-fig-gauge:nth-child(3) {
-    grid-column: auto;
-    justify-self: stretch;
+  /* Their notes stand in the corners the round leaves free, so these always show. */
+  .home .ga-fig-gauge .ga-art {
     width: auto;
+    margin: 0;
   }
+  .home .ga-fig-gauge .ga-lead,
+  .home .ga-fig-gauge .ga-notes { visibility: visible; }
+  .home .ga-sum { font-size: 24px; }
 
   .home .ga-grid-reads {
     grid-template-columns: repeat(12, minmax(0, 1fr));
@@ -329,17 +393,51 @@
     transform-origin: 0 50%;
   }
 
-  .home .ga-fig-gauge .ga-e-num,
-  .home .ga-fig-gauge .ga-e-num-end { font-size: 14.5px; }
-  .home .ga-fig-gauge .ga-e-num:not(.ga-e-key) { display: inline; }
-  .home .ga-fig-gauge .ga-e-plate { font-size: 15px; letter-spacing: 0; }
-  .home .ga-fig-meter .ga-e-num { font-size: 19px; }
-  .home .ga-fig-meter .ga-e-unit { font-size: 16px; letter-spacing: 0; }
-  .home .ga-fig-odo .ga-e-small { font-size: 16px; letter-spacing: 0; }
-  .home .ga-fig-plate .ga-e-plate { font-size: 16px; letter-spacing: 0; }
+  .home .ga-fig-meter .ga-e-num { font-size: 20px; }
+  .home .ga-fig-meter .ga-e-unit { font-size: 20.5px; }
+  .home .ga-fig-odo .ga-e-small { font-size: 20px; }
+  .home .ga-fig-plate .ga-e-plate { font-size: 21px; }
 
   .home .ga-cap { margin-top: 4px; }
   .home .ga-cap-v { font-size: 12px; }
+}
+
+/* Wider than tall: one row, over the line that measures it, from the first
+   centre to the last. */
+@media (min-width: 720px) and (min-aspect-ratio: 1/1) {
+  .home .ga-grid-dials {
+    --ga-d: min(100cqw / 3, (100cqh - 64px) / 0.98);
+    grid-template-columns: repeat(3, var(--ga-d));
+    row-gap: 14px;
+  }
+  .home .ga-sum {
+    grid-column: 1 / -1;
+    justify-self: stretch;
+    display: flex;
+    align-items: center;
+    gap: 1ch;
+    margin-inline: calc(var(--ga-d) / 2);
+    font-size: 13px;
+    line-height: 16px;
+  }
+  .home .ga-sum::before,
+  .home .ga-sum::after {
+    content: '';
+    flex: 1;
+    height: 9px;
+    background: linear-gradient(var(--fg-3), var(--fg-3)) center / 100% 1px no-repeat;
+    transform: scaleX(clamp(0, calc((var(--ga-p) - var(--ga-at, 1)) * 5), 1));
+  }
+  .home .ga-sum::before { margin-right: 1ch; border-left: 1px solid var(--fg-3); transform-origin: 100% 50%; }
+  .home .ga-sum::after { margin-left: 1ch; border-right: 1px solid var(--fg-3); transform-origin: 0 50%; }
+  .home .ga-sum-e { display: inline; }
+  .home .ga-sum-t { margin: 0; padding: 0; border: 0; }
+}
+
+/* A low screen: the call set closer, for the dials' sake. */
+@media (min-width: 720px) and (max-height: 820px) {
+  .home .ga-code { line-height: 1.5; }
+  .home .ga-kicker { margin-bottom: 8px; }
 }
 
 @media (min-width: 900px) {
@@ -351,28 +449,25 @@
   .home .ga-svg-pencil .ga-pencil { stroke-width: 0.8; }
 }
 
-/* Wide enough for the leader notes to be read: the label band comes back,
-   and the head opens into a title on the left and the call on the right. */
+/* Wide enough for the leader notes of the readings to be read: the label band
+   comes back. */
 @media (min-width: 1180px) {
-  .home .ga-head {
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: start;
-    column-gap: clamp(32px, 5vw, 96px);
-  }
-  .home .ga-kicker { grid-column: 1 / -1; }
-  .home .ga-code { margin-top: 0; }
+  .home .ga-grid-reads .ga-art { margin-top: 0; }
+  .home .ga-grid-reads .ga-lead,
+  .home .ga-grid-reads .ga-notes { visibility: visible; }
 
-  .home .ga-art { margin-block: 0; }
-  .home .ga-fig-gauge .ga-cap { margin-top: 8px; }
-  .home .ga-lead,
-  .home .ga-notes { visibility: visible; }
-
-  .home .ga-fig-gauge .ga-e-num,
-  .home .ga-fig-gauge .ga-e-num-end { font-size: 13px; }
-  .home .ga-fig-gauge .ga-e-plate { font-size: 12px; letter-spacing: 0; }
-  .home .ga-fig-gauge .ga-e-unit { display: inline; font-size: 9.5px; letter-spacing: 0; }
   .home .ga-fig-meter .ga-e-num { font-size: 14.5px; }
-  .home .ga-fig-meter .ga-e-unit { font-size: 11px; letter-spacing: 0; }
-  .home .ga-fig-odo .ga-e-small { font-size: 11px; letter-spacing: 0; }
-  .home .ga-fig-plate .ga-e-plate { font-size: 15px; letter-spacing: 0; }
+  .home .ga-fig-meter .ga-e-unit { font-size: 12.5px; }
+  .home .ga-fig-odo .ga-e-small { font-size: 12px; }
+  .home .ga-fig-plate .ga-e-plate { font-size: 15px; }
+}
+
+/* A big screen: the set type keeps up with the drawing. */
+@media (min-width: 1900px) and (min-height: 1000px) {
+  .home .ga-kicker,
+  .home .ga-code,
+  .home .ga-cap-v { font-size: 14px; }
+  .home .ga-title { max-width: 760px; font-size: clamp(52px, 5.4svh, 68px); }
+  .home .ga-cap-t { font-size: 12.5px; }
+  .home .ga-sum { font-size: 15px; }
 }

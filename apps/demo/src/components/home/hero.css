@@ -1,141 +1,146 @@
-/* Chapter 00 — the hero. Scoped `.home .he-…` / `.home .pe-…`; type values
-   follow the chapters below (caliber.css), one step larger for the opening. */
+/* Chapter 00 — the hero. Scoped `.home .he-…` (layout) and `.home .br-…` (the
+   bridge). */
 
-/* A pinned stage: the pen inks on load, then assembles across the scroll. */
-.home .he { position: relative; height: 200vh; }
+/* A pinned stage: the first screen, the walk round the bridge, and the drive
+   through it. Past the gate it draws the journey's first scene, which goes on
+   behind the page from there. */
+.home .he { position: relative; z-index: 1; height: 345svh; --gone: 0; --past: 0; pointer-events: none; }
+.home .he-pin { pointer-events: auto; }
+.home .he[data-through] .he-pin { visibility: hidden; }
+.home .he-sky { position: absolute; inset: 0; z-index: -2; background: var(--bg); }
 .home .he-pin {
   position: sticky;
   top: 0;
   height: 100svh;
   display: grid;
-  grid-template-rows: 1fr auto;
-  padding-top: calc(var(--nav-h) + 16px);
-  overflow: hidden;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: start;
+  padding: calc(var(--nav-h) + clamp(16px, 5svh, 52px)) max(var(--gutter), calc((100% - 1560px) / 2)) 0;
+  overflow: clip;
   isolation: isolate;
 }
-.home .he-pin::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: radial-gradient(ellipse 52% 50% at 70% 46%, var(--bg-2), transparent 72%);
-  pointer-events: none;
-}
-.home .he-in {
-  align-self: center;
-  display: grid;
-  gap: clamp(16px, 3svh, 40px);
-  padding: 0 max(var(--gutter), calc((100% - 1560px) / 2));
-  min-height: 0;
-}
 
-/* ── Copy ─────────────────────────────────────────────────────────────── */
-
-.home .he-copy { max-width: 600px; }
 .home .he-kicker {
+  z-index: 1;
   display: flex;
-  justify-content: space-between;
-  gap: 16px;
-  margin: 0 0 16px;
+  gap: 16px 40px;
+  margin: 0;
   font-family: var(--mono);
   font-size: 12px;
-  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
   color: var(--fg-3);
 }
+/* A label in the drawing: what goes by behind it stops short of its letters. */
+.home .he-kicker { opacity: calc(1 - var(--past)); padding: 4px 10px; margin: -4px -10px; background: var(--bg); }
+.home .he-kicker b { font-weight: 500; color: var(--fg); }
+/* Three lines that step in as the first cable comes down: the size keeps the
+   corner of each clear of it. */
 .home .he-title {
-  margin: 0;
+  z-index: 1;
+  align-self: start;
+  margin: clamp(14px, 2.4svh, 24px) 0 0 -0.05em;
   font-family: var(--sans);
   font-weight: 500;
-  font-size: clamp(36px, 4.5vw, 76px);
-  line-height: 1.0;
-  letter-spacing: -0.042em;
+  font-size: clamp(40px, min(6.6vw, 9.6svh), 124px);
+  line-height: 0.96;
+  letter-spacing: -0.05em;
+  white-space: nowrap;
   color: var(--fg);
-  text-wrap: balance;
 }
-.home .he-sub { margin: 16px 0 0; max-width: 44ch; font-size: clamp(15px, 1.15vw, 17px); line-height: 1.6; color: var(--fg-2); }
-.home .he-cta { margin-top: clamp(16px, 3svh, 32px); display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-.home .he-alt { margin: 12px 0 0; display: flex; flex-wrap: wrap; gap: 4px 10px; font-family: var(--mono); font-size: 12px; letter-spacing: 0; color: var(--fg-3); }
-.home .he-alt a { color: var(--fg-2); text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 3px; }
-.home .he-alt a:hover { color: var(--fg); text-decoration-color: currentColor; }
+/* The type and the row leave the drawing to itself as the walk begins. */
+.home .he-title { opacity: calc(1 - var(--gone)); transform: translateY(calc(var(--gone) * -14px)); }
+.home .he-row { transform: translateY(calc(var(--gone) * 100%)); }
+.home .he[data-clear] :is(.he-title, .he-row) { visibility: hidden; }
 
-.home .he-stats {
-  margin: clamp(20px, 3.6svh, 40px) 0 0;
+.home .he-row {
+  position: relative;
+  z-index: 1;
+  align-self: end;
+  width: 100%;
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  border-top: 1px solid var(--line);
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: end;
+  gap: 24px clamp(28px, 3.4vw, 80px);
+  padding: clamp(16px, 2.7svh, 26px) 0 clamp(18px, 3.2svh, 32px);
 }
-.home .he-stats div { padding: 12px 0 0; }
-.home .he-stats dt { font-family: var(--mono); font-size: 10.5px; letter-spacing: 0; color: var(--fg-3); }
+/* Its own ground, from edge to edge: the river ends at this line. */
+.home .he-row::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0 -50vw;
+  border-top: 1px solid var(--line-2);
+  background: var(--bg);
+}
+.home .he-sub { margin: 0; max-width: 40ch; text-wrap: pretty; font-size: clamp(15px, 1.1vw, 16.5px); line-height: 1.55; color: var(--fg-2); }
+.home .he-cta { display: flex; flex-wrap: wrap; gap: 8px; }
+.home .he-stats { margin: 0; display: grid; grid-template-columns: repeat(4, auto); justify-content: space-between; gap: 16px clamp(16px, 2vw, 40px); }
+.home .he-stats dt { font-family: var(--mono); font-size: 11px; white-space: nowrap; color: var(--fg-3); }
 .home .he-stats dd {
-  margin: 8px 0 0;
-  font-family: var(--sans);
+  margin: 6px 0 0;
+  white-space: nowrap;
   font-weight: 500;
-  font-size: clamp(22px, 1.9vw, 30px);
+  font-size: clamp(22px, 1.8vw, 28px);
+  line-height: 1;
   letter-spacing: -0.035em;
   font-variant-numeric: tabular-nums;
   color: var(--fg);
 }
 .home .he-stats dd small { font-size: 0.5em; letter-spacing: 0; color: var(--fg-3); }
-@media (min-width: 560px) { .home .he-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 
-/* ── The pen ──────────────────────────────────────────────────────────── */
-
-.home .he-art { order: -1; min-width: 0; }
-.home .pe { --asm: 0; position: relative; }
-.home .pe-count {
-  margin: 0 0 2px;
-  text-align: right;
+/* The end of the walk: the last word, where the headline was. */
+.home .he-end {
+  position: absolute;
+  z-index: 1;
+  top: calc(var(--nav-h) + clamp(16px, 5svh, 52px) + 34px);
+  left: max(var(--gutter), calc((100% - 1560px) / 2));
+  padding: 20px 22px 22px;
+  border: 1px solid var(--line-2);
+  border-radius: 10px;
+  background: var(--bg);
+  visibility: hidden;
+  opacity: 0;
+  transform: translateY(12px);
+  transition: opacity 0.6s var(--ease), transform 0.6s var(--ease), visibility 0s 0.6s;
+}
+.home .he-end p {
+  margin: 0 0 18px;
+  font-weight: 500;
+  font-size: clamp(26px, 2.6vw, 40px);
+  line-height: 1.04;
+  letter-spacing: -0.035em;
+}
+.home .he[data-end] .he-end { visibility: visible; opacity: 1; transform: none; transition-delay: 0s; }
+/* Upright and narrow screens say it here; wide ones, on the cable. */
+.home .he-hint {
+  display: none;
+  margin: 0;
   font-family: var(--mono);
-  font-size: 12px;
-  font-variant-numeric: tabular-nums;
-  color: var(--fg-3);
+  font-size: 13px;
+  color: var(--accent);
+  opacity: 0;
+  transition: opacity 0.4s var(--ease);
 }
-.home .pe-count span { color: var(--fg); }
-.home .pe-stage { position: relative; aspect-ratio: 1000 / 700; max-height: calc(100svh - var(--nav-h) - 120px); margin-inline: auto; }
-.home .pe-svg { position: absolute; inset: 0; display: block; width: 100%; height: 100%; overflow: visible; }
-.home .pe-ink-layer { position: absolute; inset: 0; }
+.home .he-hint::after { content: ' ↓'; }
+.home .he[data-waiting] .he-hint { opacity: 1; }
 
-/* The pencil underdrawing: one even hairline, translucent. */
-/* The ghost of the exploded view fades as the pen comes together. */
-.home .pe-svg-pencil { opacity: calc(0.17 - var(--asm) * 0.13); color: var(--fg); }
-.home .pe-pencil { fill: none; stroke-width: 1; stroke-linecap: round; stroke-linejoin: round; }
+/* ── The bridge ───────────────────────────────────────────────────────── */
 
-.home .pe-ink { fill: none; stroke-linecap: round; stroke-linejoin: round; opacity: 0; }
-.home .pe.is-ready .pe-ink { opacity: 1; }
-/* Phone first, a step heavier; 1.8 / 1.1 / 0.6 at desktop size. */
-.home .pe-w-p { stroke-width: 2.6; }
-.home .pe-w-s { stroke-width: 1.7; }
-.home .pe-w-h { stroke-width: 1.1; }
-.home .pe-t-ink { color: var(--fg); }
-.home .pe-t-mute { color: var(--fg-3); }
-.home .pe-t-accent { color: var(--accent); }
-/* Solid bodies only once parts start meeting, so the exploded view stays
-   line-only over its pencil — and the assembled pen hides what goes inside. */
-.home .pe-fill { fill: var(--bg); fill-opacity: var(--asm); }
-.home .pe-axis { opacity: calc(1 - var(--asm) * 0.6); }
-.home .pe-engrave { font-family: var(--mono); letter-spacing: 0; fill: var(--fg-3); opacity: 0; transition: opacity 0.8s var(--ease); }
-.home .pe[data-drawn] .pe-engrave { opacity: 1; }
-
-/* Each part slides home along its offset as --asm runs 0 → 1. */
-.home .pe-part {
-  transform: translate(
-    calc(var(--dx) * (1 - var(--asm)) * 1px),
-    calc(var(--dy) * (1 - var(--asm)) * 1px)
-  );
+.home .br {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  pointer-events: none;
 }
-/* The converter goes inside the barrel: it fades as it disappears into it. */
-.home .pe-part-converter { opacity: calc(1 - var(--asm) * 0.9); }
-
-/* Notes: shown once the inking is done, stepping aside as the pen assembles. */
-.home .pe-lead { fill: none; stroke: var(--fg-3); stroke-width: 1; }
-.home .pe-dot { fill: var(--fg); }
-.home .pe-dot-accent { fill: var(--accent); }
-.home .pe-lt { font-family: var(--mono); font-size: 12.5px; letter-spacing: 0; fill: var(--fg-3); }
-.home .pe-lv { font-family: var(--mono); font-size: 17px; fill: var(--fg-2); }
-.home .pe-lv-accent { fill: var(--accent); }
-.home .pe-notes { opacity: 0; transition: opacity 0.7s var(--ease); visibility: hidden; }
-.home .pe[data-drawn] .pe-notes { opacity: calc(1 - var(--asm) * 3); }
-.home .pe-done { opacity: calc((var(--asm) - 0.85) * 7); visibility: hidden; }
+.home .br-note { opacity: 0; transition: opacity 0.4s var(--ease); }
+.home .he[data-waiting] .br-note { opacity: 1; }
+.home .br-note path { stroke: var(--accent); stroke-opacity: 0.8; stroke-width: 1; }
+.home .br-note circle { fill: var(--accent); stroke: none; }
+.home .br-note text { font-family: var(--mono); font-size: 13px; fill: var(--accent); stroke: none; }
 
 /* ── Frameworks strip ─────────────────────────────────────────────────── */
 
@@ -144,7 +149,6 @@
   flex-wrap: wrap;
   justify-content: center;
   gap: 8px 24px;
-  margin-top: clamp(16px, 2.4svh, 32px);
   padding: 16px var(--gutter);
   border-top: 1px solid var(--line);
   font-family: var(--mono);
@@ -157,41 +161,46 @@
 .home .he-foot-a:hover,
 .home .he-foot-a:focus-visible { color: var(--fg); }
 
-/* ── Desktop: copy left, pen right ────────────────────────────────────── */
+/* ── Tablets and phones ───────────────────────────────────────────────── */
 
-@media (min-width: 1000px) {
-  .home .he-in {
-    grid-template-columns: minmax(360px, 0.8fr) minmax(0, 1.2fr);
-    align-items: center;
-    column-gap: clamp(32px, 4vw, 80px);
-  }
-  .home .he-art { order: 0; }
-  .home .pe-w-p { stroke-width: 1.8; }
-  .home .pe-w-s { stroke-width: 1.1; }
-  .home .pe-w-h { stroke-width: 0.7; }
-  .home .pe-pencil { stroke-width: 0.8; }
+@media (max-width: 1199.98px) {
+  .home .he-title { font-size: clamp(40px, min(6vw, 9svh), 124px); }
+  .home .he-row { grid-template-columns: minmax(0, 1fr) auto; row-gap: 16px; }
+  .home .he-stats { grid-column: 1 / -1; width: 100%; padding-top: 16px; border-top: 1px solid var(--line); }
 }
-/* Notes only where their type can be read. */
-@media (min-width: 1100px) {
-  .home .pe-notes, .home .pe-done { visibility: visible; }
-}
-/* Phones: the drawing above the copy, the copy trimmed so both fit. */
-@media (max-width: 999.98px) {
+@media (max-width: 1199.98px) and (max-height: 719.98px) {
   .home .he-stats { display: none; }
-  /* The size is in the stats row, which phones drop; so is the tools link. */
-  .home .he-sub-size, .home .he-alt-more { display: none; }
-  .home .pe-stage { max-height: 38svh; }
-  /* Its corner sits under the nav's buttons on a phone. */
-  .home .pe-count { visibility: hidden; }
 }
-/* Short phones have no room left under the buttons: the pinned screen ran the
-   copy over the frameworks strip (375 x 667). The strip's frameworks are on the
-   page again in chapter 07. */
-@media (max-width: 999.98px) and (max-height: 760px) {
-  .home .he-alt, .home .he-foot { display: none; }
-  .home .pe-stage { max-height: 32svh; }
+@media (max-width: 899.98px) {
+  .home .br-note { display: none; }
+  .home .he-hint { display: block; grid-column: 1 / -1; }
+}
+@media (max-width: 719.98px) and (orientation: portrait) {
+  .home .he-kicker { width: calc(100% + 20px); justify-content: space-between; }
+  .home .he-end { right: var(--gutter); top: calc(var(--nav-h) + clamp(16px, 5svh, 52px) + 32px); }
+  .home .he-end { padding: 14px 16px 16px; }
+  .home .he-end p { margin-bottom: 12px; font-size: 23px; }
+  .home .he-end br { display: none; }
+  .home .he-end .chip { width: 100%; justify-content: space-between; }
+  .home .he-title { font-size: clamp(42px, 13vw, 92px); }
+  .home .he-row { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .home .he-cta .btn { flex: 1 1 auto; justify-content: center; }
+  .home .he-cta .chip { flex: 1 1 100%; justify-content: space-between; }
+  .home .he-foot { justify-content: flex-start; }
+}
+/* Short phones: the bridge and the install command come first. */
+@media (max-width: 719.98px) and (max-height: 759.98px) {
+  .home .he-stats { display: none; }
+}
+/* A phone on its side: the bridge and the two buttons. */
+@media (max-height: 519.98px) {
+  .home .he-sub, .home .he-stats, .home .he-kicker, .home .he-hint { display: none; }
+  .home .he-title { margin-top: 0; font-size: 34px; }
+  .home .he-end { top: calc(var(--nav-h) + 16px); }
+  .home .he-end p { font-size: 22px; margin-bottom: 12px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .home .pe { --asm: 1; }
+  .home .he { height: auto; pointer-events: auto; }
+  .home .he-pin { position: relative; height: auto; min-height: 100svh; }
 }
