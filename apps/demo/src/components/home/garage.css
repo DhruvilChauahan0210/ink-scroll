@@ -1,0 +1,96 @@
+/* The showroom, on the bridge's ground: three cars and a plane, each over its own button.
+   `Garage.tsx` puts `.gr-set` between the headline and the row, and draws each
+   car on its `.gr-bay`. */
+
+.home .gr { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+.home .gr-svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.home .gr-svg g { transition: opacity 0.35s var(--ease); }
+.home .gr-svg g[data-off] { opacity: 0; }
+/* The one that is looked at has the room to itself. */
+.home .gr-set:has(.gr-car:is(:hover, :focus-visible)) { --others: 0.45; }
+
+.home .gr-set {
+  position: absolute;
+  left: max(var(--gutter), calc((100% - 1560px) / 2));
+  right: max(var(--gutter), calc((100% - 1560px) / 2));
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0 clamp(8px, 1.6vw, 28px);
+  opacity: 0;
+  transition: opacity 0.3s var(--ease);
+}
+.home .gr[data-open] .gr-set { opacity: 1; transition: opacity 0.7s var(--ease) 0.5s; }
+.home .gr[data-open] .gr-car { pointer-events: auto; }
+
+/* Beside the headline's last line, over the last of them. */
+.home .gr-ask {
+  position: absolute;
+  bottom: 100%;
+  left: calc((100% + clamp(8px, 1.6vw, 28px)) / 4 * 3);
+  margin: 0 0 0.55em;
+  font-size: clamp(17px, 1.45vw, 22px);
+  font-weight: 500;
+  line-height: 1.35;
+  letter-spacing: -0.02em;
+  color: var(--fg);
+}
+.home .gr-ask span { display: block; font-size: 15px; font-weight: 400; letter-spacing: 0; color: var(--fg-2); }
+
+.home .gr-car {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 0 0 clamp(12px, 2.4svh, 22px);
+  border: 0;
+  background: none;
+  font: inherit;
+  text-align: left;
+  color: var(--fg);
+  cursor: pointer;
+}
+.home .gr-bay { flex: 1 1 auto; min-height: 0; margin-bottom: clamp(6px, 1.4svh, 14px); }
+.home .gr-car b { align-self: flex-start; font-size: 18px; font-weight: 500; line-height: 1.3; letter-spacing: -0.02em; background: linear-gradient(var(--accent), var(--accent)) 0 100% / 0 2px no-repeat; transition: background-size 0.45s var(--ease); }
+.home .gr-car:is(:hover, :focus-visible) b { background-size: 100% 2px; }
+.home .gr-says { font-size: 15px; line-height: 1.4; color: var(--fg-2); }
+
+.home .gr-switch {
+  margin: -8px 0;
+  padding: 8px 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: var(--fg-3);
+  cursor: pointer;
+  transition: opacity 0.3s, color 0.2s;
+}
+.home .gr-switch u { margin-left: 0.6ch; color: var(--fg); text-decoration-color: var(--accent); text-underline-offset: 4px; }
+.home .gr-switch:hover u { text-decoration-thickness: 2px; }
+.home .gr-switch:disabled { visibility: hidden; opacity: 0; }
+
+@media (max-width: 899.98px) {
+  .home .gr-says, .home .gr-ask span { font-size: 14px; }
+  .home .gr-car b { font-size: 16px; }
+}
+/* Upright phones: a list, with the car at the end of its line. */
+@media (max-width: 719.98px) and (orientation: portrait) {
+  .home .gr-set { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto repeat(4, minmax(0, 1fr)); gap: 0; }
+  .home .gr-ask { position: static; margin: 14px 0 10px; font-size: 17px; }
+  .home .gr-car { display: grid; grid-template-columns: minmax(0, 1fr) 48%; grid-template-rows: minmax(0, 1fr) auto auto minmax(0, 1fr); padding: 0; border-top: 1px solid var(--line-2); }
+  .home .gr-bay { grid-area: 1 / 2 / -1 / 3; margin: 2px 0; }
+  .home .gr-car b { grid-area: 2 / 1; justify-self: start; }
+  .home .gr-says { grid-area: 3 / 1; font-size: 13px; }
+  /* The row under it goes up behind the last of them, and must not take its taps. */
+  .home .he:has(.gr[data-open]) .he-row { pointer-events: none; }
+  .home .he:has(.gr[data-open]) .he-row .he-cta { pointer-events: auto; }
+  /* What is under it comes back with the bridge. */
+  .home .he-row::before, .home .he-sub { transition: opacity 0.5s var(--ease) 0.3s; }
+  .home .he:has(.gr[data-open]) :is(.he-hint, .he-sub), .home .he:has(.gr[data-open]) .he-row::before { opacity: 0; transition: none; }
+  .home .he-kicker > span:first-child { display: none; }
+}
+/* A phone on its side has room for the cars and their names. */
+@media (max-height: 519.98px) {
+  .home .gr-says, .home .gr-ask span { display: none; }
+  .home .gr-car { padding-bottom: 6px; }
+  .home .gr-bay { margin-bottom: 2px; }
+  .home .gr-car b { font-size: 15px; }
+}

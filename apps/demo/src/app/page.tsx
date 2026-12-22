@@ -4,6 +4,7 @@ import { SmoothScroll } from '@/components/home/SmoothScroll';
 import { HomeNav } from '@/components/home/HomeNav';
 import { Magnetic } from '@/components/home/Magnetic';
 import { Hero } from '@/components/home/Hero';
+import { WorksWith } from '@/components/home/WorksWith';
 import { UseCases } from '@/components/home/UseCases';
 import { Caliber } from '@/components/home/Caliber';
 import { Annotate } from '@/components/home/Annotate';
@@ -15,7 +16,12 @@ import { Migrate } from '@/components/home/Migrate';
 import { LiveStats } from '@/components/home/LiveStats';
 import { SignOff } from '@/components/home/SignOff';
 import { Finale } from '@/components/home/Finale';
-import { SELF } from '@/data/competitors';
+import { Journey, Stretch } from '@/components/home/journey/Journey';
+import { PLATES } from '@/components/home/art/toolkit-art';
+import { COMPETITORS, SELF } from '@/data/competitors';
+import { EXAMPLE_COUNT } from '@/data/examples-index';
+import { ICON_COUNT, MORPH_PAIRS } from '@/data/icons';
+import { TOOLS } from '@/data/tools';
 import { UNIT_TESTS, BROWSER_TESTS, BUDGET_KB } from '@/data/facts';
 import { MORE } from '@/components/site/sitemap';
 import { SiteIndex } from '@/components/site/SiteIndex';
@@ -23,6 +29,18 @@ import { jsonLd, SITE_URL } from '@/lib/json-ld';
 
 export const metadata: Metadata = {
   alternates: { canonical: 'https://svg-scroll-draw.vercel.app' },
+};
+
+/** What the journey's signs say, all of it counted elsewhere. */
+const FACTS = {
+  examples: EXAMPLE_COUNT,
+  tools: TOOLS.length,
+  morphs: MORPH_PAIRS.length,
+  icons: ICON_COUNT,
+  kb: SELF.gzipKb,
+  gsapKb: COMPETITORS.gsapStack.gzipKb,
+  apis: Object.keys(PLATES).map((k) => `scroll${k[0].toUpperCase()}${k.slice(1)}`),
+  frameworks: ['React', 'Next.js', 'Vue', 'Nuxt', 'Svelte', 'Solid', 'Angular', 'Astro'],
 };
 
 const GH = 'https://github.com/DhruvilChauahan0210/ink-scroll';
@@ -74,9 +92,14 @@ export default function HomePage() {
       {/* ── Nav ──────────────────────────────────────────────────────── */}
       <HomeNav version={SELF.version} more={MORE} />
 
+      <Journey facts={FACTS} />
+      {/* Without scripts nothing drives: the stretches between chapters close up. */}
+      <noscript><style>{'.home .jn, .home .jn-stretch { display: none; }'}</style></noscript>
       <main>
         {/* ── 00 Hero: the lettering sheet ────────────────────────────── */}
         <Hero gzipKb={SELF.gzipKb} unitTests={UNIT_TESTS} browserTests={BROWSER_TESTS} />
+
+        <Stretch scene="shore" screens={2.4} />
 
         {/* ── 01 Use cases ─────────────────────────────────────────────── */}
         <section className="sec" aria-labelledby="uc-title">
@@ -88,52 +111,74 @@ export default function HomePage() {
             </div>
           </div>
           <UseCases />
+          <WorksWith />
         </section>
+
+        <Stretch scene="boards" screens={3} />
 
         {/* ── 02 Caliber (pinned) ──────────────────────────────────────── */}
         <section className="sec-cal" aria-label="A watch movement, drawn by scroll">
           <Caliber />
         </section>
 
+        <Stretch scene="village" screens={1.6} />
+
         {/* ── 03 Proof sheet (pinned) ─────────────────────────────────── */}
         <section className="sec-cal" aria-labelledby="an-title">
           <Annotate />
         </section>
+
+        <Stretch scene="pass" screens={3.2} />
 
         {/* ── 04 Against the incumbent: weighed on a balance (pinned) ──── */}
         <section className="sec-cal" aria-labelledby="bal-title">
           <Balance />
         </section>
 
+        <Stretch scene="under" screens={5} />
+
         {/* ── 05 Toolkit: blueprint plates on a sideways rail (pinned) ─── */}
-        <section className="sec-cal" aria-labelledby="tk-title">
+        <section className="sec-cal" data-live="rail" aria-labelledby="tk-title">
           <Toolkit />
         </section>
 
+        <Stretch scene="under" screens={2.6} />
+
         {/* ── 06 Proof: the instrument panel ───────────────────────────── */}
         <Gauges unitTests={UNIT_TESTS} browserTests={BROWSER_TESTS} gzipKb={SELF.gzipKb} budgetKb={BUDGET_KB} />
+
+        <Stretch scene="city" screens={2.4} />
 
         {/* ── 07 Your stack: a circuit board, inked by scroll ──────────── */}
         <section className="sec-cal" aria-labelledby="st-title">
           <Stack />
         </section>
 
+        <Stretch scene="charge" screens={1.6} />
+
         {/* ── 08 Switching: the same plug, smaller insides ─────────────── */}
         <section className="sec-cal" aria-labelledby="mg-title">
           <Migrate />
         </section>
+
+        <Stretch scene="toll" screens={1.6} />
 
         {/* ── 09 In the open: live GitHub + npm numbers ────────────────── */}
         <section className="sec-cal" aria-labelledby="lv-title">
           <LiveStats />
         </section>
 
+        <Stretch scene="night" screens={2.2} />
+
         {/* ── Finale: a star drawn out of straight lines, and the ask ─── */}
-        <Finale />
+        <div data-live="sky">
+          <Finale />
+        </div>
+
+        <Stretch scene="night" screens={1.8} />
 
         {/* ── Sign-off: the page ends on a signed drawing sheet ────────── */}
-        <SignOff version={SELF.version} gzipKb={SELF.gzipKb} unitTests={UNIT_TESTS} browserTests={BROWSER_TESTS} />
-        <SiteIndex />
+        <SignOff version={SELF.version} gzipKb={SELF.gzipKb} unitTests={UNIT_TESTS} browserTests={BROWSER_TESTS} index={<SiteIndex sheet />} />
       </main>
     </div>
   );

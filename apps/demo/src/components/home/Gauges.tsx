@@ -17,10 +17,15 @@ import {
  * matched sub-dials (one per browser engine), then the readings — an odometer
  * for the unit tests, a panel meter for the bundle budget and a maker's plate.
  *
+ * The head and the dials are one screen, sized by its height (gauges.css): that
+ * is the screen that comes up in the car's dash, so it has to be whole there.
+ *
  * Not pinned. Each bank is its own ScrollDraw with the same options, so each
- * one inks while it is on screen: between its top reaching 85% of the viewport
- * and its centre reaching 45%. One panel this tall cannot do that — its lower
- * half would be inked before it scrolled into view.
+ * one inks while it is on screen: between its top reaching `FROM`% of the
+ * viewport and its centre reaching `TO`%, which for the dials is where they
+ * stand when their screen has come to rest. So they are drawn on the way in,
+ * and complete on arrival. One panel this tall cannot do that — its lower half
+ * would be inked before it scrolled into view.
  *
  * Timing is the library's own: every stroke gets `1 / SPEED` of its bank's
  * window and stroke i starts `i × STAGGER` later, in document order — so the
@@ -28,11 +33,13 @@ import {
  * needle starts to sweep once its own stroke is mostly inked; `onProgress` is
  * the per-frame tick that moves the needles and rolls the drums.
  */
-const STAGGER = 0.014;
+const STAGGER = 0.012;
 const SPEED = 7;
 const EASING = 'ease-in-out' as const;
 const SELECTOR = '.ga-ink';
-const TRIGGER = { start: 'top 85%', end: 'center 45%' };
+const FROM = 85;
+const TO = 67;
+const TRIGGER = { start: `top ${FROM}%`, end: `center ${TO}%` };
 /** Full scale of the budget meter, in KB. */
 const FULL_KB = 12;
 
@@ -44,9 +51,9 @@ const inkedAt = (p: number, n: number): number =>
   p < 1 / SPEED ? 0 : Math.min(n, Math.floor((p - 1 / SPEED) / STAGGER + 1e-6) + 1);
 
 const ENGINES = [
-  { name: 'CHROMIUM', label: 'Chromium', device: 'Desktop Chrome', side: 'left', dim: 'start' },
-  { name: 'FIREFOX', label: 'Firefox', device: 'Desktop Firefox', side: 'left', dim: 'mid' },
-  { name: 'WEBKIT', label: 'WebKit', device: 'Desktop Safari', side: 'right', dim: 'end' },
+  { name: 'CHROMIUM', label: 'Chromium', device: 'Desktop Chrome', side: 'left' },
+  { name: 'FIREFOX', label: 'Firefox', device: 'Desktop Firefox', side: 'left' },
+  { name: 'WEBKIT', label: 'WebKit', device: 'Desktop Safari', side: 'right' },
 ] as const;
 
 /** Digits round a drum: a 9 above the 0 and a 0, 1 after the 9, so a carry has something to roll to. */
@@ -69,13 +76,23 @@ function needle(p: number, a: number, b: number): number {
   return 1 + OVER * Math.cos(u * 1.5 * Math.PI) * (1 - u);
 }
 
-/** A bank's progress through the trigger window, read from its own rect: top at 85% → 0, centre at 45% → 1. */
-function bankProgress(el: HTMLElement | null | undefined): number {
-  if (!el) return 0;
-  const r = el.getBoundingClientRect();
+/**
+ * Where a bank is laid out on the page, as the library measured it. Not its
+ * rect: on its way in the section hangs in the car's dash by a transform, and
+ * the needles would run ahead of the strokes they belong to.
+ */
+type Span = { top: number; height: number };
+function spanOf(el: HTMLElement | null | undefined): Span {
+  let top = 0;
+  for (let n: Element | null | undefined = el; n instanceof HTMLElement; n = n.offsetParent) top += n.offsetTop;
+  return { top, height: el?.offsetHeight ?? 0 };
+}
+
+/** A bank's progress through its trigger window: top at `FROM`% → 0, centre at `TO`% → 1. */
+function progressOf({ top, height }: Span): number {
   const vh = window.innerHeight;
-  const span = r.height / 2 + vh * 0.4;
-  return span > 0 ? clamp01((vh * 0.85 - r.top) / span) : 1;
+  const span = height / 2 + (vh * (FROM - TO)) / 100;
+  return span > 0 ? clamp01(((vh * FROM) / 100 - top + window.scrollY) / span) : 1;
 }
 
 /** Where each instrument's strokes start inside its bank. */
@@ -94,7 +111,7 @@ function offsets(list: Instrument[]): { bases: number[]; total: number } {
 type Values = Record<string, { t: string; v: string }>;
 
 function inkClass(p: Piece): string {
-  const solid = p.solid === 'accent' ? ' ga-solid ga-solid-a' : p.solid ? ' ga-solid' : '';
+  const solid = p.solid ? ` ga-solid${p.solid === true ? '' : ` ga-solid-${p.solid}`}` : '';
   return `ga-ink ga-w-${p.w} ga-t-${p.tone}${p.lead ? ' ga-lead' : ''}${solid}`;
 }
 
@@ -121,6 +138,9 @@ function Strokes({
     if (last && last.g === g) last.items.push(i);
     else runs.push({ g, items: [i] });
   }
+  // A case hides the pencil under it, so it waits for all that is drawn on it.
+  const whole = doneAt(base + ins.pieces.length - 1);
+  const body = (p: Piece): boolean => p.solid === 'case' || p.solid === 'face' || p.solid === 'well';
   return (
     <>
       {runs.map((r) => {
@@ -131,7 +151,7 @@ function Strokes({
               key={i}
               className={inkClass(p)}
               d={p.d}
-              style={p.solid ? ({ '--ga-at': at(doneAt(base + i)) } as CSSProperties) : undefined}
+              style={p.solid ? ({ '--ga-at': at(body(p) ? whole : doneAt(base + i)) } as CSSProperties) : undefined}
             />
           );
         });
@@ -185,9 +205,6 @@ function Art({
         {
           '--ga-ar': `${ins.w} / ${ins.h}`,
           '--ga-crop': `${((ins.top / ins.w) * 100).toFixed(3)}%`,
-          '--ga-cropb': `${((ins.bottom / ins.w) * 100).toFixed(3)}%`,
-          '--ga-gx': `${(ins.glow[0] * 100).toFixed(1)}%`,
-          '--ga-gy': `${(ins.glow[1] * 100).toFixed(1)}%`,
         } as CSSProperties
       }
     >
@@ -224,7 +241,7 @@ function Art({
         {ins.engr.map((e, k) => (
           <text
             key={k}
-            className={`ga-e ga-e-${e.kind}${e.key ? ' ga-e-key' : ''}`}
+            className={`ga-e ga-e-${e.kind}${e.keep ? ` ga-e-${e.keep}` : ''}`}
             x={e.x.toFixed(1)}
             y={e.y.toFixed(1)}
             dy="0.36em"
@@ -237,19 +254,6 @@ function Art({
         {slot}
         <Strokes ins={ins} base={base} from={ins.layerAt} to={ins.pieces.length} id={id} needleRef={needleRef} />
         <g className="ga-notes" aria-hidden="true">
-          {ins.dims.map((d) => (
-            <text
-              key={d.key}
-              className="ga-note ga-dim"
-              x={d.x.toFixed(1)}
-              y={d.y.toFixed(1)}
-              dy="0.36em"
-              textAnchor="middle"
-              style={{ '--ga-at': at(doneAt(base + d.at)) } as CSSProperties}
-            >
-              {values[d.key]?.v}
-            </text>
-          ))}
           {ins.notes.map((n) => (
             <g key={n.key}>
               <circle
@@ -300,7 +304,7 @@ const pad = (n: number, w: number): string => String(n).padStart(w, '0');
 
 export function Gauges({ unitTests, browserTests, gzipKb, budgetKb }: Props) {
   const m = useMemo(() => {
-    const gauges = ENGINES.map((e) => buildGauge(browserTests, e.name, e.side, e.dim));
+    const gauges = ENGINES.map((e) => buildGauge(browserTests, e.name, e.side));
     const drums = Math.max(5, String(unitTests).length + 2);
     const odo = buildOdometer(drums);
     const meter = buildMeter(FULL_KB, budgetKb);
@@ -312,10 +316,9 @@ export function Gauges({ unitTests, browserTests, gzipKb, budgetKb }: Props) {
        landing as its bank reaches the end of its window. The drums roll once
        the last drum is drawn, the meter once its needle is. */
     const lead = 0.6 / SPEED;
-    const gaugeWin = gauges.map((g, k): [number, number] => {
-      const a = startAt(dials.bases[k] + (g.needle?.at ?? 0)) + lead;
-      return [a, Math.min(1, a + 0.36)];
-    });
+    const starts = gauges.map((g, k) => startAt(dials.bases[k] + (g.needle?.at ?? 0)) + lead);
+    const sweep = 1 - starts[starts.length - 1];
+    const gaugeWin = starts.map((a): [number, number] => [a, a + sweep]);
     const odoWin: [number, number] = [doneAt(reads.bases[0] + (odo.odo?.at ?? 0)) + 0.02, 1];
     const meterWin: [number, number] = [startAt(reads.bases[1] + (meter.needle?.at ?? 0)) + lead, 1];
     return { gauges, odo, meter, plate, dials, reads, gaugeWin, odoWin, meterWin, drums };
@@ -407,16 +410,28 @@ export function Gauges({ unitTests, browserTests, gzipKb, budgetKb }: Props) {
      callback is the per-frame tick, and both banks' own progress through the
      trigger window is read here. Either bank's engine may be the one ticking;
      both readings are kept current from whichever does. */
+  const spans = useRef<[Span, Span] | null>(null);
   const readNeedles = useCallback(() => {
-    apply(bankProgress(dialsRef.current?.parentElement), bankProgress(readsRef.current?.parentElement));
+    spans.current ??= [spanOf(dialsRef.current?.parentElement), spanOf(readsRef.current?.parentElement)];
+    apply(progressOf(spans.current[0]), progressOf(spans.current[1]));
   }, [apply]);
 
   /* Reduced motion: the library draws everything at once and never ticks, so
      the finished panel is set directly. */
   const reduced = useSyncExternalStore(subscribeReduced, getReduced, getReducedOnServer);
   useEffect(() => {
-    if (reduced) apply(1, 1);
-  }, [reduced, apply]);
+    if (reduced) {
+      apply(1, 1);
+      return;
+    }
+    // Both banks are measured again whenever the page is laid out anew.
+    const ro = new ResizeObserver(() => {
+      spans.current = null;
+      readNeedles();
+    });
+    ro.observe(document.body);
+    return () => ro.disconnect();
+  }, [reduced, apply, readNeedles]);
 
   const zeros = drums - digits;
   const ob = m.reads.bases[0];
@@ -471,7 +486,7 @@ export function Gauges({ unitTests, browserTests, gzipKb, budgetKb }: Props) {
 
   return (
     <section className="sec ga-stage" aria-labelledby="ga-title">
-      <div className="ga-head">
+      <div className="ga-first">
         <p className="ga-kicker">
           <span>06 / proof</span>
           <span className="ga-count" aria-hidden="true">
@@ -508,53 +523,57 @@ export function Gauges({ unitTests, browserTests, gzipKb, budgetKb }: Props) {
             <span className="ga-c-fn">scrollDraw</span>(<span className="ga-c-str">&apos;#readings&apos;</span>, opts)
           </span>
         </code>
-      </div>
 
-      {/* Bank 1 — the three engines. */}
-      <ScrollDraw
-        className="ga-bank ga-bank-dials"
-        selector={SELECTOR}
-        trigger={TRIGGER}
-        stagger={STAGGER}
-        speed={SPEED}
-        easing={EASING}
-        onProgress={readNeedles}
-      >
-        <div className="ga-grid ga-grid-dials" ref={dialsRef} id="dials">
-          {m.gauges.map((g, k) => {
-            const e = ENGINES[k];
-            return (
-              <figure className="ga-fig ga-fig-gauge" key={e.name}>
-                <Art
-                  ins={g}
-                  base={m.dials.bases[k]}
-                  id={`ga-g${k}`}
-                  label={`Dial for ${e.label}: ${browserTests} of ${browserTests} browser tests passing`}
-                  values={{
-                    engine: { t: 'PLAYWRIGHT', v: e.device },
-                    dim: { t: '', v: `${ENGINES.length} × ${browserTests} = ${ENGINES.length * browserTests}` },
-                  }}
-                  needleRef={(el) => {
-                    needleRefs.current[k] = el;
-                  }}
-                />
-                <figcaption className="ga-cap" aria-hidden="true" style={capAt(m.gaugeWin[k][0])}>
-                  <span className="ga-cap-v">
-                    <b
-                      ref={(el) => {
-                        readRefs.current[k] = el;
-                      }}
-                    >
-                      {pad(0, tw)}
-                    </b>{' '}
-                    / {browserTests} passing
-                  </span>
-                </figcaption>
-              </figure>
-            );
-          })}
-        </div>
-      </ScrollDraw>
+        {/* Bank 1 — the three engines. */}
+        <ScrollDraw
+          className="ga-bank ga-bank-dials"
+          selector={SELECTOR}
+          trigger={TRIGGER}
+          stagger={STAGGER}
+          speed={SPEED}
+          easing={EASING}
+          onProgress={readNeedles}
+        >
+          <div className="ga-grid ga-grid-dials" ref={dialsRef} id="dials">
+            {m.gauges.map((g, k) => {
+              const e = ENGINES[k];
+              return (
+                <figure className="ga-fig ga-fig-gauge" key={e.name}>
+                  <Art
+                    ins={g}
+                    base={m.dials.bases[k]}
+                    id={`ga-g${k}`}
+                    label={`Dial for ${e.label}: ${browserTests} of ${browserTests} browser tests passing`}
+                    values={{ engine: { t: 'PLAYWRIGHT', v: e.device } }}
+                    needleRef={(el) => {
+                      needleRefs.current[k] = el;
+                    }}
+                  />
+                  <figcaption className="ga-cap" aria-hidden="true" style={capAt(m.gaugeWin[k][0])}>
+                    <span className="ga-cap-v">
+                      <b
+                        ref={(el) => {
+                          readRefs.current[k] = el;
+                        }}
+                      >
+                        {pad(0, tw)}
+                      </b>{' '}
+                      / {browserTests} passing
+                    </span>
+                  </figcaption>
+                </figure>
+              );
+            })}
+            {/* The row's dimension, or the sum in the fourth place where they stand two by two. */}
+            <p className="ga-sum" aria-hidden="true" style={capAt(m.gaugeWin[ENGINES.length - 1][0])}>
+              <span>
+                {ENGINES.length} × {browserTests}
+              </span>{' '}
+              <span className="ga-sum-e">=</span> <span className="ga-sum-t">{ENGINES.length * browserTests}</span>
+            </p>
+          </div>
+        </ScrollDraw>
+      </div>
 
       {/* Bank 2 — the readings. */}
       <ScrollDraw

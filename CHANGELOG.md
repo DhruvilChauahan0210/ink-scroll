@@ -8,6 +8,118 @@ All notable changes to `svg-scroll-draw` are documented here.
 
 ### Site
 
+- **You choose what to take.** A first visit opens in a showroom: an SUV, a race
+  coupe, a supercar and a small plane draw themselves on four turntables, and the
+  one that is picked goes to the bridge in one move and does the whole journey.
+  Scrolling on takes the SUV; the choice is remembered, and "Change car" over
+  the headline brings the showroom back. Each car is modelled from its own
+  three-view drawing and has a cabin of its own, seen when the camera goes in
+  through the back window: an upright dash with a grab bar for the SUV, a
+  stripped shell with a cage and a sequential lever for the coupe, a driver's
+  cockpit with an open gate for the supercar. No maker's names or badges are on
+  them, inside or out (`components/home/Garage.tsx`, `journey/cars/`).
+- **Or you fly, and that is another film.** With the plane every chapter hangs
+  somewhere else, and none of the places on the road is in it. While nobody
+  scrolls it flies laps under the hero's bridge with a red line of smoke behind
+  it; the scroll calls it in over your head, down onto the line over the deck
+  and out through the mast. Then: a page on a cloth between two balloons; an air
+  race round pylons with the site's figures on them, and a watch as big as a
+  field; an old town on the day of the kites; a gorge with a river, waterfalls
+  and a natural arch, where the plane writes 11.9 KB in smoke beside an airship
+  that shows 47.5 KB; eight rings over the sea, one for each API; the eight
+  instruments carried by drones over a sea of clouds; the cockpit, with the
+  browser tests on its screen; a city that is a circuit board, with the eight
+  frameworks on its roofs; a runway and a hangar whose doors open on the swap of
+  one import; a cloth picked up off the grass between two poles, with the live
+  numbers on it; the word "draw", written in one line over a land asleep; the
+  star; and a draughtsman's desk, where the last sheet is taped down. The plane
+  is modelled from its own three-view drawing, with a cabin for two
+  (`journey/plane.ts`, `journey/flown/`).
+- **The homepage is one drive, shot like a film.** The car sets off across
+  the hero's bridge and the camera never cuts again: every chapter of the page
+  is a thing in the world it drives through. "If it's a line" plays on a
+  drive-in screen; past the site's own billboards the road reaches a clock
+  tower, whose dial opens onto the watch; "Notes in the margin" is painted on
+  a wall in a village; on a hill road the car draws level with a 47.5 KB
+  articulated lorry while the red line behind it writes 11.9 KB on the road,
+  both numbers in one shot on the way to a weighbridge; in the tunnel the camera goes in through the back
+  window to the dashboard, whose screen names the eight APIs one after another
+  while its map follows the road, and comes back out the same way; the eight
+  instruments go by on hoardings with the car driving in front; the browser
+  tests are on the car's own screen; an Indian city of bazaars, havelis, a
+  temple, auto-rickshaws, scooters and people leads to "Written the way your
+  framework writes" on a cinema front; then a charging station, a toll plaza,
+  the site's mark seen from above as a road with the car on it, a star that
+  falling stars draw under an open sky, and the sign-off on the hoarding over
+  the last tunnel. Scrolling back reverses all of it, and while nobody scrolls
+  the world stands still: only wheels and the other traffic move.
+  `components/home/journey/`: camera and pen (`stage.ts`), solids (`solid.ts`),
+  the models, the land and one file of shots per scene (`stops/`).
+- **Real mountains round both tunnels.** Peaks one behind the other, with spurs,
+  gullies, hatching on the side away from the light and small pines on their
+  slopes, several times the size of the two domes they replace
+  (`journey/massif.ts`).
+- Models are solid: each is cut along its own faces into a tree that is walked
+  from far to near, so nothing shows through anything from any angle. The pen
+  joins shapes of one ink that nothing covers in between and drops what is off
+  the screen, which takes a street of 5,900 elements to about a thousand.
+  All of it is SVG in the page's own colours, with no 3D library. Reduced
+  motion and a page without scripts get the chapters alone. A phone slides them
+  over the film, and there each board announces its own chapter: "Now showing"
+  at the drive-in, "House full" at the talkies.
+- **A slow machine gets the same street at about twice the frame rate.** Where
+  frames come late, the shapes are no longer put on the page as elements: up to
+  three workers paint them, a band of the screen each, and the page only shows
+  the pictures (`journey/easel.ts`). Measured on the production build on the
+  Windows laptop: from 24 to 56 and 28 to 50 frames a second in the city, 42 to
+  69 at the charging station, 39 to 98 at the toll, and the longest wait for a
+  frame there from 482 ms to 23. Browsers without what it takes stay on
+  elements. It also draws less that is hard to see, in two steps, and the models
+  are cut up while the page is idle (`journey/ahead.ts`), so the first look at a
+  scene no longer stops the scroll.
+- **Chrome no longer loses its graphics on Intel chips.** Under Windows it lost
+  the process that draws two or three times on a trip down the page and back,
+  each time with a stall and pieces missing, and in the end went on without
+  acceleration. There the workers now start with the page, and it was not lost
+  once at three window sizes.
+- **What is on a board stays on it.** Where the film is painted, a picture is
+  seen a frame or two after it was worked out, and the page's own sections moved
+  before it did: every board, wall and dashboard shook while scrolling, with a
+  black line where two bands of the picture met. Sections now move in the very
+  frame their picture goes up, the bands overlap, and the keyboard and the
+  scrollbar scroll on the page's own clock like the wheel. Measured from the
+  pixels, a section is within 1.5 px of its board in every place it was off.
+- **A new homepage hero: a bridge made of nothing but straight lines.** On load
+  the deck, a leaning mast and the first of 32 cables are drawn, the cable in
+  red across the whole screen with the headline in the sky over it. The scroll
+  hangs the other 31 while the flat elevation turns into a three-dimensional
+  view from the road, then drives down that road and through the mast's legs:
+  the country is already on the other side, seen through the gate, and the
+  journey goes on into it. The deck stands on piers in the water, traffic
+  crosses it both ways, two lanes each, with the car passing the slower ones,
+  and a cable rings like a string when it lands or the cursor crosses it. It is a model, not a picture
+  (`components/home/art/bridge.ts`): every point has a
+  place in 3D and the proportions follow the screen. It replaces the split hero
+  with the exploded fountain pen. The headline is server-rendered, phones have
+  a layout of their own, and reduced motion gets the finished elevation at once.
+- **The star chapter is new.** Five shooting stars fall with the scroll, their
+  trails cross into a star, and one line winds out from its middle until it is
+  solid, turning from black to the site's red once it is half full. Then it
+  breaks loose: it turns over as a solid, shrinks into the distance and goes
+  down behind the mountains, on a clock of its own, however fast the page is
+  scrolled (`journey/star.ts`). It replaces the ruler-and-compass construction.
+- **The homepage ends on one sheet.** The index of every page moved into the
+  sign-off drawing, in five registers with tabs, and the sheet is one screen
+  high (an accordion on phones: 1,234 px at 390 wide, from 3,379). All 67
+  addresses are still in the server's HTML.
+- The three browser-test dials stand whole on the first screen of their
+  chapter. Their scale is worked out from the test count (431 gives 0 to 450)
+  and the count has a marker of its own, so no two figures meet.
+- "Notes in the margin" reads the library's size from the build: it said 10 KB
+  where the rest of the page said 11.9 KB.
+- The sitemap tells search engines when the homepage changed. Its entry was
+  written in a form the date script did not recognise, so it had said 30 October
+  since then, and the check in CI passed.
 - **Vercel paused both sites on 2026-12-21** (HTTP 402): the account went over
   the Hobby plan's 10 GB of Fast Origin Transfer in 30 days. Most of it was
   the homepage re-rendering every hour for its live figures (a 770 KB page,

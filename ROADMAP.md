@@ -265,7 +265,7 @@ of examining a single API in a real browser.
 - [ ] Check Search Console in ~2 weeks for /guides/* and /vs-* impressions and clicks
 - [x] Sitemap dates derived from git for generated pages too (35 pages were "Discovered – not indexed" with stale dates)
 - [x] Titles and descriptions for the page-one, no-click pages (`/docs`, `/vs-locomotive-scroll`, `/lenis-scroll-animation`, scroll-pin post)
-- [x] A star ask at the moment of delight: the homepage finale constructs a star by compass and scroll, with the live count
+- [x] A star ask at the moment of delight: on the homepage falling stars draw a star with the scroll, with the live count
 - [x] Share card (og:image) on every indexable page, in the current design — 57 of 64 had none
 - [x] Structured data: `WebSite` + `SoftwareApplication` on home, breadcrumbs on every page, page data on the pages that had none (FAQ/HowTo rich results are limited by Google since 2023; existing ones kept)
 - [x] IndexNow on deploy — `.github/workflows/indexnow.yml` sends the changed sitemap URLs after each production deploy; the sitemap's dates are checked against git in CI (2026-11-06)
@@ -281,6 +281,8 @@ of examining a single API in a real browser.
 - [x] ~~Dev warning for unsupported trigger strings~~ — decided against (2026-11-04). In the parser it moved the main entry 10.7 → 10.8 KB; noted for `/devtools` it still moved scrollReveal 5.0 → 5.1 KB. The docs list the supported forms (`top`/`center`/`bottom` + percentages) instead
 - [ ] Request indexing for the 35 unindexed pages, ~10 a day (sitemap resubmitted 2026-11-04: 64 discovered); re-check Page indexing in ~2 weeks
 - [x] Homepage redesign — every chapter a blueprint-grade drawing of a real use case (fountain-pen hero, gallery, watch, proof sheet, balance, API plates, gauges, circuit board, before/after windows, live GitHub + npm stats, drawing-sheet footer), scoped under `.home`
+- [x] A choice of three cars for the homepage's drive, each with its own cabin, and of a small plane with a journey of its own (2026-12-23)
+- [x] The homepage as one drive, shot like a film (2026-12-22): a car crosses the hero's bridge and every chapter is a surface in the world it drives through, in SVG and the site's own colours, no 3D library
 - [x] Showcase sites — one real demo site per example (all 24), linked from the examples pages; 19 rebuilt to industry level, Aural (scroll-video) sets the bar with a rendered product film
 - [x] Carry the homepage's look to every page through `SiteShell` — /docs, /examples (+ detail pages), /guides (+ each guide), /blog (+ all 12 posts on one article frame), /blocks, /changelog, /playground, /verify, all seven vs-* pages, the six framework landings and the React / Next.js / Lenis landings; the old ink-bottle mascot is off every page
 - [x] Dead code deleted: the ink-preview `*.codes.ts`, `PlaygroundV2Tab.tsx`, every pre-redesign demo component nothing imported, the old `MobileMenu` / `ThemeToggle`, and the mascot with its CSS — 32 files; the 404 page moved into `SiteShell`
