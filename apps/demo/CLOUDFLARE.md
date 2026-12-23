@@ -30,14 +30,27 @@ The owner wants it free (2026-12-23): Cloudflare Pages, at `svg-scroll-draw.page
    - environment variable: `NODE_VERSION` = `26.15.1` (the current LTS; raise it when a Node security release comes out)
 5. When the address works, merge the branch to `main`.
 6. **Owner:** add the address to Google Search Console and Bing, submit `/sitemap.xml`.
-7. When Vercel serves again: make the old project only redirect, every path to
-   the same path here, permanently (308), and keep it for good.
+
+## Vercel and Cloudflare side by side
+
+The owner wants both to work from `main` at once (2026-12-23). They do, and
+neither needs the other switched off:
+
+- Vercel runs `npm run vercel-build` (the root `vercel.json`): the normal Next.js
+  build, with its server, image resizing and hourly star count.
+- Cloudflare runs `build:static`, the only thing that sets `STATIC_EXPORT=1`. It
+  writes `out/`, which Vercel never reads. Never set that variable in Vercel.
+- Redirects are one list for both: `src/data/redirects.mjs`.
+- Both copies name `svg-scroll-draw.pages.dev` as the canonical address, so search
+  engines count one site, not two copies. To make another address the main one:
+  `scripts/set-site-url.mjs`, as in step 1.
+- CI builds the Vercel version; Cloudflare builds its own on every push.
 
 ## What changes without a server
 
 - Star count and npm figures are as fresh as the last build. For daily figures,
   add a deploy hook in Cloudflare and call it from a scheduled GitHub workflow.
 - `next/image` sends the original webp files, not resized ones.
-- Vercel Web Analytics stops. Cloudflare Web Analytics is the free replacement.
+- Vercel Web Analytics counts only visits to the Vercel copy. Cloudflare Web Analytics is the free replacement.
 - `.github/workflows/indexnow.yml` starts on Vercel's deploy event; it has to be
   started another way after the move.
