@@ -297,7 +297,7 @@ export const VERSUS: Versus[] = [
     competitorKey: 'locomotive',
     title: 'Locomotive Scroll Alternative for Scroll Animations',
     description:
-      'Moving off Locomotive Scroll? svg-scroll-draw has smooth scrolling and the animation, each its own entry. Measured bundle sizes, a feature matrix and when to stay.',
+      'Moving off Locomotive Scroll? svg-scroll-draw does the smooth scrolling and the animation. Measured bundle sizes, a feature matrix and when to stay.',
     keywords: [
       'locomotive scroll alternative',
       'locomotive scroll v5',
