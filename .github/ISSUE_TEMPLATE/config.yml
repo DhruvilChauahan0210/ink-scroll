@@ -1,7 +1,7 @@
 blank_issues_enabled: true
 contact_links:
   - name: Documentation
-    url: https://svg-scroll-draw.vercel.app/docs
+    url: https://svg-scroll-draw.pages.dev/docs
     about: Full API reference, options tables, and 24 live examples.
   - name: Security vulnerability
     url: https://github.com/DhruvilChauahan0210/ink-scroll/security/advisories/new

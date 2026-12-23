@@ -4,7 +4,7 @@
  * reading-progress — an article with a thin bar fixed to the top of the
  * viewport that fills as the reader moves through it.
  *
- * Built on svg-scroll-draw (MIT): https://svg-scroll-draw.vercel.app/blocks
+ * Built on svg-scroll-draw (MIT): https://svg-scroll-draw.pages.dev/blocks
  * Needs: react, svg-scroll-draw 2.19 or later (`scrollProgress` re-measures
  * when the layout changes, such as images loading in the article; earlier
  * versions re-measure only on a window resize, so the bar would fill before

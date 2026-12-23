@@ -2,7 +2,7 @@ import { POSTS } from '@/data/blog-posts';
 
 export const dynamic = 'force-static';
 
-const SITE_URL = 'https://svg-scroll-draw.vercel.app';
+const SITE_URL = 'https://svg-scroll-draw.pages.dev';
 
 /** Escape the five XML predefined entities. Post titles contain & and — regularly. */
 function xml(value: string): string {

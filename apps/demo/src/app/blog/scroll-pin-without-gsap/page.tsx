@@ -25,7 +25,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: 'Scroll Pin Without GSAP — Pin Sections While You Scroll',
     description: 'Pin an element as the page scrolls past it, without GSAP: custom pin point, progress callbacks, an Apple-style pinned image, React usage and snapping.',
-    url: 'https://svg-scroll-draw.vercel.app/blog/scroll-pin-without-gsap',
+    url: 'https://svg-scroll-draw.pages.dev/blog/scroll-pin-without-gsap',
   },
   twitter: {
     card: 'summary_large_image',
@@ -39,13 +39,13 @@ const articleJsonLd = {
   '@type': 'TechArticle',
   headline: 'Pin sections on scroll without GSAP — scrollPin',
   description: 'How to pin any element at a viewport position while the page scrolls past it — without GSAP. scrollPin from svg-scroll-draw: wrapper-based, no layout shift, full lifecycle callbacks.',
-  url: 'https://svg-scroll-draw.vercel.app/blog/scroll-pin-without-gsap',
+  url: 'https://svg-scroll-draw.pages.dev/blog/scroll-pin-without-gsap',
   datePublished: '2026-06-06',
   dateModified: '2026-06-06',
   author: { '@type': 'Person', name: 'Dhruvil Chauhan', url: 'https://github.com/DhruvilChauahan0210' },
-  publisher: { '@type': 'Organization', name: 'svg-scroll-draw', url: 'https://svg-scroll-draw.vercel.app' },
-  image: 'https://svg-scroll-draw.vercel.app/opengraph-image',
-  mainEntityOfPage: { '@type': 'WebPage', '@id': 'https://svg-scroll-draw.vercel.app/blog/scroll-pin-without-gsap' },
+  publisher: { '@type': 'Organization', name: 'svg-scroll-draw', url: 'https://svg-scroll-draw.pages.dev' },
+  image: 'https://svg-scroll-draw.pages.dev/opengraph-image',
+  mainEntityOfPage: { '@type': 'WebPage', '@id': 'https://svg-scroll-draw.pages.dev/blog/scroll-pin-without-gsap' },
 };
 
 const API: [string, string, string][] = [

@@ -10,8 +10,8 @@
  *     → public/r/vue/<name>.json    (a shadcn-vue registry-item)
  *     → public/r/vue/registry.json
  *
- * so `npx shadcn@latest add https://svg-scroll-draw.vercel.app/r/<name>.json` and
- * `npx shadcn-vue@latest add https://svg-scroll-draw.vercel.app/r/vue/<name>.json`
+ * so `npx shadcn@latest add https://svg-scroll-draw.pages.dev/r/<name>.json` and
+ * `npx shadcn-vue@latest add https://svg-scroll-draw.pages.dev/r/vue/<name>.json`
  * work. Each framework gets its own item at its own URL: the file, its type and
  * its dependencies differ, and shadcn-svelte's schema forbids the `path` the
  * other two require.

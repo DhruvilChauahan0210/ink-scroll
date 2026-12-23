@@ -29,7 +29,7 @@ import { existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const SITE = 'https://svg-scroll-draw.vercel.app';
+const SITE = 'https://svg-scroll-draw.pages.dev';
 const KEY = 'cff7b1aad337fe3f2e7de7398f3b57b9';
 const KEY_LOCATION = `${SITE}/${KEY}.txt`;
 const ENDPOINT = 'https://api.indexnow.org/indexnow';

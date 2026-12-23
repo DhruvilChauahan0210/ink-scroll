@@ -4,7 +4,7 @@
  * video-scrub — a product film pinned to the screen and scrubbed by the scroll,
  * with numbered chapters beside it that follow the film.
  *
- * Built on svg-scroll-draw (MIT): https://svg-scroll-draw.vercel.app/blocks
+ * Built on svg-scroll-draw (MIT): https://svg-scroll-draw.pages.dev/blocks
  * Needs: react, svg-scroll-draw 2.18 or later (`scrollVideo` from
  * `svg-scroll-draw/video`, with `triggerElement` and `onProgress`).
  * Styling: Tailwind CSS.

@@ -28,11 +28,11 @@ export const metadata: Metadata = {
     'is scrollreveal gpl',
     'aos bundle size',
   ],
-  alternates: { canonical: 'https://svg-scroll-draw.vercel.app/vs-aos' },
+  alternates: { canonical: 'https://svg-scroll-draw.pages.dev/vs-aos' },
   openGraph: {
     title: 'svg-scroll-draw vs AOS vs ScrollReveal.js',
     description: 'No data attributes. Typed. One call. Replaces both.',
-    url: 'https://svg-scroll-draw.vercel.app/vs-aos',
+    url: 'https://svg-scroll-draw.pages.dev/vs-aos',
   },
   twitter: { card: 'summary_large_image', title: 'svg-scroll-draw vs AOS vs ScrollReveal.js', description: 'No data attributes. Typed. One call.' },
 };

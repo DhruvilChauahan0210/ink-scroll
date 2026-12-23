@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { notFound, permanentRedirect } from 'next/navigation';
+import { notFound } from 'next/navigation';
 import '@/components/guides.css';
 import '@/components/icons/icons.css';
 import { toSvg } from 'svg-scroll-draw-icons';
@@ -12,19 +12,18 @@ import { MorphPairsLazy } from '@/components/icons/MorphPairsLazy';
 import { pascal, sentence, titled } from '@/components/icons/snippets';
 import { jsonLd, SITE_URL } from '@/lib/json-ld';
 import {
-  ICONS_PKG, LUCIDE_VERSION, TOP_ICONS, aliasOf, drawSteps, frameSvg, iconData, iconMeta, morphGroupOf, morphIconData, morphPairsOf, neighbours, relatedIcons, stepSvg,
+  ICONS_PKG, ICON_META, LUCIDE_VERSION, TOP_ICONS, drawSteps, frameSvg, iconData, iconMeta, morphGroupOf, morphIconData, morphPairsOf, neighbours, relatedIcons, stepSvg,
 } from '@/data/icons';
 
 /**
- * One page per icon, from one template. The 200 most used are built with the
- * site; every other icon is rendered on its first visit and kept (the page is
- * static, so it is cached like a built one). An old Lucide name redirects to
- * the current one.
+ * One page per icon, from one template, all built with the site: nothing here
+ * needs a server, so the site can be served as plain files. An old Lucide name
+ * redirects to the current one (data/redirects.mjs).
  */
-export const dynamicParams = true;
+export const dynamicParams = false;
 
 export function generateStaticParams() {
-  return TOP_ICONS.map((m) => ({ name: m.name }));
+  return ICON_META.map((m) => ({ name: m.name }));
 }
 
 type Props = { params: Promise<{ name: string }> };
@@ -75,8 +74,6 @@ const FRAMES = [0.25, 0.5, 0.75, 1];
 
 export default async function IconPage({ params }: Props) {
   const { name } = await params;
-  const current = aliasOf(name);
-  if (current) permanentRedirect(`/icons/${current}`);
   const meta = iconMeta(name);
   const icon = iconData(name);
   if (!meta || !icon) notFound();

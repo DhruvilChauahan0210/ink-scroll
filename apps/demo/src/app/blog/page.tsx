@@ -14,7 +14,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: 'Blog — svg-scroll-draw',
     description: 'Guides, comparisons, and deep-dives on scroll-driven SVG animation.',
-    url: 'https://svg-scroll-draw.vercel.app/blog',
+    url: 'https://svg-scroll-draw.pages.dev/blog',
   },
   twitter: {
     card: 'summary_large_image',

@@ -175,7 +175,7 @@ export async function ogImage({ kicker, title, sub }: OgCard) {
             ))}
           </div>
           <div style={{ fontFamily: 'Geist Mono', fontSize: 18, color: C.fg2, whiteSpace: 'nowrap' }}>
-            svg-scroll-draw.vercel.app
+            svg-scroll-draw.pages.dev
           </div>
         </div>
       </div>

@@ -28,11 +28,11 @@ export const metadata: Metadata = {
     'framer motion replacement',
     'scroll animation library 2025',
   ],
-  alternates: { canonical: 'https://svg-scroll-draw.vercel.app/vs-framer-motion' },
+  alternates: { canonical: 'https://svg-scroll-draw.pages.dev/vs-framer-motion' },
   openGraph: {
     title: 'svg-scroll-draw vs Framer Motion',
     description: '~3.4× smaller, measured. Framework-agnostic. Native CSS fast path.',
-    url: 'https://svg-scroll-draw.vercel.app/vs-framer-motion',
+    url: 'https://svg-scroll-draw.pages.dev/vs-framer-motion',
   },
   twitter: { card: 'summary_large_image', title: 'svg-scroll-draw vs Framer Motion', description: '~3.4× smaller, measured. Works outside React. Native CSS fast path.' },
 };

@@ -1,11 +1,13 @@
 import type { MetadataRoute } from "next";
 
+export const dynamic = "force-static";
+
 export default function robots(): MetadataRoute.Robots {
   return {
     rules: {
       userAgent: "*",
       allow: "/",
     },
-    sitemap: "https://svg-scroll-draw.vercel.app/sitemap.xml",
+    sitemap: "https://svg-scroll-draw.pages.dev/sitemap.xml",
   };
 }

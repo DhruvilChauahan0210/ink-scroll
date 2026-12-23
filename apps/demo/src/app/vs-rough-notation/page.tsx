@@ -5,7 +5,7 @@ import { AnnotateDemo } from '@/components/AnnotateDemo';
 import { VERSUS } from '@/data/versus';
 
 const v = VERSUS.find((x) => x.slug === 'vs-rough-notation')!;
-const url = `https://svg-scroll-draw.vercel.app/vs-rough-notation`;
+const url = `https://svg-scroll-draw.pages.dev/vs-rough-notation`;
 
 export const metadata: Metadata = {
   title: seoTitle(v.title),

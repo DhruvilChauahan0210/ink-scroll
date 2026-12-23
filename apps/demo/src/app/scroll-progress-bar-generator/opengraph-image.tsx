@@ -1,5 +1,7 @@
 import { ogImage, ogSize, ogContentType } from '../_lib/og';
 
+export const dynamic = 'force-static';
+
 export const alt = 'Scroll Progress Bar Generator: Reading Bar in CSS & React';
 export const size = ogSize;
 export const contentType = ogContentType;

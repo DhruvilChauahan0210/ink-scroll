@@ -1,6 +1,8 @@
 import { ogImage, ogSize, ogContentType } from '../../_lib/og';
 import { GUIDES, GUIDE_SLUGS } from '@/data/guides';
 
+export const dynamic = 'force-static';
+
 export const alt = 'svg-scroll-draw';
 export const size = ogSize;
 export const contentType = ogContentType;

@@ -15,7 +15,7 @@ import { CopyCommand } from '@/components/home/CopyCommand';
 import { SizeScale } from '@/components/compare/SizeScale';
 import { ImportMap, type ImportRow } from '@/components/compare/ImportMap';
 
-const SITE_URL = 'https://svg-scroll-draw.vercel.app';
+const SITE_URL = 'https://svg-scroll-draw.pages.dev';
 const pad = (n: number) => String(n).padStart(2, '0');
 
 /** A paragraph from a guide, with `backticks` set as inline code. */

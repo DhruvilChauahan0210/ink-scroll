@@ -1,6 +1,8 @@
 import { ogImage, ogSize, ogContentType } from '../_lib/og';
 import { FRAMEWORK_LANDINGS, FRAMEWORK_SLUGS } from '@/data/framework-landings';
 
+export const dynamic = 'force-static';
+
 export const alt = 'svg-scroll-draw';
 export const size = ogSize;
 export const contentType = ogContentType;

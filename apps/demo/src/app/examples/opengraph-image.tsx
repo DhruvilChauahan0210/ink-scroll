@@ -1,6 +1,8 @@
 import { ogImage, ogSize, ogContentType } from '../_lib/og';
 import { EXAMPLE_COUNT } from '@/data/examples-index';
 
+export const dynamic = 'force-static';
+
 export const alt = `${EXAMPLE_COUNT} SVG scroll animation examples`;
 export const size = ogSize;
 export const contentType = ogContentType;

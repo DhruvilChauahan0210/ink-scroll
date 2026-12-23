@@ -12,7 +12,7 @@ import { TimelineFigure } from './TimelineFigure';
 const TITLE = 'CSS Scroll-Driven Animations: animation-timeline Explained';
 const DESCRIPTION =
   'How animation-timeline and animation-range work: view() and scroll(), entry, exit, cover and contain, browser support, a fallback, and when you still need JS.';
-const URL = 'https://svg-scroll-draw.vercel.app/blog/css-scroll-driven-animations';
+const URL = 'https://svg-scroll-draw.pages.dev/blog/css-scroll-driven-animations';
 
 export const metadata: Metadata = {
   title: seoTitle(TITLE),
@@ -42,7 +42,7 @@ const articleJsonLd = {
   datePublished: '2026-11-13',
   dateModified: '2026-11-13',
   author: { '@type': 'Person', name: 'Dhruvil Chauhan', url: 'https://github.com/DhruvilChauahan0210' },
-  publisher: { '@type': 'Organization', name: 'svg-scroll-draw', url: 'https://svg-scroll-draw.vercel.app' },
+  publisher: { '@type': 'Organization', name: 'svg-scroll-draw', url: 'https://svg-scroll-draw.pages.dev' },
   image: `${URL}/opengraph-image`,
   mainEntityOfPage: { '@type': 'WebPage', '@id': URL },
 };

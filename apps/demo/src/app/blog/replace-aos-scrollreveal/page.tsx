@@ -41,11 +41,11 @@ export const metadata: Metadata = {
     'scroll driven animation',
     'intersection observer animation',
   ],
-  alternates: { canonical: 'https://svg-scroll-draw.vercel.app/blog/replace-aos-scrollreveal' },
+  alternates: { canonical: 'https://svg-scroll-draw.pages.dev/blog/replace-aos-scrollreveal' },
   openGraph: {
     title: 'Replace AOS / ScrollReveal.js with one function call',
     description: `scrollReveal — 7 presets, stagger, custom easing, no data attributes. Part of svg-scroll-draw (${APPROX}).`,
-    url: 'https://svg-scroll-draw.vercel.app/blog/replace-aos-scrollreveal',
+    url: 'https://svg-scroll-draw.pages.dev/blog/replace-aos-scrollreveal',
   },
   twitter: {
     card: 'summary_large_image',
@@ -59,13 +59,13 @@ const articleJsonLd = {
   '@type': 'TechArticle',
   headline: 'Replace AOS / ScrollReveal.js — svg-scroll-draw scrollReveal',
   description: 'Drop-in replacement for AOS and ScrollReveal.js. One function call, 7 named presets, stagger, custom easing — no data attributes.',
-  url: 'https://svg-scroll-draw.vercel.app/blog/replace-aos-scrollreveal',
+  url: 'https://svg-scroll-draw.pages.dev/blog/replace-aos-scrollreveal',
   datePublished: '2026-06-06',
   dateModified: '2026-06-06',
   author: { '@type': 'Person', name: 'Dhruvil Chauhan', url: 'https://github.com/DhruvilChauahan0210' },
-  publisher: { '@type': 'Organization', name: 'svg-scroll-draw', url: 'https://svg-scroll-draw.vercel.app' },
-  image: 'https://svg-scroll-draw.vercel.app/opengraph-image',
-  mainEntityOfPage: { '@type': 'WebPage', '@id': 'https://svg-scroll-draw.vercel.app/blog/replace-aos-scrollreveal' },
+  publisher: { '@type': 'Organization', name: 'svg-scroll-draw', url: 'https://svg-scroll-draw.pages.dev' },
+  image: 'https://svg-scroll-draw.pages.dev/opengraph-image',
+  mainEntityOfPage: { '@type': 'WebPage', '@id': 'https://svg-scroll-draw.pages.dev/blog/replace-aos-scrollreveal' },
 };
 
 const MIGRATION: [string, string][] = [

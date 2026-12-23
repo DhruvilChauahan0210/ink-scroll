@@ -20,8 +20,8 @@ const SLUG = 'animate-lucide-icons-react';
 const TITLE = 'Animate Lucide Icons in React: Draw, Hover and Morph';
 const DESCRIPTION =
   'Animate lucide-react icons by swapping one import: each draws on scroll, hover or click, menu morphs into x and sun into moon. Reduced motion and size too.';
-const URL = `https://svg-scroll-draw.vercel.app/blog/${SLUG}`;
-const SITE = 'https://svg-scroll-draw.vercel.app';
+const URL = `https://svg-scroll-draw.pages.dev/blog/${SLUG}`;
+const SITE = 'https://svg-scroll-draw.pages.dev';
 const COUNT = ICON_COUNT.toLocaleString('en-US');
 const LUCIDE = COMPETITORS.lucideReact;
 

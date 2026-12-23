@@ -13,7 +13,7 @@ import { OnceFigure } from './OnceFigure';
 const TITLE = 'Animate on Scroll with CSS Only (No Library, No JavaScript)';
 const DESCRIPTION =
   'Fade up, slide in, zoom, stagger and clip-path reveals on scroll in pure CSS, with an @supports fallback, reduced motion, and the one thing CSS cannot do.';
-const URL = 'https://svg-scroll-draw.vercel.app/blog/animate-on-scroll-css';
+const URL = 'https://svg-scroll-draw.pages.dev/blog/animate-on-scroll-css';
 
 export const metadata: Metadata = {
   title: seoTitle(TITLE),
@@ -44,7 +44,7 @@ const articleJsonLd = {
   datePublished: '2026-11-13',
   dateModified: '2026-11-13',
   author: { '@type': 'Person', name: 'Dhruvil Chauhan', url: 'https://github.com/DhruvilChauahan0210' },
-  publisher: { '@type': 'Organization', name: 'svg-scroll-draw', url: 'https://svg-scroll-draw.vercel.app' },
+  publisher: { '@type': 'Organization', name: 'svg-scroll-draw', url: 'https://svg-scroll-draw.pages.dev' },
   image: `${URL}/opengraph-image`,
   mainEntityOfPage: { '@type': 'WebPage', '@id': URL },
 };

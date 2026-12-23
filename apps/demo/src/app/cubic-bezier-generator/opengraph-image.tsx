@@ -1,5 +1,7 @@
 import { ogImage, ogSize, ogContentType } from '../_lib/og';
 
+export const dynamic = 'force-static';
+
 export const alt = 'Cubic Bezier Generator: CSS Easing & Custom Easing Function';
 export const size = ogSize;
 export const contentType = ogContentType;

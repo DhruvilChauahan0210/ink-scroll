@@ -10,7 +10,7 @@ import { DashFigure } from './DashFigure';
 const TITLE = 'How to Animate an SVG Line Drawing with CSS';
 const DESCRIPTION =
   'Draw an SVG line by line with stroke-dasharray, stroke-dashoffset and pathLength="1": one path, several in order, a loop, reduced motion, and on scroll.';
-const URL = 'https://svg-scroll-draw.vercel.app/blog/svg-line-drawing-animation-css';
+const URL = 'https://svg-scroll-draw.pages.dev/blog/svg-line-drawing-animation-css';
 
 export const metadata: Metadata = {
   title: seoTitle(TITLE),
@@ -39,7 +39,7 @@ const articleJsonLd = {
   datePublished: '2026-11-13',
   dateModified: '2026-11-13',
   author: { '@type': 'Person', name: 'Dhruvil Chauhan', url: 'https://github.com/DhruvilChauahan0210' },
-  publisher: { '@type': 'Organization', name: 'svg-scroll-draw', url: 'https://svg-scroll-draw.vercel.app' },
+  publisher: { '@type': 'Organization', name: 'svg-scroll-draw', url: 'https://svg-scroll-draw.pages.dev' },
   image: `${URL}/opengraph-image`,
   mainEntityOfPage: { '@type': 'WebPage', '@id': URL },
 };

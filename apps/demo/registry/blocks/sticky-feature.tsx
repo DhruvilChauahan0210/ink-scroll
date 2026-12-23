@@ -5,7 +5,7 @@
  * right scroll past it. The panel tracks the step in view and fills a progress
  * rail as the reader moves through the list.
  *
- * Built on svg-scroll-draw (MIT): https://svg-scroll-draw.vercel.app/blocks
+ * Built on svg-scroll-draw (MIT): https://svg-scroll-draw.pages.dev/blocks
  * Needs: react, svg-scroll-draw. Styling: Tailwind CSS.
  *
  * The pin is plain CSS `position: sticky` rather than `scrollPin`, because

@@ -12,7 +12,7 @@ import { StaggerFigure } from './StaggerFigure';
 const TITLE = 'How to Animate Text on Scroll with CSS and JavaScript';
 const DESCRIPTION =
   'Split a heading into words or letters, reveal them one by one as it scrolls in, scrub them with pure CSS, and keep the text whole for screen readers.';
-const URL = 'https://svg-scroll-draw.vercel.app/blog/text-animation-on-scroll';
+const URL = 'https://svg-scroll-draw.pages.dev/blog/text-animation-on-scroll';
 
 export const metadata: Metadata = {
   title: seoTitle(TITLE),
@@ -41,7 +41,7 @@ const articleJsonLd = {
   datePublished: '2026-11-13',
   dateModified: '2026-11-13',
   author: { '@type': 'Person', name: 'Dhruvil Chauhan', url: 'https://github.com/DhruvilChauahan0210' },
-  publisher: { '@type': 'Organization', name: 'svg-scroll-draw', url: 'https://svg-scroll-draw.vercel.app' },
+  publisher: { '@type': 'Organization', name: 'svg-scroll-draw', url: 'https://svg-scroll-draw.pages.dev' },
   image: `${URL}/opengraph-image`,
   mainEntityOfPage: { '@type': 'WebPage', '@id': URL },
 };

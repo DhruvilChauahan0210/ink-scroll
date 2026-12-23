@@ -24,11 +24,11 @@ export const metadata: Metadata = {
     'sticky scroll section',
     'scroll animation react',
   ],
-  alternates: { canonical: 'https://svg-scroll-draw.vercel.app/blog/complete-guide-scroll-animations-2026' },
+  alternates: { canonical: 'https://svg-scroll-draw.pages.dev/blog/complete-guide-scroll-animations-2026' },
   openGraph: {
     title: 'The Complete Guide to Scroll Animations in 2026',
     description: 'Every pattern, every technique, with code. Fade, parallax, pin, snap, text, video, horizontal — all in one place.',
-    url: 'https://svg-scroll-draw.vercel.app/blog/complete-guide-scroll-animations-2026',
+    url: 'https://svg-scroll-draw.pages.dev/blog/complete-guide-scroll-animations-2026',
   },
 };
 
@@ -37,13 +37,13 @@ const articleJsonLd = {
   '@type': 'TechArticle',
   headline: 'The Complete Guide to Scroll Animations in 2026',
   description: 'Every scroll animation pattern explained: fade reveal, parallax, pin/sticky, section snap, text split, video scrub, horizontal scroll, CSS variables.',
-  url: 'https://svg-scroll-draw.vercel.app/blog/complete-guide-scroll-animations-2026',
+  url: 'https://svg-scroll-draw.pages.dev/blog/complete-guide-scroll-animations-2026',
   datePublished: '2026-06-06',
   dateModified: '2026-10-30',
   author: { '@type': 'Person', name: 'Dhruvil Chauhan', url: 'https://github.com/DhruvilChauahan0210' },
-  publisher: { '@type': 'Organization', name: 'svg-scroll-draw', url: 'https://svg-scroll-draw.vercel.app' },
-  image: 'https://svg-scroll-draw.vercel.app/opengraph-image',
-  mainEntityOfPage: { '@type': 'WebPage', '@id': 'https://svg-scroll-draw.vercel.app/blog/complete-guide-scroll-animations-2026' },
+  publisher: { '@type': 'Organization', name: 'svg-scroll-draw', url: 'https://svg-scroll-draw.pages.dev' },
+  image: 'https://svg-scroll-draw.pages.dev/opengraph-image',
+  mainEntityOfPage: { '@type': 'WebPage', '@id': 'https://svg-scroll-draw.pages.dev/blog/complete-guide-scroll-animations-2026' },
 };
 
 /**

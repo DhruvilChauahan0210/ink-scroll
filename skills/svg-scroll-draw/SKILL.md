@@ -16,7 +16,7 @@ Chrome/Edge 115+, Safari 26+, Firefox 159+), simple `scrollDraw` and
 other config and browser uses the JS engine automatically. You never choose;
 `native: false` forces the JS engine.
 
-Docs: https://svg-scroll-draw.vercel.app/docs · LLM summary: https://svg-scroll-draw.vercel.app/llms.txt
+Docs: https://svg-scroll-draw.pages.dev/docs · LLM summary: https://svg-scroll-draw.pages.dev/llms.txt
 
 ## Pick the entry by effect
 

@@ -23,11 +23,11 @@ export const metadata: Metadata = {
     'translate x on scroll javascript',
     'scroll driven horizontal animation',
   ],
-  alternates: { canonical: 'https://svg-scroll-draw.vercel.app/blog/horizontal-scroll-sections' },
+  alternates: { canonical: 'https://svg-scroll-draw.pages.dev/blog/horizontal-scroll-sections' },
   openGraph: {
     title: 'Horizontal scroll sections without GSAP',
     description: 'scrollHorizontal: vertical scroll → horizontal motion. Apple-style pattern. One call.',
-    url: 'https://svg-scroll-draw.vercel.app/blog/horizontal-scroll-sections',
+    url: 'https://svg-scroll-draw.pages.dev/blog/horizontal-scroll-sections',
   },
 };
 
@@ -36,13 +36,13 @@ const articleJsonLd = {
   '@type': 'TechArticle',
   headline: 'Horizontal scroll sections without GSAP — scrollHorizontal',
   description: 'Build the Apple / Stripe "scroll sideways" pattern without GSAP. scrollHorizontal drives translateX from vertical scroll — one call, sticky CSS, zero dependencies.',
-  url: 'https://svg-scroll-draw.vercel.app/blog/horizontal-scroll-sections',
+  url: 'https://svg-scroll-draw.pages.dev/blog/horizontal-scroll-sections',
   datePublished: '2026-06-06',
   dateModified: '2026-11-05',
   author: { '@type': 'Person', name: 'Dhruvil Chauhan', url: 'https://github.com/DhruvilChauahan0210' },
-  publisher: { '@type': 'Organization', name: 'svg-scroll-draw', url: 'https://svg-scroll-draw.vercel.app' },
-  image: 'https://svg-scroll-draw.vercel.app/opengraph-image',
-  mainEntityOfPage: { '@type': 'WebPage', '@id': 'https://svg-scroll-draw.vercel.app/blog/horizontal-scroll-sections' },
+  publisher: { '@type': 'Organization', name: 'svg-scroll-draw', url: 'https://svg-scroll-draw.pages.dev' },
+  image: 'https://svg-scroll-draw.pages.dev/opengraph-image',
+  mainEntityOfPage: { '@type': 'WebPage', '@id': 'https://svg-scroll-draw.pages.dev/blog/horizontal-scroll-sections' },
 };
 
 const API: [string, string, string][] = [

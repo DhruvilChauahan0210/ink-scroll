@@ -35,7 +35,7 @@ const here = dirname(fileURLToPath(import.meta.url));
 const demo = resolve(here, '..');
 const dist = resolve(here, '../../../packages/svg-scroll-draw/dist');
 const version = JSON.parse(readFileSync(resolve(here, '../../../packages/svg-scroll-draw/package.json'), 'utf8')).version;
-const FILM = { url: 'https://svg-scroll-draw.vercel.app/showcase/aural-fdc4222c.webm', file: resolve(demo, 'public/showcase/aural-fdc4222c.webm') };
+const FILM = { url: 'https://svg-scroll-draw.pages.dev/showcase/aural-fdc4222c.webm', file: resolve(demo, 'public/showcase/aural-fdc4222c.webm') };
 const ORIGIN = 'http://tools.test';
 
 if (!existsSync(resolve(dist, 'index.mjs'))) {

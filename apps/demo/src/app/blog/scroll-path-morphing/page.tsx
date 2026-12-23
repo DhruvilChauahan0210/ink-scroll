@@ -24,7 +24,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: 'Scroll-Driven SVG Path Morphing with morphTo',
     description: 'Interpolate SVG path shapes as you scroll — built in, no GSAP MorphSVGPlugin, zero extra dependencies.',
-    url: 'https://svg-scroll-draw.vercel.app/blog/scroll-path-morphing',
+    url: 'https://svg-scroll-draw.pages.dev/blog/scroll-path-morphing',
   },
   twitter: {
     card: 'summary_large_image',
@@ -39,7 +39,7 @@ const jsonLd = {
   headline: 'Scroll-Driven SVG Path Morphing with morphTo',
   author: { '@type': 'Person', name: 'Dhruvil Chauhan' },
   datePublished: '2026-06-04',
-  url: 'https://svg-scroll-draw.vercel.app/blog/scroll-path-morphing',
+  url: 'https://svg-scroll-draw.pages.dev/blog/scroll-path-morphing',
 };
 
 /** Where morphTo earns its place: a title, a line, and the call. */

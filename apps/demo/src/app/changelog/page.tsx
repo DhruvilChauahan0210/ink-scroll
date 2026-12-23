@@ -14,7 +14,7 @@ export const metadata: Metadata = {
     title: 'Changelog — svg-scroll-draw',
     description:
       'Complete release history for svg-scroll-draw. Native CSS scroll animation, stroke-dashoffset, React/Vue/Svelte support and more.',
-    url: 'https://svg-scroll-draw.vercel.app/changelog',
+    url: 'https://svg-scroll-draw.pages.dev/changelog',
   },
   twitter: {
     card: 'summary_large_image',

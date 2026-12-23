@@ -86,7 +86,7 @@ async function main() {
     } else {
       console.log(`   Import ${outFile.replace(/\.\w+$/, '')} and drop it into your page.`);
     }
-    console.log(`\n   ${DIM}Docs: https://svg-scroll-draw.vercel.app/docs${RESET}\n`);
+    console.log(`\n   ${DIM}Docs: https://svg-scroll-draw.pages.dev/docs${RESET}\n`);
   } finally {
     rl.close();
   }

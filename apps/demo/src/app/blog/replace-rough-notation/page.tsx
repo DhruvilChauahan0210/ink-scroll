@@ -17,8 +17,8 @@ const SLUG = 'replace-rough-notation';
 const TITLE = 'Replace rough-notation: Annotations That Draw on Scroll';
 const DESCRIPTION =
   'Move from rough-notation or react-rough-notation in one import, keep every annotate() call, then draw underlines, circles and highlights as the reader scrolls.';
-const URL = `https://svg-scroll-draw.vercel.app/blog/${SLUG}`;
-const SITE = 'https://svg-scroll-draw.vercel.app';
+const URL = `https://svg-scroll-draw.pages.dev/blog/${SLUG}`;
+const SITE = 'https://svg-scroll-draw.pages.dev';
 const RN = COMPETITORS.roughNotation;
 const VS = VERSUS.find((v) => v.slug === 'vs-rough-notation')!;
 

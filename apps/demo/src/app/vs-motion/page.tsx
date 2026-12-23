@@ -4,7 +4,7 @@ import { VersusPage } from '@/components/VersusPage';
 import { VERSUS } from '@/data/versus';
 
 const v = VERSUS.find((x) => x.slug === 'vs-motion')!;
-const url = `https://svg-scroll-draw.vercel.app/vs-motion`;
+const url = `https://svg-scroll-draw.pages.dev/vs-motion`;
 
 export const metadata: Metadata = {
   title: seoTitle(v.title),

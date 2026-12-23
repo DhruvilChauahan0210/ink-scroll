@@ -4,7 +4,7 @@
  * reveal-cards — a grid of feature cards that fade up one after another as the
  * grid scrolls into view.
  *
- * Built on svg-scroll-draw (MIT): https://svg-scroll-draw.vercel.app/blocks
+ * Built on svg-scroll-draw (MIT): https://svg-scroll-draw.pages.dev/blocks
  * Needs: react, svg-scroll-draw. Styling: Tailwind CSS.
  *
  * Each card reveals once and stays revealed. Reduced motion is handled by the

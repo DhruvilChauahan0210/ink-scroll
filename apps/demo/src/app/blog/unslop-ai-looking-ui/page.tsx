@@ -5,7 +5,7 @@ import { BlogArticle, Section, Code, Callout, Table } from '@/components/blog/Bl
 const TITLE = 'Unslopping a Site: 13 Signs of AI-Looking UI, Fixed';
 const DESCRIPTION =
   'We checked this site against heydamir/unslop’s 60 signs of AI-looking UI: the 13 we had, how each was fixed, and what changing colours taught us about contrast.';
-const URL = 'https://svg-scroll-draw.vercel.app/blog/unslop-ai-looking-ui';
+const URL = 'https://svg-scroll-draw.pages.dev/blog/unslop-ai-looking-ui';
 const UNSLOP = 'https://github.com/heydamir/unslop';
 
 export const metadata: Metadata = {
@@ -35,7 +35,7 @@ const articleJsonLd = {
   datePublished: '2026-11-07',
   dateModified: '2026-11-07',
   author: { '@type': 'Person', name: 'Dhruvil Chauhan', url: 'https://github.com/DhruvilChauahan0210' },
-  publisher: { '@type': 'Organization', name: 'svg-scroll-draw', url: 'https://svg-scroll-draw.vercel.app' },
+  publisher: { '@type': 'Organization', name: 'svg-scroll-draw', url: 'https://svg-scroll-draw.pages.dev' },
   image: `${URL}/opengraph-image`,
   mainEntityOfPage: { '@type': 'WebPage', '@id': URL },
 };

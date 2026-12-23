@@ -3,7 +3,7 @@
  * headline-text-reveal — a hero headline whose words rise into place one after
  * another as it scrolls into view, followed by the supporting line.
  *
- * Built on svg-scroll-draw (MIT): https://svg-scroll-draw.vercel.app/blocks
+ * Built on svg-scroll-draw (MIT): https://svg-scroll-draw.pages.dev/blocks
  * Needs: vue 3, svg-scroll-draw. Styling: Tailwind CSS.
  *
  * Props: eyebrow, headline, subline, as, trigger, className (a plain `class`

@@ -16,7 +16,7 @@ import { LoadOrderFigure } from './LoadOrderFigure';
 const TITLE = 'How to Build an Apple-Style Scroll Image Sequence Animation';
 const DESCRIPTION =
   'Turn a video into an image sequence, draw it on a canvas frame by frame as the page scrolls, Apple-style, and keep its memory and reduced motion in check.';
-const URL = 'https://svg-scroll-draw.vercel.app/blog/scroll-image-sequence-animation';
+const URL = 'https://svg-scroll-draw.pages.dev/blog/scroll-image-sequence-animation';
 
 export const metadata: Metadata = {
   title: seoTitle(TITLE),
@@ -45,7 +45,7 @@ const articleJsonLd = {
   datePublished: '2026-11-13',
   dateModified: '2026-11-13',
   author: { '@type': 'Person', name: 'Dhruvil Chauhan', url: 'https://github.com/DhruvilChauahan0210' },
-  publisher: { '@type': 'Organization', name: 'svg-scroll-draw', url: 'https://svg-scroll-draw.vercel.app' },
+  publisher: { '@type': 'Organization', name: 'svg-scroll-draw', url: 'https://svg-scroll-draw.pages.dev' },
   image: `${URL}/opengraph-image`,
   mainEntityOfPage: { '@type': 'WebPage', '@id': URL },
 };

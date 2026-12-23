@@ -33,11 +33,11 @@ export const metadata: Metadata = {
     'fade in on scroll javascript',
     'animate on scroll without gsap',
   ],
-  alternates: { canonical: 'https://svg-scroll-draw.vercel.app/blog/replace-gsap-scrolltrigger' },
+  alternates: { canonical: 'https://svg-scroll-draw.pages.dev/blog/replace-gsap-scrolltrigger' },
   openGraph: {
     title: 'Replace GSAP ScrollTrigger with scrollAnimate',
     description: `scrollAnimate covers the common ScrollTrigger use cases. About ${RATIO}× smaller. Zero deps. One function call.`,
-    url: 'https://svg-scroll-draw.vercel.app/blog/replace-gsap-scrolltrigger',
+    url: 'https://svg-scroll-draw.pages.dev/blog/replace-gsap-scrolltrigger',
   },
   twitter: {
     card: 'summary_large_image',
@@ -51,13 +51,13 @@ const articleJsonLd = {
   '@type': 'TechArticle',
   headline: 'Replace GSAP ScrollTrigger with scrollAnimate — svg-scroll-draw v2',
   description: `scrollAnimate replaces gsap.to() + ScrollTrigger for the common scroll animation use cases. Zero GSAP dependency, about ${RATIO}× smaller, same one-call API. Full migration guide with side-by-side code.`,
-  url: 'https://svg-scroll-draw.vercel.app/blog/replace-gsap-scrolltrigger',
+  url: 'https://svg-scroll-draw.pages.dev/blog/replace-gsap-scrolltrigger',
   datePublished: '2026-06-06',
   dateModified: '2026-06-06',
   author: { '@type': 'Person', name: 'Dhruvil Chauhan', url: 'https://github.com/DhruvilChauahan0210' },
-  publisher: { '@type': 'Organization', name: 'svg-scroll-draw', url: 'https://svg-scroll-draw.vercel.app' },
-  image: 'https://svg-scroll-draw.vercel.app/opengraph-image',
-  mainEntityOfPage: { '@type': 'WebPage', '@id': 'https://svg-scroll-draw.vercel.app/blog/replace-gsap-scrolltrigger' },
+  publisher: { '@type': 'Organization', name: 'svg-scroll-draw', url: 'https://svg-scroll-draw.pages.dev' },
+  image: 'https://svg-scroll-draw.pages.dev/opengraph-image',
+  mainEntityOfPage: { '@type': 'WebPage', '@id': 'https://svg-scroll-draw.pages.dev/blog/replace-gsap-scrolltrigger' },
 };
 
 /** The five recipes this post migrates, in the order it migrates them. */

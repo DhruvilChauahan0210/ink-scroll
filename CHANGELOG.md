@@ -8,6 +8,12 @@ All notable changes to `svg-scroll-draw` are documented here.
 
 ### Site
 
+- **The site can be built as plain files, for a host with no server.**
+  `npm run build:static --workspace=apps/demo` writes `apps/demo/out/`:
+  14,692 files for Cloudflare's static hosting, whose free plan takes 20,000.
+  Every icon page is now built with the site, not on its first visit, and old
+  Lucide names redirect from one list (`src/data/redirects.mjs`) on both hosts.
+  Not deployed; the steps are in `apps/demo/CLOUDFLARE.md`.
 - **You choose what to take.** The page opens with an SUV at the side of the
   hero's bridge, and "Change car" in the bar at the foot of the first screen
   opens a showroom: the SUV, a race coupe, a supercar, a small plane and the

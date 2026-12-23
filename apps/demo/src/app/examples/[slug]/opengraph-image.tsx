@@ -1,6 +1,8 @@
 import { ogImage, ogSize, ogContentType } from '../../_lib/og';
 import { EXAMPLE_SEO, SEO_SLUGS } from '@/data/examples-seo';
 
+export const dynamic = 'force-static';
+
 export const alt = 'svg-scroll-draw';
 export const size = ogSize;
 export const contentType = ogContentType;

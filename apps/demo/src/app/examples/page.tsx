@@ -29,7 +29,7 @@ export const metadata: Metadata = {
     title: 'SVG Scroll Animation Examples — svg-scroll-draw',
     description:
       'Logo reveals, line charts, signatures, flowcharts — all animated on scroll. No GSAP required.',
-    url: 'https://svg-scroll-draw.vercel.app/examples',
+    url: 'https://svg-scroll-draw.pages.dev/examples',
   },
   twitter: {
     card: 'summary_large_image',
@@ -44,14 +44,14 @@ const jsonLd = {
   name: 'SVG Scroll Animation Examples — svg-scroll-draw',
   description:
     'Real-world SVG scroll animation examples: logo reveals, line charts, signature animations, flowcharts, and more. Built with svg-scroll-draw — no GSAP, no dependencies.',
-  url: 'https://svg-scroll-draw.vercel.app/examples',
+  url: 'https://svg-scroll-draw.pages.dev/examples',
   // Derived, so it cannot drift from the real count the way the hardcoded 13 did.
   numberOfItems: EXAMPLE_COUNT,
   itemListElement: SEO_SLUGS.map((slug, i) => ({
     '@type': 'ListItem',
     position: i + 1,
     name: EXAMPLE_SEO[slug].heading,
-    url: `https://svg-scroll-draw.vercel.app/examples/${slug}`,
+    url: `https://svg-scroll-draw.pages.dev/examples/${slug}`,
   })),
 };
 

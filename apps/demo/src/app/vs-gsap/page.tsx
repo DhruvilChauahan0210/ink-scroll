@@ -40,11 +40,11 @@ export const metadata: Metadata = {
     'native css scroll driven animation',
     'scroll pin alternative',
   ],
-  alternates: { canonical: 'https://svg-scroll-draw.vercel.app/vs-gsap' },
+  alternates: { canonical: 'https://svg-scroll-draw.pages.dev/vs-gsap' },
   openGraph: {
     title: TITLE,
     description: DESCRIPTION,
-    url: 'https://svg-scroll-draw.vercel.app/vs-gsap',
+    url: 'https://svg-scroll-draw.pages.dev/vs-gsap',
   },
   twitter: {
     card: 'summary_large_image',

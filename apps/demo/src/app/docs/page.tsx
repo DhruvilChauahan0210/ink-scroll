@@ -28,7 +28,7 @@ export const metadata: Metadata = {
     title: 'SVG Scroll Animation Docs — API, Options and Examples',
     description:
       'Animate SVG on scroll: install, quick start, every option, callbacks and instance methods, plus copy-paste React, Vue 3, Svelte, Solid and Angular code.',
-    url: 'https://svg-scroll-draw.vercel.app/docs',
+    url: 'https://svg-scroll-draw.pages.dev/docs',
   },
   twitter: {
     card: 'summary_large_image',
@@ -44,12 +44,12 @@ const jsonLd = {
   headline: 'svg-scroll-draw — SVG Scroll Draw API Reference',
   description:
     'Full API reference for the SVG scroll draw library. Covers scroll draw options, stroke-dashoffset animation, React/Vue/Svelte/Nuxt/Astro guides, Group API, and TypeScript types.',
-  url: 'https://svg-scroll-draw.vercel.app/docs',
+  url: 'https://svg-scroll-draw.pages.dev/docs',
   author: { '@type': 'Person', name: 'Dhruvil Chauhan' },
   about: {
     '@type': 'SoftwareApplication',
     name: 'svg-scroll-draw',
-    url: 'https://svg-scroll-draw.vercel.app',
+    url: 'https://svg-scroll-draw.pages.dev',
   },
 };
 
