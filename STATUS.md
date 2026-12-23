@@ -21,7 +21,7 @@
 - [x] Angular (0.3.0): `/angular`, `/angular/morph`; @lucide/angular's standalone `svg[lucideCheck]` components, `svg[lucideIcon]`, `provideLucideIcons`, `provideLucideConfig`, and lucide-angular's `LucideAngularModule.pick()` / `<lucide-icon name>`; ngc partial compilation (`tsconfig.angular.json`), one component per icon stamped from `src/angular/sample/` (`scripts/lib/angular.mjs`); SSR and hydration
 - [x] Script tag (0.3.0): `dist/cdn/draw-icons.global.js` (every icon, morphs included) and `draw-icons.top200.global.js`; `unpkg` / `jsdelivr` fields; `window.DrawIcons` (`scripts/lib/cdn.mjs`)
 - [x] 105 morph pairs (0.4.0) in six groups (menus and panels, arrows and chevrons, media and calls, feedback and status, toggles, layout and view); `auto: true` tracks (`resolveTracks` in `scripts/lib/morph.mjs`): same strokes stay, moved ones slide, broken ones share out, the rest draw in (track `w`, a dash) from a check's short arm; old Lucide names as `morphTo`; `meta.json` `morphGroups`; `npm run storyboard:morphs -- --grid`
-- [x] Tests: 83 unit (`npm run test:icons`; the Angular file needs the build), 35 browser per engine (Chromium and WebKit here; Firefox does not start on the Windows laptop, CI's release runs all three)
+- [x] Tests: 84 unit (`npm run test:icons`; the Angular file needs the build), 35 browser per engine (Chromium and WebKit here; Firefox does not start on the Windows laptop, CI's release runs all three)
 - [x] Size: 5.3 KB gzip runtime, ~75 B gzip per further icon, unchanged by morph; first morph icon +2.9 KB gzip (React), a pair's data 141–1,281 B gzip (median 278); Check, in nine pairs, 10.4 KB in React
 - [x] Site: `/icons` gallery (`apps/demo/src/app/icons`, `components/icons/IconGallery.tsx`)
 - [x] Site: `/icons/[name]`, one page per icon (`apps/demo/src/app/icons/[name]`, `data/icons.ts`, `components/icons/IconPlayground.tsx`)
@@ -32,7 +32,9 @@
 - [x] Release path from CI with provenance: `.github/workflows/release-icons.yml` on `icons-v*` tags (dry run by hand); `release.yml` unchanged
 - [x] Owner: trusted publisher added on npmjs.com, 0.2.0 merged and released from CI with provenance (2026-12-18)
 - [x] Owner: 0.3.0 merged (PR #43) and tagged `icons-v0.3.0`
-- [ ] Owner: review and merge 0.4.0 (branch `claude/icons-0-4-0`), then `git tag icons-v0.4.0 <merge sha> && git push origin icons-v0.4.0`
+- [x] Owner: 0.4.0 merged (PR #45) and on npm
+- [x] Fixed since 0.4.0 (2026-12-23): Solid morphs when the app sets `active`; no frame of the finished icon before a morph (`set()` in `src/morph/runtime.ts`); `e2e/painted.ts` checks what the frames paint
+- [ ] Owner: release these two fixes as 0.4.1 (version in `packages/icons/package.json`, the CHANGELOG heading, then the `icons-v0.4.1` tag)
 
 ## Borders (`svg-scroll-draw/border`, branch `claude/border-d77c7b`, 2026-12-18)
 

@@ -63,6 +63,7 @@ Built in its own worktree session; merged in PR #45 and on npm. Version 0.4.0 in
 - Pairs: `packages/icons/data/morphs.mjs` (each with a `group`; `GROUPS` labels them). The 20 of 0.2.0 compile byte for byte as before. Left out after review: save ↔ check, zap ↔ zap-off (both read badly mid-morph), thumbs-up ↔ thumbs-down, volume ↔ volume-x, text-align-start ↔ text-align-end, link-2 ↔ link-2-off, map-pin ↔ map-pin-off.
 - Compiler: `resolveTracks` (auto rules) and draw tracks (`w`, `l`) in `scripts/lib/morph.mjs`; runtime `trackDrawn` and the dash in `src/morph/runtime.ts`. Review: `npm run storyboard:morphs` (frames) and `-- --grid` (start, middle, end by group).
 - Site: `/morphing-icons` (`data/morph-uses.ts` must have a line per pair or the build fails), grouped `MorphGallery`, `morphIconData()` for icon pages, grouped pair lists on the framework landings.
+- Fixed since, not released (2026-12-23, CHANGELOG "fixed since 0.4.0"): Solid's controlled `active` jumped instead of morphing, and a morph started from inside a frame callback (Angular's own scheduler does that) showed the finished icon for a frame. To release: 0.4.1.
 - Later: chains of three; per-pair data for icons in many pairs; multi-subpath tracks (captions-off, expand ↔ shrink).
 
 ## svg-scroll-draw-icons 0.3.0: Solid, Angular, script tag (2026-12-18) — branch `claude/icons-0-3-0-16544a`

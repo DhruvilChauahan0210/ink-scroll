@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { paintedBy } from './painted';
 
 // The page is @angular/platform-server's render of e2e/fixtures/angular-app.mjs, hydrated in
 // the browser with the icons linked ahead of time by the Angular linker.
@@ -51,9 +52,8 @@ test.describe('Angular', () => {
     await expect.poll(() => page.locator('#ng-menu g[data-morph]').count(), { timeout: 2000 }).toBe(0);
     expect(await page.locator('#ng-menu path').evaluateAll((ps) => ps.map((p) => p.getAttribute('d')))).toEqual(['M18 6 6 18', 'm6 6 12 12']);
     expect(await page.evaluate(() => (window as any).events)).toContain('angular:menu:true');
-    await page.evaluate(() => (window as any).setCopied(true));
-    await expect.poll(() => page.locator('#ng-copy').getAttribute('class'), { timeout: 2000 }).toContain('lucide-check');
-    await expect.poll(() => page.locator('#ng-copy g[data-morph]').count(), { timeout: 2000 }).toBe(0);
+    // The app sets the state: it morphs too, and the finished icon is never seen before it has.
+    expect(await paintedBy(page, '#ng-copy', 'check')).toEqual(['copy', 'morph', 'check']);
     expect(await page.locator('#ng-copy path').getAttribute('d')).toBe('M20 6 9 17l-5-5');
   });
 

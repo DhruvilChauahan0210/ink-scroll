@@ -205,6 +205,24 @@ All notable changes to `svg-scroll-draw` are documented here.
   and a live demo, linked where the other drop-ins are; `/docs#annotate`
   with the seven types drawing as they scroll in.
 
+### `svg-scroll-draw-icons`, fixed since 0.4.0 (`packages/icons`, not released yet)
+
+- **Solid: an icon whose state the app sets morphs.** `<Copy morphTo="check"
+  active={copied()} />` jumped straight to the check. Reading `active` to see
+  whether it was given also started the icon over, in its new state, each time
+  it changed. An icon that keeps its own state (a click) always morphed.
+- **No flash of the finished icon before a morph.** A framework puts in the new
+  icon's elements first, and the morph covered them with its first frame. When
+  the state is set inside a frame callback, that frame comes after the paint,
+  so the finished icon showed for one frame. Angular without zones gets there
+  by itself whenever a frame is due before its timer: 7 of 40 switches in
+  Chromium, 37 of 40 in WebKit. The icon you had now stays up until the morph
+  starts, in every framework: 0 of 40.
+- The browser tests for a state the app sets look at what each frame paints
+  (`e2e/painted.ts`), not only at how it ends. The old ones asked from outside
+  the page whether the morph was over, sometimes before it had begun, which is
+  how one of them failed in CI now and then.
+
 ### `svg-scroll-draw-icons` 0.4.0 (`packages/icons`, prepared 2026-12-19)
 
 - **105 morph pairs, up from 20**, in six groups, picked for the toggles

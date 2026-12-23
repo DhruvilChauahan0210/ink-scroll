@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { paintedBy } from './painted';
 
 // The page is Solid's server render of e2e/fixtures/solid-app.mjs, hydrated by its browser build.
 async function open(page: Page) {
@@ -54,9 +55,8 @@ test.describe('Solid', () => {
     await expect.poll(() => page.locator('#sd-menu g[data-morph]').count(), { timeout: 2000 }).toBe(0);
     expect(await page.locator('#sd-menu path').evaluateAll((ps) => ps.map((p) => p.getAttribute('d')))).toEqual(['M18 6 6 18', 'm6 6 12 12']);
     expect(await page.evaluate(() => (window as any).events)).toContain('solid:menu:true');
-    await page.evaluate(() => (window as any).setCopied(true));
-    await expect.poll(() => page.locator('#sd-copy').getAttribute('class'), { timeout: 2000 }).toContain('lucide-check');
-    await expect.poll(() => page.locator('#sd-copy g[data-morph]').count(), { timeout: 2000 }).toBe(0);
+    // The app sets the state: it morphs too, and the finished icon is never seen before it has.
+    expect(await paintedBy(page, '#sd-copy', 'check')).toEqual(['copy', 'morph', 'check']);
     expect(await page.locator('#sd-copy path').getAttribute('d')).toBe('M20 6 9 17l-5-5');
   });
 

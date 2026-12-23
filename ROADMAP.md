@@ -19,6 +19,7 @@
 - [ ] Solid, Angular and a vanilla/CDN page in the same template, once those entries ship
 - [x] Morph pairs (0.2.0): 20 pairs, correspondence set by hand and matched at build time on svg-scroll-draw's morph engine; `/react/morph`, `/vue/morph`, `/svelte/morph`, `/morph`, `<draw-icon morph-to>`
 - [x] More pairs (0.4.0): 105 in six groups, most from `auto: true` rules; strokes that appear draw themselves in; `/morphing-icons`
+- [ ] 0.4.1: Solid morphs when the app sets the state, and no flash of the finished icon before a morph (both fixed 2026-12-23, to release)
 - [ ] Chains of three as one icon (sun → moon → monitor for a light/dark/system switch; volume-x → volume-1 → volume-2): `morphTo` takes one name today
 - [ ] Any icon into any other through `svg-scroll-draw/morph` at runtime
 - [ ] A pair whose data is only its own: today an icon from `/morph` brings every pair it is in (Check: nine, 10.4 KB in React); per-pair entries would let `<Copy morphTo="check" />` skip the rest

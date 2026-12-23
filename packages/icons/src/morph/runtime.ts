@@ -376,8 +376,9 @@ export function morphIcon(svg: Element, icon: IconData, options: MorphRuntimeOpt
     set(active) {
       const target = active ? 1 : 0;
       if (trigger !== 'scroll' && (target !== goal || (!raf && u !== target))) go(target);
-      // The children may just have been re-rendered for the new state: show what is due.
-      else paint(shown);
+      // The children may just have been re-rendered for the new state: show what is due in their place, now.
+      // The morph's first frame is too late when this runs inside a frame callback: that comes after the paint.
+      paint(shown);
     },
     active: () => goal === 1,
     destroy() {

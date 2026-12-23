@@ -408,6 +408,25 @@ describe('morph runtime', () => {
     expect(own(svg)).toEqual(staticNodes.x);
   });
 
+  it("covers the elements a framework has just rendered in the same step, not a frame later", async () => {
+    const Copy = await morphIcon('copy');
+    const { createIconElement } = await import('../src/runtime');
+    const svg = createIconElement(Copy, { trigger: 'none' });
+    document.body.append(svg);
+    const c = runMorph(svg, Copy, { morphTo: 'check', controlled: true, rendered: true });
+    // The framework puts in the new state's elements, then says so.
+    const check = createIconElement(await morphIcon('check'), { trigger: 'none' });
+    svg.replaceChildren(...Array.from(check.children));
+    svg.setAttribute('class', check.getAttribute('class')!);
+    c.set(true);
+    // No frame has run yet: the copy icon still shows, and the check is hidden.
+    expect(own(overlay(svg)!)).toEqual(staticNodes.copy);
+    expect(Array.from(svg.children).filter((el) => el !== overlay(svg)).map((el) => (el as SVGElement).style.visibility)).toEqual(['hidden']);
+    flush(600);
+    expect(overlay(svg)).toBeNull();
+    expect(own(svg)).toEqual(staticNodes.check);
+  });
+
   it('click toggles by default, and only the first time with once', async () => {
     const Check = await morphIcon('check');
     const m = createIcon(Check, document.body, { morphTo: 'x', once: true });
