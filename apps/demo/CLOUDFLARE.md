@@ -27,7 +27,7 @@ The owner wants it free (2026-12-23): Cloudflare Pages, at `svg-scroll-draw.page
    - framework preset: none
    - build command: `npm run build:lib:lowmem && npm run build:icons && npm run build:static --workspace=apps/demo`
    - build output directory: `apps/demo/out`
-   - environment variable: `NODE_VERSION` = `24`
+   - environment variable: `NODE_VERSION` = `26.15.1` (the current LTS; raise it when a Node security release comes out)
 5. When the address works, merge the branch to `main`.
 6. **Owner:** add the address to Google Search Console and Bing, submit `/sitemap.xml`.
 7. When Vercel serves again: make the old project only redirect, every path to

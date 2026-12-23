@@ -9,7 +9,8 @@
 ## Hosting
 
 - [x] Build the site as plain files (2026-12-23)
-- [ ] Move to `svg-scroll-draw.pages.dev` (Cloudflare Pages, free), then redirect the vercel.app address to it (`apps/demo/CLOUDFLARE.md`)
+- [x] Live at `svg-scroll-draw.pages.dev` (Cloudflare Pages, free), built from `feat/static-host` (2026-12-23)
+- [ ] Merge `feat/static-host`, make `main` Cloudflare's production branch, then redirect the vercel.app address (`apps/demo/CLOUDFLARE.md`)
 - [ ] Leaving the homepage by a link logs `<path> attribute d: … NaN` errors: the journey draws a frame after its page is gone (on both hosts)
 
 ---

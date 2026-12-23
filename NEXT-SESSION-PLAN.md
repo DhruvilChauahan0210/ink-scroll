@@ -4,7 +4,7 @@
 
 ## Hosting: ready to leave Vercel (2026-12-23, branch `feat/static-host`, nothing deployed)
 
-- Vercel answers 402 since 2026-12-21. `apps/demo/CLOUDFLARE.md` has the steps for `svg-scroll-draw.pages.dev` on Cloudflare Pages, free. It waits on the owner: the account.
+- Vercel answers 402 since 2026-12-21. `apps/demo/CLOUDFLARE.md` has the steps for `svg-scroll-draw.pages.dev` on Cloudflare Pages, free. Live there since 2026-12-23, from `feat/static-host`. Next: merge, make `main` the production branch, delete the wrong first project `ink-scroll`.
 - `STATIC_EXPORT=1` switches `next.config.ts` to `output: 'export'`; without it the Vercel build is as before. A route that needs a server breaks the export: share images and route handlers need `export const dynamic = 'force-static'`, dynamic routes `dynamicParams = false`.
 
 ## The journey: the homepage as one drive, one flight, or one train ride (2026-12-23)

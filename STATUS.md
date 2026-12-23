@@ -11,8 +11,9 @@
 
 ## Hosting
 
-- [x] Plain-file build for a host with no server: `npm run build:static --workspace=apps/demo` (2026-12-23, branch `feat/static-host`, not deployed)
-- [ ] Cloudflare account made, site live at svg-scroll-draw.pages.dev (free) (`apps/demo/CLOUDFLARE.md`)
+- [x] Plain-file build for a host with no server: `npm run build:static --workspace=apps/demo` (2026-12-23, branch `feat/static-host`)
+- [x] Site live at svg-scroll-draw.pages.dev (Cloudflare Pages, free, Node 26.15.1): 2,324 pages checked (2026-12-23)
+- [x] Scroll-scrubbed films seek on Cloudflare: `scripts/range-worker.mjs` answers the Range requests Pages ignores (2026-12-23)
 
 ---
 

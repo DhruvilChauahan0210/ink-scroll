@@ -7,7 +7,7 @@
  * 2,000 fixed redirects.
  */
 import { spawnSync } from 'node:child_process';
-import { existsSync, readdirSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, readdirSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -50,6 +50,11 @@ writeFileSync(join(out, '_headers'), [
   ...png,
 ].join('\n\n') + '\n');
 
+// Films go through the worker, which answers Range requests; nothing else does.
+const films = readdirSync(out, { recursive: true }).map((f) => `/${f.split(sep).join('/')}`).filter((f) => /\.(webm|mp4)$/.test(f));
+copyFileSync(join(app, 'scripts/range-worker.mjs'), join(out, '_worker.js'));
+writeFileSync(join(out, '_routes.json'), JSON.stringify({ version: 1, include: films, exclude: [] }));
+
 const files = readdirSync(out, { recursive: true, withFileTypes: true }).filter((f) => f.isFile()).map((f) => join(f.parentPath, f.name));
 const sized = files.map((f) => [relative(out, f).split(sep).join('/'), statSync(f).size]).sort((a, b) => b[1] - a[1]);
 const mb = (n) => `${(n / 2 ** 20).toFixed(1)} MB`;
@@ -59,4 +64,5 @@ if (files.length > 20000) bad.push(`${files.length} files, the free plan takes 2
 if (sized[0][1] > 25 * 2 ** 20) bad.push(`${sized[0][0]} is over 25 MiB`);
 if (REDIRECTS.length > 2000) bad.push(`${REDIRECTS.length} redirects, the limit is 2000`);
 for (const [from] of REDIRECTS) if (existsSync(join(out, `${from}.html`))) bad.push(`${from} is both a page and a redirect`);
+if (!films.length || films.length > 100) bad.push(`${films.length} films, _routes.json takes 1 to 100`);
 if (bad.length) { console.error(bad.map((b) => `✗ ${b}`).join('\n')); process.exit(1); }

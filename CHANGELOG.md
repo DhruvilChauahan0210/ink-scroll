@@ -13,7 +13,9 @@ All notable changes to `svg-scroll-draw` are documented here.
   14,692 files for Cloudflare's static hosting, whose free plan takes 20,000.
   Every icon page is now built with the site, not on its first visit, and old
   Lucide names redirect from one list (`src/data/redirects.mjs`) on both hosts.
-  Not deployed; the steps are in `apps/demo/CLOUDFLARE.md`.
+  Live since 2026-12-23; the steps are in `apps/demo/CLOUDFLARE.md`.
+  A small worker (`scripts/range-worker.mjs`) answers Range requests for the films,
+  which Pages does not, so `scrollVideo` can seek them.
 - **You choose what to take.** The page opens with an SUV at the side of the
   hero's bridge, and "Change car" in the bar at the foot of the first screen
   opens a showroom: the SUV, a race coupe, a supercar, a small plane and the
