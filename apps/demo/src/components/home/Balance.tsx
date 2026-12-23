@@ -397,6 +397,7 @@ export function Balance() {
       stagger={STAGGER}
       speed={SPEED}
       easing="ease-in-out"
+      progressVar={false}
       onProgress={onProgress}
     >
       <div className="bal-pin" ref={pinRef}>

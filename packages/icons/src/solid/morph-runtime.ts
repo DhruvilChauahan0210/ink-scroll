@@ -64,7 +64,11 @@ function Morphing(props: MorphIconBaseProps & { pair: MorphPair }): JSX.Element 
       onComplete: () => local.onDrawComplete?.(),
     });
   };
-  createEffect(on(() => [local.icon, local.morphTo, controlled(), ...MORPH_KEYS.map((k) => local[k])], () => untrack(start)));
+  // Compared by value: reading `active` to see whether it is given must not start the icon over, in its new state, whenever it changes.
+  const setup = createMemo(() => [local.icon, local.morphTo, controlled(), ...MORPH_KEYS.map((k) => local[k])], undefined, {
+    equals: (a: unknown[], b: unknown[]) => a.every((v, i) => v === b[i]),
+  });
+  createEffect(on(setup, () => untrack(start)));
   // Effects run after the render: the children are the new state's by now.
   createEffect(on(state, (s) => controller?.set(s), { defer: true }));
   onCleanup(() => {

@@ -12,6 +12,7 @@ import { type Peak, range } from '../massif';
 import { plant, type Plant } from '../plants';
 import { FLEET, oncoming, thing } from '../props';
 import { model, type Model, type Solid } from '../solid';
+import { heaps } from './heaps';
 import { clamp, DEG, face, lerp, part, trace, type P2, type P3, type Pen, type View } from '../stage';
 
 /* ── Plots ─────────────────────────────────────────────────────────────── */
@@ -32,6 +33,8 @@ export function plots(c: Ctx, { seed, turn = 17, bare, trees = 0.4 }: Plots): It
   /** Near, further, and where the haze begins. */
   const [fields, dark, woods, bunds] = [['', '', ''], ['', '', ''], ['', '', ''], ['', '', '']];
   let rows = '';
+  // A wood is a flat top on its own shade: that is one from the air only, and from the ground a slab in the sky.
+  const over = part(v.eye[1], 15, 34);
   const out: Item[] = [];
   for (let i = Math.floor((ex - reach) / CELL[0]); i * CELL[0] < ex + reach; i++) for (let j = Math.floor((ez - reach) / CELL[1]); j * CELL[1] < ez + reach; j++) {
     const m = at((i + 0.5) * CELL[0], (j + 0.5) * CELL[1]);
@@ -48,7 +51,7 @@ export function plots(c: Ctx, { seed, turn = 17, bare, trees = 0.4 }: Plots): It
     const id = hash(i * 7.3 + j * 13.1 + seed * 3.7);
     if (id < 0.3) fields[ring] += face(v, q);
     else if (id < 0.44) dark[ring] += face(v, q);
-    else if (id < 0.5 && deep > 3) {
+    else if (id < 0.5 && deep > 3 && over > 0) {
       // A wood: its edge goes in and out, and it stands as high as it is.
       const edge = q.flatMap((p, e) => { const n = q[(e + 1) % 4]; return Array.from({ length: 6 }, (_, s): P3 => { const u = s / 6; const o = (hash(id * 99 + e * 7 + s) - 0.3) * 9; return [lerp(p[0], n[0], u) + (m[0] - p[0]) * 0.02 * o, 7 + 4 * hash(id * 51 + e * 5 + s), lerp(p[2], n[2], u) + (m[2] - p[2]) * 0.02 * o]; }); });
       woods[ring] += face(v, edge.map(([x, , z]): P3 => [x, 0, z])) + face(v, edge);
@@ -68,7 +71,7 @@ export function plots(c: Ctx, { seed, turn = 17, bare, trees = 0.4 }: Plots): It
   const FADE = [1, 0.7, 0.36];
   for (const r of [2, 1, 0]) { pen.path(fields[r], 'field', FADE[r]); pen.path(dark[r], 'ground', FADE[r] * 0.8); }
   pen.path(rows, 'thin', 0.26);
-  for (const r of [2, 1, 0]) { pen.path(bunds[r], 'thin', FADE[r] * 0.5); pen.path(woods[r], 'leaf-far', FADE[r]); }
+  for (const r of [2, 1, 0]) { pen.path(bunds[r], 'thin', FADE[r] * 0.5); pen.path(woods[r], 'leaf-far', FADE[r] * over); }
   return out;
 }
 
@@ -122,40 +125,18 @@ export const places = (c: Ctx, list: Place[]): Item[] => list.filter(([s]) => s 
 
 /* ── Clouds ────────────────────────────────────────────────────────────── */
 
-/** One cloud: flat underneath and heaped up on top, solid, and always broadside on. `r` is half its width, in metres. */
+/** One cloud, a heap like all of them, and always broadside on. `r` is half its width, in metres. */
 export const cloud = (c: Ctx, p: P3, r: number, seed: number, alpha = 1): Item => {
-  const { pen, v, w, h } = c;
+  const { v, w, h } = c;
   const t = v.turn(p);
   return { depth: t[2], draw: () => {
-    const away = v.near - t[2];
-    // Gone before you would be in it.
-    const there = alpha * part(away, r * 0.25, r * 0.9);
-    if (there <= 0.02) return;
     const [x, y, k] = v.flat(t);
     const u = r * k;
-    if (u < 5 || x < -u * 1.4 || x > w + u * 1.4 || y < -u * 0.4 || y > h + u) return;
-    const [cr, sr] = [Math.cos(v.shot.roll * DEG), Math.sin(v.shot.roll * DEG)];
-    const f = (a: number, b: number) => `${(x + (a * cr - b * sr) * u).toFixed(1)} ${(y - (a * sr + b * cr) * u).toFixed(1)}`;
-    const n = 7;
-    const tops = Array.from({ length: n + 1 }, (_, i): P2 => {
-      const a = lerp(-1, 1, i / n) + (i % n ? (hash(seed * 13 + i) - 0.5) * 0.12 : 0);
-      return [a, i % n ? 0.1 + 0.44 * (1 - a * a) ** 0.8 * lerp(0.62, 1.15, hash(seed * 7 + i * 3)) : 0.04];
-    });
-    let d = `M${f(...tops[0])}`;
-    let inner = '';
-    for (let i = 1; i <= n; i++) {
-      const [q, o] = [tops[i - 1], tops[i]];
-      const b = Math.hypot(o[0] - q[0], o[1] - q[1]) * lerp(0.54, 0.64, hash(seed * 5 + i));
-      d += `A${(b * u).toFixed(1)} ${(b * u).toFixed(1)} 0 0 1 ${f(...o)}`;
-      // Where one heap goes in behind the next, a little of its edge is still to be seen.
-      if (u > 40 && i < n && i % 2) { const e = b * 0.7; inner += `M${f(...o)}a${(e * u).toFixed(1)} ${(e * u).toFixed(1)} 0 0 ${o[0] < 0 ? 0 : 1} ${((o[0] < 0 ? 1 : -1) * e * 0.5 * u).toFixed(1)} ${(e * 0.62 * u).toFixed(1)}`; }
-    }
-    d += `Q${f(1.04, -0.06)} ${f(0.9, -0.07)}L${f(-0.9, -0.07)}Q${f(-1.04, -0.06)} ${f(...tops[0])}Z`;
-    const over = [x - u * 1.3, y - u * 1.2, x + u * 1.3, y + u * 1.2];
-    pen.path(d, 'glass', there, over);
-    if (u > 30) pen.path(`M${f(-0.72, 0.03)}L${f(0.5, 0.03)}M${f(-0.4, 0.1)}L${f(0.12, 0.1)}M${f(0.3, 0.1)}L${f(0.66, 0.1)}`, 'thin', there * 0.45, over);
-    pen.path(inner, 'thin', there * 0.7, over);
-    pen.path(d, 'detail', there, over);
+    // Gone before you would be in it; and one that would be over your head goes up out of the picture, and does not hang into it from above.
+    const [rise, span] = [Math.atan2(p[1] - v.eye[1], Math.hypot(p[0] - v.eye[0], p[2] - v.eye[2])) / DEG, Math.max(w, h * 1.2)];
+    const there = alpha * part(v.near - t[2], r * 0.4, r * 1.5);
+    const off = part(u, span * 0.07, span * 0.2) * part(rise, 4, 16);
+    if (there > 0.02 && u > 5) heaps(c, [{ n: seed, x, y: y - u * 1.3 * off, u, up: 0.5, down: 0.24, line: there }], { solid: part(there, 0.3, 1) });
   } };
 };
 /** Clouds along the way, now on one side of it and now on the other. */
@@ -170,33 +151,18 @@ export const clouds = (c: Ctx, o: { every: number; seed: number; y: P2; z: P2; r
   }
   return out;
 };
-/** Inside one: nothing but white, and threads of it going by. */
-export const drawInside = (c: Ctx, much: number) => {
-  if (much <= 0) return;
-  const { pen, v, w, h, s, road } = c;
-  pen.path(`M0 0H${w}V${h}H0Z`, 'glass', much);
-  let d = '';
-  const y = c.car.at[1];
-  for (let k = Math.ceil((s - 8) / 5); k * 5 < s + 190; k++) {
-    const [z, up] = [(hash(k) - 0.5) * 74, (hash(k + 0.5) - 0.5) * 44];
-    if (Math.hypot(z, up) < 5) continue;
-    d += trace(v, [0, 4, 8, 12].map((o) => { const p = road.side(k * 5 + o * (0.7 + hash(k + 2)), z + Math.sin(o / 5 + k) * 0.6); return [p[0], y + up + Math.cos(o / 4 + k) * 0.5, p[2]] as P3; }));
-  }
-  pen.path(d, 'thin', much * 0.4);
-};
-
 /* ── All of it ─────────────────────────────────────────────────────────── */
 
-export type Sky = Plots & { ridges?: number; sun?: P2; birds?: boolean; far?: number; river?: River; road?: Surface | false; dim?: number };
+export type Sky = Plots & { ridges?: number; /** The way a valley goes through the hills. */ valley?: number; sun?: P2; /** How large the sun is, to the length of the lens. */ disc?: number; birds?: boolean; far?: number; river?: River; road?: Surface | false; dim?: number };
 /** Sky, hills, plots, water and the road, with what is on it: everything under you. */
 export const land = (c: Ctx, o: Sky): Item[] => {
   const { pen, v, w, h, t, road, s } = c;
   const sky = c.sky ?? 1;
-  if (o.sun) drawSun(pen, v, o.sun[0], o.sun[1], 0.075);
+  if (o.sun) drawSun(pen, v, o.sun[0], o.sun[1], o.disc ?? 0.075);
   if (o.far !== 0) drawClouds(pen, v, w, t, o.seed, (o.far ?? 0.8) * sky);
   if (o.birds) drawBirds(pen, v, t, road.at(s).h + 14, sky);
   // They stand as far over the horizon from up here as they do from the road.
-  drawRidges(pen, v, w, o.seed * 7 + 3, ((o.ridges ?? 1) * 1.7 + v.eye[1] / 130) * lerp(0.42, 1, sky));
+  drawRidges(pen, v, w, o.seed * 7 + 3, ((o.ridges ?? 1) * 1.7 + v.eye[1] / 130) * lerp(0.42, 1, sky), o.valley);
   drawEarth(pen, v, w, h);
   const trees = plots(c, o);
   if (o.river) drawRiver(pen, v, road, t, o.river);

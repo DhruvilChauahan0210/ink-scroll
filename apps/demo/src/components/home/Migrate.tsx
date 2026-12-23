@@ -189,6 +189,7 @@ export function Migrate() {
         trigger={{ start: 'top 95%', end: 'top 60%' }}
         stagger={0.04}
         easing="ease-out"
+        progressVar={false}
         onProgress={onProgress}
       >
         <div ref={stage} className="mg-pair-in">

@@ -8,6 +8,7 @@ import { cabinOf, garage, listen, state } from './garage';
 import { handover } from './link';
 import { posters } from './posters';
 import { legs, slung } from './props';
+import { seat } from './rail/seat';
 import { drive, flown, scenes, shoot, type Ctx, type Facts, type Room, type Scene, type Side } from './scenes';
 import type { Pose } from './solid';
 import { clamp, corners, Inker, laid, lerp, part, Relay, view, type Lite, type P2, type View } from './stage';
@@ -17,8 +18,8 @@ import { clamp, corners, Inker, laid, lerp, part, Relay, view, type Lite, type P
  * its way. A `Stretch` between two chapters leaves the screen to the film; the
  * chapter before it is let go onto the board, wall or screen it was on, and the
  * next is brought up on its own. All of it comes from the scroll: go back, and
- * the car backs up. While the page is still so is the world: only wheels turn, and
- * whoever else is on the road goes by.
+ * the car backs up. While the page is still so is the car: whoever comes the other
+ * way goes by, and a plane rides the air it is in.
  */
 
 const RM = '(prefers-reduced-motion: reduce)';
@@ -28,7 +29,7 @@ const watch = (cb: () => void) => {
   return () => mq.removeEventListener('change', cb);
 };
 
-/** Metres a second its wheels turn at while the page is still: the car holds its place, and so does the road. */
+/** The clock the air under a plane goes by, in units a second; less, the faster the page moves. */
 const CRUISE = 5.5;
 
 /** A move tied to the scroll, where the browser has that. */
@@ -70,7 +71,7 @@ export function Journey({ facts }: { facts: Facts }) {
 
     let room: Room = { w: 1, h: 1, shape: 1.6, dial: null, facts };
     let page = 1;
-    /** How far down the page the bridge is behind you. */
+    /** How far down the page the opening is behind you. */
     let landed = 0;
     let reels: Reel[] = [];
     /** Sections with no ground of their own: the journey goes on behind them. */
@@ -84,12 +85,12 @@ export function Journey({ facts }: { facts: Facts }) {
       return { on, svg, wide: 0, high: 0, top: 0 };
     });
     let ground = '';
-    /** Lets the legs down to the ground, `y` down the screen, at so many pixels to the metre; where there is no ground, two drones have it, `over` pixels above it. */
-    const plant = (y: number, metre: number, over = 0) => {
+    /** Lets the legs down to the ground, `y` down the screen, at so many pixels to the metre; where there is no ground, two drones have it, `over` pixels above it; and a train has a wagon under each. */
+    const plant = (y: number, metre: number, over = 0, how = legs) => {
       const now = `${y.toFixed(1)} ${metre.toFixed(2)} ${over}`;
       if (now === ground) return;
       ground = now;
-      for (const { svg, wide, high, top } of plates) svg.innerHTML = (over ? slung(wide, Math.max(24, Math.min(over, top - 84))) : legs(wide, high, y - top, metre)).map(([ink, d]) => `<path class="jn-${ink}" d="${d}"/>`).join('');
+      for (const { svg, wide, high, top } of plates) svg.innerHTML = (over ? slung(wide, Math.max(24, Math.min(over, top - 84))) : how(wide, high, y - top, metre)).map(([ink, d]) => `<path class="jn-${ink}" d="${d}"/>`).join('');
     };
     const heights = new Map<HTMLElement, number>();
     /**
@@ -284,7 +285,7 @@ export function Journey({ facts }: { facts: Facts }) {
       }
       const there = scene.id === 'under' && room.w >= 900 && opens.some((o) => o.rail && Math.abs(clamp(y, o.top, o.foot) - y) < room.h * 0.24);
       pen.now = film;
-      const c: Ctx = { ...room, scene, pen, v, q, s, t, speed: Math.abs(speed), page: clamp(y / page), road: scene.road, car, far: says, stop: own[1], plates: there ? (at, metre, over) => { acts.push(() => plant(at, metre, over)); } : null, lift: (side) => { if (hung[side]) pen.now = over; }, front: () => { pen.now = over; } };
+      const c: Ctx = { ...room, scene, pen, v, q, s, t, speed: Math.abs(speed), page: clamp(y / page), road: scene.road, car, far: says, stop: own[1], plates: there ? (at, metre, over, how) => { acts.push(() => plant(at, metre, over, how)); } : null, lift: (side) => { if (hung[side]) pen.now = over; }, front: () => { pen.now = over; } };
       scene.draw(c);
       if (far.textContent !== says) far.textContent = says;
       if (stop.textContent !== own[1]) stop.textContent = own[1];
@@ -294,8 +295,8 @@ export function Journey({ facts }: { facts: Facts }) {
       return { s, acts };
     };
 
-    // What is past the bridge, for as long as the bridge is what you are on.
-    handover.beyond = (v, { s, car, more, sky, open }) => {
+    // What is past the opening, for as long as that is what you are on.
+    handover.beyond = (v, { s, car, sky, open }) => {
       const [scene] = scenes();
       if (reels[0]?.scene !== scene) return;
       const lite = Math.max(film.lite, handover.lite) as Lite;
@@ -306,8 +307,8 @@ export function Journey({ facts }: { facts: Facts }) {
       el.style.opacity = open.toFixed(3);
       pen.now = film;
       const t = handover.t;
-      const who: Pose = scene.high ? flown(scene, s) : { at: scene.road.side(s, scene.lane(s)), heading: scene.road.at(s).h, rolled: s + spin };
-      scene.draw({ ...room, scene, pen, v, q: 0, s, t, speed: 0, page: 0, road: scene.road, car: car ? who : { ...who, size: 0 }, more, sky, far: '', stop: '', plates: null, lift: () => {}, front: () => {} });
+      const who: Pose = scene.high ? flown(scene, s) : garage.ride.rails ? seat(scene.road, s) : { at: scene.road.side(s, scene.lane(s)), heading: scene.road.at(s).h, rolled: s + spin };
+      scene.draw({ ...room, scene, pen, v, q: 0, s, t, speed: 0, page: 0, road: scene.road, car: car ? who : { ...who, size: 0 }, sky, far: '', stop: '', plates: null, lift: () => {}, front: () => {} });
       film.end();
       over.end();
     };
@@ -318,7 +319,7 @@ export function Journey({ facts }: { facts: Facts }) {
       const y = window.scrollY;
       const { star } = handover;
       if (y !== lastY || (star && star.gone > 0 && star.gone < 1)) touched = now;
-      // While nobody scrolls, and no star falls, the car only rolls along: half the frames are enough for that.
+      // While nobody scrolls, and no star falls, only others are on the move: half the frames are enough for that.
       const rests = now - touched > 500;
       if ((rests && now - before < 30) || easel?.busy) { raf = requestAnimationFrame(frame); return; }
       frames++;
@@ -330,11 +331,10 @@ export function Journey({ facts }: { facts: Facts }) {
       const reel = reels.find((r) => y >= r.marks[0] - (r.scene.from ? under : 0) && y <= r.marks[r.marks.length - 1] + (r.scene.to ? under : 0));
       for (const r of reels) if (r !== reel) { if (r.before !== reel?.after) free(r.before); if (r.after !== reel?.before) free(r.after); }
       bring(y);
-      // The wheels turn on their own, less the more the page is moving.
-      spin += CRUISE * (1 - part(Math.abs(speed), 4, 22)) * dt;
+      if (garage.ride.flies) spin += CRUISE * (1 - part(Math.abs(speed), 4, 22)) * dt; else spin = 0;
       [ax, ay] = [lerp(ax, mx, 0.05), lerp(ay, my, 0.05)];
-      const onBridge = y < landed;
-      if (reel && !onBridge) {
+      const atStart = y < landed;
+      if (reel && !atStart) {
         const { marks, scene } = reel;
         let i = 0;
         while (i < marks.length - 2 && marks[i + 1] < y) i++;
@@ -358,7 +358,7 @@ export function Journey({ facts }: { facts: Facts }) {
         speed = push = 0;
         lastId = '';
         sign.style.opacity = '0';
-        if (!onBridge && still < 2) { easel?.rest(); film.begin(); film.end(); over.begin(); over.end(); }
+        if (!atStart && still < 2) { easel?.rest(); film.begin(); film.end(); over.begin(); over.end(); }
       }
       // Asleep while a section has the whole screen.
       still = reel || y !== lastY ? 0 : still + 1;
@@ -372,11 +372,11 @@ export function Journey({ facts }: { facts: Facts }) {
     const early = window.setTimeout(() => { if (frail()) hire(); }, 900);
     let timer = 0;
     const again = () => { settled = Math.max(settled, performance.now() + 230); window.clearTimeout(timer); timer = window.setTimeout(() => { measure(); wake(); }, 60); };
-    // By road or by air: the one is another film than the other, on the same stretches of the page.
-    let flies = !!garage.ride.flies;
+    // By road, by rail or by air: each is another film than the others, on the same stretches of the page.
+    let list = scenes();
     const deaf = listen(() => {
-      if (flies === !!garage.ride.flies) { ready(); return; }
-      flies = !flies;
+      if (list === scenes()) { ready(); return; }
+      list = scenes();
       easel?.drop();
       lastId = '';
       measure();

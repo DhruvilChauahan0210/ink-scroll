@@ -253,6 +253,7 @@ export function Caliber() {
       stagger={STAGGER}
       speed={SPEED}
       easing={EASING}
+      progressVar={false}
       onProgress={onProgress}
     >
       <div className="cal-pin" ref={pinRef}>

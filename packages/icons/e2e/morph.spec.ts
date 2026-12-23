@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { paintedBy } from './painted';
 
 /** Every pair the build has (test/morph.test.ts lists the 105 by name). */
 const pairsOf = (page: Page) => page.evaluate(() => (window as any).lib.MORPH_PAIRS as [string, string][]);
@@ -153,6 +154,9 @@ test.describe('morph pairs', () => {
     await page.locator('#r-toggle').click();
     await expect.poll(() => page.locator('#r-copy g[data-morph]').count(), { timeout: 400 }).toBe(1);
     await expect.poll(() => restsAs(page, '#r-copy', 'check'), { timeout: 2000 }).toBe(true);
+    await page.evaluate(() => (window as any).setCopied(false));
+    await expect.poll(() => restsAs(page, '#r-copy', 'copy'), { timeout: 2000 }).toBe(true);
+    expect(await paintedBy(page, '#r-copy', 'check')).toEqual(['copy', 'morph', 'check']);
     // The element's active attribute moves it back.
     await page.evaluate(() => {
       const el = document.getElementById('el-menu')!;

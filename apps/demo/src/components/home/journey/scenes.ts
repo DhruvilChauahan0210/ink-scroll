@@ -15,6 +15,15 @@ import { RACE } from './flown/race';
 import { SHORE_AIR } from './flown/shore';
 import { WORD } from './flown/word';
 import { garage } from './garage';
+import { ABOARD } from './rail/aboard';
+import { COAST } from './rail/coast';
+import { CONCOURSE } from './rail/concourse';
+import { GOODS } from './rail/goods';
+import { GORGE_LINE } from './rail/gorge';
+import { JUNCTION } from './rail/junction';
+import { POINTS } from './rail/points';
+import { SEA } from './rail/sea';
+import { TERMINUS } from './rail/terminus';
 import { BOARDS } from './stops/boards';
 import { CHARGE } from './stops/charge';
 import { DOWNTOWN } from './stops/downtown';
@@ -28,5 +37,6 @@ import { VILLAGE } from './stops/village';
 export * from './film';
 const DRIVE = [SHORE, BOARDS, VILLAGE, PASS, UNDER, DOWNTOWN, CHARGE, HIGHWAY, NIGHT];
 const FLIGHT: Scene[] = [SHORE_AIR, RACE, KITES, GORGE, CLOUDS, BOARD, AIRFIELD, TOW, WORD];
-/** By road or by air: two films, and no place is in both. */
-export const scenes = () => (garage.ride.flies ? FLIGHT : DRIVE);
+const LINE: Scene[] = [COAST, GOODS, SEA, GORGE_LINE, ABOARD, JUNCTION, POINTS, CONCOURSE, TERMINUS];
+/** By road, by rail or by air: three films, and no place is in two of them. */
+export const scenes = () => (garage.ride.flies ? FLIGHT : garage.ride.rails ? LINE : DRIVE);

@@ -4,12 +4,13 @@ import { type Built, sign } from './built';
 import { legOf, screenOf } from './cars/cabin';
 import { drawCar, drawOpenCar, garage } from './garage';
 import { CITY, CITY_FAR } from './city';
-import { type Ctx, type Key, type Room, shown, type Side } from './film';
+import { type Ctx, FEET, type Footing, type Key, type Room, type Scene, shown, type Side } from './film';
+import { haul } from './rail/haul';
 import { drawBirds, drawClouds, drawEarth, drawFields, drawRidges, drawSun, drawTrail, drawWoods, EDGE, hash, type Item, LANE, type Road, shadow, strides } from './land';
 import { drawShade } from './plane';
 import { grow, type Plant, poles, type Row } from './plants';
 import { drawModel, type Model, placed, type Pose } from './solid';
-import { DEG, face, type Ink, lerp, type P3, part, type Surface, trace } from './stage';
+import { DEG, face, type Ink, lerp, type P3, part, soft, type Surface, trace } from './stage';
 import { BIKE, BIKE_FAR, CART, CART_FAR, COW, CYCLE, CYCLE_FAR, METRO, MILKMAN, MILKMAN_FAR, SCOOTER, SCOOTER_FAR, STALL, STALL_FAR, STOP, VIADUCT, WALKERS, WALKERS_FAR } from './street';
 import { AUTO, BUS, CARS, FAR, HATCH, SALOON, VAN } from './traffic';
 import { RIGID, RIGID_FAR } from './truck';
@@ -32,11 +33,11 @@ export const dialOf = (road: Road, st: Stand, r: Room): Surface => {
 };
 export const stand = (c: Ctx, st: Stand, side?: Side): Item => {
   const p = poseOf(c.road, st);
-  return { depth: c.v.turn(p.at)[2], draw: () => { drawModel(c.pen, c.v, st.what(c.shape).model, p); if (side) c.lift(side); } };
+  return { depth: c.v.turn(p.at)[2], p: p.at, draw: () => { drawModel(c.pen, c.v, st.what(c.shape).model, p); if (side) c.lift(side); } };
 };
 export const thing = (c: Ctx, m: Model, s: number, z: number, turn = 0, more: Partial<Pose> = {}): Item => {
   const p: Pose = { at: c.road.side(s, z), heading: c.road.at(s).h + turn, ...more };
-  return { depth: c.v.turn(p.at)[2], draw: () => drawModel(c.pen, c.v, m, p) };
+  return { depth: c.v.turn(p.at)[2], p: p.at, draw: () => drawModel(c.pen, c.v, m, p) };
 };
 /** Far enough off, a vehicle is its outline and its glass. */
 export const PLAIN = new Map<Model, Model>([...CARS.map((m, i): [Model, Model] => [m, FAR[i]]), [RIGID, RIGID_FAR], [SCOOTER, SCOOTER_FAR], [BIKE, BIKE_FAR], [MILKMAN, MILKMAN_FAR], [CYCLE, CYCLE_FAR], [CART, CART_FAR], [STALL, STALL_FAR], ...WALKERS.map((m, i): [Model, Model] => [m, WALKERS_FAR[i]]), ...CITY.map((m, i): [Model, Model] => [m, CITY_FAR[i]])]);
@@ -58,7 +59,7 @@ export const smaller = (c: Ctx, m: Model, s: number, z: number, turn = 0, more: 
 export const vehicle = (c: Ctx, m: Model, s: number, z: number, towards: boolean, rolled: number, there = 1): Item => {
   const pose: Pose = { at: c.road.side(s, z), heading: c.road.at(s).h + (towards ? 180 : 0), rolled };
   const as = alike(c, m, big(c, pose.at));
-  return { depth: c.v.turn(pose.at)[2], draw: () => {
+  return { depth: c.v.turn(pose.at)[2], p: pose.at, draw: () => {
     if (there <= 0.01) return;
     shadow(c.pen, c.v, c.road, s, z, m.long * 1.06, TWO.has(m) ? 0.9 : 2.1, there);
     drawModel(c.pen, c.v, as, pose, { opacity: there });
@@ -112,6 +113,20 @@ export const convoy = (c: Ctx, o: { seed?: number; z?: number; fleet?: Model[]; 
   return out;
 };
 
+/**
+ * Somebody slower, at the edge of the road and going our way: at `meet` we are
+ * beside them, and for each metre of ours they make `pace` of one. All of it goes
+ * by how far we are, so nobody drives off from under a page that stands still.
+ */
+export type Slow = [m: Model, meet: number, pace: number];
+const ASIDE = -3.3;
+export const slower = (c: Ctx, list: Slow[]): Item[] => list.map(([m, meet, pace]) => {
+  const s = meet + (c.s - meet) * pace;
+  return vehicle(c, m, s, ASIDE, false, s, dawn(s - c.s, sight(c, 300)));
+});
+/** Our own lane, and out of it a little for each of them. */
+export const passing = (list: Slow[]) => (s: number) => LANE + 1.05 * list.reduce((m, [, meet]) => Math.max(m, soft(1 - part(Math.abs(s - meet), 5, 25))), 0);
+
 /** What stands where people walk: how far along, how far from the middle, and half its length and its depth. */
 export type Block = [s: number, z: number, long: number, deep: number];
 /** People on the pavements, each at their own pace, half of them going the other way, and round what stands in it. */
@@ -139,7 +154,7 @@ export const walkers = (c: Ctx, o: { every?: number; seed?: number; from?: numbe
       if (there <= 0.01) continue;
       const m = WALKERS[n % WALKERS.length];
       const pose: Pose = { at: p, heading: c.road.at(d).h + (way > 0 ? 0 : 180) };
-      out.push({ depth: c.v.turn(p)[2], draw: () => drawModel(c.pen, c.v, alike(c, m, px), pose, { opacity: there }) });
+      out.push({ depth: c.v.turn(p)[2], p, draw: () => drawModel(c.pen, c.v, alike(c, m, px), pose, { opacity: there }) });
     }
   }
   return out;
@@ -147,10 +162,11 @@ export const walkers = (c: Ctx, o: { every?: number; seed?: number; from?: numbe
 
 /** The car, shut or open, and whatever else there is, from the far end to the near one. */
 export const paint = (c: Ctx, items: Item[], hidden = false) => {
-  const all = [...items, ...(c.more ?? []).map((f) => vehicle(c, f.m, f.s, f.z, false, f.rolled))];
+  const all = [...items];
   const w = placed(c.car);
   const eye = w.inside(c.v.eye);
   if (c.scene.high) { fly(c, all, eye[0], hidden); return; }
+  if (garage.ride.rails) { if (hidden || c.car.size === 0) inOrder(all); else haul(c, all, eye); return; }
   // How much of its back window is left: as long as that is all of it, there is no looking in.
   const glass = part(garage.ride.window - eye[0], 1.4, 4.6);
   const near = c.scene.cabin?.some(([a, b]) => c.q > a && c.q < b) && eye[0] < 0.4 && glass < 1;
@@ -159,23 +175,41 @@ export const paint = (c: Ctx, items: Item[], hidden = false) => {
     depth: near && eye[0] > -2.6 ? 1e6 : c.v.turn([c.car.at[0], c.car.at[1] + 0.8, c.car.at[2]])[2],
     draw: () => {
       const { s } = c;
-      if (!near || eye[0] < -2.2) shadow(c.pen, c.v, c.road, s, c.scene.lane(s), garage.ride.long, garage.ride.wide);
+      if (!near || eye[0] < -2.2) shadow(c.pen, c.v, c.road, s, c.scene.lane(s), garage.ride.long, garage.ride.wide, 1, (c.car.heading ?? 0) - c.road.at(s).h);
       if (near) drawOpenCar(c.pen, c.v, c.car, { speed: shown(c.speed), page: c.page, steer: (c.car.steer ?? 0) * 5, t: c.t, stop: c.stop, far: c.far, leg: legOf(c.scene, c.q, c.s), shape: c.shape, map: c.scene.to && c.q > 2.5 ? 1 - part(c.q, 2.84, 2.95) : c.scene.from && c.q < 0.3 ? part(c.q, 0.05, 0.16) : 1 }, glass);
       else drawCar(c.pen, c.v, c.car);
     },
   });
-  all.sort((a, b) => a.depth - b.depth).forEach((i) => i.draw());
+  inOrder(all);
 };
+const inOrder = (all: Item[]) => all.sort((a, b) => a.depth - b.depth).forEach((i) => i.draw());
 /** The line in the air: how much of it there is, and where it is broken off for a word in it, from so many metres along the way to so many. Set by a scene for its own frames. */
 export const smoke: { much: number; gap: [number, number] | null } = { much: 1, gap: null };
+/**
+ * The line it writes, `s` metres along and going back from there: as high as it
+ * flew, and on the ground wherever it rolled. `at` is where that is so many
+ * metres back, and it starts `from` so many: at its tail, or under its wheels.
+ */
+export function wakeOf(scene: Scene, s: number, car: Pose): { from: number; at: (d: number) => P3 } {
+  const high = scene.high!;
+  const { tail } = garage.ride;
+  const [w, off] = [placed(car), soft(part(high(s), FEET, FEET + 1.6))];
+  const [end, foot] = [w.pt([-tail, 0.24, 0]), w.pt([-0.4, 0, 0])];
+  foot[1] = scene.road.at(s).p[1] + 0.03;
+  const [from, head] = [lerp(0.4, tail, off), [0, 1, 2].map((i) => lerp(foot[i], end[i], off)) as P3];
+  return { from, at: (d) => {
+    const y = high(s - d);
+    const p = scene.road.side(s - d, scene.lane(s - d), lerp(0.03, y + 0.24, soft(part(y, FEET, FEET + 3))));
+    // A line let go of does not swing with whoever let it go.
+    return d < 24 ? [0, 1, 2].map((i) => lerp(head[i], p[i], part(d, from, 24))) as P3 : p;
+  } };
+}
 /** The plane, from outside or from its seat, with the line it writes in the air behind it and its shadow far below. */
 const fly = (c: Ctx, all: Item[], x: number, hidden: boolean) => {
   const { pen, v, car, s, q } = c;
-  const high = c.scene.high!;
   const glass = part(garage.ride.window - x, 1.4, 4.6);
   const near = !!c.scene.cabin?.some(([a, b]) => q > a && q < b) && x < 0.6 && glass < 1;
   if (!hidden && car.size !== 0) {
-    const w = placed(car);
     const under = c.road.at(s).p[1];
     const up = car.at[1] - under;
     const foot: P3 = [car.at[0], under, car.at[2]];
@@ -191,10 +225,8 @@ const fly = (c: Ctx, all: Item[], x: number, hidden: boolean) => {
     } });
     // From the seat it is behind you.
     if (!near || x < -2.4) {
-      const tail = w.pt([-garage.ride.tail, 0.24, 0]);
-      /** Where it was, `d` metres back: a line let go of does not swing with whoever let it go. */
-      const was = (d: number): P3 => { const p = c.road.side(s - d, c.scene.lane(s - d), c.scene.wake?.(s - d) ?? high(s - d) + 0.24); return d < 24 ? [0, 1, 2].map((i) => lerp(tail[i], p[i], part(d, garage.ride.tail, 24))) as P3 : p; };
-      const ends = [garage.ride.tail, 16, 44, 100, 210, 420, 760];
+      const { from: start, at: was } = wakeOf(c.scene, s, car);
+      const ends = [start, 16, 44, 100, 210, 420, 760];
       const cut = smoke.gap && [s - smoke.gap[1], s - smoke.gap[0]];
       for (let i = 0; i < ends.length - 1; i++) {
         const [a, b] = [ends[i], ends[i + 1]];
@@ -260,7 +292,7 @@ export const lamps = (c: Ctx, every = 26, z = EDGE + 2.3, o: { from?: number; un
     const depth = v.turn(p(z, 0))[2];
     const clear = faint(part(v.near - depth, 3, 7) * (1 - part(d - s, far * 0.8, far)));
     if (clear <= 0) continue;
-    out.push({ depth, draw: () => {
+    out.push({ depth, p: p(z, 0), draw: () => {
       const foot = [p(z + 0.16, 0), p(z + 0.16, 0.9), p(z - 0.16, 0.9), p(z - 0.16, 0)];
       pen.path(face(v, [p(z + 0.09, 0.9), p(z - 0.09, 0.9), p(z - 0.05, 8), p(z + 0.05, 8)]) + face(v, foot), 'side', clear);
       // From close by, a post has two edges; from further off it is a line.
@@ -323,7 +355,7 @@ export const fixtures = (c: Ctx, o: Fixed = {}): Item[] => fixed(c, o).flatMap((
   const there = faint(part(px / FEW[c.pen.lite], 6.5, 9.5));
   if (there <= 0.01) return [];
   const pose: Pose = { at: p, heading: c.road.at(d).h + (z > 0 ? 180 : 0) };
-  return [{ depth: c.v.turn(p)[2], draw: () => drawModel(c.pen, c.v, alike(c, m, px), pose, { opacity: there }) }];
+  return [{ depth: c.v.turn(p)[2], p, draw: () => drawModel(c.pen, c.v, alike(c, m, px), pose, { opacity: there }) }];
 });
 /** The same as people see them: something to go round. */
 export const inTheWay = (c: Ctx, o: Fixed = {}): Block[] => fixed(c, o).map(({ m, d, z, along }) => [d, z, m.long / 2, along ? 0.5 : m === STALL ? 1.5 : m === CART ? 1 : 0.9]);
@@ -366,7 +398,7 @@ export const names = (c: Ctx, from: number, until: number, every = 24, z = 10.9)
   });
 
 /** Legs, footings and lamps for a plate of the page itself, in its own pixels: how wide and how high it is, how far down the ground, and how many pixels there are to a metre. */
-export const legs = (wide: number, foot: number, ground: number, k: number): [ink: Ink, d: string][] => {
+export const legs: Footing = (wide, foot, ground, k) => {
   let [steel, edge, brace, slab, lamp] = ['', '', '', '', ''];
   const box = (x0: number, y0: number, x1: number, y1: number) => `M${x0.toFixed(1)} ${y0.toFixed(1)}H${x1.toFixed(1)}V${y1.toFixed(1)}H${x0.toFixed(1)}Z`;
   for (const x of [wide * 0.16, wide * 0.84]) {

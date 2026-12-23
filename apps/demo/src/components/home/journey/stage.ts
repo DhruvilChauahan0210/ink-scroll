@@ -109,8 +109,8 @@ export function trace(v: View, pts: P3[], close = false): string {
   return d;
 }
 
-/** A face, cut the same way and closed. */
-export function face(v: View, pts: P3[]): string {
+/** The corners of a face on the screen, cut the same way. */
+export function clipped(v: View, pts: P3[]): P2[] {
   const t = pts.map(v.turn);
   const out: P3[] = [];
   t.forEach((p, i) => {
@@ -118,8 +118,12 @@ export function face(v: View, pts: P3[]): string {
     if (p[2] <= v.near) out.push(p);
     if (p[2] <= v.near !== q[2] <= v.near) out.push(between(p, q, v.near));
   });
-  if (out.length < 3) return '';
-  return poly(out.length > 4 ? thin(out.map((p) => { const q = v.flat(p); return [q[0], q[1]]; })) : out.map((p) => { const q = v.flat(p); return [q[0], q[1]]; }));
+  return out.length < 3 ? [] : out.map((p) => { const q = v.flat(p); return [q[0], q[1]]; });
+}
+/** A face, closed. */
+export function face(v: View, pts: P3[]): string {
+  const out = clipped(v, pts);
+  return poly(out.length > 4 ? thin(out) : out);
 }
 /** Two points closer than this, in pixels, are one. */
 const NEAR = 1.3;
@@ -151,6 +155,8 @@ export type Tone = 'top' | 'side' | 'end';
 /** Every kind of line and fill the journey is drawn with; `journey.css` gives each its ink. */
 export type Ink = Tone | 'glass' | 'lit' | /** A tone with its own outline, and other lines on it: any of them in pieces of two points, so that nothing of theirs is filled. */ 'top-line' | 'side-line' | 'end-line' | 'glass-line' | 'lit-line' | 'dark' | 'shade' | 'earth' | 'ground' | 'field' | 'ridge-0' | 'ridge-1' | 'ridge-2' | 'leaf' | 'leaf-lit' | 'leaf-in' | 'leaf-far' | 'rock' | 'cliff' | 'hole' | 'page' | 'line' | 'detail' | 'thin' | 'red' | 'red-fill' | 'glow' | 'beam' | 'trail' | 'star' | 'star-big' | 'heavy' | /** The star that falls: see `star.ts`. */ 'star-dim' | 'star-lit' | 'star-shade' | 'star-tail' | 'star-glow' | 'star-cut' | 'star-swell' | 'star-rim';
 export type Letter = 'word' | 'word-red' | 'note' | 'mono' | 'tag' | 'tag-red';
+/** What of a word is at the place it is set: where it starts, its middle, or where it ends. */
+export type Anchor = 'start' | 'middle' | 'end';
 
 type Slot = {
   path?: SVGPathElement;
@@ -171,7 +177,7 @@ export interface Pen {
   /** `over` is the part of the screen it takes up, where that is known: x0, y0, x1, y1. */
   path(d: string, ink: Ink, opacity?: number, over?: number[]): void;
   /** Lettering lying on a plane: `m` takes text units to the screen. */
-  word(text: string, m: [number, number, number, number, number, number], letter: Letter, opacity?: number, anchor?: 'start' | 'middle'): void;
+  word(text: string, m: [number, number, number, number, number, number], letter: Letter, opacity?: number, anchor?: Anchor): void;
 }
 
 /** Lines alone may run over one another in one path; filled shapes may not. */
@@ -319,7 +325,7 @@ function crop(d: string, w: number, h: number): string {
 }
 
 /** One element's worth: shapes in one ink with nothing between them that they touch. `at` holds each one's box. */
-export type Lot = { d: string; ink: Ink; o: number; at: number[]; x0: number; y0: number; x1: number; y1: number; word?: { text: string; to: string; m: string; letter: Letter } };
+export type Lot = { d: string; ink: Ink; o: number; at: number[]; x0: number; y0: number; x1: number; y1: number; word?: { text: string; to: Anchor; m: string; letter: Letter } };
 const meets = (l: Lot, x0: number, y0: number, x1: number, y1: number) => {
   if (l.x0 > x1 || l.x1 < x0 || l.y0 > y1 || l.y1 < y0) return false;
   const a = l.at;
@@ -385,11 +391,11 @@ export class Inker implements Pen {
     if (y1 > l.y1) l.y1 = y1;
   }
 
-  word(text: string, m: [number, number, number, number, number, number], letter: Letter, opacity = 1, anchor: 'start' | 'middle' = 'middle') {
+  word(text: string, m: [number, number, number, number, number, number], letter: Letter, opacity = 1, anchor: Anchor = 'middle') {
     if (opacity <= 0.01) return;
     // Its box, from the size of a wide letter.
     const wide = text.length * 66 + 30;
-    const [l, r] = anchor === 'middle' ? [-wide / 2, wide / 2] : [-30, wide];
+    const [l, r] = { start: [-30, wide], middle: [-wide / 2, wide / 2], end: [-wide, 30] }[anchor];
     const [xs, ys] = [[l, r, l, r].map((u, i) => m[0] * u + m[2] * (i < 2 ? -110 : 40) + m[4]), [l, r, l, r].map((u, i) => m[1] * u + m[3] * (i < 2 ? -110 : 40) + m[5])];
     const [x0, y0, x1, y1] = [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
     if (x0 > this.w || y0 > this.h || x1 < 0 || y1 < 0 || y1 - y0 < 2) return;

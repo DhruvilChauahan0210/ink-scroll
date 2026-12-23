@@ -188,9 +188,10 @@ export const RACE: Scene = {
   keys: [
     { q: 0.12, at: [2, 0, -4], yaw: 50, pitch: 12, dist: 34, size: 36, cx: 0.48, cy: 0.52 },
     { q: 0.23, at: [6, 1, 0], yaw: 88, pitch: 9, dist: 27, size: 40, cx: 0.5, cy: 0.58 },
-    { q: 0.66, at: [6, 1, 0], yaw: 92, pitch: 8, dist: 27, size: 40, cx: 0.5, cy: 0.58 },
-    { q: 0.76, at: [14, 0, 0], yaw: 90, pitch: 18, dist: 46, size: 27, cx: 0.5, cy: 0.62 },
-    { q: 0.86, at: [40, -20, 0], yaw: 90, pitch: 52, dist: 120, size: 10.5, cx: 0.5, cy: 0.54 },
+    // Low until the last gate is behind you too: any higher and you would go through its cloth.
+    { q: 0.732, at: [6, 1, 0], yaw: 92, pitch: 8, dist: 27, size: 40, cx: 0.5, cy: 0.58 },
+    { q: 0.79, at: [20, -5, 0], yaw: 90, pitch: 24, dist: 58, size: 21, cx: 0.5, cy: 0.6 },
+    { q: 0.86, at: [30, -14, 0], yaw: 90, pitch: 52, dist: 120, size: 10.5, cx: 0.5, cy: 0.54 },
   ],
   late: 0.09,
   from: (r) => surfaceOf(RACE.road, SHEET_2, r.shape),

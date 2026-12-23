@@ -5,8 +5,9 @@
 
 import { garage } from './garage';
 import type { Road } from './land';
-import { placed, type Model, type Pose } from './solid';
-import { clamp, DEG, lerp, part, view, type P2, type P3, type Relay, type Shot, type Surface, type View } from './stage';
+import { seat } from './rail/seat';
+import { placed, type Pose } from './solid';
+import { clamp, DEG, lerp, part, view, type Ink, type P2, type P3, type Relay, type Shot, type Surface, type View } from './stage';
 
 export type Facts = { examples: number; tools: number; morphs: number; icons: number; kb: number; gsapKb: number; apis: string[]; frameworks: string[] };
 
@@ -31,8 +32,10 @@ export type Key = {
   pitch: number;
   roll?: number;
   dist: number;
-  /** So many metres have to be on the screen from side to side, however narrow it is. */
+  /** So many metres have to be on the screen from side to side, however narrow it is; and on an upright one, if that is to show less of it, and what of the world it looks at then. */
   fit?: number;
+  slim?: number;
+  slimAt?: P3;
   /** Pixels to the metre on a 1000-pixel screen. */
   size: number;
   cx?: number;
@@ -41,8 +44,8 @@ export type Key = {
   inside?: boolean;
 };
 
-/** Someone going our way: what, where along the road and across it, and how far its wheels have rolled. */
-export type Fellow = { m: Model; s: number; z: number; rolled: number };
+/** What one of the page's plates stands on, in its own pixels: how wide and how high it is, how far down the ground, and how many pixels there are to a metre. */
+export type Footing = (wide: number, foot: number, ground: number, k: number) => [ink: Ink, d: string][];
 
 export type Ctx = Room & {
   pen: Relay; v: View; q: number; s: number; t: number;
@@ -50,13 +53,12 @@ export type Ctx = Room & {
   speed: number; page: number;
   scene: Scene; road: Road; car: Pose; far: string; stop: string;
   /** The page's own plates, while they go by at the roadside: lets their legs down to the ground, so far down the screen, at so many pixels to the metre. */
-  plates: ((ground: number, metre: number, /** In the air: how far over each its drones are. */ over?: number) => void) | null;
+  plates: ((ground: number, metre: number, /** In the air: how far over each its drones are. */ over?: number, /** Or something else for them to stand on. */ how?: Footing) => void) | null;
   /** Called when a place that has a section on it has been drawn: what follows goes over the section. */
   lift: (side: Side) => void;
   /** What follows goes over the page's own plates. */
   front: () => void;
-  /** Seen from the bridge: who else is on the road, and how much of the sky's own things there are. */
-  more?: Fellow[];
+  /** Seen from the page's opening: how much of the sky's own things there are. */
   sky?: number;
 };
 
@@ -71,8 +73,8 @@ export type Scene = {
   high?: (s: number) => number;
   lean?: number;
   sway?: [beside: number, turn: number];
-  /** Flown: how high over the road the line behind it hangs once it has come to rest; else where the plane was. */
-  wake?: (s: number) => number;
+  /** Flown: degrees its nose is held up besides, as it comes off the ground. */
+  nose?: (s: number) => number;
   /** Flown: how much of its shadow falls on the ground, by how far along it is: none over clouds. */
   shade?: (s: number) => number;
   keys: Key[];
@@ -150,7 +152,7 @@ const seated = (k: Key, w: ReturnType<typeof placed>) => {
   return { at: w.pt(k.at ?? [0, 0, 0]), yaw, pitch, roll: lean(w.dir([s * sp, cp, -c * sp]), yaw, pitch) };
 };
 
-/** The shot the bridge leaves off with: the first key of the first scene. */
+/** The shot the opening leaves off with: the first key of the first scene. */
 export type Opening = Omit<Resolved, 'q' | 'roll'>;
 
 export function shoot(scene: Scene, q: number, car: Pose, r: Room, opening?: Opening | null): Shot {
@@ -165,17 +167,17 @@ export function shoot(scene: Scene, q: number, car: Pose, r: Room, opening?: Ope
   const [o, y0] = [sway ? road.side(s, scene.lane(s) * sway[0]) : car.at, car.at[1] - (car.bob ?? 0)];
   const [c, n] = [Math.cos(head * DEG), Math.sin(head * DEG)];
   const place = ([x, y, z]: P3): P3 => [o[0] + x * c - z * n, y0 + y, o[2] + x * n + z * c];
-  const cockpit = scene.high && placed(car);
+  const cockpit = (scene.high || garage.ride.rails) && placed(car);
   // And it has no room for a look far to one side of the plane.
   const beside = scene.high && h > w ? lerp(1, 0.4, part(h / w, 1, 1.9)) : 1;
   const last = scene.keys[scene.keys.length - 1].q;
   const keys: Resolved[] = scene.keys.map((k): Resolved => {
-    const res = { q: k.q, at: k.pin ?? place(k.at ? (k.fit ? k.at : [k.at[0] * beside, k.at[1], k.at[2] * beside]) : [0, scene.high ? 0 : 0.95, 0]), yaw: k.fixed ? k.yaw : k.yaw + head, pitch: k.pitch, roll: k.roll ?? 0, dist: k.dist, scale: k.fit ? Math.min(k.size * u, w / k.fit) : k.size * u, cx: (k.cx ?? 0.5) * w, cy: (k.cy ?? 0.6) * h };
+    const res = { q: k.q, at: k.pin ?? place(k.at ? (k.fit ? k.at : [k.at[0] * beside, k.at[1], k.at[2] * beside]) : [0, scene.high ? 0 : 0.95, 0]), yaw: k.fixed ? k.yaw : k.yaw + head, pitch: k.pitch, roll: k.roll ?? 0, dist: k.dist, scale: k.fit ? Math.min(k.size * u, w / ((h > w && k.slim) || k.fit)) : k.size * u, cx: (k.cx ?? 0.5) * w, cy: (k.cy ?? 0.6) * h };
     if (k.inside && cockpit) return { ...res, ...seated(k, cockpit) };
     if (!k.world) return res;
     // A place in the world, told as where the car is seen from there: moving to
     // or from it then never loses the car.
-    const v = view({ ...res, at: k.world });
+    const v = view({ ...res, at: (h > w && k.slimAt) || k.world });
     const [x, y] = v.flat(v.turn(res.at));
     return { ...res, cx: x, cy: y };
   });
@@ -219,6 +221,7 @@ export function drive(scene: Scene, q: number, rolled: number, push: number, cal
   const drift = (Math.atan2(scene.lane(s + 1) - z, 1) / DEG) * 0.9;
   const { h } = scene.road.at(s);
   if (scene.high) return { s, car: flown(scene, s, rolled, calm) };
+  if (garage.ride.rails) return { s, car: { ...seat(scene.road, s, z), rolled: rolled + s, brake: push < -0.25 } };
   const bend = scene.road.at(s + 6).h - scene.road.at(s - 4).h;
   const hill = (Math.atan2(scene.road.at(s + 3).p[1] - scene.road.at(s - 3).p[1], 6) / DEG);
   return {
@@ -243,7 +246,7 @@ export function flown(scene: Scene, s: number, rolled = 0, calm = 0): Pose {
   const bob = 0.16 * Math.sin(t * 0.2) * on * calm;
   return {
     at: scene.road.side(s, scene.lane(s), scene.high!(s) + bob), heading, bob, rolled: rolled + s,
-    roll: ((scene.lean ?? 42) * Math.tanh(turn * 6.5) + 1.1 * Math.sin(t * 0.15 + 1) * calm) * on, pitch: (up * 0.9 + 0.5 * Math.sin(t * 0.17 + 2) * calm) * on,
+    roll: ((scene.lean ?? 42) * Math.tanh(turn * 6.5) + 1.1 * Math.sin(t * 0.15 + 1) * calm) * on, pitch: (up * 0.9 + 0.5 * Math.sin(t * 0.17 + 2) * calm) * on + (scene.nose?.(s) ?? 0),
   };
 }
 /** How high it stands on its wheels. */

@@ -19,6 +19,7 @@
 - [ ] Solid, Angular and a vanilla/CDN page in the same template, once those entries ship
 - [x] Morph pairs (0.2.0): 20 pairs, correspondence set by hand and matched at build time on svg-scroll-draw's morph engine; `/react/morph`, `/vue/morph`, `/svelte/morph`, `/morph`, `<draw-icon morph-to>`
 - [x] More pairs (0.4.0): 105 in six groups, most from `auto: true` rules; strokes that appear draw themselves in; `/morphing-icons`
+- [ ] 0.4.1: Solid morphs when the app sets the state, and no flash of the finished icon before a morph (both fixed 2026-12-23, to release)
 - [ ] Chains of three as one icon (sun → moon → monitor for a light/dark/system switch; volume-x → volume-1 → volume-2): `morphTo` takes one name today
 - [ ] Any icon into any other through `svg-scroll-draw/morph` at runtime
 - [ ] A pair whose data is only its own: today an icon from `/morph` brings every pair it is in (Check: nine, 10.4 KB in React); per-pair entries would let `<Copy morphTo="check" />` skip the rest
@@ -281,7 +282,7 @@ of examining a single API in a real browser.
 - [x] ~~Dev warning for unsupported trigger strings~~ — decided against (2026-11-04). In the parser it moved the main entry 10.7 → 10.8 KB; noted for `/devtools` it still moved scrollReveal 5.0 → 5.1 KB. The docs list the supported forms (`top`/`center`/`bottom` + percentages) instead
 - [ ] Request indexing for the 35 unindexed pages, ~10 a day (sitemap resubmitted 2026-11-04: 64 discovered); re-check Page indexing in ~2 weeks
 - [x] Homepage redesign — every chapter a blueprint-grade drawing of a real use case (fountain-pen hero, gallery, watch, proof sheet, balance, API plates, gauges, circuit board, before/after windows, live GitHub + npm stats, drawing-sheet footer), scoped under `.home`
-- [x] A choice of three cars for the homepage's drive, each with its own cabin, and of a small plane with a journey of its own (2026-12-23)
+- [x] A choice of three cars for the homepage's drive, each with its own cabin, and of a small plane and an express train, each with an opening, a journey and a "was one line" shot of its own (2026-12-23)
 - [x] The homepage as one drive, shot like a film (2026-12-22): a car crosses the hero's bridge and every chapter is a surface in the world it drives through, in SVG and the site's own colours, no 3D library
 - [x] Showcase sites — one real demo site per example (all 24), linked from the examples pages; 19 rebuilt to industry level, Aural (scroll-video) sets the bar with a rendered product film
 - [x] Carry the homepage's look to every page through `SiteShell` — /docs, /examples (+ detail pages), /guides (+ each guide), /blog (+ all 12 posts on one article frame), /blocks, /changelog, /playground, /verify, all seven vs-* pages, the six framework landings and the React / Next.js / Lenis landings; the old ink-bottle mascot is off every page

@@ -532,6 +532,7 @@ export function Gauges({ unitTests, browserTests, gzipKb, budgetKb }: Props) {
           stagger={STAGGER}
           speed={SPEED}
           easing={EASING}
+          progressVar={false}
           onProgress={readNeedles}
         >
           <div className="ga-grid ga-grid-dials" ref={dialsRef} id="dials">
@@ -583,6 +584,7 @@ export function Gauges({ unitTests, browserTests, gzipKb, budgetKb }: Props) {
         stagger={STAGGER}
         speed={SPEED}
         easing={EASING}
+        progressVar={false}
         onProgress={readNeedles}
       >
         <div className="ga-grid ga-grid-reads" ref={readsRef} id="readings">

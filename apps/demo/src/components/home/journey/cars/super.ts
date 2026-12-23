@@ -137,5 +137,5 @@ export const SUPER: Ride = {
   id: 'super', name: 'Supercar', says: 'Low, engine behind you',
   car: model(SHUT, 4.6, 1.27), open: OPEN, small: small(SMALL, 4.6, 1.25),
   low: LOW, way: [[-4.4, -0.42], [-2.35, -0.44], [-1.75, -0.53], [-1.4, -0.52], [-1.05, -0.45], [-0.74, -LOW]], window: -1.7,
-  tail: 2.45, long: 4.55, wide: 2.05, tall: 1.27,
+  tail: 2.45, long: 4.55, wide: 2.05, tall: 1.27, lamps: [[1.42, 0.56, 0.78], [-2.28, 0.72, 0.8]],
 };

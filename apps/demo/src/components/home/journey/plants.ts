@@ -492,7 +492,7 @@ export function plant(pen: Pen, v: View, w: number, kind: Plant, id: number, p: 
   // No two alike: some are broader than others.
   const b = u * (kind === 'stone' ? 1 : lerp(0.9, 1.12, hash(id + 9)));
   return {
-    depth: t[2],
+    depth: t[2], p,
     draw: () => {
       // A bush has as many leaves to its height as a tree has to twice that.
       const size = u * (low ? 2 : kind === 'pine' ? 0.8 : 1) * (1 - pen.lite * 0.19);
@@ -551,9 +551,10 @@ export function poles(pen: Pen, v: View, road: Road, s: number, z: number, o: { 
   for (let k = first; k < first + 9; k++) {
     const d = k * every;
     if (d < from || d > until) continue;
-    const at = v.turn(road.side(d, z));
+    const p = road.side(d, z);
+    const at = v.turn(p);
     const o = part(v.near - at[2], 7, 16);
-    out.push({ depth: at[2], draw: () => {
+    out.push({ depth: at[2], p, draw: () => {
       let wires = '';
       if (d + every <= until) for (const o of [-1.2, 0, 1.2]) wires += trace(v, Array.from({ length: 9 }, (_, i) => { const t = i / 8; return road.side(d + t * every, z + o, tall - 0.55 - 5 * t * (1 - t)); }));
       pen.path(wires, 'thin', 0.8);

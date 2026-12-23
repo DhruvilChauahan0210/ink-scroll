@@ -11,16 +11,19 @@
  * itself has hanging in it is moved at that moment and not before: its `acts`.
  */
 
-import type { Lot } from './stage';
+import type { Anchor, Lot } from './stage';
 
 /** How an ink goes on: its fill, or the colours of its light from the middle out; its line and how wide that is; and for lettering its typeface. Empty is none. */
 export type Look = { fill: string; glow?: [at: number, colour: string][]; line: string; wide: number; rule: CanvasFillRule; font?: string; gap?: string };
-/** A shape is its look, its opacity and its path, and for a light its middle and how far it goes; a word its look, opacity, text, matrix, and whether it is centred. */
+/** A shape is its look, its opacity and its path, and for a light its middle and how far it goes; a word its look, opacity, text, matrix, and which way it runs from there. */
 type Bit = string | number | number[];
 /** One band of one frame: its size in the screen's own pixels, how far down it is, and for each sheet what is on it, end to end. */
 export type Job = { no: number; w: number; h: number; top: number; k: number; looks?: Look[]; sheets: Bit[][] };
 export type Setup = { faces: { family: string; src: string; how: FontFaceDescriptors }[]; fonts: string[]; says: string };
 export type Done = { no: number; out: (ImageBitmap | null)[] };
+
+/** The same as `text-anchor` says it, in a canvas's own words. */
+const RUNS = { start: 'left', middle: 'center', end: 'right' } as const satisfies Record<Anchor, CanvasTextAlign>;
 
 type Act = () => void;
 type Flight = { left: number; out: Done['out'][]; acts: Act[] };
@@ -187,7 +190,7 @@ export class Easel {
     const jobs = this.hands.map((): Bit[][] => sheets.map(() => []));
     sheets.forEach((lots, s) => {
       for (const l of lots) {
-        const bits: Bit[] = l.word ? [this.look(l.word.letter, true), l.o, l.word.text, l.word.m.slice(7, -1).split(' ').map(Number), l.word.to === 'middle' ? 1 : 0] : this.shape(l);
+        const bits: Bit[] = l.word ? [this.look(l.word.letter, true), l.o, l.word.text, l.word.m.slice(7, -1).split(' ').map(Number), RUNS[l.word.to]] : this.shape(l);
         for (let i = Math.max(0, Math.floor((l.y0 - SPILL) / deep)), last = Math.min(n - 1, Math.floor((l.y1 + SPILL) / deep)); i <= last; i++) jobs[i][s].push(...bits);
       }
     });

@@ -36,7 +36,7 @@ function paint({ no, w, h, top, k, sheets, looks: fresh }: Job) {
       const what = list[i++] as string;
       if (look.font) {
         const m = list[i++] as number[];
-        x.textAlign = list[i++] ? 'center' : 'left';
+        x.textAlign = list[i++] as CanvasTextAlign;
         x.font = look.font;
         x.letterSpacing = look.gap ?? '0px';
         x.textRendering = 'geometricPrecision';

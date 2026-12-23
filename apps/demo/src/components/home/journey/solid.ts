@@ -34,8 +34,8 @@ export type Solid = {
 };
 export type Wheel = {
   hub: P3; r: number; width: number; axis: 'z' | 'x'; side: number; steers?: boolean; turns: boolean;
-  /** A mud tyre on five spokes, a plain one, a lorry's with its nuts; or low ones: a rim on five broad spokes, on five pairs of thin ones, or on ten. */
-  kind: 'mud' | 'road' | 'lorry' | 'five' | 'sport' | 'race';
+  /** A mud tyre on five spokes, a plain one, a lorry's with its nuts; or low ones: a rim on five broad spokes, on five pairs of thin ones, or on ten; or one of steel, that runs on a rail. */
+  kind: 'mud' | 'road' | 'lorry' | 'five' | 'sport' | 'race' | 'rail';
 };
 type Tree = Solid[] | (Plane & { back: Tree; front: Tree });
 export type Model = {
@@ -319,6 +319,8 @@ export type Pose = {
   steer?: number;
   /** One metre of it, in the world's units. */
   size?: number;
+  /** And so many times that across: from high up a train is let out sideways, or it would be a hair. */
+  broad?: number;
   /** How much of its height is only the air moving it: the camera does not go along with that. */
   bob?: number;
   brake?: boolean;
@@ -326,7 +328,7 @@ export type Pose = {
 
 /** A thing's own metres to the world, and back. */
 export function placed(p: Pose) {
-  const [h, k] = [(p.heading ?? 0) * DEG, p.size ?? 1];
+  const [h, k, b] = [(p.heading ?? 0) * DEG, p.size ?? 1, p.broad ?? 1];
   const [ch, sh] = [Math.cos(h), Math.sin(h)];
   const [cp, sp] = [Math.cos((p.pitch ?? 0) * DEG), Math.sin((p.pitch ?? 0) * DEG)];
   const [cr, sr] = [Math.cos((p.roll ?? 0) * DEG), Math.sin((p.roll ?? 0) * DEG)];
@@ -337,13 +339,13 @@ export function placed(p: Pose) {
   };
   return {
     dir,
-    pt: (q: P3): P3 => { const t = dir(q); return [p.at[0] + t[0] * k, p.at[1] + t[1] * k, p.at[2] + t[2] * k]; },
+    pt: (q: P3): P3 => { const t = dir(b === 1 ? q : [q[0], q[1], q[2] * b]); return [p.at[0] + t[0] * k, p.at[1] + t[1] * k, p.at[2] + t[2] * k]; },
     /** A place in the world, in the thing's own metres. */
     inside: (q: P3): P3 => {
       const [x, y, z] = [(q[0] - p.at[0]) / k, (q[1] - p.at[1]) / k, (q[2] - p.at[2]) / k];
       const [x2, z1] = [x * ch + z * sh, -x * sh + z * ch];
       const [x1, y1] = [x2 * cp + y * sp, -x2 * sp + y * cp];
-      return [x1, y1 * cr + z1 * sr, -y1 * sr + z1 * cr];
+      return [x1, y1 * cr + z1 * sr, (-y1 * sr + z1 * cr) / b];
     },
   };
 }
@@ -830,6 +832,13 @@ function drawWheel(pen: Pen, v: View, w: ReturnType<typeof placed>, eye: P3, whe
   if (Math.abs(sees) < half || (kind !== 'mud' && sees < 0)) return;
   const o = (sees > 0 ? 1 : -1) * (half + 0.004);
   const at = (q: number, a: number): P3 => w.pt(on([q * Math.cos(a), q * Math.sin(a)], o));
+  if (kind === 'rail') {
+    // A steel disc with a rim to it, and three holes through it: you see it turn.
+    pen.path(loop(r * 0.84, o), wide > 3 ? 'top-line' : 'top', opacity);
+    if (k > 14) pen.path([0, 1, 2].map((i) => around(ring(r * 0.13, 8).map(([x, y]) => { const a = i * 120 * DEG; return spot(w.pt(on([r * 0.56 * Math.cos(a) + x, r * 0.56 * Math.sin(a) + y], o))); }))).join(''), 'glass-line', opacity);
+    if (k > 9) pen.path(loop(r * 0.26, o, 10), 'detail', opacity);
+    return;
+  }
   if (kind === 'sport' || kind === 'race' || kind === 'five') {
     const rim = r * (kind === 'five' ? 0.74 : 0.8);
     pen.path(loop(rim, o), wide > 3 ? 'top-line' : 'top', opacity);

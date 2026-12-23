@@ -85,6 +85,7 @@ export function Toolkit() {
     const strokeCounts = cards.map((c) => c.querySelector<HTMLElement>('.tk-strokes-n'));
     const totals = Array.from(stage.querySelectorAll<HTMLElement>('.tk-total-n'));
     const stations = Array.from(stage.querySelectorAll<HTMLElement>('.tk-st'));
+    const fill = stage.querySelector<HTMLElement>('.tk-st-fill')!;
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     let mover: ScrollDrawInstance | null = null;
@@ -125,7 +126,8 @@ export function Toolkit() {
         totals.forEach((t) => (t.textContent = pad2(done)));
         stations.forEach((s, i) => s.classList.toggle('is-on', i < done));
       }
-      stage.style.setProperty('--tk-rail', (travel > 0 ? clamp01(along(knots, scrolled) / travel) : 1).toFixed(4));
+      // Straight on to the one thing that shows it: as a variable on the stage, every stroke of the eight plates had its style worked out again on every frame.
+      fill.style.transform = `scaleX(${(travel > 0 ? clamp01(along(knots, scrolled) / travel) : 1).toFixed(4)})`;
     };
 
     /* scrollAnimate calls back every frame while the rail is on screen; the
@@ -205,6 +207,8 @@ export function Toolkit() {
         // Scrubbing is direct manipulation, 1:1 with the wheel; jumping to
         // the end would strand every plate but the last off screen.
         respectReducedMotion: false,
+        // The variable is handed down to everything in the sheet, and nothing in it reads it: 1,600 elements would have their style worked out again on every frame.
+        progressVar: false,
         onProgress: tick,
       });
 
@@ -218,6 +222,7 @@ export function Toolkit() {
           stagger: STAGGERS[i],
           speed: SPEED,
           easing: EASING,
+          progressVar: false,
           trigger: { start: `bottom ${at(wins[i].a)}`, end: `bottom ${at(wins[i].b)}` },
         }),
       );
