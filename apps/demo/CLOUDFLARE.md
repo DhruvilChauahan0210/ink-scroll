@@ -19,11 +19,11 @@ The owner wants it free (2026-12-23): Cloudflare Pages, at `svg-scroll-draw.page
    exists; if Cloudflare gives another, run
    `node apps/demo/scripts/set-site-url.mjs https://THE-ADDRESS`, then
    `npm run registry:build` and `npm run sitemap:dates` in `apps/demo`.
-2. Push the branch `feat/static-host`.
+2. Push to `main`.
 3. **Owner:** make a free Cloudflare account. No domain, no paid plan.
 4. In Cloudflare: Workers & Pages → create → Pages → connect the GitHub repository:
    - project name: `svg-scroll-draw`
-   - production branch: `feat/static-host`, then `main` once it is merged
+   - production branch: `main`
    - framework preset: none
    - build command: `npm run build:lib:lowmem && npm run build:icons && npm run build:static --workspace=apps/demo`
    - build output directory: `apps/demo/out`

@@ -154,7 +154,7 @@ export function HomeNav({
         )}
       </header>
 
-      <div id="home-menu" className={`menu${open ? ' is-open' : ''}`} role="dialog" aria-modal="true" aria-label="Menu" hidden={!open} data-lenis-prevent>
+      <div id="home-menu" className={`menu${open ? ' is-open' : ''}`} role="dialog" aria-modal="true" aria-label="Menu" hidden={!open}>
         <nav className="menu-links" aria-label="Menu">
           {LINKS.map((l, i) => (
             <Link key={l.href} href={l.href} onClick={() => setOpen(false)} aria-current={active === l.href ? 'page' : undefined} style={{ '--i': i } as React.CSSProperties}>

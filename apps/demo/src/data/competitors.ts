@@ -53,12 +53,12 @@ export const SELF: Competitor = {
   label: 'svg-scroll-draw (all APIs)',
   // The site header shows it; check-competitors fails when it is not the
   // package's own version (it read 2.27.3 from 2.28.0 to 2.31.0).
-  version: '2.35.0',
+  version: '2.36.0',
   license: 'MIT',
   gzipKb: 11.9,
   // The release date of `version`, from its CHANGELOG heading; check-competitors
   // fails when they differ (it read 2026-08-14 from 2.x in August to 2.34.0).
-  lastPublish: '2026-12-18',
+  lastPublish: '2026-12-23',
   command: 'npm run size',
   measured: true,
   caveat:
@@ -89,6 +89,8 @@ export const SELF_ENTRIES: Record<string, number> = {
   frames: 4.5,
   // Borders traced round any element (`svg-scroll-draw/border`).
   border: 4.4,
+  // Smooth scrolling (`svg-scroll-draw/smooth`).
+  smooth: 3.0,
   // `svg-scroll-draw/react`: every component, engines included.
   react: 15.4,
   // Each framework landing quotes its own entry, wrapper and engines included.

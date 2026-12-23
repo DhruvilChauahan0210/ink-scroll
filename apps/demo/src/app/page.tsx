@@ -86,7 +86,7 @@ export default function HomePage() {
   return (
     <div className="home">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(JSON_LD) }} />
-      <SmoothScroll />
+      <SmoothScroll journey />
       <Magnetic />
 
       {/* ── Nav ──────────────────────────────────────────────────────── */}

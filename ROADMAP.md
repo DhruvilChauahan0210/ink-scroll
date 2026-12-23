@@ -10,8 +10,17 @@
 
 - [x] Build the site as plain files (2026-12-23)
 - [x] Live at `svg-scroll-draw.pages.dev` (Cloudflare Pages, free), built from `feat/static-host` (2026-12-23)
-- [ ] Merge `feat/static-host`, make `main` Cloudflare's production branch; Vercel keeps working beside it from the same code (`apps/demo/CLOUDFLARE.md`)
+- [x] `feat/static-host` merged (PR #49) and `main` is Cloudflare's production branch (2026-12-23); Vercel keeps working beside it from the same code (`apps/demo/CLOUDFLARE.md`)
 - [ ] Leaving the homepage by a link logs `<path> attribute d: … NaN` errors: the journey draws a frame after its page is gone (on both hosts)
+
+---
+
+## `svg-scroll-draw/smooth` (2.36.0)
+
+- [x] Smooth scrolling for the wheel, keys and in-page links on the real scroll position; the whole site uses it in place of Lenis (2026-12-23)
+- [ ] React, Vue and Svelte wrappers, if asked for: it is one line in an effect
+- [ ] `data-scroll` attributes in Locomotive's shape, as a drop-in on top of `smooth` and `reveal`
+- [ ] Endless loops and sideways scrolling, which Lenis has
 
 ---
 

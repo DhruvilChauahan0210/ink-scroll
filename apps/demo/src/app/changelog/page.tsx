@@ -55,6 +55,17 @@ const KINDS: { k: Kind; label: string }[] = [
  */
 const RELEASES: Release[] = [
   {
+    version: '2.36.0',
+    title: 'Smooth scrolling of its own',
+    date: '2026-12-23',
+    items: [
+      { type: 'new', text: 'svg-scroll-draw/smooth (3.0 KB, its own entry): smoothScroll() eases the wheel, the keys and links to a place on the page, the job Lenis and Locomotive Scroll do. It moves the real scroll position, so sticky boxes, CSS scroll timelines and IntersectionObserver keep working. The motion is a critically damped spring: no jolt at each notch of the wheel, no crawl at the end, the same curve at any refresh rate. scrollTo, scrollBy, stop, start, an onScroll callback, a container option.' },
+      { type: 'new', text: 'It leaves touch, zoom, nested scrolling boxes and locked pages to the browser, follows a trackpad closely instead of smoothing it twice, lets go when something else moves the page, and eases nothing under reduced motion.' },
+      { type: 'test', text: 'A browser spec with real wheels, keys and link clicks: 15 tests in each engine.' },
+      { type: 'site', text: 'This site scrolls with it, on every page. /docs#smooth-scroll.' },
+    ],
+  },
+  {
     version: '2.35.0',
     title: 'Scrollytelling and animated borders',
     date: '2026-12-18',

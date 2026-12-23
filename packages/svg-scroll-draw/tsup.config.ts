@@ -24,6 +24,7 @@ const ENTRIES: Record<string, string> = {
   'devtools/index':           'src/devtools/index.ts',
   'pin/index':                'src/pin/index.ts',
   'snap/index':               'src/snap/index.ts',
+  'smooth/index':             'src/smooth/index.ts',
   'lenis/index':              'src/lenis/index.ts',
   'subpaths/index':           'src/subpaths/index.ts',
   'write/index':              'src/write/index.ts',

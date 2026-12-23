@@ -123,6 +123,7 @@ const NAV_GROUPS = [
       { id: 'scroll-pin',               label: 'scrollPin' },
       { id: 'scroll-snap',              label: 'scrollSnap' },
       { id: 'scroll-callbacks',         label: 'Scroll Callbacks' },
+      { id: 'smooth-scroll',            label: 'Smooth scroll' },
       { id: 'lenis-adapter',            label: 'Lenis Adapter' },
       { id: 'scroll-animate',           label: 'scrollAnimate' },
       { id: 'scroll-counter',           label: 'scrollCounter' },
@@ -3265,6 +3266,65 @@ scrollAnimate('#hero-img', {
               Adding any of these callbacks forces the JS engine — the native CSS{' '}
               <code className="font-mono text-[0.85em]">animation-timeline</code> fast path is skipped because
               callbacks require per-frame JavaScript.
+            </Note>
+          </DocSection>
+
+          {/* ── Smooth scrolling ─────────────────────────────── */}
+          <DocSection id="smooth-scroll" tag="v2.36.0" heading="Smooth scrolling: smoothScroll">
+            <p className="text-sm text-graphite-border leading-relaxed mb-4">
+              <code className="font-mono text-pitch-black">svg-scroll-draw/smooth</code> eases the wheel, the keys and
+              links to a place on the page: the job of Lenis or Locomotive Scroll, in {SELF_ENTRIES.smooth.toFixed(1)} KB. It
+              moves the real scroll position, so sticky boxes, CSS scroll timelines, IntersectionObserver and every
+              engine here keep working with no adapter. This site scrolls with it: turn the wheel.
+            </p>
+            <CodeBlock file="smooth.js">
+{`import { smoothScroll } from 'svg-scroll-draw/smooth';
+
+const scroll = smoothScroll();
+
+// A selector, an element, px, 'top' or 'bottom'
+scroll.scrollTo('#pricing', { offset: -80 });
+
+// Hold the page still behind an open menu, and let it go again
+scroll.stop();
+scroll.start();
+
+scroll.destroy();
+
+// React: once, in an effect
+useEffect(() => smoothScroll().destroy, []);`}
+            </CodeBlock>
+            <OptGroup>
+              <Opt name="duration" type="number" defaultVal="800">
+                Milliseconds one turn of the wheel takes to come to rest.
+              </Opt>
+              <Opt name="wheel" type="number" defaultVal="1">
+                How far the wheel moves the page, as a multiple of the browser’s own distance.
+              </Opt>
+              <Opt name="keys" type="boolean" defaultVal="true">
+                Ease the arrow keys, Page Up and Down, Space, Home and End too.
+              </Opt>
+              <Opt name="anchors" type="boolean | number" defaultVal="true">
+                Ease clicks on <code className="font-mono">#id</code> links; a number is an offset in px. The address,
+                history and <code className="font-mono">:target</code> change as ever.
+              </Opt>
+              <Opt name="container" type="string | Element" defaultVal="the page">
+                A scrolling box instead of the page.
+              </Opt>
+              <Opt name="onScroll" type="(state) => void" defaultVal="—">
+                <code className="font-mono">{'{ scroll, limit, progress, velocity, moving }'}</code> at every change,
+                whoever moved the page.
+              </Opt>
+              <Opt name="autoRaf" type="boolean" defaultVal="true">
+                With <code className="font-mono">false</code>, call <code className="font-mono">raf(time)</code> from
+                a loop of your own.
+              </Opt>
+            </OptGroup>
+            <Note>
+              Touch is left to the browser. A box that scrolls keeps its own wheel until its end;{' '}
+              <code className="font-mono">data-smooth-ignore</code> on an element keeps all of it. Under reduced motion
+              nothing is eased. It scrolls vertically; do not combine it with{' '}
+              <code className="font-mono">scroll-snap-type: y mandatory</code>, which pulls against every step.
             </Note>
           </DocSection>
 

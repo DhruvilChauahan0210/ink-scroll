@@ -58,6 +58,7 @@ Every API is a separate entry point, so you only pay for what you import:
 - \`scrollVideo\` — bind \`video.currentTime\` to scroll position
 - \`scrollFrames\` (${SELF_ENTRIES.frames} KB, \`svg-scroll-draw/frames\`) — scrub a numbered image sequence on a \`<canvas>\` with the scroll (the Apple product-page film, one still at a time); only the last frame under reduced motion. Pinned recipe on real frames: https://svg-scroll-draw.pages.dev/examples/scroll-frames
 - \`scrollText\` (3.9 KB) — split text into chars/words/lines and stagger them
+- \`smoothScroll\` (${SELF_ENTRIES.smooth.toFixed(1)} KB, \`svg-scroll-draw/smooth\`) — smooth scrolling for the page like Lenis or Locomotive Scroll: \`import { smoothScroll } from 'svg-scroll-draw/smooth'; const scroll = smoothScroll(); scroll.scrollTo('#id', { offset: -80 })\`; also stop(), start(), destroy(). Moves the real scroll position (sticky, CSS timelines and IntersectionObserver keep working), leaves touch to the browser, off under reduced motion
 - \`scrollHorizontal\` — horizontal scroll sections
 - Group / Sequence / Timeline APIs for orchestrating several at once
 

@@ -76,6 +76,7 @@ describe('SSR — no window, no document', () => {
       '../horizontal',
       '../reveal',
       '../lenis',
+      '../smooth',
       '../subpaths',
       '../write',
       '../write/pen',
@@ -147,6 +148,11 @@ describe('SSR — no window, no document', () => {
     const { scrollMorph, interpolatePaths } = await import('../morph');
     expectInertInstance(scrollMorph('#icon', { to: 'M0 0H10V10Z' }), 'scrollMorph');
     expect(interpolatePaths('M0 0H10V10H0Z', 'M5 0L10 10H0Z')(0.5)).toMatch(/^M[\d.]+ [\d.]+C/);
+  });
+
+  it('smoothScroll is inert', async () => {
+    const { smoothScroll } = await import('../smooth');
+    expectInertInstance(smoothScroll(), 'smoothScroll', ['scrollTo', 'scrollBy', 'stop', 'start', 'raf', 'getState', 'destroy']);
   });
 
   it('hatchFill is inert and hatchLines still draws', async () => {

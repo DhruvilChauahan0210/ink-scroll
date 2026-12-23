@@ -1468,6 +1468,59 @@ devtools.highlight('#my-element'); // outline for 2 seconds
 
 ---
 
+## smoothScroll — smooth scrolling on the real scroll position
+
+`svg-scroll-draw/smooth` eases the wheel, the keys and links to a place on the page. It does the job of
+[Lenis](https://github.com/darkroomengineering/lenis) or [Locomotive Scroll](https://github.com/locomotivemtl/locomotive-scroll)
+in 3.0 KB, with no wrapper element and no stylesheet.
+
+```js
+import { smoothScroll } from 'svg-scroll-draw/smooth';
+
+const scroll = smoothScroll();
+
+scroll.scrollTo('#pricing', { offset: -80 });  // a selector, an element, px, 'top' or 'bottom'
+scroll.stop();                                 // hold the page behind an open menu
+scroll.start();
+scroll.destroy();
+```
+
+- **It moves the real page.** Nothing is transformed, so `position: sticky`, CSS scroll timelines,
+  `IntersectionObserver`, find in page, the scrollbar and every engine here keep working, with no adapter.
+- **A spring, not a lerp.** `position += (target - position) * 0.1` sets off at full speed at every notch of
+  the wheel and ends in a crawl of single pixels. This is a critically damped spring, solved exactly for the
+  time that passed: it carries its speed from one notch into the next, settles cleanly, and draws the same
+  curve at 60, 120 or 144 Hz. A slow frame does not make it leap.
+- **It leaves alone what is not its own.** Touch and pinch zoom stay the browser's. A box that scrolls keeps
+  its wheel until its end, `data-smooth-ignore` keeps all of it, and a page locked with `overflow: hidden`
+  stays locked. A trackpad, which has momentum already, is followed closely and not smoothed twice.
+- **Somebody else moving the page wins.** Drag the scrollbar mid-ease and it lets go. If the page grows on
+  the way to an element, it still arrives at the element.
+- **Idle costs nothing.** Animation frames run only while it is easing. The page gets one `scrollend` per
+  ease. Under `prefers-reduced-motion: reduce` nothing is eased, also when that is turned on mid-scroll.
+
+| Option | Type | Default | Description |
+|---|---|---|---|
+| `duration` | `number` | `800` | Milliseconds one turn of the wheel takes to come to rest |
+| `wheel` | `number` | `1` | How far the wheel moves the page, as a multiple of the browser's distance |
+| `keys` | `boolean` | `true` | Ease the arrows, Page Up and Down, Space, Home and End |
+| `anchors` | `boolean \| number` | `true` | Ease clicks on `#id` links; a number is an offset in px. The address, history and `:target` change as ever, and `scroll-margin` counts |
+| `container` | `string \| Element` | the page | A scrolling box instead of the page |
+| `onScroll` | `(state) => void` | — | `{ scroll, limit, progress, velocity, moving }` at every change, whoever moved it |
+| `autoRaf` | `boolean` | `true` | `false` to drive it with `raf(time)` from a loop of your own |
+
+`scrollTo(target, { offset, duration, immediate, onComplete })`, `scrollBy(px)` and `getState()` are on the
+instance too. In React, start it once in an effect and return its `destroy`:
+
+```tsx
+useEffect(() => smoothScroll().destroy, []);
+```
+
+It scrolls vertically and has no endless loop; do not combine it with `scroll-snap-type: y mandatory`, which
+pulls against every step.
+
+---
+
 ## scrollama drop-in — scrollytelling steps that draw SVG
 
 On [scrollama](https://github.com/russellgoldenberg/scrollama)? Its last release is 3.2.0, from June

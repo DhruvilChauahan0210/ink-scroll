@@ -1768,6 +1768,40 @@ All notable changes to `svg-scroll-draw` are documented here.
 
 ---
 
+## [2.36.0] — 2026-12-23
+
+### Added: `svg-scroll-draw/smooth`, smooth scrolling on the real scroll position
+
+- **`smoothScroll()` eases the wheel, the keys and links to a place on the
+  page**, the job of Lenis and Locomotive Scroll, in 3.0 KB with no
+  dependencies, wrapper or stylesheet. It moves the page itself, so sticky
+  boxes, CSS scroll timelines, `IntersectionObserver`, find in page and every
+  engine here keep working.
+- The motion is a critically damped spring solved exactly for each frame, not
+  a lerp: no jolt at each notch of the wheel, no crawl of single pixels at the
+  end, the same curve at any refresh rate, and no leap after a slow frame.
+- Left to the browser: touch, zoom, sideways scrolling, a box that scrolls
+  (until its end), `data-smooth-ignore`, a page locked with `overflow: hidden`.
+  A trackpad is followed closely. Under reduced motion nothing is eased, also
+  when it is turned on mid-scroll.
+- `scrollTo` (px, element, selector, `'top'`, `'bottom'`; `offset`, `duration`,
+  `immediate`, `onComplete`), `scrollBy`, `stop`, `start`, `getState`,
+  `destroy`; options `duration`, `wheel`, `keys`, `anchors`, `container`,
+  `onScroll`, `autoRaf` with `raf(time)`.
+- One `scrollend` for each ease. The browser sends one for every step of a
+  scripted scroll.
+
+### Site
+
+- Every page scrolls with it, the homepage in place of Lenis. Its docs are at
+  `/docs#smooth-scroll`.
+
+### Tests
+
+- 16 unit tests, 15 browser tests per engine and three mutations.
+
+---
+
 ## [2.35.0] — 2026-12-18
 
 ### Build

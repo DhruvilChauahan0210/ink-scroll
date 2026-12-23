@@ -1777,6 +1777,34 @@ const MUTATIONS = [
     spec: 'e2e/scroll-morph.spec.ts',
     grep: 'destroy\\(\\) puts the <circle> back',
   },
+  // svg-scroll-draw/smooth (smooth.spec).
+  {
+    id: 'smooth/nested',
+    what: 'a scrolling box under the pointer loses its wheel to the page',
+    file: 'src/smooth/index.ts',
+    from: 'el.scrollTop < el.scrollHeight - el.clientHeight - 1) return true;',
+    to: 'el.scrollTop < el.scrollHeight - el.clientHeight - 1) return false;',
+    spec: 'e2e/smooth.spec.ts',
+    grep: 'keeps its own wheel until its end',
+  },
+  {
+    id: 'smooth/take-over',
+    what: 'an ease goes on after something else has moved the page, and pulls it back',
+    file: 'src/smooth/index.ts',
+    from: '    if (Math.abs(real - seen) > 1.5) {',
+    to: '    if (Math.abs(real - seen) > 1e9) {',
+    spec: 'e2e/smooth.spec.ts',
+    grep: 'something else moving the page takes over',
+  },
+  {
+    id: 'smooth/scrollend',
+    what: 'the page hears of a finished scroll at every step',
+    file: 'src/smooth/index.ts',
+    from: '    if (moving) e.stopImmediatePropagation();',
+    to: '    if (false as boolean) e.stopImmediatePropagation();',
+    spec: 'e2e/smooth.spec.ts',
+    grep: 'one scrollend for one ease',
+  },
   // svg-scroll-draw/hatch (hatch.spec).
   {
     id: 'hatch/even-odd',

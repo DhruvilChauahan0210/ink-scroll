@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>smoothScroll — the wheel, the keys and links, on the real scroll position</title>
+<style>
+  /* On purpose: each step must still land at once, and a link's native jump must not show. */
+  html { scroll-behavior: smooth; }
+  body { margin: 0; }
+  #tall { height: 9000px; background: linear-gradient(#eee, #99c); position: relative; }
+  #grow { height: 0; }
+  #sect { position: absolute; top: 3000px; height: 200px; width: 100%; scroll-margin-top: 50px; background: #fc0; }
+  #inner { position: absolute; top: 500px; left: 500px; width: 300px; height: 200px; overflow: auto; background: #fff; }
+  #inner div { height: 900px; }
+  #keep { position: absolute; top: 500px; left: 100px; width: 200px; height: 200px; background: #cfc; }
+  #box { position: fixed; right: 0; bottom: 0; width: 200px; height: 200px; overflow: auto; background: #ccf; }
+  #box div { height: 1200px; }
+  a, input { position: fixed; left: 0; }
+  a { top: 0; } input { top: 40px; }
+</style>
+</head>
+<body>
+<div id="grow"></div>
+<div id="tall">
+  <div id="sect">section</div>
+  <div id="inner"><div>inner</div></div>
+  <div id="keep" data-smooth-ignore>ignored</div>
+</div>
+<div id="box"><div>box</div></div>
+<a id="link" href="#sect">to the section</a>
+<input id="field">
+<script type="module">
+import { smoothScroll } from '/dist/smooth/index.mjs';
+import { publish } from './_probe.mjs';
+
+let s = null;
+let ends = 0;
+let log = [];
+let calls = 0;
+let done = 0;
+const { scrollingElement: root } = document;
+addEventListener('scrollend', () => { ends++; });
+const rest = async () => {
+  // At rest: the same place for ten frames running, and nothing easing.
+  for (let same = 0, was = -1; same < 10;) {
+    await new Promise((r) => requestAnimationFrame(r));
+    same = root.scrollTop === was && !(s && s.getState().moving) ? same + 1 : 0;
+    was = root.scrollTop;
+  }
+  return Math.round(root.scrollTop);
+};
+publish({
+  read: () => ({ y: root.scrollTop, ...(s ? s.getState() : {}), calls, ends, done, hash: location.hash, inner: document.getElementById('inner').scrollTop, box: document.getElementById('box').scrollTop }),
+  make: (o = {}) => { s?.destroy(); calls = 0; s = smoothScroll({ ...o, onScroll: () => { calls++; } }); },
+  rest,
+  to: (t, o = {}) => s.scrollTo(t, { ...o, onComplete: () => { done++; } }),
+  by: (px) => s.scrollBy(px),
+  stop: () => s.stop(),
+  start: () => s.start(),
+  destroy: () => { s.destroy(); s = null; },
+  jump: (y) => window.scrollTo({ top: y, behavior: 'instant' }),
+  grow: (px) => { document.getElementById('grow').style.height = `${px}px`; },
+  lock: (on) => { document.body.style.overflow = on ? 'hidden' : ''; },
+  focus: (id) => document.getElementById(id).focus(),
+  /** Records every painted position for `ms`, with the time. */
+  record: async (ms) => {
+    log = [];
+    const t0 = performance.now();
+    let t = t0;
+    while (t - t0 < ms) { t = await new Promise((r) => requestAnimationFrame(r)); log.push([t, root.scrollTop]); }
+    return log;
+  },
+  /** Driven by hand at a fixed rate: where it is at each tenth of a second. */
+  curve: (hz) => {
+    s?.destroy();
+    window.scrollTo({ top: 0, behavior: 'instant' });
+    s = smoothScroll({ autoRaf: false });
+    s.scrollTo(600, { duration: 800 });
+    const out = [];
+    for (let i = 1; i <= hz; i++) { s.raf(1000 + (i * 1000) / hz); if (i % (hz / 10) === 0) out.push(root.scrollTop); }
+    return out;
+  },
+});
+</script>
+</body>
+</html>
