@@ -21,7 +21,7 @@ import { CurvesFigure } from './CurvesFigure';
 const TITLE = 'CSS cubic-bezier() Easing Explained, with Curves to Copy';
 const DESCRIPTION =
   'What the four numbers in CSS cubic-bezier() mean, the exact values behind ease and ease-in-out, curves to copy, springs in linear(), and the same curve in JS.';
-const URL = 'https://svg-scroll-draw.vercel.app/blog/css-cubic-bezier-easing';
+const URL = 'https://svg-scroll-draw.pages.dev/blog/css-cubic-bezier-easing';
 
 export const metadata: Metadata = {
   title: seoTitle(TITLE),
@@ -51,7 +51,7 @@ const articleJsonLd = {
   datePublished: '2026-11-13',
   dateModified: '2026-11-13',
   author: { '@type': 'Person', name: 'Dhruvil Chauhan', url: 'https://github.com/DhruvilChauahan0210' },
-  publisher: { '@type': 'Organization', name: 'svg-scroll-draw', url: 'https://svg-scroll-draw.vercel.app' },
+  publisher: { '@type': 'Organization', name: 'svg-scroll-draw', url: 'https://svg-scroll-draw.pages.dev' },
   image: `${URL}/opengraph-image`,
   mainEntityOfPage: { '@type': 'WebPage', '@id': URL },
 };

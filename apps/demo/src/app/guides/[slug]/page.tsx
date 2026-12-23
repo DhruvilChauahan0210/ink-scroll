@@ -5,7 +5,7 @@ import { GuidePage } from '@/components/GuidePage';
 import { SiteShell } from '@/components/site/SiteShell';
 import { GUIDES, GUIDE_SLUGS } from '@/data/guides';
 
-const SITE_URL = 'https://svg-scroll-draw.vercel.app';
+const SITE_URL = 'https://svg-scroll-draw.pages.dev';
 
 export function generateStaticParams() {
   return GUIDE_SLUGS.map((slug) => ({ slug }));

@@ -13,7 +13,7 @@ import { SnapportFigure } from './SnapportFigure';
 const TITLE = 'CSS Scroll Snap: Carousels and Full-Page Sections';
 const DESCRIPTION =
   'Build a scroll snap carousel and full-page sections with scroll-snap-type and scroll-snap-align: buttons, the current slide, the keyboard, and phone heights.';
-const URL = 'https://svg-scroll-draw.vercel.app/blog/css-scroll-snap';
+const URL = 'https://svg-scroll-draw.pages.dev/blog/css-scroll-snap';
 
 export const metadata: Metadata = {
   title: seoTitle(TITLE),
@@ -42,7 +42,7 @@ const articleJsonLd = {
   datePublished: '2026-11-13',
   dateModified: '2026-11-13',
   author: { '@type': 'Person', name: 'Dhruvil Chauhan', url: 'https://github.com/DhruvilChauahan0210' },
-  publisher: { '@type': 'Organization', name: 'svg-scroll-draw', url: 'https://svg-scroll-draw.vercel.app' },
+  publisher: { '@type': 'Organization', name: 'svg-scroll-draw', url: 'https://svg-scroll-draw.pages.dev' },
   image: `${URL}/opengraph-image`,
   mainEntityOfPage: { '@type': 'WebPage', '@id': URL },
 };

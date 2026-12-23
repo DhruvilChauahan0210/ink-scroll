@@ -201,7 +201,7 @@ toSvg(Check, { trigger: 'hover' });               // marked to draw: call create
 - **Toggles** (26): sun ↔ moon · eye ↔ eye-off · lock ↔ lock-open · bell ↔ bell-off · wifi ↔ wifi-off · eye ↔ eye-closed · lock-keyhole ↔ lock-keyhole-open · bluetooth ↔ bluetooth-off · cloud ↔ cloud-off · lightbulb ↔ lightbulb-off · power ↔ power-off · link ↔ link-broken · pin ↔ pin-off · image ↔ image-off · monitor ↔ monitor-off · heart ↔ heart-off · star ↔ star-off · funnel ↔ funnel-x · toggle-left ↔ toggle-right · square ↔ square-check · circle ↔ circle-check · circle ↔ circle-dot · square-check ↔ square-minus · square-plus ↔ square-minus · moon ↔ monitor · sun ↔ monitor
 - **Layout and view** (8): maximize ↔ minimize · list ↔ layout-grid · layout-grid ↔ layout-list · rows-2 ↔ columns-2 · maximize-2 ↔ minimize-2 · zoom-in ↔ zoom-out · text-align-start ↔ text-align-center · text-align-center ↔ text-align-end
 
-Names are Lucide's current ones; the old ones work too, as imports and as `morphTo` (`<Smile morphTo="frown" />` is face-slightly-smiling ↔ face-slightly-frowning; `circle-alert` is circle-exclamation-point, `unlink` is link-broken). [/morphing-icons](https://svg-scroll-draw.vercel.app/morphing-icons) shows each with what it is for.
+Names are Lucide's current ones; the old ones work too, as imports and as `morphTo` (`<Smile morphTo="frown" />` is face-slightly-smiling ↔ face-slightly-frowning; `circle-alert` is circle-exclamation-point, `unlink` is link-broken). [/morphing-icons](https://svg-scroll-draw.pages.dev/morphing-icons) shows each with what it is for.
 
 Import the icon from a `/morph` entry and give it `morphTo`. With `active` it follows your state; without it, a click toggles it.
 

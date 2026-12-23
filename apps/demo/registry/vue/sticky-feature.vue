@@ -4,7 +4,7 @@
  * right scroll past it. The panel tracks the step in view and fills a progress
  * rail as the reader moves through the list.
  *
- * Built on svg-scroll-draw (MIT): https://svg-scroll-draw.vercel.app/blocks
+ * Built on svg-scroll-draw (MIT): https://svg-scroll-draw.pages.dev/blocks
  * Needs: vue 3, svg-scroll-draw. Styling: Tailwind CSS.
  *
  * Props: eyebrow, heading, intro, steps ({ title, body }[]), className (a plain

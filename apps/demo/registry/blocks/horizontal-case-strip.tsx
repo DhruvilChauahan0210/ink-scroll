@@ -5,7 +5,7 @@
  * reader scrolls down. The stage holds still while the row crosses it, and a
  * count and a progress rail show how far along the reader is.
  *
- * Built on svg-scroll-draw (MIT): https://svg-scroll-draw.vercel.app/blocks
+ * Built on svg-scroll-draw (MIT): https://svg-scroll-draw.pages.dev/blocks
  * Needs: react, svg-scroll-draw 2.18.1 or later (`scrollHorizontal` from
  * `svg-scroll-draw/horizontal`, measured against the sticky stage).
  * Styling: Tailwind CSS.

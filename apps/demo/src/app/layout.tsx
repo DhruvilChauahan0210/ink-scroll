@@ -33,7 +33,7 @@ const syne = Syne({
   preload: false,
 });
 
-const SITE_URL = "https://svg-scroll-draw.vercel.app";
+const SITE_URL = "https://svg-scroll-draw.pages.dev";
 
 // Both read the measured size, so the title and the description cannot disagree.
 const HOME_TITLE = `SVG Scroll Animation Library — ${SELF.gzipKb} KB, MIT, No GSAP`;

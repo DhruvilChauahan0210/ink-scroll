@@ -18,7 +18,7 @@ export const metadata: Metadata = {
     title: 'SVG Scroll Animation Playground — svg-scroll-draw',
     description:
       'Paste any SVG and watch it animate on scroll. Tweak easing, speed, stagger, and more.',
-    url: 'https://svg-scroll-draw.vercel.app/playground',
+    url: 'https://svg-scroll-draw.pages.dev/playground',
   },
   twitter: {
     card: 'summary_large_image',

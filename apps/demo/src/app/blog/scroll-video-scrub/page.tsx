@@ -14,7 +14,7 @@ import { SeekFigure } from './SeekFigure';
 const TITLE = 'How to Scrub a Video on Scroll (Play Video with Scroll)';
 const DESCRIPTION =
   'Play a video with the scroll: map progress to currentTime, seek only on change, encode a keyframe every few frames, and handle iPhone and reduced motion.';
-const URL = 'https://svg-scroll-draw.vercel.app/blog/scroll-video-scrub';
+const URL = 'https://svg-scroll-draw.pages.dev/blog/scroll-video-scrub';
 
 export const metadata: Metadata = {
   title: seoTitle(TITLE),
@@ -43,7 +43,7 @@ const articleJsonLd = {
   datePublished: '2026-11-13',
   dateModified: '2026-11-13',
   author: { '@type': 'Person', name: 'Dhruvil Chauhan', url: 'https://github.com/DhruvilChauahan0210' },
-  publisher: { '@type': 'Organization', name: 'svg-scroll-draw', url: 'https://svg-scroll-draw.vercel.app' },
+  publisher: { '@type': 'Organization', name: 'svg-scroll-draw', url: 'https://svg-scroll-draw.pages.dev' },
   image: `${URL}/opengraph-image`,
   mainEntityOfPage: { '@type': 'WebPage', '@id': URL },
 };

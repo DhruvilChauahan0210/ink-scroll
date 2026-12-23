@@ -1,5 +1,7 @@
 import { ogImage, ogSize, ogContentType } from '../_lib/og';
 
+export const dynamic = 'force-static';
+
 export const alt = 'Migration guides: GSAP, AOS, ScrollReveal and vivus';
 export const size = ogSize;
 export const contentType = ogContentType;

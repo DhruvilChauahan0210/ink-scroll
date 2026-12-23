@@ -7,17 +7,17 @@ import iconsMeta from "svg-scroll-draw-icons/meta.json";
 
 export const dynamic = "force-static";
 
-const SITE_URL = "https://svg-scroll-draw.vercel.app";
+const SITE_URL = "https://svg-scroll-draw.pages.dev";
 
 // Pages generated from data share one date per group: the last commit to the
 // template, its component or its data file. `npm run sitemap:dates` rewrites
 // these alongside the literal entries below — never type them by hand.
-const FRAMEWORK_PAGES_DATE = "2026-11-14";
-const VERSUS_PAGES_DATE = "2026-12-18";
-const EXAMPLE_PAGES_DATE = "2026-11-14";
-const GUIDE_PAGES_DATE = "2026-11-13";
+const FRAMEWORK_PAGES_DATE = "2026-12-23";
+const VERSUS_PAGES_DATE = "2026-12-23";
+const EXAMPLE_PAGES_DATE = "2026-12-23";
+const GUIDE_PAGES_DATE = "2026-12-23";
 // /icons/[name]: one page per icon, from the icon package's data.
-const ICON_PAGES_DATE = "2026-12-21";
+const ICON_PAGES_DATE = "2026-12-23";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   return [
@@ -31,19 +31,19 @@ export default function sitemap(): MetadataRoute.Sitemap {
     },
     {
       url: `${SITE_URL}/docs`,
-      lastModified: new Date("2026-12-18"),
+      lastModified: new Date("2026-12-23"),
       changeFrequency: "weekly",
       priority: 0.9,
     },
     {
       url: `${SITE_URL}/examples`,
-      lastModified: new Date("2026-11-13"),
+      lastModified: new Date("2026-12-23"),
       changeFrequency: "monthly",
       priority: 0.8,
     },
     {
       url: `${SITE_URL}/blocks`,
-      lastModified: new Date("2026-11-17"),
+      lastModified: new Date("2026-12-23"),
       changeFrequency: "monthly",
       priority: 0.8,
     },
@@ -55,13 +55,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
     },
     {
       url: `${SITE_URL}/playground`,
-      lastModified: new Date("2026-11-07"),
+      lastModified: new Date("2026-12-23"),
       changeFrequency: "weekly",
       priority: 0.7,
     },
     {
       url: `${SITE_URL}/changelog`,
-      lastModified: new Date("2026-12-18"),
+      lastModified: new Date("2026-12-23"),
       changeFrequency: "monthly",
       priority: 0.5,
     },
@@ -69,13 +69,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
     // ── Framework landing pages ─────────────────────────────────────────────
     {
       url: `${SITE_URL}/react-scroll-animation`,
-      lastModified: new Date("2026-11-15"),
+      lastModified: new Date("2026-12-23"),
       changeFrequency: "monthly",
       priority: 0.9,
     },
     {
       url: `${SITE_URL}/nextjs-scroll-animation`,
-      lastModified: new Date("2026-11-13"),
+      lastModified: new Date("2026-12-23"),
       changeFrequency: "monthly",
       priority: 0.9,
     },
@@ -117,13 +117,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
     // ── Comparison pages ────────────────────────────────────────────────────
     {
       url: `${SITE_URL}/vs-gsap`,
-      lastModified: new Date("2026-11-16"),
+      lastModified: new Date("2026-12-23"),
       changeFrequency: "monthly",
       priority: 0.9,
     },
     {
       url: `${SITE_URL}/benchmarks/gsap-vs-svg-scroll-draw`,
-      lastModified: new Date("2026-11-16"),
+      lastModified: new Date("2026-12-23"),
       changeFrequency: "monthly",
       priority: 0.8,
     },
@@ -309,13 +309,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
     },
     {
       url: `${SITE_URL}/vs-aos`,
-      lastModified: new Date("2026-11-13"),
+      lastModified: new Date("2026-12-23"),
       changeFrequency: "monthly",
       priority: 0.9,
     },
     {
       url: `${SITE_URL}/vs-framer-motion`,
-      lastModified: new Date("2026-11-13"),
+      lastModified: new Date("2026-12-23"),
       changeFrequency: "monthly",
       priority: 0.9,
     },
@@ -359,7 +359,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     })),
     {
       url: `${SITE_URL}/lenis-scroll-animation`,
-      lastModified: new Date("2026-11-13"),
+      lastModified: new Date("2026-12-23"),
       changeFrequency: "monthly" as const,
       priority: 0.8,
     },
@@ -367,7 +367,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     // ── Blog index ──────────────────────────────────────────────────────────
     {
       url: `${SITE_URL}/blog`,
-      lastModified: new Date("2026-11-07"),
+      lastModified: new Date("2026-12-23"),
       changeFrequency: "weekly",
       priority: 0.7,
     },
@@ -375,205 +375,205 @@ export default function sitemap(): MetadataRoute.Sitemap {
     // ── Blog posts ──────────────────────────────────────────────────────────
     {
       url: `${SITE_URL}/blog/animate-lucide-icons-react`,
-      lastModified: new Date("2026-12-18"),
+      lastModified: new Date("2026-12-23"),
       changeFrequency: "monthly",
       priority: 0.8,
     },
     {
       url: `${SITE_URL}/blog/replace-rough-notation`,
-      lastModified: new Date("2026-12-18"),
+      lastModified: new Date("2026-12-23"),
       changeFrequency: "monthly",
       priority: 0.8,
     },
     {
       url: `${SITE_URL}/blog/vue-scroll-animation-components`,
-      lastModified: new Date("2026-11-21"),
+      lastModified: new Date("2026-12-23"),
       changeFrequency: "monthly",
       priority: 0.8,
     },
     {
       url: `${SITE_URL}/blog/svelte-scroll-animation-components`,
-      lastModified: new Date("2026-11-21"),
+      lastModified: new Date("2026-12-23"),
       changeFrequency: "monthly",
       priority: 0.8,
     },
     {
       url: `${SITE_URL}/blog/generative-svg-line-art`,
-      lastModified: new Date("2026-11-15"),
+      lastModified: new Date("2026-12-23"),
       changeFrequency: "monthly",
       priority: 0.8,
     },
     {
       url: `${SITE_URL}/blog/animate-on-scroll-css`,
-      lastModified: new Date("2026-11-13"),
+      lastModified: new Date("2026-12-23"),
       changeFrequency: "monthly",
       priority: 0.8,
     },
     {
       url: `${SITE_URL}/blog/nextjs-scroll-animations`,
-      lastModified: new Date("2026-11-13"),
+      lastModified: new Date("2026-12-23"),
       changeFrequency: "monthly",
       priority: 0.8,
     },
     {
       url: `${SITE_URL}/blog/react-scroll-animations`,
-      lastModified: new Date("2026-11-13"),
+      lastModified: new Date("2026-12-23"),
       changeFrequency: "monthly",
       priority: 0.8,
     },
     {
       url: `${SITE_URL}/blog/locomotive-scroll-alternatives`,
-      lastModified: new Date("2026-11-13"),
+      lastModified: new Date("2026-12-23"),
       changeFrequency: "monthly",
       priority: 0.8,
     },
     {
       url: `${SITE_URL}/blog/scroll-video-scrub`,
-      lastModified: new Date("2026-11-13"),
+      lastModified: new Date("2026-12-23"),
       changeFrequency: "monthly",
       priority: 0.8,
     },
     {
       url: `${SITE_URL}/blog/number-counter-animation`,
-      lastModified: new Date("2026-11-13"),
+      lastModified: new Date("2026-12-23"),
       changeFrequency: "monthly",
       priority: 0.8,
     },
     {
       url: `${SITE_URL}/blog/css-cubic-bezier-easing`,
-      lastModified: new Date("2026-11-13"),
+      lastModified: new Date("2026-12-23"),
       changeFrequency: "monthly",
       priority: 0.8,
     },
     {
       url: `${SITE_URL}/blog/scroll-image-sequence-animation`,
-      lastModified: new Date("2026-11-13"),
+      lastModified: new Date("2026-12-23"),
       changeFrequency: "monthly",
       priority: 0.8,
     },
     {
       url: `${SITE_URL}/blog/css-scroll-snap`,
-      lastModified: new Date("2026-11-13"),
+      lastModified: new Date("2026-12-23"),
       changeFrequency: "monthly",
       priority: 0.8,
     },
     {
       url: `${SITE_URL}/blog/parallax-scrolling-css`,
-      lastModified: new Date("2026-11-13"),
+      lastModified: new Date("2026-12-23"),
       changeFrequency: "monthly",
       priority: 0.8,
     },
     {
       url: `${SITE_URL}/blog/reading-progress-bar-css`,
-      lastModified: new Date("2026-11-13"),
+      lastModified: new Date("2026-12-23"),
       changeFrequency: "monthly",
       priority: 0.8,
     },
     {
       url: `${SITE_URL}/blog/svg-line-drawing-animation-css`,
-      lastModified: new Date("2026-11-13"),
+      lastModified: new Date("2026-12-23"),
       changeFrequency: "monthly",
       priority: 0.8,
     },
     {
       url: `${SITE_URL}/blog/css-scroll-driven-animations`,
-      lastModified: new Date("2026-11-13"),
+      lastModified: new Date("2026-12-23"),
       changeFrequency: "monthly",
       priority: 0.8,
     },
     {
       url: `${SITE_URL}/blog/text-animation-on-scroll`,
-      lastModified: new Date("2026-11-13"),
+      lastModified: new Date("2026-12-23"),
       changeFrequency: "monthly",
       priority: 0.8,
     },
     {
       url: `${SITE_URL}/blog/replace-gsap-scrolltrigger`,
-      lastModified: new Date("2026-11-16"),
+      lastModified: new Date("2026-12-23"),
       changeFrequency: "monthly",
       priority: 0.9,
     },
     {
       url: `${SITE_URL}/blog/gsap-drawsvg-alternative`,
-      lastModified: new Date("2026-11-16"),
+      lastModified: new Date("2026-12-23"),
       changeFrequency: "monthly",
       priority: 0.9,
     },
     {
       url: `${SITE_URL}/blog/replace-aos-scrollreveal`,
-      lastModified: new Date("2026-11-14"),
+      lastModified: new Date("2026-12-23"),
       changeFrequency: "monthly",
       priority: 0.8,
     },
     {
       url: `${SITE_URL}/blog/unslop-ai-looking-ui`,
-      lastModified: new Date("2026-11-07"),
+      lastModified: new Date("2026-12-23"),
       changeFrequency: "monthly",
       priority: 0.7,
     },
     {
       url: `${SITE_URL}/blog/reduced-motion-scroll-animations`,
-      lastModified: new Date("2026-11-07"),
+      lastModified: new Date("2026-12-23"),
       changeFrequency: "monthly",
       priority: 0.7,
     },
     {
       url: `${SITE_URL}/blog/accessible-split-text-animation`,
-      lastModified: new Date("2026-11-13"),
+      lastModified: new Date("2026-12-23"),
       changeFrequency: "monthly",
       priority: 0.7,
     },
     {
       url: `${SITE_URL}/blog/complete-guide-scroll-animations-2026`,
-      lastModified: new Date("2026-11-13"),
+      lastModified: new Date("2026-12-23"),
       changeFrequency: "monthly",
       priority: 0.8,
     },
     {
       url: `${SITE_URL}/blog/native-css-svg-scroll-animations`,
-      lastModified: new Date("2026-11-13"),
+      lastModified: new Date("2026-12-23"),
       changeFrequency: "monthly",
       priority: 0.8,
     },
     {
       url: `${SITE_URL}/blog/scroll-animation-performance`,
-      lastModified: new Date("2026-11-07"),
+      lastModified: new Date("2026-12-23"),
       changeFrequency: "monthly",
       priority: 0.8,
     },
     {
       url: `${SITE_URL}/blog/horizontal-scroll-sections`,
-      lastModified: new Date("2026-11-14"),
+      lastModified: new Date("2026-12-23"),
       changeFrequency: "monthly",
       priority: 0.8,
     },
     {
       url: `${SITE_URL}/blog/scroll-pin-without-gsap`,
-      lastModified: new Date("2026-11-13"),
+      lastModified: new Date("2026-12-23"),
       changeFrequency: "monthly",
       priority: 0.8,
     },
     {
       url: `${SITE_URL}/blog/5-patterns-under-10-lines`,
-      lastModified: new Date("2026-11-07"),
+      lastModified: new Date("2026-12-23"),
       changeFrequency: "monthly",
       priority: 0.8,
     },
     {
       url: `${SITE_URL}/blog/scroll-animation-groups`,
-      lastModified: new Date("2026-11-07"),
+      lastModified: new Date("2026-12-23"),
       changeFrequency: "monthly",
       priority: 0.8,
     },
     {
       url: `${SITE_URL}/blog/scroll-path-morphing`,
-      lastModified: new Date("2026-11-13"),
+      lastModified: new Date("2026-12-23"),
       changeFrequency: "monthly",
       priority: 0.7,
     },
     {
       url: `${SITE_URL}/blog/vue-svelte-solid-v2`,
-      lastModified: new Date("2026-11-14"),
+      lastModified: new Date("2026-12-23"),
       changeFrequency: "monthly",
       priority: 0.7,
     },

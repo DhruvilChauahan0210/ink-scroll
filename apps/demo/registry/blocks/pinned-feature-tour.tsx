@@ -6,7 +6,7 @@
  * as the reader scrolls through that feature's share of the pin, and its copy
  * steps forward in the list beside it.
  *
- * Built on svg-scroll-draw (MIT): https://svg-scroll-draw.vercel.app/blocks
+ * Built on svg-scroll-draw (MIT): https://svg-scroll-draw.pages.dev/blocks
  * Needs: react, svg-scroll-draw. Styling: Tailwind CSS.
  *
  * Uses `scrollPin` (svg-scroll-draw/pin) to hold the stage still and

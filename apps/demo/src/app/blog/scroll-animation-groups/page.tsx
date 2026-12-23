@@ -28,7 +28,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: 'Animate multiple elements on scroll — Group APIs',
     description: 'scrollAnimateGroup, scrollAnimateSequence, scrollParallaxGroup — fan-out scroll animations across multiple elements with one call.',
-    url: 'https://svg-scroll-draw.vercel.app/blog/scroll-animation-groups',
+    url: 'https://svg-scroll-draw.pages.dev/blog/scroll-animation-groups',
   },
   twitter: {
     card: 'summary_large_image',
@@ -42,13 +42,13 @@ const articleJsonLd = {
   '@type': 'TechArticle',
   headline: 'Animate multiple elements on scroll — scrollAnimateGroup, scrollParallaxGroup',
   description: 'How to animate multiple HTML elements simultaneously or in sequence on scroll using svg-scroll-draw group APIs. scrollAnimateGroup, scrollAnimateSequence, scrollParallaxGroup, scrollDrawGroup — with copy-paste examples.',
-  url: 'https://svg-scroll-draw.vercel.app/blog/scroll-animation-groups',
+  url: 'https://svg-scroll-draw.pages.dev/blog/scroll-animation-groups',
   datePublished: '2026-06-06',
   dateModified: '2026-06-06',
   author: { '@type': 'Person', name: 'Dhruvil Chauhan', url: 'https://github.com/DhruvilChauahan0210' },
-  publisher: { '@type': 'Organization', name: 'svg-scroll-draw', url: 'https://svg-scroll-draw.vercel.app' },
-  image: 'https://svg-scroll-draw.vercel.app/opengraph-image',
-  mainEntityOfPage: { '@type': 'WebPage', '@id': 'https://svg-scroll-draw.vercel.app/blog/scroll-animation-groups' },
+  publisher: { '@type': 'Organization', name: 'svg-scroll-draw', url: 'https://svg-scroll-draw.pages.dev' },
+  image: 'https://svg-scroll-draw.pages.dev/opengraph-image',
+  mainEntityOfPage: { '@type': 'WebPage', '@id': 'https://svg-scroll-draw.pages.dev/blog/scroll-animation-groups' },
 };
 
 /** [function, behaviour, options type] — the API summary table. */

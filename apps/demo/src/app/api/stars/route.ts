@@ -10,6 +10,7 @@ import { getRepo } from '@/lib/live-data';
  * keeps the last count; `{ stars: null }` only when there has never been one,
  * and the button then shows no count.
  */
+export const dynamic = 'force-static';
 export const revalidate = 3600;
 
 export async function GET() {

@@ -24,7 +24,7 @@ import { CodeSet, Head, Nb, Toc } from '@/components/h2h/parts';
 import { seoTitle } from '../../_lib/seo';
 import './bench.css';
 
-const PAGE_URL = 'https://svg-scroll-draw.vercel.app/benchmarks/gsap-vs-svg-scroll-draw';
+const PAGE_URL = 'https://svg-scroll-draw.pages.dev/benchmarks/gsap-vs-svg-scroll-draw';
 const { meta, metrics: METRICS, provisional: PROVISIONAL } = BENCH;
 const MEASURED = meta.date.slice(0, 10);
 const RUNS = meta.settings.runs;
@@ -54,7 +54,7 @@ const pageJsonLd = {
   url: PAGE_URL,
   dateModified: MEASURED,
   author: { '@type': 'Person', name: 'Dhruvil Chauhan', url: 'https://github.com/DhruvilChauahan0210' },
-  publisher: { '@type': 'Organization', name: 'svg-scroll-draw', url: 'https://svg-scroll-draw.vercel.app' },
+  publisher: { '@type': 'Organization', name: 'svg-scroll-draw', url: 'https://svg-scroll-draw.pages.dev' },
 };
 
 /* ── The code each page runs, read from the files the harness loads ────── */

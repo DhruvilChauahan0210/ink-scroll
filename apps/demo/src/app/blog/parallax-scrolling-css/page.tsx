@@ -13,7 +13,7 @@ import { DepthLinesFigure } from './DepthLinesFigure';
 const TITLE = 'Parallax Scrolling with CSS and JavaScript';
 const DESCRIPTION =
   'Move the layers of a scene at different speeds as the page scrolls: pure CSS on a scroll timeline, a small script for older browsers, and reduced motion.';
-const URL = 'https://svg-scroll-draw.vercel.app/blog/parallax-scrolling-css';
+const URL = 'https://svg-scroll-draw.pages.dev/blog/parallax-scrolling-css';
 
 export const metadata: Metadata = {
   title: seoTitle(TITLE),
@@ -42,7 +42,7 @@ const articleJsonLd = {
   datePublished: '2026-11-13',
   dateModified: '2026-11-13',
   author: { '@type': 'Person', name: 'Dhruvil Chauhan', url: 'https://github.com/DhruvilChauahan0210' },
-  publisher: { '@type': 'Organization', name: 'svg-scroll-draw', url: 'https://svg-scroll-draw.vercel.app' },
+  publisher: { '@type': 'Organization', name: 'svg-scroll-draw', url: 'https://svg-scroll-draw.pages.dev' },
   image: `${URL}/opengraph-image`,
   mainEntityOfPage: { '@type': 'WebPage', '@id': URL },
 };

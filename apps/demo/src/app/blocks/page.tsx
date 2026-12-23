@@ -37,7 +37,7 @@ import horizontalCaseStripItem from '../../../public/r/horizontal-case-strip.jso
 import videoScrubItem from '../../../public/r/video-scrub.json';
 import readingProgressItem from '../../../public/r/reading-progress.json';
 
-const SITE = 'https://svg-scroll-draw.vercel.app';
+const SITE = 'https://svg-scroll-draw.pages.dev';
 /** scrollfx: a separate folio of sections built on this library. */
 const SCROLLFX = 'https://scrollfx-ui.vercel.app';
 const SCROLLFX_REPO = 'https://github.com/DhruvilChauahan0210/scrollfx';

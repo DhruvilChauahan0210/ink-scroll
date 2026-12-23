@@ -29,7 +29,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: 'scrollAnimate in Vue 3, Svelte, and Solid.js — v2 framework guide',
     description: 'Full guide to scroll animations in Vue 3, Svelte, and Solid.js using svg-scroll-draw v2. Composables, actions, hooks — no GSAP.',
-    url: 'https://svg-scroll-draw.vercel.app/blog/vue-svelte-solid-v2',
+    url: 'https://svg-scroll-draw.pages.dev/blog/vue-svelte-solid-v2',
   },
   twitter: {
     card: 'summary_large_image',
@@ -43,13 +43,13 @@ const articleJsonLd = {
   '@type': 'TechArticle',
   headline: 'scrollAnimate in Vue 3, Svelte, and Solid.js — v2 framework guide',
   description: 'Full guide to using svg-scroll-draw v2 APIs (scrollAnimate, scrollText, scrollCounter, scrollVideo) in Vue 3, Svelte, and Solid.js. Composables, actions, hooks, and component wrappers with code examples.',
-  url: 'https://svg-scroll-draw.vercel.app/blog/vue-svelte-solid-v2',
+  url: 'https://svg-scroll-draw.pages.dev/blog/vue-svelte-solid-v2',
   datePublished: '2026-06-06',
   dateModified: '2026-06-06',
   author: { '@type': 'Person', name: 'Dhruvil Chauhan', url: 'https://github.com/DhruvilChauahan0210' },
-  publisher: { '@type': 'Organization', name: 'svg-scroll-draw', url: 'https://svg-scroll-draw.vercel.app' },
-  image: 'https://svg-scroll-draw.vercel.app/opengraph-image',
-  mainEntityOfPage: { '@type': 'WebPage', '@id': 'https://svg-scroll-draw.vercel.app/blog/vue-svelte-solid-v2' },
+  publisher: { '@type': 'Organization', name: 'svg-scroll-draw', url: 'https://svg-scroll-draw.pages.dev' },
+  image: 'https://svg-scroll-draw.pages.dev/opengraph-image',
+  mainEntityOfPage: { '@type': 'WebPage', '@id': 'https://svg-scroll-draw.pages.dev/blog/vue-svelte-solid-v2' },
 };
 
 /** The four v2 APIs this guide covers in every framework. */

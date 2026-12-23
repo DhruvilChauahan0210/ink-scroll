@@ -1,7 +1,7 @@
 {
   "$schema": "https://shadcn-vue.com/schema/registry.json",
   "name": "svg-scroll-draw",
-  "homepage": "https://svg-scroll-draw.vercel.app/blocks",
+  "homepage": "https://svg-scroll-draw.pages.dev/blocks",
   "items": [
     {
       "name": "signature-draw",

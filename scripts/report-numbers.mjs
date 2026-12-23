@@ -9,7 +9,7 @@
  *   - GitHub: stars, views and clones for 14 days, the sites that send visitors
  *     to the repo, and its most viewed paths (needs `gh` signed in as an owner)
  *   - GitHub code search for the tools' source line (`Made with
- *     https://svg-scroll-draw.vercel.app/<tool>`, lib/tool-export.ts): which
+ *     https://svg-scroll-draw.pages.dev/<tool>`, lib/tool-export.ts): which
  *     tools' code ended up in other people's repositories
  *
  * Search Console and Vercel Analytics have no free API for this, so their
@@ -26,7 +26,7 @@ import { fileURLToPath } from 'node:url';
 
 const PKG = 'svg-scroll-draw';
 const REPO = 'DhruvilChauahan0210/ink-scroll';
-const HOST = 'svg-scroll-draw.vercel.app';
+const HOST = 'svg-scroll-draw.pages.dev';
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const today = new Date().toISOString().slice(0, 10);
 

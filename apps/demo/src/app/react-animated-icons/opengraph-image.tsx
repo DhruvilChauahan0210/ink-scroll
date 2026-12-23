@@ -1,6 +1,8 @@
 import { ogImage, ogSize, ogContentType } from '../_lib/og';
 import { iconLanding } from '@/data/icon-landings';
 
+export const dynamic = 'force-static';
+
 const l = iconLanding('react-animated-icons');
 
 export const alt = l.title;

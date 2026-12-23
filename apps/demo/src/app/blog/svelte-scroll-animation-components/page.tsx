@@ -17,8 +17,8 @@ const SLUG = 'svelte-scroll-animation-components';
 const TITLE = 'Scroll-Drawn Svelte 5 Components With shadcn-svelte';
 const DESCRIPTION =
   'Install scroll animation sections into a SvelteKit app with the shadcn-svelte CLI, then the three Svelte details that decide whether a drawing animates.';
-const URL = `https://svg-scroll-draw.vercel.app/blog/${SLUG}`;
-const SITE = 'https://svg-scroll-draw.vercel.app';
+const URL = `https://svg-scroll-draw.pages.dev/blog/${SLUG}`;
+const SITE = 'https://svg-scroll-draw.pages.dev';
 
 export const metadata: Metadata = {
   title: seoTitle(TITLE),

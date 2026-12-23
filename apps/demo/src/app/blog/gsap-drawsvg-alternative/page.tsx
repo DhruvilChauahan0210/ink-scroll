@@ -40,7 +40,7 @@ export const metadata: Metadata = {
     title: `GSAP DrawSVG Alternative — ${Math.round(OURS)} KB vs ${kb(GSAP)}, Zero Deps`,
     description:
       `${APPROX}, MIT, zero deps. A detailed comparison and drop-in alternative to GSAP DrawSVG + ScrollTrigger.`,
-    url: 'https://svg-scroll-draw.vercel.app/blog/gsap-drawsvg-alternative',
+    url: 'https://svg-scroll-draw.pages.dev/blog/gsap-drawsvg-alternative',
   },
   twitter: {
     card: 'summary_large_image',
@@ -57,7 +57,7 @@ const jsonLd = {
     'Detailed comparison of svg-scroll-draw and GSAP DrawSVG for scroll-driven SVG path animation. Bundle size, license costs, React/Vue/Svelte support, and a migration guide.',
   author: { '@type': 'Person', name: 'Dhruvil Chauhan' },
   datePublished: '2026-05-30',
-  url: 'https://svg-scroll-draw.vercel.app/blog/gsap-drawsvg-alternative',
+  url: 'https://svg-scroll-draw.pages.dev/blog/gsap-drawsvg-alternative',
   about: [
     { '@type': 'SoftwareApplication', name: 'svg-scroll-draw' },
     { '@type': 'SoftwareApplication', name: 'GSAP DrawSVG' },

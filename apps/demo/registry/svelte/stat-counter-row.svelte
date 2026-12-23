@@ -3,7 +3,7 @@
    * stat-counter-row — a row of numbers that count up from zero as the row
    * scrolls into view.
    *
-   * Built on svg-scroll-draw (MIT): https://svg-scroll-draw.vercel.app/blocks
+   * Built on svg-scroll-draw (MIT): https://svg-scroll-draw.pages.dev/blocks
    * Needs: svelte 5, svg-scroll-draw. Styling: Tailwind CSS.
    *
    * Props: eyebrow, stats ({ value, label, prefix?, suffix?, decimals? }[]),

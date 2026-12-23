@@ -24,7 +24,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: '5 SVG Scroll Animation Patterns in Under 10 Lines',
     description: 'Logo reveal, sketch diagram, typewriter, cinematic hero, spring icon — each in 3 lines with svg-scroll-draw presets.',
-    url: 'https://svg-scroll-draw.vercel.app/blog/5-patterns-under-10-lines',
+    url: 'https://svg-scroll-draw.pages.dev/blog/5-patterns-under-10-lines',
   },
   twitter: {
     card: 'summary_large_image',
@@ -39,7 +39,7 @@ const jsonLd = {
   headline: '5 SVG Scroll Animation Patterns in Under 10 Lines',
   author: { '@type': 'Person', name: 'Dhruvil Chauhan' },
   datePublished: '2026-06-04',
-  url: 'https://svg-scroll-draw.vercel.app/blog/5-patterns-under-10-lines',
+  url: 'https://svg-scroll-draw.pages.dev/blog/5-patterns-under-10-lines',
 };
 
 const PATTERNS: {

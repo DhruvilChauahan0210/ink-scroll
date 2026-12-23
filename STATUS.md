@@ -9,6 +9,14 @@
 
 ---
 
+## Hosting
+
+- [x] Plain-file build for a host with no server: `npm run build:static --workspace=apps/demo` (2026-12-23, branch `feat/static-host`)
+- [x] Site live at svg-scroll-draw.pages.dev (Cloudflare Pages, free, Node 26.15.1): 2,324 pages checked (2026-12-23)
+- [x] Scroll-scrubbed films seek on Cloudflare: `scripts/range-worker.mjs` answers the Range requests Pages ignores (2026-12-23)
+
+---
+
 ## Icons (`packages/icons`, svg-scroll-draw-icons 0.4.0 prepared on branch `claude/icons-0-4-0`; 0.3.0 merged in PR #43, tag `icons-v0.3.0`; 0.2.0 on npm with provenance since 2026-12-18)
 
 - [x] Pipeline: `scripts/generate.mjs` reads lucide-react / lucide-static 1.94.0 (pinned devDependencies) and writes 2,199 icon modules + React, Vue, Svelte modules + `meta.json`

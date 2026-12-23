@@ -187,7 +187,7 @@ Pre-bundled IIFE for direct `<script>` usage without npm.
 
 ## 6. Demo Site (`apps/demo`) — Next.js App Router
 
-Live at: `https://svg-scroll-draw.vercel.app`
+Live at: `https://svg-scroll-draw.pages.dev`
 
 ### Pages
 

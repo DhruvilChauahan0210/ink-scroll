@@ -57,7 +57,7 @@ if your agent does not follow links.
 ### llms.txt
 
 A plain-text summary of the library for LLMs lives at
-<https://svg-scroll-draw.vercel.app/llms.txt>.
+<https://svg-scroll-draw.pages.dev/llms.txt>.
 
 ## Keeping it accurate
 

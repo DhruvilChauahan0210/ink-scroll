@@ -4,7 +4,7 @@
  * headline-text-reveal — a hero headline whose words rise into place one after
  * another as it scrolls into view, followed by the supporting line.
  *
- * Built on svg-scroll-draw (MIT): https://svg-scroll-draw.vercel.app/blocks
+ * Built on svg-scroll-draw (MIT): https://svg-scroll-draw.pages.dev/blocks
  * Needs: react, svg-scroll-draw. Styling: Tailwind CSS.
  *
  * The text stays one string in the server HTML, so search engines and screen

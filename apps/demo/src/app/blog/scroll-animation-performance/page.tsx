@@ -18,11 +18,11 @@ export const metadata: Metadata = {
     'scroll animation jank',
     'scroll animation optimization',
   ],
-  alternates: { canonical: 'https://svg-scroll-draw.vercel.app/blog/scroll-animation-performance' },
+  alternates: { canonical: 'https://svg-scroll-draw.pages.dev/blog/scroll-animation-performance' },
   openGraph: {
     title: 'Scroll Animation Performance — Native CSS vs JavaScript',
     description: 'Zero-JS scroll animations with CSS scroll timelines. How animation-timeline: view() works and when to use it.',
-    url: 'https://svg-scroll-draw.vercel.app/blog/scroll-animation-performance',
+    url: 'https://svg-scroll-draw.pages.dev/blog/scroll-animation-performance',
   },
 };
 
@@ -31,13 +31,13 @@ const articleJsonLd = {
   '@type': 'TechArticle',
   headline: 'Scroll Animation Performance — Native CSS vs JavaScript',
   description: 'How svg-scroll-draw uses animation-timeline: view() for scroll animations with no per-frame JavaScript. When native CSS wins, when JS wins, and how to keep scroll animations smooth.',
-  url: 'https://svg-scroll-draw.vercel.app/blog/scroll-animation-performance',
+  url: 'https://svg-scroll-draw.pages.dev/blog/scroll-animation-performance',
   datePublished: '2026-06-06',
   dateModified: '2026-06-06',
   author: { '@type': 'Person', name: 'Dhruvil Chauhan', url: 'https://github.com/DhruvilChauahan0210' },
-  publisher: { '@type': 'Organization', name: 'svg-scroll-draw', url: 'https://svg-scroll-draw.vercel.app' },
-  image: 'https://svg-scroll-draw.vercel.app/opengraph-image',
-  mainEntityOfPage: { '@type': 'WebPage', '@id': 'https://svg-scroll-draw.vercel.app/blog/scroll-animation-performance' },
+  publisher: { '@type': 'Organization', name: 'svg-scroll-draw', url: 'https://svg-scroll-draw.pages.dev' },
+  image: 'https://svg-scroll-draw.pages.dev/opengraph-image',
+  mainEntityOfPage: { '@type': 'WebPage', '@id': 'https://svg-scroll-draw.pages.dev/blog/scroll-animation-performance' },
 };
 
 /** The eligibility check, row by row: [condition, native path, JS engine]. */

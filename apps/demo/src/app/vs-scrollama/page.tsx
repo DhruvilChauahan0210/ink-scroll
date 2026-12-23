@@ -5,7 +5,7 @@ import { ScrollamaDemo } from '@/components/ScrollamaDemo';
 import { VERSUS } from '@/data/versus';
 
 const v = VERSUS.find((x) => x.slug === 'vs-scrollama')!;
-const url = `https://svg-scroll-draw.vercel.app/vs-scrollama`;
+const url = `https://svg-scroll-draw.pages.dev/vs-scrollama`;
 
 export const metadata: Metadata = {
   title: seoTitle(v.title),

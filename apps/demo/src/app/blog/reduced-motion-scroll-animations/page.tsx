@@ -5,7 +5,7 @@ import { BlogArticle, Section, Code, Callout, Table } from '@/components/blog/Bl
 const TITLE = 'Reduced Motion for Scroll Animations: What Each Should Do';
 const DESCRIPTION =
   'What prefers-reduced-motion should do to each scroll effect: reveals finish at once, snapping jumps, and scrubbing that follows the scroll can stay.';
-const URL = 'https://svg-scroll-draw.vercel.app/blog/reduced-motion-scroll-animations';
+const URL = 'https://svg-scroll-draw.pages.dev/blog/reduced-motion-scroll-animations';
 
 export const metadata: Metadata = {
   title: seoTitle(TITLE),
@@ -34,7 +34,7 @@ const articleJsonLd = {
   datePublished: '2026-11-06',
   dateModified: '2026-11-06',
   author: { '@type': 'Person', name: 'Dhruvil Chauhan', url: 'https://github.com/DhruvilChauahan0210' },
-  publisher: { '@type': 'Organization', name: 'svg-scroll-draw', url: 'https://svg-scroll-draw.vercel.app' },
+  publisher: { '@type': 'Organization', name: 'svg-scroll-draw', url: 'https://svg-scroll-draw.pages.dev' },
   image: `${URL}/opengraph-image`,
   mainEntityOfPage: { '@type': 'WebPage', '@id': URL },
 };

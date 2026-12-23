@@ -15,7 +15,7 @@ import { WhenFigure } from './WhenFigure';
 const TITLE = 'React Scroll Animations: CSS, Framer Motion or a Hook?';
 const DESCRIPTION =
   'Four ways to animate on scroll in React: CSS view(), a useInView hook, Motion’s whileInView and useScroll, or components. The trade-offs, and which to pick.';
-const URL = 'https://svg-scroll-draw.vercel.app/blog/react-scroll-animations';
+const URL = 'https://svg-scroll-draw.pages.dev/blog/react-scroll-animations';
 
 export const metadata: Metadata = {
   title: seoTitle(TITLE),
@@ -44,7 +44,7 @@ const articleJsonLd = {
   datePublished: '2026-11-13',
   dateModified: '2026-11-13',
   author: { '@type': 'Person', name: 'Dhruvil Chauhan', url: 'https://github.com/DhruvilChauahan0210' },
-  publisher: { '@type': 'Organization', name: 'svg-scroll-draw', url: 'https://svg-scroll-draw.vercel.app' },
+  publisher: { '@type': 'Organization', name: 'svg-scroll-draw', url: 'https://svg-scroll-draw.pages.dev' },
   image: `${URL}/opengraph-image`,
   mainEntityOfPage: { '@type': 'WebPage', '@id': URL },
 };

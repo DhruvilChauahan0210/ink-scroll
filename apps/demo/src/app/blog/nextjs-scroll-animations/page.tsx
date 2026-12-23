@@ -16,7 +16,7 @@ import { IslandFigure } from './IslandFigure';
 const TITLE = 'Scroll Animations in Next.js (App Router): A Practical Guide';
 const DESCRIPTION =
   'Scroll animations in the Next.js App Router: where ‘use client’ goes, client islands, CSS-only effects, server HTML that shows, route changes and next/image.';
-const URL = 'https://svg-scroll-draw.vercel.app/blog/nextjs-scroll-animations';
+const URL = 'https://svg-scroll-draw.pages.dev/blog/nextjs-scroll-animations';
 
 export const metadata: Metadata = {
   title: seoTitle(TITLE),
@@ -45,7 +45,7 @@ const articleJsonLd = {
   datePublished: '2026-11-13',
   dateModified: '2026-11-13',
   author: { '@type': 'Person', name: 'Dhruvil Chauhan', url: 'https://github.com/DhruvilChauahan0210' },
-  publisher: { '@type': 'Organization', name: 'svg-scroll-draw', url: 'https://svg-scroll-draw.vercel.app' },
+  publisher: { '@type': 'Organization', name: 'svg-scroll-draw', url: 'https://svg-scroll-draw.pages.dev' },
   image: `${URL}/opengraph-image`,
   mainEntityOfPage: { '@type': 'WebPage', '@id': URL },
 };
@@ -567,7 +567,7 @@ export default function Page() {
       <Closing
         title="Install a ready-made island"
         lede="Each block is one 'use client' file you install with the shadcn CLI and render from a Server Component. This one is a grid of feature cards that fade up once, every card in the server HTML."
-        command="npx shadcn@latest add https://svg-scroll-draw.vercel.app/r/reveal-cards.json"
+        command="npx shadcn@latest add https://svg-scroll-draw.pages.dev/r/reveal-cards.json"
         links={[
           { href: '/blocks', label: 'Browse the blocks →' },
           { href: '/examples', label: 'Examples' },

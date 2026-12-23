@@ -7,7 +7,7 @@ import { BlogArticle, Section, Code, Callout, Compare } from '@/components/blog/
 const TITLE = 'Accessible Split-Text Animation for Screen Readers';
 const DESCRIPTION =
   'Animate text word by word without hiding it from screen readers: why aria-label on a <p> breaks, and the visually hidden copy that works instead.';
-const URL = 'https://svg-scroll-draw.vercel.app/blog/accessible-split-text-animation';
+const URL = 'https://svg-scroll-draw.pages.dev/blog/accessible-split-text-animation';
 
 export const metadata: Metadata = {
   title: seoTitle(TITLE),
@@ -37,7 +37,7 @@ const articleJsonLd = {
   datePublished: '2026-11-06',
   dateModified: '2026-11-06',
   author: { '@type': 'Person', name: 'Dhruvil Chauhan', url: 'https://github.com/DhruvilChauahan0210' },
-  publisher: { '@type': 'Organization', name: 'svg-scroll-draw', url: 'https://svg-scroll-draw.vercel.app' },
+  publisher: { '@type': 'Organization', name: 'svg-scroll-draw', url: 'https://svg-scroll-draw.pages.dev' },
   image: `${URL}/opengraph-image`,
   mainEntityOfPage: { '@type': 'WebPage', '@id': URL },
 };

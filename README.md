@@ -6,7 +6,7 @@
 [![license](https://img.shields.io/npm/l/svg-scroll-draw)](./LICENSE)
 [![GitHub stars](https://img.shields.io/github/stars/DhruvilChauahan0210/ink-scroll?style=flat)](https://github.com/DhruvilChauahan0210/ink-scroll/stargazers)
 
-<a href="https://svg-scroll-draw.vercel.app"><img src=".github/media/hero-line-drawing.gif" width="720" alt="The svg-scroll-draw homepage: a fountain pen's parts draw themselves in line by line, then assemble into one pen as the page scrolls"></a>
+<a href="https://svg-scroll-draw.pages.dev"><img src=".github/media/hero-line-drawing.gif" width="720" alt="The svg-scroll-draw homepage: a fountain pen's parts draw themselves in line by line, then assemble into one pen as the page scrolls"></a>
 
 **SVG line drawing on scroll, done right**, plus reveal, pin, snap, parallax, counters, video, image-sequence and text effects. **11.9 KB gzipped** for every API, zero dependencies, MIT.
 
@@ -38,20 +38,20 @@ Each drop-in is tested side by side against the original in real browsers (AOS 2
 
 <table>
 <tr>
-<td width="50%"><a href="https://svg-scroll-draw.vercel.app/showcase/groundtrack"><img src=".github/media/groundtrack-scroll-frames.gif" width="100%" alt="Groundtrack demo site: a NASA model of the Landsat 8 satellite turns as the page scrolls"></a><br><b><a href="https://svg-scroll-draw.vercel.app/showcase/groundtrack">scrollFrames</a></b>: a satellite turns with the scroll, one image per frame · <a href="https://svg-scroll-draw.vercel.app/examples/scroll-frames">code</a></td>
-<td width="50%"><a href="https://svg-scroll-draw.vercel.app/showcase/lumen"><img src=".github/media/lumen-scroll-pin.gif" width="100%" alt="Lumen demo site: a line-drawn camera stays pinned while a tour steps through its sensor, lens, stabiliser and battery"></a><br><b><a href="https://svg-scroll-draw.vercel.app/showcase/lumen">scrollPin</a></b>: the camera holds still while the tour walks its parts · <a href="https://svg-scroll-draw.vercel.app/examples/scroll-pin">code</a></td>
+<td width="50%"><a href="https://svg-scroll-draw.pages.dev/showcase/groundtrack"><img src=".github/media/groundtrack-scroll-frames.gif" width="100%" alt="Groundtrack demo site: a NASA model of the Landsat 8 satellite turns as the page scrolls"></a><br><b><a href="https://svg-scroll-draw.pages.dev/showcase/groundtrack">scrollFrames</a></b>: a satellite turns with the scroll, one image per frame · <a href="https://svg-scroll-draw.pages.dev/examples/scroll-frames">code</a></td>
+<td width="50%"><a href="https://svg-scroll-draw.pages.dev/showcase/lumen"><img src=".github/media/lumen-scroll-pin.gif" width="100%" alt="Lumen demo site: a line-drawn camera stays pinned while a tour steps through its sensor, lens, stabiliser and battery"></a><br><b><a href="https://svg-scroll-draw.pages.dev/showcase/lumen">scrollPin</a></b>: the camera holds still while the tour walks its parts · <a href="https://svg-scroll-draw.pages.dev/examples/scroll-pin">code</a></td>
 </tr>
 <tr>
-<td width="50%"><a href="https://svg-scroll-draw.vercel.app/showcase/ateliernord"><img src=".github/media/atelier-nord-scroll-text.gif" width="100%" alt="Atelier Nord demo site: the statement 'We design rooms people stay in' rises word by word as it scrolls in"></a><br><b><a href="https://svg-scroll-draw.vercel.app/showcase/ateliernord">scrollText</a></b>: a statement rises word by word · <a href="https://svg-scroll-draw.vercel.app/examples/scroll-text">code</a></td>
-<td width="50%"><a href="https://svg-scroll-draw.vercel.app/svg-line-drawing-generator"><img src=".github/media/line-drawing-generator.gif" width="100%" alt="The SVG line drawing generator: a house drawing replays, then redraws hand-drawn and longest line first as the settings change"></a><br><b><a href="https://svg-scroll-draw.vercel.app/svg-line-drawing-generator">Line drawing generator</a></b>: paste an SVG, get a file that draws itself with CSS · <a href="https://svg-scroll-draw.vercel.app/tools">all tools</a></td>
+<td width="50%"><a href="https://svg-scroll-draw.pages.dev/showcase/ateliernord"><img src=".github/media/atelier-nord-scroll-text.gif" width="100%" alt="Atelier Nord demo site: the statement 'We design rooms people stay in' rises word by word as it scrolls in"></a><br><b><a href="https://svg-scroll-draw.pages.dev/showcase/ateliernord">scrollText</a></b>: a statement rises word by word · <a href="https://svg-scroll-draw.pages.dev/examples/scroll-text">code</a></td>
+<td width="50%"><a href="https://svg-scroll-draw.pages.dev/svg-line-drawing-generator"><img src=".github/media/line-drawing-generator.gif" width="100%" alt="The SVG line drawing generator: a house drawing replays, then redraws hand-drawn and longest line first as the settings change"></a><br><b><a href="https://svg-scroll-draw.pages.dev/svg-line-drawing-generator">Line drawing generator</a></b>: paste an SVG, get a file that draws itself with CSS · <a href="https://svg-scroll-draw.pages.dev/tools">all tools</a></td>
 </tr>
 </table>
 
-**[Live Demo](https://svg-scroll-draw.vercel.app)** · **[24 Examples](https://svg-scroll-draw.vercel.app/examples)** · **[Blocks](https://svg-scroll-draw.vercel.app/blocks)** · **[Docs](https://svg-scroll-draw.vercel.app/docs)** · **[⚡ Playground](https://svg-scroll-draw.vercel.app/playground)** · **[Free tools](https://svg-scroll-draw.vercel.app/tools)** · [npm](https://www.npmjs.com/package/svg-scroll-draw)
+**[Live Demo](https://svg-scroll-draw.pages.dev)** · **[24 Examples](https://svg-scroll-draw.pages.dev/examples)** · **[Blocks](https://svg-scroll-draw.pages.dev/blocks)** · **[Docs](https://svg-scroll-draw.pages.dev/docs)** · **[⚡ Playground](https://svg-scroll-draw.pages.dev/playground)** · **[Free tools](https://svg-scroll-draw.pages.dev/tools)** · [npm](https://www.npmjs.com/package/svg-scroll-draw)
 
-**Guides by framework:** [React](https://svg-scroll-draw.vercel.app/react-scroll-animation) · [Next.js](https://svg-scroll-draw.vercel.app/nextjs-scroll-animation) · [Vue](https://svg-scroll-draw.vercel.app/vue-scroll-animation) · [Nuxt](https://svg-scroll-draw.vercel.app/nuxt-scroll-animation) · [Svelte](https://svg-scroll-draw.vercel.app/svelte-scroll-animation) · [Solid](https://svg-scroll-draw.vercel.app/solid-scroll-animation) · [Angular](https://svg-scroll-draw.vercel.app/angular-scroll-animation) · [Astro](https://svg-scroll-draw.vercel.app/astro-scroll-animation)
+**Guides by framework:** [React](https://svg-scroll-draw.pages.dev/react-scroll-animation) · [Next.js](https://svg-scroll-draw.pages.dev/nextjs-scroll-animation) · [Vue](https://svg-scroll-draw.pages.dev/vue-scroll-animation) · [Nuxt](https://svg-scroll-draw.pages.dev/nuxt-scroll-animation) · [Svelte](https://svg-scroll-draw.pages.dev/svelte-scroll-animation) · [Solid](https://svg-scroll-draw.pages.dev/solid-scroll-animation) · [Angular](https://svg-scroll-draw.pages.dev/angular-scroll-animation) · [Astro](https://svg-scroll-draw.pages.dev/astro-scroll-animation)
 
-**Compared with:** [GSAP](https://svg-scroll-draw.vercel.app/vs-gsap) · [Framer Motion](https://svg-scroll-draw.vercel.app/vs-framer-motion) · [Motion](https://svg-scroll-draw.vercel.app/vs-motion) · [AOS](https://svg-scroll-draw.vercel.app/vs-aos) · [Locomotive Scroll](https://svg-scroll-draw.vercel.app/vs-locomotive-scroll) · [ScrollMagic](https://svg-scroll-draw.vercel.app/vs-scrollmagic) · [Vivus](https://svg-scroll-draw.vercel.app/vs-vivus) · [rough-notation](https://svg-scroll-draw.vercel.app/vs-rough-notation) · [scrollama](https://svg-scroll-draw.vercel.app/vs-scrollama)
+**Compared with:** [GSAP](https://svg-scroll-draw.pages.dev/vs-gsap) · [Framer Motion](https://svg-scroll-draw.pages.dev/vs-framer-motion) · [Motion](https://svg-scroll-draw.pages.dev/vs-motion) · [AOS](https://svg-scroll-draw.pages.dev/vs-aos) · [Locomotive Scroll](https://svg-scroll-draw.pages.dev/vs-locomotive-scroll) · [ScrollMagic](https://svg-scroll-draw.pages.dev/vs-scrollmagic) · [Vivus](https://svg-scroll-draw.pages.dev/vs-vivus) · [rough-notation](https://svg-scroll-draw.pages.dev/vs-rough-notation) · [scrollama](https://svg-scroll-draw.pages.dev/vs-scrollama)
 
 If this saves you time, a ⭐ [on GitHub](https://github.com/DhruvilChauahan0210/ink-scroll) helps others find it.
 
@@ -136,11 +136,11 @@ npx svg-scroll-draw migrate --dry-run   # preview, then run without --dry-run
 
 **Try it in your browser, no install** (StackBlitz): [Vanilla JS](https://stackblitz.com/github/DhruvilChauahan0210/ink-scroll/tree/main/examples/vanilla) · [React](https://stackblitz.com/github/DhruvilChauahan0210/ink-scroll/tree/main/examples/react) · [Vue](https://stackblitz.com/github/DhruvilChauahan0210/ink-scroll/tree/main/examples/vue) · [Nuxt](https://stackblitz.com/github/DhruvilChauahan0210/ink-scroll/tree/main/examples/nuxt) · [SvelteKit](https://stackblitz.com/github/DhruvilChauahan0210/ink-scroll/tree/main/examples/sveltekit) · [Solid](https://stackblitz.com/github/DhruvilChauahan0210/ink-scroll/tree/main/examples/solid)
 
-**Animated icons:** [svg-scroll-draw-icons](https://www.npmjs.com/package/svg-scroll-draw-icons) is all 2,199 Lucide icons drawing themselves as they come into view, on hover or click, plus 105 morph pairs (menu ↔ x, play ↔ pause, sun ↔ moon, copy ↔ check, a spinner into a check; [every pair](https://svg-scroll-draw.vercel.app/morphing-icons)), built on this library. It has the names and props of lucide-react, lucide-solid and @lucide/angular, so switching is a search-and-replace, for React, Vue, Svelte, Solid, Angular, or one `<script>` tag with no build step. [Browse the icons](https://svg-scroll-draw.vercel.app/icons).
+**Animated icons:** [svg-scroll-draw-icons](https://www.npmjs.com/package/svg-scroll-draw-icons) is all 2,199 Lucide icons drawing themselves as they come into view, on hover or click, plus 105 morph pairs (menu ↔ x, play ↔ pause, sun ↔ moon, copy ↔ check, a spinner into a check; [every pair](https://svg-scroll-draw.pages.dev/morphing-icons)), built on this library. It has the names and props of lucide-react, lucide-solid and @lucide/angular, so switching is a search-and-replace, for React, Vue, Svelte, Solid, Angular, or one `<script>` tag with no build step. [Browse the icons](https://svg-scroll-draw.pages.dev/icons).
 
 **Ready-made sections:** [scrollfx](https://github.com/DhruvilChauahan0210/scrollfx) is a folio of generative sections for React and Tailwind built on this library: pen-plotter drawings (a flow field, a contour map, a hatched chart, a globe) that ink themselves in as the reader scrolls, installed with the shadcn CLI.
 
-**Using an AI coding agent?** Give it the [svg-scroll-draw skill](skills/svg-scroll-draw/SKILL.md) or point it at [llms.txt](https://svg-scroll-draw.vercel.app/llms.txt).
+**Using an AI coding agent?** Give it the [svg-scroll-draw skill](skills/svg-scroll-draw/SKILL.md) or point it at [llms.txt](https://svg-scroll-draw.pages.dev/llms.txt).
 
 ---
 
@@ -163,7 +163,7 @@ Sizes measured 2026-08-14 at gzip level 9 — see `CLAIMS-AUDIT.md` for the comm
 (`scrollReveal` alone is 6.1 KB). If you need one effect, the small libraries above are a
 fair choice. If you need several, one dependency beats four.
 
-Moving from GSAP ScrollTrigger? The [step-by-step guide](https://svg-scroll-draw.vercel.app/guides/gsap-scrolltrigger-react)
+Moving from GSAP ScrollTrigger? The [step-by-step guide](https://svg-scroll-draw.pages.dev/guides/gsap-scrolltrigger-react)
 maps each option to its equivalent here, and lists what has none.
 
 ---
@@ -209,7 +209,7 @@ export default function Hero() {
 In the Next.js App Router this works as it is in a Server Component: `svg-scroll-draw/react`
 is marked `"use client"` (from 2.16.1). Options that are functions, such as `onProgress`, go
 in a `'use client'` component of your own. A complete App Router project is in the
-[Next.js guide](https://svg-scroll-draw.vercel.app/nextjs-scroll-animation).
+[Next.js guide](https://svg-scroll-draw.pages.dev/nextjs-scroll-animation).
 
 **No flash on load (2.28.0).** Until the script runs, an SVG in server HTML is drawn in full, so
 a drawing on screen at load shows finished, then jumps back to empty. Import the stylesheet once
@@ -1286,7 +1286,7 @@ No bundler? Swap the script tag, and drop the stylesheet link:
 <script>AOS.init();</script>
 ```
 
-Step-by-step guides: [AOS in Next.js](https://svg-scroll-draw.vercel.app/guides/aos-nextjs) · [AOS in React](https://svg-scroll-draw.vercel.app/guides/aos-react).
+Step-by-step guides: [AOS in Next.js](https://svg-scroll-draw.pages.dev/guides/aos-nextjs) · [AOS in React](https://svg-scroll-draw.pages.dev/guides/aos-react).
 
 **React and Next.js.** `svg-scroll-draw/aos/react` owns the lifecycle AOS never had: it initialises on mount,
 destroys on unmount (so StrictMode's double mount is safe), and new `[data-aos]` content from a route change is
@@ -1341,7 +1341,7 @@ No bundler? `<script src="https://unpkg.com/svg-scroll-draw/dist/cdn/scrollrevea
 defines `window.ScrollReveal` as the function, like ScrollReveal's own file. With CommonJS,
 `require('svg-scroll-draw/scrollreveal').default` is the function.
 
-Step-by-step guide: [ScrollReveal in React and Next.js](https://svg-scroll-draw.vercel.app/guides/scrollreveal-react).
+Step-by-step guide: [ScrollReveal in React and Next.js](https://svg-scroll-draw.pages.dev/guides/scrollreveal-react).
 
 **React and Next.js.** `useScrollReveal()` from `svg-scroll-draw/scrollreveal/react` reveals the element its
 ref is on — or its children matching `selector`, for `interval` sequences — and cleans up on unmount, so
@@ -1390,7 +1390,7 @@ On [vivus](https://github.com/maxwellito/vivus)? It has not shipped since 0.4.6 
 No bundler? `<script src="https://unpkg.com/svg-scroll-draw/dist/cdn/vivus.global.js"></script>`
 defines `window.Vivus`. With CommonJS, `require('svg-scroll-draw/vivus').default` is the class.
 
-Step-by-step guide: [vivus in React](https://svg-scroll-draw.vercel.app/guides/vivus-react).
+Step-by-step guide: [vivus in React](https://svg-scroll-draw.pages.dev/guides/vivus-react).
 
 **React and Next.js.** `useVivus()` from `svg-scroll-draw/vivus/react` creates the instance on the mounted
 `<svg>`, destroys it on unmount, and hands it back for `play()`, `reset()` and the rest:
@@ -1750,7 +1750,7 @@ Framer Motion's CJS entry 34.3 KB — so the full main entry here is about a qua
 the GSAP stack (11.9 KB against 47.5), and a single-purpose import like `scrollReveal` (6.1 KB) under a seventh. On supporting browsers the simple draw case
 runs as a native CSS scroll animation with no JS on the critical path at all.
 
-Runtime cost is measured separately: the [GSAP vs svg-scroll-draw benchmark](https://svg-scroll-draw.vercel.app/benchmarks/gsap-vs-svg-scroll-draw)
+Runtime cost is measured separately: the [GSAP vs svg-scroll-draw benchmark](https://svg-scroll-draw.pages.dev/benchmarks/gsap-vs-svg-scroll-draw)
 scrolls six scenarios in Chromium, Firefox and WebKit and publishes every result, the ones GSAP wins
 included. Run it yourself with `npm run bench:gsap`.
 

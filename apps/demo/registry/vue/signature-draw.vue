@@ -3,7 +3,7 @@
  * signature-draw — a handwritten signature that inks itself in as it scrolls
  * into view, then an underline flourish follows it.
  *
- * Built on svg-scroll-draw (MIT): https://svg-scroll-draw.vercel.app/blocks
+ * Built on svg-scroll-draw (MIT): https://svg-scroll-draw.pages.dev/blocks
  * Needs: vue 3, svg-scroll-draw. Styling: Tailwind CSS.
  *
  * Props: label, name, note, accent, className (a plain `class` on the

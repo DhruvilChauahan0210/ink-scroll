@@ -13,7 +13,7 @@ import { ScrollPathFigure } from './ScrollPathFigure';
 const TITLE = 'Locomotive Scroll Alternatives in 2026: Lenis, CSS and More';
 const DESCRIPTION =
   'What Locomotive Scroll v5 does, and what replaces each job in 2026: Lenis or native scrolling, CSS view() timelines, sticky, and data-scroll mapped to each.';
-const URL = 'https://svg-scroll-draw.vercel.app/blog/locomotive-scroll-alternatives';
+const URL = 'https://svg-scroll-draw.pages.dev/blog/locomotive-scroll-alternatives';
 
 const loco = COMPETITORS.locomotive;
 const lenis = COMPETITORS.lenis;
@@ -45,7 +45,7 @@ const articleJsonLd = {
   datePublished: '2026-11-13',
   dateModified: '2026-11-13',
   author: { '@type': 'Person', name: 'Dhruvil Chauhan', url: 'https://github.com/DhruvilChauahan0210' },
-  publisher: { '@type': 'Organization', name: 'svg-scroll-draw', url: 'https://svg-scroll-draw.vercel.app' },
+  publisher: { '@type': 'Organization', name: 'svg-scroll-draw', url: 'https://svg-scroll-draw.pages.dev' },
   image: `${URL}/opengraph-image`,
   mainEntityOfPage: { '@type': 'WebPage', '@id': URL },
 };

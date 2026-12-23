@@ -12,7 +12,7 @@ import { CurveFigure } from './CurveFigure';
 const TITLE = 'How to Animate a Number Counter on Scroll (CSS and JS)';
 const DESCRIPTION =
   'Count a number up as it scrolls into view: a pure-CSS @property counter, a requestAnimationFrame count-up with easing, Intl formatting, and no layout jitter.';
-const URL = 'https://svg-scroll-draw.vercel.app/blog/number-counter-animation';
+const URL = 'https://svg-scroll-draw.pages.dev/blog/number-counter-animation';
 
 export const metadata: Metadata = {
   title: seoTitle(TITLE),
@@ -41,7 +41,7 @@ const articleJsonLd = {
   datePublished: '2026-11-13',
   dateModified: '2026-11-13',
   author: { '@type': 'Person', name: 'Dhruvil Chauhan', url: 'https://github.com/DhruvilChauahan0210' },
-  publisher: { '@type': 'Organization', name: 'svg-scroll-draw', url: 'https://svg-scroll-draw.vercel.app' },
+  publisher: { '@type': 'Organization', name: 'svg-scroll-draw', url: 'https://svg-scroll-draw.pages.dev' },
   image: `${URL}/opengraph-image`,
   mainEntityOfPage: { '@type': 'WebPage', '@id': URL },
 };

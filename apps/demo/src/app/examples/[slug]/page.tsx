@@ -9,7 +9,7 @@ import { readRecipeFiles } from '@/recipes/read';
 import { RECIPES } from '@/components/recipes/recipes';
 import { hasRecipe } from '@/recipes/slugs';
 
-const SITE_URL = 'https://svg-scroll-draw.vercel.app';
+const SITE_URL = 'https://svg-scroll-draw.pages.dev';
 
 /**
  * Only slugs with reviewed SEO copy in examples-seo.ts get a page. Examples

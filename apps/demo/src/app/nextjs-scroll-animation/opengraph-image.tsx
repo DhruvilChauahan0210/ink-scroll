@@ -1,5 +1,7 @@
 import { ogImage, ogSize, ogContentType } from '../_lib/og';
 
+export const dynamic = 'force-static';
+
 export const alt = 'Next.js Scroll Animation for the App Router';
 export const size = ogSize;
 export const contentType = ogContentType;

@@ -26,7 +26,7 @@ export const metadata: Metadata = {
     title: 'Zero-JS SVG Scroll Animations with Native CSS',
     description:
       'How svg-scroll-draw hands SVG path animations to the browser’s scroll timeline with animation-timeline: view() — no per-frame JavaScript, no scroll listeners.',
-    url: 'https://svg-scroll-draw.vercel.app/blog/native-css-svg-scroll-animations',
+    url: 'https://svg-scroll-draw.pages.dev/blog/native-css-svg-scroll-animations',
   },
   twitter: {
     card: 'summary_large_image',
@@ -43,7 +43,7 @@ const jsonLd = {
     'How svg-scroll-draw uses animation-timeline: view() to run SVG path animations from the browser’s scroll timeline, with no per-frame JavaScript.',
   author: { '@type': 'Person', name: 'Dhruvil Chauhan' },
   datePublished: '2026-06-04',
-  url: 'https://svg-scroll-draw.vercel.app/blog/native-css-svg-scroll-animations',
+  url: 'https://svg-scroll-draw.pages.dev/blog/native-css-svg-scroll-animations',
 };
 
 /**

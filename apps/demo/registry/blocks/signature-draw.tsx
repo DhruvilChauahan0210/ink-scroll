@@ -4,7 +4,7 @@
  * signature-draw — a handwritten signature that inks itself in as it scrolls
  * into view, then an underline flourish follows it.
  *
- * Built on svg-scroll-draw (MIT): https://svg-scroll-draw.vercel.app/blocks
+ * Built on svg-scroll-draw (MIT): https://svg-scroll-draw.pages.dev/blocks
  * Needs: react, svg-scroll-draw. Styling: Tailwind CSS.
  *
  * Swap SIGNATURE_PATH for your own: draw it in Figma/Illustrator with a single

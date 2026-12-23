@@ -8,7 +8,7 @@ import iconsMeta from 'svg-scroll-draw-icons/meta.json';
 export const dynamic = 'force-static';
 
 /** One line per tool, from the same list the /tools hub reads. */
-const TOOL_LINES = TOOLS.map((t) => `- [${t.name}](https://svg-scroll-draw.vercel.app/${t.slug}): ${t.blurb}`).join('\n');
+const TOOL_LINES = TOOLS.map((t) => `- [${t.name}](https://svg-scroll-draw.pages.dev/${t.slug}): ${t.blurb}`).join('\n');
 
 const BODY = `# svg-scroll-draw
 
@@ -56,7 +56,7 @@ Every API is a separate entry point, so you only pay for what you import:
 - \`scrollParallax\` — move an element at a multiple of scroll distance
 - \`scrollCounter\` — animate a number from → to
 - \`scrollVideo\` — bind \`video.currentTime\` to scroll position
-- \`scrollFrames\` (${SELF_ENTRIES.frames} KB, \`svg-scroll-draw/frames\`) — scrub a numbered image sequence on a \`<canvas>\` with the scroll (the Apple product-page film, one still at a time); only the last frame under reduced motion. Pinned recipe on real frames: https://svg-scroll-draw.vercel.app/examples/scroll-frames
+- \`scrollFrames\` (${SELF_ENTRIES.frames} KB, \`svg-scroll-draw/frames\`) — scrub a numbered image sequence on a \`<canvas>\` with the scroll (the Apple product-page film, one still at a time); only the last frame under reduced motion. Pinned recipe on real frames: https://svg-scroll-draw.pages.dev/examples/scroll-frames
 - \`scrollText\` (3.9 KB) — split text into chars/words/lines and stagger them
 - \`scrollHorizontal\` — horizontal scroll sections
 - Group / Sequence / Timeline APIs for orchestrating several at once
@@ -101,14 +101,14 @@ neither draws SVG paths, pins, snaps, or scrubs video. ScrollReveal is GPL-3.0.
 
 ## Key pages
 
-- [Docs](https://svg-scroll-draw.vercel.app/docs): every API and option
-- [Examples](https://svg-scroll-draw.vercel.app/examples): ${EXAMPLE_COUNT} live examples
-- [Migration guides](https://svg-scroll-draw.vercel.app/guides): AOS in Next.js and React, ScrollReveal, vivus and GSAP ScrollTrigger in React
-- [Blocks](https://svg-scroll-draw.vercel.app/blocks): copy-paste scroll blocks from a shadcn registry (\`npx shadcn@latest add https://svg-scroll-draw.vercel.app/r/<name>.json\`)
-- [Playground](https://svg-scroll-draw.vercel.app/playground): try options in the browser
-- [Tools](https://svg-scroll-draw.vercel.app/tools): ${TOOLS.length} free generators, SVG tools and visualizers, listed below
-- [Changelog](https://svg-scroll-draw.vercel.app/changelog)
-- [Blog](https://svg-scroll-draw.vercel.app/blog)
+- [Docs](https://svg-scroll-draw.pages.dev/docs): every API and option
+- [Examples](https://svg-scroll-draw.pages.dev/examples): ${EXAMPLE_COUNT} live examples
+- [Migration guides](https://svg-scroll-draw.pages.dev/guides): AOS in Next.js and React, ScrollReveal, vivus and GSAP ScrollTrigger in React
+- [Blocks](https://svg-scroll-draw.pages.dev/blocks): copy-paste scroll blocks from a shadcn registry (\`npx shadcn@latest add https://svg-scroll-draw.pages.dev/r/<name>.json\`)
+- [Playground](https://svg-scroll-draw.pages.dev/playground): try options in the browser
+- [Tools](https://svg-scroll-draw.pages.dev/tools): ${TOOLS.length} free generators, SVG tools and visualizers, listed below
+- [Changelog](https://svg-scroll-draw.pages.dev/changelog)
+- [Blog](https://svg-scroll-draw.pages.dev/blog)
 
 ## Tools
 
@@ -116,14 +116,14 @@ ${TOOL_LINES}
 
 ## Framework guides
 
-- [React](https://svg-scroll-draw.vercel.app/react-scroll-animation)
-- [Next.js](https://svg-scroll-draw.vercel.app/nextjs-scroll-animation)
-- [Vue](https://svg-scroll-draw.vercel.app/vue-scroll-animation)
-- [Nuxt](https://svg-scroll-draw.vercel.app/nuxt-scroll-animation)
-- [Svelte](https://svg-scroll-draw.vercel.app/svelte-scroll-animation)
-- [Solid](https://svg-scroll-draw.vercel.app/solid-scroll-animation)
-- [Angular](https://svg-scroll-draw.vercel.app/angular-scroll-animation)
-- [Astro](https://svg-scroll-draw.vercel.app/astro-scroll-animation)
+- [React](https://svg-scroll-draw.pages.dev/react-scroll-animation)
+- [Next.js](https://svg-scroll-draw.pages.dev/nextjs-scroll-animation)
+- [Vue](https://svg-scroll-draw.pages.dev/vue-scroll-animation)
+- [Nuxt](https://svg-scroll-draw.pages.dev/nuxt-scroll-animation)
+- [Svelte](https://svg-scroll-draw.pages.dev/svelte-scroll-animation)
+- [Solid](https://svg-scroll-draw.pages.dev/solid-scroll-animation)
+- [Angular](https://svg-scroll-draw.pages.dev/angular-scroll-animation)
+- [Astro](https://svg-scroll-draw.pages.dev/astro-scroll-animation)
 
 ## Animated icons (svg-scroll-draw-icons)
 
@@ -135,27 +135,27 @@ ${iconsMeta.morphs.length} morph pairs such as menu ↔ x, sun ↔ moon, play �
 Vue 3: '/vue' and '/vue/morph' (\`morph-to\`); Svelte 5: '/svelte' and '/svelte/morph'; plain JS:
 \`createIcon\` and Lucide's \`createIcons\`; a \`<draw-icon>\` element. Reduced motion shows every icon whole.
 
-- [All icons](https://svg-scroll-draw.vercel.app/icons): search, watch each draw, copy its code; one page per icon at /icons/<name>
-- [Animated icons for React](https://svg-scroll-draw.vercel.app/react-animated-icons)
-- [Animated icons for Vue](https://svg-scroll-draw.vercel.app/vue-animated-icons)
-- [Animated icons for Svelte](https://svg-scroll-draw.vercel.app/svelte-animated-icons)
-- [Morphing icons](https://svg-scroll-draw.vercel.app/morphing-icons): every morph pair (menu to x, play to pause, sun to moon, copy to check) by group, with what each is for
-- [Animate Lucide icons in React](https://svg-scroll-draw.vercel.app/blog/animate-lucide-icons-react): triggers, morph pairs, Server Components, reduced motion and size
+- [All icons](https://svg-scroll-draw.pages.dev/icons): search, watch each draw, copy its code; one page per icon at /icons/<name>
+- [Animated icons for React](https://svg-scroll-draw.pages.dev/react-animated-icons)
+- [Animated icons for Vue](https://svg-scroll-draw.pages.dev/vue-animated-icons)
+- [Animated icons for Svelte](https://svg-scroll-draw.pages.dev/svelte-animated-icons)
+- [Morphing icons](https://svg-scroll-draw.pages.dev/morphing-icons): every morph pair (menu to x, play to pause, sun to moon, copy to check) by group, with what each is for
+- [Animate Lucide icons in React](https://svg-scroll-draw.pages.dev/blog/animate-lucide-icons-react): triggers, morph pairs, Server Components, reduced motion and size
 
 ## Comparisons
 
-- [vs GSAP](https://svg-scroll-draw.vercel.app/vs-gsap)
-- [Benchmark vs GSAP](https://svg-scroll-draw.vercel.app/benchmarks/gsap-vs-svg-scroll-draw): runtime cost per scenario in Chromium, Firefox and WebKit, GSAP's wins included; raw results at /benchmarks/gsap-vs-svg-scroll-draw/results.json
-- [vs Framer Motion](https://svg-scroll-draw.vercel.app/vs-framer-motion)
-- [vs Motion](https://svg-scroll-draw.vercel.app/vs-motion)
-- [vs AOS and ScrollReveal](https://svg-scroll-draw.vercel.app/vs-aos)
-- [AOS animation examples](https://svg-scroll-draw.vercel.app/aos-animation): all ${AOS_EFFECT_COUNT} data-aos effects live
-- [vs Locomotive Scroll](https://svg-scroll-draw.vercel.app/vs-locomotive-scroll)
-- [vs ScrollMagic](https://svg-scroll-draw.vercel.app/vs-scrollmagic)
-- [vs vivus](https://svg-scroll-draw.vercel.app/vs-vivus)
-- [vs rough-notation](https://svg-scroll-draw.vercel.app/vs-rough-notation)
-- [vs scrollama](https://svg-scroll-draw.vercel.app/vs-scrollama)
-- [Replace rough-notation, step by step](https://svg-scroll-draw.vercel.app/blog/replace-rough-notation): the import, scroll: true, react-rough-notation's RoughNotation, Vue and Svelte
+- [vs GSAP](https://svg-scroll-draw.pages.dev/vs-gsap)
+- [Benchmark vs GSAP](https://svg-scroll-draw.pages.dev/benchmarks/gsap-vs-svg-scroll-draw): runtime cost per scenario in Chromium, Firefox and WebKit, GSAP's wins included; raw results at /benchmarks/gsap-vs-svg-scroll-draw/results.json
+- [vs Framer Motion](https://svg-scroll-draw.pages.dev/vs-framer-motion)
+- [vs Motion](https://svg-scroll-draw.pages.dev/vs-motion)
+- [vs AOS and ScrollReveal](https://svg-scroll-draw.pages.dev/vs-aos)
+- [AOS animation examples](https://svg-scroll-draw.pages.dev/aos-animation): all ${AOS_EFFECT_COUNT} data-aos effects live
+- [vs Locomotive Scroll](https://svg-scroll-draw.pages.dev/vs-locomotive-scroll)
+- [vs ScrollMagic](https://svg-scroll-draw.pages.dev/vs-scrollmagic)
+- [vs vivus](https://svg-scroll-draw.pages.dev/vs-vivus)
+- [vs rough-notation](https://svg-scroll-draw.pages.dev/vs-rough-notation)
+- [vs scrollama](https://svg-scroll-draw.pages.dev/vs-scrollama)
+- [Replace rough-notation, step by step](https://svg-scroll-draw.pages.dev/blog/replace-rough-notation): the import, scroll: true, react-rough-notation's RoughNotation, Vue and Svelte
 
 ## Notes for citation
 

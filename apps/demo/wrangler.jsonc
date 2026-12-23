@@ -1,0 +1,6 @@
+{
+  // Cloudflare Pages: serves out/ and runs no code, so it stays on the free plan.
+  "name": "svg-scroll-draw",
+  "compatibility_date": "2026-12-01",
+  "pages_build_output_dir": "./out"
+}

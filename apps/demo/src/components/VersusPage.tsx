@@ -10,7 +10,7 @@ import { CopyCommand } from './home/CopyCommand';
 import { SizeScale, type SizeBar } from './compare/SizeScale';
 import { Ink } from './compare/Ink';
 
-const SITE_URL = 'https://svg-scroll-draw.vercel.app';
+const SITE_URL = 'https://svg-scroll-draw.pages.dev';
 const pad = (n: number) => String(n).padStart(2, '0');
 
 /**

@@ -57,7 +57,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: TITLE,
     description: DESCRIPTION,
-    url: 'https://svg-scroll-draw.vercel.app/nextjs-scroll-animation',
+    url: 'https://svg-scroll-draw.pages.dev/nextjs-scroll-animation',
   },
   twitter: { card: 'summary_large_image', title: TITLE, description: DESCRIPTION },
 };

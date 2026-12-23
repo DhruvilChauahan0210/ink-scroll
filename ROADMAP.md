@@ -6,6 +6,15 @@
 
 ---
 
+## Hosting
+
+- [x] Build the site as plain files (2026-12-23)
+- [x] Live at `svg-scroll-draw.pages.dev` (Cloudflare Pages, free), built from `feat/static-host` (2026-12-23)
+- [ ] Merge `feat/static-host`, make `main` Cloudflare's production branch; Vercel keeps working beside it from the same code (`apps/demo/CLOUDFLARE.md`)
+- [ ] Leaving the homepage by a link logs `<path> attribute d: … NaN` errors: the journey draws a frame after its page is gone (on both hosts)
+
+---
+
 ## Icons — `packages/icons` (svg-scroll-draw-icons)
 
 - [x] v1 on branch `feat/icons` (2026-12-17): all Lucide icons, lucide-react's names and props; React, Vue, Svelte, vanilla, `<draw-icon>`; scroll / view / hover / click / mount / loop; build-time draw order with the top 200 reviewed
@@ -13,7 +22,7 @@
 - [x] Publish later versions from CI with provenance: `.github/workflows/release-icons.yml` on `icons-v*` tags (0.2.0, 2026-12-18); the trusted publisher entry on npmjs.com is the owner's
 - [x] Default trigger settled: `view` (0.2.0)
 - [x] `/icons` gallery on the docs site (2026-12-17, branch `feat/icons`): search, hover / scroll / loop, code per framework
-- [x] One page per icon, `/icons/[name]` (2,199 pages, top 200 prebuilt, the rest on first visit)
+- [x] One page per icon, `/icons/[name]` (2,199 pages, all built with the site)
 - [ ] Flip `ON_NPM` in `/icons` when the package is published; request indexing for `/icons` and the top icon pages
 - [x] Search pages per framework: `/react-animated-icons`, `/vue-animated-icons`, `/svelte-animated-icons`, and the post `/blog/animate-lucide-icons-react` (2026-12-18)
 - [ ] Solid, Angular and a vanilla/CDN page in the same template, once those entries ship

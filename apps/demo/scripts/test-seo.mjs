@@ -21,7 +21,7 @@
 import { sampleIconPages } from './icon-page-sample.mjs';
 
 const BASE = (process.env.BASE_URL ?? 'http://localhost:3000').replace(/\/$/, '');
-const SITE = 'https://svg-scroll-draw.vercel.app';
+const SITE = 'https://svg-scroll-draw.pages.dev';
 const REPORT = process.argv.includes('--report');
 
 /** The production URL a page claims, read from this server instead. */

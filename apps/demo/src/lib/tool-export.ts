@@ -4,17 +4,17 @@
  * project) opened in StackBlitz.
  *
  * The source line is how the site learns which tools end up in real projects
- * without tracking anyone: a GitHub code search for `svg-scroll-draw.vercel.app/`
+ * without tracking anyone: a GitHub code search for `svg-scroll-draw.pages.dev/`
  * finds the files that kept it. It is a comment, so deleting it changes nothing.
  *
  * Client-safe: no Node APIs, no data files a browser bundle should not carry.
  */
 
-export const SITE_HOST = 'svg-scroll-draw.vercel.app';
+export const SITE_HOST = 'svg-scroll-draw.pages.dev';
 
 export type CodeLang = 'js' | 'ts' | 'jsx' | 'tsx' | 'css' | 'html' | 'svg' | 'vue';
 
-/** `// Made with https://svg-scroll-draw.vercel.app/<slug>` in the comment syntax of `lang`. */
+/** `// Made with https://svg-scroll-draw.pages.dev/<slug>` in the comment syntax of `lang`. */
 export function sourceLine(slug: string, lang: CodeLang): string {
   const text = `Made with https://${SITE_HOST}/${slug}`;
   if (lang === 'css') return `/* ${text} */`;

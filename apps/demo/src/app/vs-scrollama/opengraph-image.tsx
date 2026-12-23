@@ -1,6 +1,8 @@
 import { ogImage, ogSize, ogContentType } from '../_lib/og';
 import { VERSUS } from '@/data/versus';
 
+export const dynamic = 'force-static';
+
 const v = VERSUS.find((x) => x.slug === 'vs-scrollama')!;
 
 export const alt = v.title;
