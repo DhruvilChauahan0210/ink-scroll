@@ -258,6 +258,11 @@ const BUDGETS_KB = {
   'scrollama/react':  3.8,
   'scrollama/vue':    3.9,
   'scrollama/svelte': 3.6,
+  // smoothScroll, eased wheel, keys and in-page links on the real scroll
+  // position: 3.0 KB, its own code and the reduced-motion watch, nothing of the engine
+  // (Lenis 1.3.27, which it stands in for on the site, is 5.3 KB). Every other
+  // entry built as before it. Rounded up with 0.1 KB more.
+  smooth:             3.1,
 };
 
 /*

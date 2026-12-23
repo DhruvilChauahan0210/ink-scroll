@@ -4,6 +4,7 @@ import type { ReactNode } from 'react';
 import { HomeNav } from '@/components/home/HomeNav';
 import { Magnetic } from '@/components/home/Magnetic';
 import { SignOff } from '@/components/home/SignOff';
+import { SmoothScroll } from '@/components/home/SmoothScroll';
 import { MORE } from './sitemap';
 import { SiteIndex } from './SiteIndex';
 import { SELF } from '@/data/competitors';
@@ -37,6 +38,7 @@ export function SiteShell({
       {crumbs ? (
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(breadcrumbs(crumbs)) }} />
       ) : null}
+      <SmoothScroll />
       <Magnetic />
       <HomeNav version={SELF.version} active={active} solid more={MORE} />
       {/* The page's one main landmark; pages inside render none of their own. */}

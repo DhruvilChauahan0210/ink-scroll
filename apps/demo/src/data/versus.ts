@@ -297,7 +297,7 @@ export const VERSUS: Versus[] = [
     competitorKey: 'locomotive',
     title: 'Locomotive Scroll Alternative for Scroll Animations',
     description:
-      'Moving off Locomotive Scroll? Keep smooth scrolling with Lenis and animate with svg-scroll-draw. Measured bundle sizes, a feature matrix and when to stay.',
+      'Moving off Locomotive Scroll? svg-scroll-draw has smooth scrolling and the animation, each its own entry. Measured bundle sizes, a feature matrix and when to stay.',
     keywords: [
       'locomotive scroll alternative',
       'locomotive scroll v5',
@@ -309,11 +309,11 @@ export const VERSUS: Versus[] = [
       'data-scroll alternative',
     ],
     headline: 'Different jobs, similar size.',
-    intro: `These two are close in size — ${COMPETITORS.locomotive.gzipKb} KB against our ${us} KB — and easy to mistake for alternatives, but they do different jobs. Locomotive Scroll v5 is a smooth-scroll and scroll-detection layer built on Lenis: it eases the scroll itself and applies classes or progress values as elements pass through the viewport. It does not interpolate SVG paths, split text or scrub video. If you want the momentum feel, you want Locomotive or Lenis. If you want things to animate, you want this.`,
+    intro: `These two are close in size — ${COMPETITORS.locomotive.gzipKb} KB against our ${us} KB — and easy to mistake for alternatives, but they do different jobs. Locomotive Scroll v5 is a smooth-scroll and scroll-detection layer built on Lenis: it eases the scroll itself and applies classes or progress values as elements pass through the viewport. It does not interpolate SVG paths, split text or scrub video. Since 2.36.0 svg-scroll-draw has smooth scrolling too, as an entry of its own (${SELF_ENTRIES.smooth.toFixed(1)} KB). If you want data-scroll markup, you want Locomotive. If you want things to animate, you want this.`,
     verdict:
-      'Pick Locomotive for smooth scrolling with simple in-view triggers. Pick this for the animation itself — and note you can run both, since v5 is Lenis-based.',
+      'Pick Locomotive for its data-scroll markup with smooth scrolling. Pick this for the animation itself, with svg-scroll-draw/smooth for the scrolling. You can also run both, since v5 is Lenis-based.',
     rows: [
-      { feature: 'Smooth / eased scrolling', us: false, them: true, note: 'Not something we do or plan to — it is Lenis’s job, and Lenis needs no adapter to work with us' },
+      { feature: 'Smooth / eased scrolling', us: true, them: true, note: 'svg-scroll-draw/smooth, an entry of its own since 2.36.0: the wheel, keys and #links on the real scroll position' },
       { feature: 'In-view detection', us: true, them: true },
       { feature: 'Scroll progress value', us: true, them: true, note: 'Ours is exposed as a CSS custom property so you can drive CSS without a callback' },
       { feature: 'SVG path draw', us: true, them: false },
@@ -329,14 +329,14 @@ export const VERSUS: Versus[] = [
       { feature: 'Bundle size (gzipped)', us: `${us} KB`, them: `${COMPETITORS.locomotive.gzipKb} KB`, note: 'Locomotive’s bundled build, which includes Lenis' },
     ],
     theirWins: [
-      { title: 'Smooth scrolling', desc: 'The momentum feel is the entire point of Locomotive and we do not compete with it. If that is what you are after, use Locomotive or Lenis directly.' },
+      { title: 'Smooth scrolling', desc: 'The momentum feel is the entire point of Locomotive, and its Lenis core also has endless loops, horizontal scrolling and eased touch, which svg-scroll-draw/smooth leaves out.' },
       { title: 'Attribute-driven setup', desc: 'data-scroll attributes mean no JavaScript per element. If your team prefers configuration in markup, that is a real advantage.' },
       { title: 'It is Lenis underneath', desc: 'v5 rebuilt on Lenis, so you get a well-maintained smooth-scroll core rather than a bespoke scroll hijack.' },
     ],
     faq: [
       {
         q: 'Is Locomotive Scroll an alternative to svg-scroll-draw?',
-        a: 'Not really — they solve different problems. Locomotive smooths the scroll and reports when elements enter view; svg-scroll-draw animates SVG paths, text, counters and video against scroll position. Many sites want both.',
+        a: 'For most of it. Since 2.36.0, svg-scroll-draw/smooth smooths the scroll and scrollReveal reports and animates what enters view; what differs is the markup: Locomotive reads data-scroll attributes, svg-scroll-draw is called from code. The animation of SVG paths, text, counters and video is only here.',
       },
       {
         q: 'Can I use Locomotive Scroll with svg-scroll-draw?',
@@ -348,7 +348,7 @@ export const VERSUS: Versus[] = [
       },
     ],
     sizeNote:
-      'These are close enough in size that the number is not the argument. What differs is what you get for it: smooth scrolling and triggers, versus an animation engine.',
+      'These are close enough in size that the number is not the argument. What differs is what you get for it: smooth scrolling and triggers, versus an animation engine with smooth scrolling as a separate entry.',
   },
   {
     slug: 'vs-scrollama',

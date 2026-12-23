@@ -1,6 +1,6 @@
 {
   "name": "svg-scroll-draw",
-  "version": "2.35.0",
+  "version": "2.36.0",
   "description": "SVG line drawing on scroll, on the browser's own scroll timeline (CSS animation-timeline, JS fallback). Drop-in for AOS, ScrollReveal, vivus, rough-notation and scrollama. Plus reveal, pin, snap, text, video and image-sequence scrub. Zero dependencies. React, Vue, Svelte, Solid, Angular, Astro, vanilla JS",
   "keywords": [
     "svg",
@@ -165,6 +165,9 @@
       ],
       "snap": [
         "./dist/snap/index.d.ts"
+      ],
+      "smooth": [
+        "./dist/smooth/index.d.ts"
       ],
       "lenis": [
         "./dist/lenis/index.d.ts"
@@ -450,6 +453,16 @@
       "require": {
         "types": "./dist/snap/index.d.ts",
         "default": "./dist/snap/index.cjs"
+      }
+    },
+    "./smooth": {
+      "import": {
+        "types": "./dist/smooth/index.d.mts",
+        "default": "./dist/smooth/index.mjs"
+      },
+      "require": {
+        "types": "./dist/smooth/index.d.ts",
+        "default": "./dist/smooth/index.cjs"
       }
     },
     "./lenis": {

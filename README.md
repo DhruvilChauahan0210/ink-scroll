@@ -72,6 +72,7 @@ If this saves you time, a ⭐ [on GitHub](https://github.com/DhruvilChauahan0210
 - **Motion along a path** — `scrollFollow('#plane', '#route', { rotate: true })` moves any element, HTML or SVG, along an SVG path as the page scrolls, turned to its direction, optionally drawing the path behind it. [Details](#scrollfollow--an-element-along-a-path)
 - **Morph any shape into any other** — `scrollMorph('#icon', { to: '#star' })`: a circle into a star into a letter with a hole, whatever commands each is drawn with, corners kept at both ends. [Details](#scrollmorph--any-shape-into-any-other)
 - **Plotter fills** — `hatchFill('#heart', { mode: 'cross' })` fills any closed shape with hatching, cross-hatching or contour rings and draws them stroke by stroke as the page scrolls; holes stay empty and a seed makes it repeatable. [Details](#hatchfill--plotter-hatching-on-scroll)
+- **Smooth scrolling of its own** — `smoothScroll()` eases the wheel, keys and `#links` as Lenis or Locomotive Scroll do, on the real scroll position, with a spring instead of a lerp; 3.0 KB
 - **Borders that trace themselves** — `scrollBorder('.card')` draws a line round any element's border, following its real `border-radius`, as it scrolls into view, on hover, or as a beam of light running round it; one line on a card or a button, nothing wrapped. [Details](#scrollborder--a-border-traced-round-any-element)
 - **Reduced motion, followed live** — under `prefers-reduced-motion: reduce` every effect shows its finished state instead of animating, and a reader who turns the setting on while the page is open sees everything still moving finish at once. Scrubbing that moves only with the reader's own scroll (the horizontal strip, a timeline's scroll pass) keeps working, because holding it would hide content
 - **Full playback API** — `pause`, `resume`, `seek`, `replay`, `getProgress`, `destroy`
@@ -80,8 +81,8 @@ If this saves you time, a ⭐ [on GitHub](https://github.com/DhruvilChauahan0210
 - **30+ options** — easing, stagger, fade, stroke color/width lerp, fill opacity, clip reveal, morphTo, velocityScale, waypoints, callbacks, repeat, autoReverse, and more
 - **Group / Sequence / Timeline APIs** — animate multiple containers simultaneously, one-after-another, or on independent scroll windows with `loop` for auto-looping after scroll completion
 - **CSS custom property** — `--scroll-draw-progress` is set on every frame so you can drive any CSS animation without a callback
-- **1335 tests across 55 suites** — engine, options, native fast path, group, timeline, framework wrappers, cinematic, and each v2 API
-- **431 browser tests on top of those**, run against Chromium, Firefox and WebKit in CI. The unit suite runs in jsdom, where `getTotalLength` is stubbed and `IntersectionObserver` is faked — it can check the engine's arithmetic but nothing about real browser behaviour. Both counts are derived from the suites themselves and enforced in CI, so neither can quietly drift out of date
+- **1351 tests across 56 suites** — engine, options, native fast path, group, timeline, framework wrappers, cinematic, and each v2 API
+- **446 browser tests on top of those**, run against Chromium, Firefox and WebKit in CI. The unit suite runs in jsdom, where `getTotalLength` is stubbed and `IntersectionObserver` is faked — it can check the engine's arithmetic but nothing about real browser behaviour. Both counts are derived from the suites themselves and enforced in CI, so neither can quietly drift out of date
 
 ---
 
@@ -103,6 +104,7 @@ If this saves you time, a ⭐ [on GitHub](https://github.com/DhruvilChauahan0210
 - [hatchFill — plotter hatching](#hatchfill--plotter-hatching-on-scroll)
 - [scrollBorder — borders traced round any element](#scrollborder--a-border-traced-round-any-element)
 - [rough-notation drop-in — annotations](#rough-notation-drop-in--hand-drawn-annotations-that-draw-on-scroll)
+- [smoothScroll — smooth scrolling on the real scroll position](#smoothscroll--smooth-scrolling-on-the-real-scroll-position)
 - [scrollama drop-in — scrollytelling](#scrollama-drop-in--scrollytelling-steps-that-draw-svg)
 - [useScrollDrawProgress](#usescrolldrawprogress-react)
 - [Bundle sizes](#bundle-sizes)
@@ -1530,6 +1532,59 @@ Differences, on purpose:
 
 ---
 
+## smoothScroll — smooth scrolling on the real scroll position
+
+`svg-scroll-draw/smooth` eases the wheel, the keys and links to a place on the page. It does the job of
+[Lenis](https://github.com/darkroomengineering/lenis) or [Locomotive Scroll](https://github.com/locomotivemtl/locomotive-scroll)
+in 3.0 KB, with no wrapper element and no stylesheet.
+
+```js
+import { smoothScroll } from 'svg-scroll-draw/smooth';
+
+const scroll = smoothScroll();
+
+scroll.scrollTo('#pricing', { offset: -80 });  // a selector, an element, px, 'top' or 'bottom'
+scroll.stop();                                 // hold the page behind an open menu
+scroll.start();
+scroll.destroy();
+```
+
+- **It moves the real page.** Nothing is transformed, so `position: sticky`, CSS scroll timelines,
+  `IntersectionObserver`, find in page, the scrollbar and every engine here keep working, with no adapter.
+- **A spring, not a lerp.** `position += (target - position) * 0.1` sets off at full speed at every notch of
+  the wheel and ends in a crawl of single pixels. This is a critically damped spring, solved exactly for the
+  time that passed: it carries its speed from one notch into the next, settles cleanly, and draws the same
+  curve at 60, 120 or 144 Hz. A slow frame does not make it leap.
+- **It leaves alone what is not its own.** Touch and pinch zoom stay the browser's. A box that scrolls keeps
+  its wheel until its end, `data-smooth-ignore` keeps all of it, and a page locked with `overflow: hidden`
+  stays locked. A trackpad, which has momentum already, is followed closely and not smoothed twice.
+- **Somebody else moving the page wins.** Drag the scrollbar mid-ease and it lets go. If the page grows on
+  the way to an element, it still arrives at the element.
+- **Idle costs nothing.** Animation frames run only while it is easing. The page gets one `scrollend` per
+  ease. Under `prefers-reduced-motion: reduce` nothing is eased, also when that is turned on mid-scroll.
+
+| Option | Type | Default | Description |
+|---|---|---|---|
+| `duration` | `number` | `800` | Milliseconds one turn of the wheel takes to come to rest |
+| `wheel` | `number` | `1` | How far the wheel moves the page, as a multiple of the browser's distance |
+| `keys` | `boolean` | `true` | Ease the arrows, Page Up and Down, Space, Home and End |
+| `anchors` | `boolean \| number` | `true` | Ease clicks on `#id` links; a number is an offset in px. The address, history and `:target` change as ever, and `scroll-margin` counts |
+| `container` | `string \| Element` | the page | A scrolling box instead of the page |
+| `onScroll` | `(state) => void` | — | `{ scroll, limit, progress, velocity, moving }` at every change, whoever moved it |
+| `autoRaf` | `boolean` | `true` | `false` to drive it with `raf(time)` from a loop of your own |
+
+`scrollTo(target, { offset, duration, immediate, onComplete })`, `scrollBy(px)` and `getState()` are on the
+instance too. In React, start it once in an effect and return its `destroy`:
+
+```tsx
+useEffect(() => smoothScroll().destroy, []);
+```
+
+It scrolls vertically and has no endless loop; do not combine it with `scroll-snap-type: y mandatory`, which
+pulls against every step.
+
+---
+
 ## scrollama drop-in — scrollytelling steps that draw SVG
 
 On [scrollama](https://github.com/russellgoldenberg/scrollama)? Its last release is 3.2.0, from June
@@ -1727,6 +1782,7 @@ outgrows its budget.
 | `svg-scroll-draw/aos`                | 8.9 KB | **3.2 KB** |
 | `dist/cdn/aos.global.js`             | 8.7 KB | **3.2 KB** |
 | `svg-scroll-draw/scrollama`          | 6.7 KB | **3.1 KB** |
+| `svg-scroll-draw/smooth`             | 6.3 KB | **3.0 KB** |
 | `svg-scroll-draw/progress`           | 6.2 KB | **2.9 KB** |
 | `dist/cdn/scrollama.global.js`       | 5.5 KB | **2.7 KB** |
 | `svg-scroll-draw/write/fonts/formal` | 5.1 KB | **2.6 KB** |

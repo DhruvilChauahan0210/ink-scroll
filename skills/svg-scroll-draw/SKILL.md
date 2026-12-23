@@ -44,6 +44,7 @@ Docs: https://svg-scroll-draw.pages.dev/docs · LLM summary: https://svg-scroll-
 | Several at once / in sequence | `svg-scroll-draw/group` | `scrollDrawGroup`, `scrollDrawSequence`, `scrollAnimateGroup`, `scrollAnimateSequence`, `scrollParallaxGroup` |
 | Independent windows per path group | `svg-scroll-draw/timeline` | `scrollDrawTimeline(el, { tracks })` |
 | Debug overlay (dev only) | `svg-scroll-draw/devtools` | `devtools.enable()` |
+| Smooth scrolling for the page (as Lenis, Locomotive Scroll) | `svg-scroll-draw/smooth` | `smoothScroll()`; `.scrollTo('#id', { offset: -80 })`, `.stop()`, `.start()`, `.destroy()` |
 | A smooth scroller that keeps a **virtual** position (not Lenis) | `svg-scroll-draw/lenis` | `createLenisAdapter(scroller)` (Lenis 1.x scrolls the real page and needs nothing) |
 
 Framework wrappers: `/react`, `/vue`, `/nuxt`, `/svelte`, `/solid`, `/angular`,

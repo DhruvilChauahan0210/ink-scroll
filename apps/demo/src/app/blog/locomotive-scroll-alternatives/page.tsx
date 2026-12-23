@@ -275,7 +275,7 @@ export default function Page() {
         <Table
           head={['Locomotive Scroll', 'In the platform', 'In svg-scroll-draw']}
           rows={[
-            ['new LocomotiveScroll()', <>Native scrolling, or Lenis on its own</>, '—, it does not smooth scrolling'],
+            ['new LocomotiveScroll()', <>Native scrolling, or Lenis on its own</>, <code key="s">smoothScroll</code>],
             ['data-scroll + is-inview', <><code>IntersectionObserver</code> adding a class</>, <code key="r">scrollReveal()</code>],
             ['data-scroll-repeat', 'Remove the class when it leaves', <code key="r">{'{ once: false }'}</code>],
             ['data-scroll-offset, -position', <><code>rootMargin</code>; <code>animation-range</code></>, <code key="r">{'trigger: { start, end }'}</code>],
