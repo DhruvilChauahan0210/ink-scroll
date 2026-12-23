@@ -437,6 +437,7 @@ export function Annotate() {
           trigger={TRIGGER}
           stagger={STAGGER}
           speed={SPEED}
+          progressVar={false}
           onProgress={onProgress}
         >
           <div className="an-draw-pin">

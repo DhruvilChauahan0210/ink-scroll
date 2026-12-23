@@ -18,7 +18,7 @@ import { DEG, face, lerp, reach, ruled, trace, unreach, type Ink, type P2, type 
  * drawing. Past `loose` pixels to the metre you would see one through the other,
  * so there they are drawn singly, the nearest last; under `least`, not at all.
  */
-const cluster = (list: Solid[], { least = 0, loose = Infinity, silent, more }: { least?: number; loose?: number; silent?: boolean; more?: (b: Brush) => void } = {}): Solid[] => {
+export const cluster = (list: Solid[], { least = 0, loose = Infinity, silent, more }: { least?: number; loose?: number; silent?: boolean; more?: (b: Brush) => void } = {}): Solid[] => {
   const pts = list.flatMap((s) => s.faces.flatMap((f) => f.pts));
   const ends = [0, 1, 2].map((i) => pts.reduce(([a, b], p) => [Math.min(a, p[i]), Math.max(b, p[i])], [Infinity, -Infinity]));
   const parts = list.map((s) => ({ faces: s.ghost ? [] : s.faces, more: s.more, mid: [0, 1, 2].map((i) => { const q = s.faces.flatMap((f) => f.pts.map((p) => p[i])); return (Math.min(...q) + Math.max(...q)) / 2; }) as P3 }));
@@ -43,7 +43,7 @@ const layers = (back: Solid[], out: Solid[]): Solid[] => {
   return cluster([{ faces: all }], { silent: true, more: (b) => { paint(b, caps); paint(b, deep); paint(b, front); } });
 };
 /** Several solids that are really one thing. */
-const one = (...list: Solid[][]): Solid[] => [{ faces: list.flat().flatMap((s) => s.faces) }];
+export const one = (...list: Solid[][]): Solid[] => [{ faces: list.flat().flatMap((s) => s.faces) }];
 
 /* ── What such buildings are made of ───────────────────────────────────── */
 
@@ -95,13 +95,13 @@ const cage = (x0: number, x1: number, y: number, z0: number, z1: number, high: n
 /** An air conditioner's outdoor half. */
 const cooler = (x: number, y: number, z: number): Solid[] => box(x - 0.42, x + 0.42, y, y + 0.6, z, z + 0.36, { front: [{ pts: Array.from({ length: 9 }, (_, i): P3 => [x - 0.12 + 0.2 * Math.cos(i * 45 * DEG), y + 0.3 + 0.2 * Math.sin(i * 45 * DEG), z + 0.361]), ink: 'thin' }] });
 /** An arch cut in cusps, coming to a point. */
-const cusped = (at: On, u: number, y: number, wide: number, high: number, fill: Skin = 'glass', n = 5): Dab => {
+export const cusped = (at: On, u: number, y: number, wide: number, high: number, fill: Skin = 'glass', n = 5): Dab => {
   const r = wide / 2;
   const spring = y + high - r * 1.15;
   return { pts: [at(u - r, y), at(u + r, y), ...steps(0, 180, n * 5).map((a) => { const s = 1 - 0.17 * (1 - Math.abs(Math.sin((a / 180) * n * Math.PI))); return at(u + r * s * Math.cos(a * DEG), spring + r * s * (1 + 0.15 * Math.sin(a * DEG) ** 6) * Math.sin(a * DEG)); })], fill, ink: 'line', close: true };
 };
 /** A domed kiosk on four posts, for a roofline. */
-const chhatri = (x: number, z: number, y: number, r: number): Solid[] => cluster([
+export const chhatri = (x: number, z: number, y: number, r: number): Solid[] => cluster([
   ...one(
     box(x - r * 1.1, x + r * 1.1, y, y + r * 0.22, z - r * 1.1, z + r * 1.1, { tone: 'side' }),
     ...[[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([a, c]) => box(x + a * r * 0.78 - r * 0.1, x + a * r * 0.78 + r * 0.1, y + r * 0.22, y + r * 1.72, z + c * r * 0.78 - r * 0.1, z + c * r * 0.78 + r * 0.1, { tone: 'side' })),

@@ -141,5 +141,5 @@ export const SUV: Ride = {
   id: 'suv', name: 'SUV', says: 'Tall, square, goes anywhere',
   car: model(SHUT, 4.9, 1.95), open: OPEN, small: small(SMALL, 4.9, 1.95),
   low: LOW, way: [[-4.4, -0.02], [-2.9, 0.0], [-2.5, 0.03], [-1.5, 0.09], [-0.74, -LOW]], window: -2.5,
-  tail: 2.8, long: 5.0, wide: 2.05, tall: 1.95,
+  tail: 2.8, long: 5.0, wide: 2.05, tall: 1.95, lamps: [[1.8, 0.985, 0.79], [-2.54, 1.02, 0.78]],
 };

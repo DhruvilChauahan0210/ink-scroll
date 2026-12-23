@@ -182,5 +182,5 @@ export const COUPE: Ride = {
   id: 'coupe', name: 'Race coupe', says: 'Wide arches, big wing',
   car: model(SHUT, 4.7, 1.38), open: OPEN, small: small(SMALL, 4.7, 1.32),
   low: LOW, way: [[-4.4, -0.3], [-2.4, -0.27], [-2.1, -0.34], [-1.5, -0.52], [-1.05, -0.42], [-0.74, -LOW]], window: -1.5,
-  tail: 2.36, long: 4.8, wide: 2.0, tall: 1.38,
+  tail: 2.36, long: 4.8, wide: 2.0, tall: 1.38, lamps: [[1.64, 0.6, 0.8], [-2.14, 0.73, 0.8]],
 };

@@ -13,7 +13,7 @@ import { face, lerp, trace, type P3, type Pen, type View } from './stage';
 
 export const WATER = -5;
 /** The deck's underside, and the top of what its bearings stand on. */
-export const UNDER = -1.3;
+const UNDER = -1.3;
 const SEAT = UNDER - 0.32;
 /** Where the far bank's top is, and its foot in the water. */
 export const BANK = 6;
@@ -172,10 +172,8 @@ export const builtOf = (m: Mast) => ({ mast: m, solids: mastOf(m), deck: deckOf(
 export type Bridged = ReturnType<typeof builtOf>;
 /** Whoever is on the deck: how far from the middle, how near the camera. */
 export type Rider = { z: number; depth: number; draw: () => void };
-/** Whoever is in the air by it, `x` along it: past all of it, under the deck, or this side of everything. */
-export type Flyer = { x: number; draw: (where: 'past' | 'under' | 'over') => void };
 /** Whether you are out over the river; else you are on the road. */
-export const afloat = (v: View) => v.eye[2] > DECK - 0.3;
+const afloat = (v: View) => v.eye[2] > DECK - 0.3;
 
 /**
  * All of it, from the far end to the near one. The camera is always over the
@@ -195,20 +193,16 @@ export function drawBridge(pen: Pen, v: View, b: Bridged, o: {
   floor: () => void;
   cables: (side: Side) => void;
   riders: Rider[];
-  flyer?: Flyer;
 }) {
   const { legs, caps, beam, tie, head } = o.solids ?? b.solids;
   const whole = !o.solids;
   const outside = afloat(v);
-  const { flyer } = o;
   drawWater(pen, v, o.t, o.near);
   drawBank(pen, v);
-  flyer?.draw('past');
   const foot = (side: Side) => { put(pen, v, caps[side]); put(pen, v, legs[side]); };
   const stands = [
     { x: 0, draw: () => { if (whole) put(pen, v, head); foot(-1); if (!outside) foot(1); put(pen, v, beam); } },
     ...b.piers.map((x) => ({ x, draw: () => { put(pen, v, PIER, x); pen.path(wake(v, x, 0, 2.4, 4.9), 'detail', 0.4); } })),
-    ...(flyer ? [{ x: flyer.x, draw: () => flyer.draw('under') }] : []),
   ];
   stands.map((s) => ({ ...s, depth: v.turn([s.x, -3, 0])[2] })).sort((p, q) => p.depth - q.depth).forEach((s) => s.draw());
   put(pen, v, b.deck);
@@ -226,5 +220,4 @@ export function drawBridge(pen: Pen, v: View, b: Bridged, o: {
   drawEdge(pen, v, 1, true);
   foot(1);
   o.cables(1);
-  flyer?.draw('over');
 }

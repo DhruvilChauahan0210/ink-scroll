@@ -5,7 +5,7 @@
  */
 
 import type { Brush } from './solid';
-import { DEG, face, legible, lerp, plane, soft, trace, type Ink, type Letter, type P2, type P3 } from './stage';
+import { DEG, face, legible, lerp, plane, soft, trace, type Anchor, type Ink, type Letter, type P2, type P3 } from './stage';
 
 export type Facts = { examples: number; tools: number; icons: number; morphs: number };
 export type Sheet = { x: number; y: number; z: number; wide: number; high: number };
@@ -13,7 +13,7 @@ export type Sheet = { x: number; y: number; z: number; wide: number; high: numbe
 export const posters = { time: 0, cards: false };
 
 /** Lettering on any plane that is turned to you: from `o`, along `right`. */
-export function say({ pen, v, w, opacity, k }: Brush, text: string, o: P3, size: number, ink: Letter = 'word', to: { right?: P3; up?: P3; anchor?: 'start' | 'middle' | 'end'; dim?: number } = {}) {
+export function say({ pen, v, w, opacity, k }: Brush, text: string, o: P3, size: number, ink: Letter = 'word', to: { right?: P3; up?: P3; anchor?: Anchor; dim?: number } = {}) {
   if (size * k < 5) return;
   const { right = [1, 0, 0], up = [0, 1, 0], anchor = 'middle' } = to;
   // Type is set flat, so it is fitted to where its two ends really are: near
@@ -27,7 +27,7 @@ export function say({ pen, v, w, opacity, k }: Brush, text: string, o: P3, size:
   if (!a || !b || !m || m[0] * m[3] - m[1] * m[2] <= 0) return;
   const run = [(b[4] - a[4]) / em / 100, (b[5] - a[5]) / em / 100];
   const q = (-from - 0.5) * em * 100;
-  pen.word(text, [run[0], run[1], m[2], m[3], (a[4] + b[4]) / 2 + run[0] * q, (a[5] + b[5]) / 2 + run[1] * q], ink, opacity * (to.dim ?? 1) * there, anchor as 'start');
+  pen.word(text, [run[0], run[1], m[2], m[3], (a[4] + b[4]) / 2 + run[0] * q, (a[5] + b[5]) / 2 + run[1] * q], ink, opacity * (to.dim ?? 1) * there, anchor);
 }
 
 const points = (s: string): P2[] => { const n = s.split(' ').map((q) => +q / 10); return n.flatMap((x, i): P2[] => (i % 2 ? [] : [[x, n[i + 1]]])); };

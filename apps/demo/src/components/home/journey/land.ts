@@ -5,9 +5,9 @@
  * is painted from the far end to the near one.
  */
 
-import { DEG, clamp, face, lerp, part, poly, trace, type P3, type Pen, type View } from './stage';
+import { DEG, clamp, face, lerp, part, poly, soft, trace, type P2, type P3, type Pen, type View } from './stage';
 
-export type Item = { depth: number; draw: () => void };
+export type Item = { depth: number; draw: () => void; /** Where it stands: a long train goes by the side of it that is on, and not by how near its middle is. */ p?: P3 };
 
 /** Repeatable noise: 0 … 1 for a whole number. */
 export const hash = (n: number) => {
@@ -26,9 +26,9 @@ export type Road = {
 };
 export const STEP = 3;
 
-/** A road from how it bends (degrees a metre) and climbs (metres), by distance. */
-export function makeRoad(length: number, bend: (s: number) => number = () => 0, climb: (s: number) => number = () => 0): Road {
-  const [from, to] = [-240, length + 1400];
+/** A road from how it bends (degrees a metre) and climbs (metres), by distance; straight for `before` metres up to where it starts. */
+export function makeRoad(length: number, bend: (s: number) => number = () => 0, climb: (s: number) => number = () => 0, before = 240): Road {
+  const [from, to] = [-before, length + 1400];
   const pts: { p: P3; h: number }[] = [];
   let [x, z, h] = [0, 0, 0];
   const first = Math.round(-from / STEP);
@@ -142,9 +142,11 @@ export function drawTrail(pen: Pen, v: View, road: Road, from: number, to: numbe
 }
 
 /** What a thing standing on the road takes the light from. */
-export function shadow(pen: Pen, v: View, road: Road, s: number, z: number, long: number, wide: number, alpha = 1) {
+/** `turn`: degrees off the way the road goes. */
+export function shadow(pen: Pen, v: View, road: Road, s: number, z: number, long: number, wide: number, alpha = 1, turn = 0) {
   const pts: P3[] = [];
-  for (let i = 0; i < 16; i++) { const a = (i / 16) * 2 * Math.PI; pts.push(road.side(s + Math.sign(Math.cos(a)) * Math.abs(Math.cos(a)) ** 0.5 * (long / 2), z + Math.sign(Math.sin(a)) * Math.abs(Math.sin(a)) ** 0.5 * (wide / 2), 0.01)); }
+  const [ct, st] = [Math.cos(turn * DEG), Math.sin(turn * DEG)];
+  for (let i = 0; i < 16; i++) { const a = (i / 16) * 2 * Math.PI; const [x, o] = [Math.sign(Math.cos(a)) * Math.abs(Math.cos(a)) ** 0.5 * (long / 2), Math.sign(Math.sin(a)) * Math.abs(Math.sin(a)) ** 0.5 * (wide / 2)]; pts.push(road.side(s + x * ct - o * st, z + x * st + o * ct, 0.01)); }
   pen.path(face(v, pts), 'shade', alpha);
 }
 
@@ -175,7 +177,7 @@ export function drawEarth(pen: Pen, v: View, w: number, h: number) {
 }
 
 /** Mountains: ridges behind ridges, each hiding the one beyond, with spurs coming down them and their far sides in the shade. */
-export function drawRidges(pen: Pen, v: View, w: number, seed = 1, tall = 1) {
+export function drawRidges(pen: Pen, v: View, w: number, seed = 1, tall = 1, /** The way a valley goes through them, in degrees. */ valley?: number) {
   // Out of sight well before you look straight down.
   const alpha = 1 - part(v.shot.pitch, 40, 52);
   if (alpha <= 0) return;
@@ -197,7 +199,8 @@ export function drawRidges(pen: Pen, v: View, w: number, seed = 1, tall = 1) {
     const step = 1.25;
     const from = Math.floor((mid - half) / step);
     const n = Math.ceil((half * 2) / step) + 2;
-    const tops = Array.from({ length: n }, (_, i) => top(layer, (from + i) * step) * H * tall);
+    const dip = (a: number) => (valley === undefined ? 1 : lerp(0.22, 1, soft(part(Math.abs(((((a - valley + 180) % 360) + 360) % 360) - 180), 2.5, 15))));
+    const tops = Array.from({ length: n }, (_, i) => top(layer, (from + i) * step) * H * tall * dip((from + i) * step));
     const ridge = tops.map((y, i) => at((from + i) * step, y));
     pen.path(face(v, [...ridge, at((from + n - 1) * step, 0), at(from * step, 0)]), `ridge-${layer as 0 | 1 | 2}`, alpha);
     if (layer) {
@@ -251,27 +254,32 @@ export function drawWoods(pen: Pen, v: View, w: number, seed = 0, alpha = 1, tal
   pen.path(face(v, [...pts, at((to + 1) * step, 0), at(from * step, 0)]), 'leaf-far', on);
 }
 
-/** Clouds: long, flat-bottomed, and hardly moving. */
+/** Clouds: long, flat-bottomed, and hardly moving; each in one line that comes back to where it began. */
 export function drawClouds(pen: Pen, v: View, w: number, t: number, seed = 0, alpha = 1) {
   const on = alpha * (1 - part(v.shot.pitch, 20, 34));
   if (on <= 0) return;
   const mid = bearing(v);
   let d = '';
   for (let i = 0; i < 16; i++) {
-    const a = hash(i + seed * 17) * 360 + t * 0.12;
+    const r = (k: number) => hash(i + k + seed * 17);
+    const a = r(0) * 360 + t * 0.12;
     const off = ((a - mid + 540) % 360) - 180;
     if (Math.abs(off) > 62) continue;
-    const e = lerp(11, 27, hash(i + 40 + seed));
+    const e = lerp(11, 27, r(40));
     const R = 3000;
     const c = v.turn([v.eye[0] + R * Math.cos(a * DEG), v.eye[1] + R * Math.tan(e * DEG), v.eye[2] + R * Math.sin(a * DEG)]);
     if (c[2] > v.near) continue;
     const [x, y, k] = v.flat(c);
-    const u = R * k * lerp(0.05, 0.1, hash(i + 80 + seed));
+    const u = R * k * lerp(0.05, 0.1, r(80));
     if (x < -u * 2 || x > w + u * 2) continue;
     const f = (n: number) => n.toFixed(1);
-    d += `M${f(x - u * 1.3)} ${f(y)}H${f(x + u * 1.5)}M${f(x - u)} ${f(y)}q${f(u * 0.05)} ${f(-u * 0.32)} ${f(u * 0.42)} ${f(-u * 0.24)}q${f(u * 0.2)} ${f(-u * 0.46)} ${f(u * 0.66)} ${f(-u * 0.2)}q${f(u * 0.5)} ${f(-u * 0.2)} ${f(u * 0.56)} ${f(u * 0.2)}q${f(u * 0.36)} ${f(-u * 0.06)} ${f(u * 0.4)} ${f(u * 0.24)}M${f(x - u * 0.7)} ${f(y + u * 0.13)}H${f(x + u * 0.9)}`;
+    // From its left end, over one lump after another, to its right end; and its foot straight back.
+    const tops = Array.from({ length: 6 }, (_, m): P2 => { const q = lerp(-1, 1, m / 5) + (m % 5 ? (r(m * 7 + 3) - 0.5) * 0.16 : 0); return [q, m % 5 ? 0.12 + 0.42 * (1 - q * q) * lerp(0.7, 1.15, r(m * 5 + 9)) : 0]; });
+    d += `M${f(x - u)} ${f(y)}`;
+    for (let m = 1; m < 6; m++) { const [p, q] = [tops[m - 1], tops[m]]; const s = Math.hypot(q[0] - p[0], q[1] - p[1]) * u * 0.58; d += `A${f(s)} ${f(s)} 0 0 1 ${f(x + q[0] * u)} ${f(y - q[1] * u)}`; }
+    d += 'Z';
   }
-  pen.path(d, 'thin', on * 0.55);
+  pen.path(d, 'detail', on * 0.24);
 }
 
 /** The sun, low, with the haze across it. */

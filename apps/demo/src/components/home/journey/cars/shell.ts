@@ -80,7 +80,7 @@ export function shell({ at, lines = [0], ribs = [], ends = ['line', 'line'], ton
 
 /** Seen from the side it is [x, y], from the front or the back [z, y], and from above [x, z]. */
 export type From = 'side' | 'front' | 'back' | 'top';
-export type Drawn = { from: From; pts: P2[]; ink: MarkInk; close: boolean; fill?: Skin; /** Across the middle: there is no second one on the other side. */ one: boolean };
+export type Drawn = { from: From; pts: P2[]; ink: MarkInk; close: boolean; fill?: Skin; /** Across the middle: there is no second one on the other side. */ one: boolean; /** A tone and no line round it. */ bare?: boolean };
 const AXES: Record<From, [number, number, number]> = { side: [0, 1, 2], front: [2, 1, 0], back: [2, 1, 0], top: [0, 2, 1] };
 type More = { ink?: MarkInk; one?: boolean };
 /** A line, an outline, a shape with a tone of its own, and an opening. */
@@ -136,14 +136,17 @@ const seen = (q: Plane & { pts: P3[] }, from: From) => {
 };
 const copies = (m: Drawn): P2[][] => (m.from === 'side' || m.one ? [m.pts] : [m.pts, m.pts.map(([a, b]): P2 => (m.from === 'top' ? [a, -b] : [-a, b]))]);
 
+const facing = (pts: P3[], n: P3) => { const f = planeOf(pts); return f.n[0] * n[0] + f.n[1] * n[1] + f.n[2] * n[2] < 0 ? [...pts].reverse() : pts; };
+
 /** Lays drawings on whatever faces that way. */
 export const draw = (list: Solid[], marks: Drawn[]): Solid[] => {
   for (const s of list) for (const q of s.faces) for (const m of marks) {
     const on = seen(q, m.from);
     if (!on) continue;
     for (const pts of copies(m)) {
-      if (m.fill) { const p = within(pts, on.shape); if (p.length > 2 && Math.abs(size(p)) > 2e-5) q.fills.push({ pts: p.map(on.up), tone: m.fill }); }
-      for (const p of lineIn(m.close ? [...pts, pts[0]] : pts, on.shape)) q.strokes.push({ pts: p.map(on.up), ink: m.ink });
+      // All of them the same way round as their face: two that overlap would else be a hole together.
+      if (m.fill) { const p = within(pts, on.shape); if (p.length > 2 && Math.abs(size(p)) > 2e-5) q.fills.push({ pts: facing(p.map(on.up), q.n), tone: m.fill }); }
+      if (!m.bare) for (const p of lineIn(m.close ? [...pts, pts[0]] : pts, on.shape)) q.strokes.push({ pts: p.map(on.up), ink: m.ink });
     }
   }
   return list;
@@ -192,10 +195,9 @@ export const cutOut = (list: Solid[], panes: Drawn[], inside: Skin = 'end'): Sol
     }
   }
   const back: Plane = { n: [-q.n[0], -q.n[1], -q.n[2]], d: -q.d };
-  const right = (pts: P3[], n: P3) => { const f = planeOf(pts); return f.n[0] * n[0] + f.n[1] * n[1] + f.n[2] * n[2] < 0 ? [...pts].reverse() : pts; };
   const faces = rest.flatMap((r): Face[] => [
-    ...(q.n[0] > 0.3 ? [] : [{ n: q.n, d: q.d, pts: right(r.pts, q.n), tone: q.tone, strokes: r.strokes, fills: [] }]),
-    { ...back, pts: right(r.pts, back.n), tone: inside, strokes: r.strokes.filter((t) => !t.edge), fills: [] },
+    ...(q.n[0] > 0.3 ? [] : [{ n: q.n, d: q.d, pts: facing(r.pts, q.n), tone: q.tone, strokes: r.strokes, fills: [] }]),
+    { ...back, pts: facing(r.pts, back.n), tone: inside, strokes: r.strokes.filter((t) => !t.edge), fills: [] },
   ]);
   return faces.length ? [{ faces }] : [];
 }));

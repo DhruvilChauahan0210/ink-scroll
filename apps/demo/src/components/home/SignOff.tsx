@@ -900,6 +900,7 @@ export function SignOff({ version, gzipKb, unitTests, browserTests, kicker = '10
         stagger={SHEET.stagger}
         speed={SHEET.speed}
         easing={EASING}
+        progressVar={false}
         onProgress={onSheet}
       >
         <div className="so-layer" aria-hidden="true">
@@ -943,6 +944,7 @@ export function SignOff({ version, gzipKb, unitTests, browserTests, kicker = '10
           stagger={plan.ledger.stagger}
           speed={plan.ledger.speed}
           easing={EASING}
+          progressVar={false}
           onProgress={onFoot}
         >
           <footer className="so-foot">

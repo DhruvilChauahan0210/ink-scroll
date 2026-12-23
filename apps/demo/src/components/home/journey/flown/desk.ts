@@ -23,7 +23,7 @@ const pencil = (long: number, red: boolean): Model => model(() => [
   ] }),
   ...turned(0, 0, [[0.84, long - 3.6], [0.26, long - 0.9]], { n: 6, rings: [0, 1], tone: 'lit' }),
   ...turned(0, 0, [[0.26, long - 0.9], [0.02, long]], { n: 6, rings: [0], tone: 'end', on: (at, half) => (red ? [{ pts: [at(-half, long - 0.9), at(half, long - 0.9)], ink: 'red' }] : []) }),
-], 3, long);
+], 3, long, true);
 const [PENCIL, RED] = [pencil(21, false), pencil(17, true)];
 const RULE: Model = model(() => {
   const on: On = (u, y) => [u, 0.5, -y];
@@ -31,7 +31,7 @@ const RULE: Model = model(() => {
     ...Array.from({ length: 121 }, (_, i): Dab => { const u = -31.5 + i * 0.525; return mark(on(u, 2.2), on(u, i % 10 ? (i % 5 ? 1.35 : 0.95) : 0.5)); }),
     thin(on(-33, -1.5), on(33, -1.5)),
   ], more: (b) => { if (b.k > 5) for (let i = 0; i <= 12; i++) say(b, `${i * 5}`, [-31.5 + i * 5.25, 0.52, 0.9], 1.1, 'mono', { up: [0, 0, -1] }); } });
-}, 66, 1);
+}, 66, 1, true);
 const SQUARE: Model = model(() => {
   const plan = (k: number): P2[] => { const [x, z] = [9.6, 7]; return [[lerp(x, 0, k), lerp(z, 24, k)], [lerp(x, 31, k), lerp(z, 24, k)], [lerp(x, 0, k), lerp(z, 0, k)]]; };
   const at = (p: P2): P3 => [p[0], 0.42, p[1]];
@@ -42,11 +42,11 @@ const SQUARE: Model = model(() => {
     ['thin', steps(1.4, 22.6, 21).map((z, i): P3[] => [at([0, z]), at([i % 5 ? 0.8 : 1.5, z])])],
     ['thin', steps(1.6, 29, 26).map((x, i): P3[] => [at([x, 24]), at([x, i % 5 ? 23.2 : 22.5])])],
   ])];
-}, 31, 1);
+}, 31, 1, true);
 const RUBBER: Model = model(() => [
   ...box(-5.4, 1.2, 0, 2.5, -2, 2, { tone: 'side', front: [mark([-4.6, 0, 2], [-4.6, 2.5, 2])], top: [mark([-4.6, 2.5, -2], [-4.6, 2.5, 2])] }),
   ...box(1.2, 4.6, 0.12, 2.38, -1.9, 1.9, { tone: 'lit' }),
-], 10, 2.5);
+], 10, 2.5, true);
 const POT: Model = model(() => {
   const stick = (x: number, z: number, lean: P2, long: number, red = false) => { const [a, b]: [P3, P3] = [[x, 5, z], [x + lean[0], 5 + long, z + lean[1]]]; const m = (q: number): P3 => [lerp(a[0], b[0], q), lerp(a[1], b[1], q), lerp(a[2], b[2], q)]; return [...beam(a, m(0.88), 0.95, red ? 'lit' : 'side'), ...beam(m(0.88), b, 0.45, 'lit')]; };
   return [
@@ -55,10 +55,10 @@ const POT: Model = model(() => {
     // The one it was made for: a cup.
     ...steps(-64, 64, 7).slice(1).flatMap((a, i, all) => { const p = (q: number): P3 => [5 + 3.5 * Math.cos(q * DEG), 5.6 + 3.7 * Math.sin(q * DEG), 0]; return beam(p(i ? all[i - 1] : -64), p(a), 0.95, 'side'); }),
   ];
-}, 18, 24);
+}, 18, 24, true);
 const ROLL: Model = model(() => [
   ...turned(0, 0, [[2.6, 0], [2.6, 21]], { n: 16, rings: [0, 1], tone: 'side' }), ...turned(0, 0, [[2.7, 21], [2.7, 23]], { n: 16, rings: [0, 1], tone: 'lit' }), ...turned(0, 0, [[2.6, 23], [2.6, 44]], { n: 16, rings: [0, 1], tone: 'side' }),
-], 6, 44);
+], 6, 44, true);
 
 /* ── The lamp ──────────────────────────────────────────────────────────── */
 
@@ -75,11 +75,11 @@ const ARM: Model = model(() => {
     ...wire(-1, 26, 6, 48, -1, 6, [['line', [spring([3, 11, 0.4], [14, 30, 2.6])]]], 1.4),
     ...beam(neck, [HEAD.at[0] + 1.4, HEAD.at[1] + 9.6, HEAD.at[2] - 1], 1.1, 'lit'),
   ];
-}, 60, 82);
+}, 60, 82, true);
 /** Its hood, mouth down: hung on the arm by a pose of its own. */
 const HOOD: Model = model(() => [
   ...turned(0, 0, [[HEAD.r, 0], [HEAD.r, 1.1], [HEAD.r * 0.9, 4.2], [HEAD.r * 0.46, 8.6], [HEAD.r * 0.36, 9.2]], { n: 26, rings: [0, 1, 3, 4] }), ...turned(0, 0, [[3, 9.2], [3, 12.4], [2.2, 13]], { n: 14, rings: [0, 1, 2] }),
-], 24, 13);
+], 24, 13, true);
 
 /* ── On the wall behind it: how all this was drawn ─────────────────────── */
 
@@ -103,7 +103,7 @@ const WALL: Model = model(() => {
     ...sheet(24, 46, 40, 26, [], [[[-10, 28, 0.05], [58, 28, 0.05]], [[-10, 64, 0.05], [58, 64, 0.05]]], [steps(0, 1, 70).map((q): P3 => [lerp(-10, 58, q), 46 + 14 * Math.sin(q * 13) * (1 - q * 0.5), 0.05])]),
     ...sheet(100, 40, 22, 29, [...steps(0, 5, 5).map((i) => steps(0, 360, 5 + i).map((q): P3 => [100 + (4 + i * 2.6) * Math.sin(q * DEG), 42 + (4 + i * 2.6) * Math.cos(q * DEG), 0.05]))], [[[82, 42, 0.05], [118, 42, 0.05]], [[100, 24, 0.05], [100, 60, 0.05]]]),
   ];
-}, 330, 100);
+}, 330, 100, true);
 
 /* ── All of it ─────────────────────────────────────────────────────────── */
 

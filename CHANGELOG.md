@@ -8,21 +8,30 @@ All notable changes to `svg-scroll-draw` are documented here.
 
 ### Site
 
-- **You choose what to take.** A first visit opens in a showroom: an SUV, a race
-  coupe, a supercar and a small plane draw themselves on four turntables, and the
-  one that is picked goes to the bridge in one move and does the whole journey.
-  Scrolling on takes the SUV; the choice is remembered, and "Change car" over
-  the headline brings the showroom back. Each car is modelled from its own
+- **You choose what to take.** The page opens with an SUV at the side of the
+  hero's bridge, and "Change car" in the bar at the foot of the first screen
+  opens a showroom: the SUV, a race coupe, a supercar, a small plane and the
+  first coach of an express train draw themselves on five turntables. The one
+  that is picked goes to the start of its own journey in one move, and the
+  choice is remembered. Each car is modelled from its own
   three-view drawing and has a cabin of its own, seen when the camera goes in
   through the back window: an upright dash with a grab bar for the SUV, a
   stripped shell with a cage and a sequential lever for the coupe, a driver's
   cockpit with an open gate for the supercar. No maker's names or badges are on
   them, inside or out (`components/home/Garage.tsx`, `journey/cars/`).
+- **Three openings, thirty-two lines each.** Whoever drives starts on the
+  bridge: the car waits at the side with its hazard lights on while the other
+  lane goes by, and the scroll takes it out into its own lane and past whoever
+  is ahead. The plane starts on a runway: first a plan of it, seen from straight
+  above, on to which it taxis; the scroll paints the markings and tips the plan
+  over until it is a place with a horizon, and the plane takes off. The train
+  starts in a great station hall with a clock that tells your own time: the
+  scroll puts up the hall's iron, arch, fan and ribs, around the train that has
+  come gliding in, and then it leaves right past you
+  (`components/home/Opening.tsx`, `openings/`).
 - **Or you fly, and that is another film.** With the plane every chapter hangs
-  somewhere else, and none of the places on the road is in it. While nobody
-  scrolls it flies laps under the hero's bridge with a red line of smoke behind
-  it; the scroll calls it in over your head, down onto the line over the deck
-  and out through the mast. Then: a page on a cloth between two balloons; an air
+  somewhere else, and none of the places on the road is in it: a page on a cloth
+  between two balloons; an air
   race round pylons with the site's figures on them, and a watch as big as a
   field; an old town on the day of the kites; a gorge with a river, waterfalls
   and a natural arch, where the plane writes 11.9 KB in smoke beside an airship
@@ -34,7 +43,36 @@ All notable changes to `svg-scroll-draw` are documented here.
   numbers on it; the word "draw", written in one line over a land asleep; the
   star; and a draughtsman's desk, where the last sheet is taped down. The plane
   is modelled from its own three-view drawing, with a cabin for two
-  (`journey/plane.ts`, `journey/flown/`).
+  (`journey/plane.ts`, `journey/flown/`). Its clouds are drawn afresh: whole
+  heaps with shut outlines that only grow as they come nearer, so nothing shows
+  through them and none of them turns up at once.
+- **Or you take the train, and that is a third.** An express of eight coaches,
+  modelled in the metres of the ones that run in India and without a name or a
+  badge on it, on a line where the red line of the page is the rail in front of
+  it. It runs along a coast, past a level crossing and fishing boats, to a small
+  station; overtakes a goods train that has the site's figures on its containers,
+  and the steam engine in front of that; crosses the sea on a long bridge with a
+  span that lifts, where a houseboat has "Notes in the margin" on its sail; goes
+  through a tunnel and out on to a steel arch over a gorge, with a dam below
+  whose water marks are 47.5 KB and 11.9 KB. Then the camera walks through the
+  eight coaches, with an API over the door of each, out of a window to the eight
+  instruments beside the line, and down through the roof into the driver's cab,
+  where the browser tests are on the middle screen. Seven tracks fan out under a
+  gantry with the frameworks on its signals; in the rain a signal cabin throws
+  the points from `'aos'` to `'svg-scroll-draw/aos'`; at the great station the
+  board of departures flaps over to the live numbers. Then the camera goes up
+  until the railway is a map: the express is the pen, and what it leaves behind is
+  one red line through eight stops, named after the eight instruments, with a
+  loop on which it goes under and over itself. "The whole railway was one line."
+  After a viaduct at sunset and the star, the train comes into a terminus at
+  night, with the last sheet on its end wall (`journey/rail/`).
+- **The chapter with the eight instruments scrolls smoothly again.** It handed
+  its progress to a custom property, and the library writes one as well, which
+  every element under the section inherits: about 1,600 of them had their style
+  worked out again on every frame. The bar is now moved directly, and the
+  homepage's sections pass `progressVar: false` where nothing reads the property.
+  On the laptop it was built on that part went from 43 to 91 frames a second
+  with the SUV, and from 37 to 66 with the train.
 - **The homepage is one drive, shot like a film.** The car sets off across
   the hero's bridge and the camera never cuts again: every chapter of the page
   is a thing in the world it drives through. "If it's a line" plays on a
@@ -95,9 +133,8 @@ All notable changes to `svg-scroll-draw` are documented here.
   hangs the other 31 while the flat elevation turns into a three-dimensional
   view from the road, then drives down that road and through the mast's legs:
   the country is already on the other side, seen through the gate, and the
-  journey goes on into it. The deck stands on piers in the water, traffic
-  crosses it both ways, two lanes each, with the car passing the slower ones,
-  and a cable rings like a string when it lands or the cursor crosses it. It is a model, not a picture
+  journey goes on into it. The deck stands on piers in the water, and a cable
+  rings like a string when it lands or the cursor crosses it. It is a model, not a picture
   (`components/home/art/bridge.ts`): every point has a
   place in 3D and the proportions follow the screen. It replaces the split hero
   with the exploded fountain pen. The headline is server-rendered, phones have

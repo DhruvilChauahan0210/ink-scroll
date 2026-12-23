@@ -713,6 +713,7 @@ export function Stack() {
         stagger={STAGGER}
         speed={SPEED}
         easing={EASING}
+        progressVar={false}
         onProgress={onProgress}
       >
         <div ref={artRef} className="st-art-in">

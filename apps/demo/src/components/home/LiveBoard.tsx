@@ -193,7 +193,7 @@ export function LiveBoard({ cells, charts, checked, repo, pkg }: {
         </p>
       </header>
 
-      <ScrollDraw className="lv-grid" selector=".lv-ink" trigger={{ start: 'top 88%', end: 'top 50%' }} stagger={0.03} easing="ease-out" once>
+      <ScrollDraw className="lv-grid" selector=".lv-ink" trigger={{ start: 'top 88%', end: 'top 50%' }} stagger={0.03} easing="ease-out" once progressVar={false}>
         {cells.map((c) => (
           <div className="lv-cell" key={c.label}>
             <svg className="lv-icon" viewBox="0 0 24 24" aria-hidden="true">
@@ -226,7 +226,7 @@ export function LiveBoard({ cells, charts, checked, repo, pkg }: {
           </figcaption>
           {/* Keyed by plate and range: a new set of days is a new line for the library to ink. */}
           <ScrollDraw key={`${narrow ? 'n' : 'w'}-${chart.span}`} className="lv-plot" selector=".lv-line"
-            trigger={{ start: 'top 85%', end: 'top 35%' }} easing="ease-in-out" onProgress={onProgress}>
+            trigger={{ start: 'top 85%', end: 'top 35%' }} easing="ease-in-out" progressVar={false} onProgress={onProgress}>
             <Plot s={narrow ? chart.narrow : chart.wide} chart={chart} pkg={pkg} />
           </ScrollDraw>
         </figure>

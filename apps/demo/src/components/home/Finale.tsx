@@ -171,7 +171,7 @@ export function Finale() {
     return () => io.disconnect();
   }, []);
 
-  const way = useSyncExternalStore(listen, () => (garage.ride.flies ? 'flight' : 'drive'), () => 'drive');
+  const way = useSyncExternalStore(listen, () => (garage.ride.flies ? 'flight' : garage.ride.rails ? 'ride' : 'drive'), () => 'drive');
 
   const head = (key: number) => (
     <g key={key} className="fin-fall" transform="scale(0)">

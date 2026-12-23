@@ -99,22 +99,10 @@ const lampsOf = (c: Ctx, from: number, until: number) => {
   pen.path(red, 'glow');
   pen.path(run, 'heavy');
 };
-/** Its light goes round: a long wedge, flat over the ground. */
-const sweep = (c: Ctx, s: number, z: number): Item => {
-  const { pen, v, road, t } = c;
-  const o = road.side(s, z, 11.4);
-  return { depth: v.turn(o)[2] + 0.5, draw: () => {
-    const a = t * 0.55;
-    for (const turn of [0, Math.PI]) {
-      const p = (d: number, q: number): P3 => [o[0] + d * Math.cos(a + turn + q), o[1] - d * 0.02, o[2] + d * Math.sin(a + turn + q)];
-      pen.path(face(v, [o, p(150, -0.075), p(168, 0), p(150, 0.075)]), 'beam', 0.5);
-    }
-  } };
-};
 const parked = (c: Ctx, s: number, z: number, turn: number): Item => { const at = c.road.side(s, z, FEET); return { depth: c.v.turn(at)[2], draw: () => drawPlane(c.pen, c.v, { at, heading: c.road.at(s).h + turn }, 0) }; };
 /** What stands beside the runway wherever that starts. */
-const field = (c: Ctx, from: number, night: boolean): Item[] => [
-  thing(c, WINDSOCK, from + 96, -27), thing(c, BEACON, from + 214, -48, 90), ...(night ? [sweep(c, from + 214, -48)] : []),
+const field = (c: Ctx, from: number): Item[] => [
+  thing(c, WINDSOCK, from + 96, -27), thing(c, BEACON, from + 214, -48, 90),
   parked(c, from + 292, 41, 244), parked(c, from + 354, 41.5, 262),
 ];
 
@@ -152,7 +140,7 @@ export const AIRFIELD: Scene = {
     pen.path(face(v, ([[FIELD + 372, 24], [SHED + 2, 8], [SHED + 2, 60], [FIELD + 372, 44]] as P2[]).map(([d, z]) => down.side(d, z, 0.01))), 'ground');
     pen.path(trace(v, [down.side(FIELD + 372, 34, 0.02), down.side(SHED, 34, 0.02)]), 'detail');
     lampsOf(c, FIELD, FIELD + 640);
-    paint(c, [...all, ...field(c, FIELD, true), drawShed(c, shedAt(down, SHED, 34), soft(part(q, 0.68, 0.9)), 'to')]);
+    paint(c, [...all, ...field(c, FIELD), drawShed(c, shedAt(down, SHED, 34), soft(part(q, 0.68, 0.9)), 'to')]);
   },
 };
 
@@ -205,7 +193,7 @@ export const TOW: Scene = {
     smoke.much = 1 - part(s, PICK - 6, PICK + 26);
     const mid = placed(pose).pt([cloth.face.x, 0, 0]);
     paint(c, [
-      ...trees, ...(s < 260 ? [drawShed(c, shed2(), 1, 'from')] : []), ...field(c, AGAIN, false),
+      ...trees, ...(s < 260 ? [drawShed(c, shed2(), 1, 'from')] : []), ...field(c, AGAIN),
       ...(s < PICK + 60 ? [thing(c, POLES, PICK, 21, 90)] : []),
       { depth: v.turn(mid)[2], draw: () => { drawModel(pen, v, cloth.model, pose); c.lift('to'); } },
       ...clouds(c, { every: 120, seed: 8, y: [86, 132], z: [90, 300], r: [28, 60], from: 180 }),

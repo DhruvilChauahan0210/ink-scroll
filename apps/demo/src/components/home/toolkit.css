@@ -3,7 +3,6 @@
    lead defines on `.home`. Type values match chapter 02 exactly. */
 
 .home .tk-stage {
-  --tk-rail: 0;
   position: relative;
   /* Replaced by the measured height (viewport + holds + travel) once on the
      client; this is close to what it measures, so little shifts on hydration. */
@@ -371,7 +370,7 @@
 .home .tk-st-fill {
   background: var(--fg);
   transform-origin: 0 50%;
-  transform: scaleX(var(--tk-rail));
+  transform: scaleX(0);
 }
 .home .tk-st {
   position: relative;

@@ -1,7 +1,7 @@
 import { SCRIPT_DRAW } from '../../art/script';
 import { banner, wind } from '../aloft';
 import { hash } from '../built';
-import { type Ctx, type Scene } from '../film';
+import { type Ctx, type Key, type Scene } from '../film';
 import { drawEarth, drawRidges, type Item, lay, type Road, STEP } from '../land';
 import { handover } from '../link';
 import { paint, smoke } from '../props';
@@ -10,9 +10,10 @@ import { drawModel, placed, type Pose } from '../solid';
 import { clamp, DEG, face, lerp, part, soft, trace, type P2, type P3 } from '../stage';
 import { drawFall } from '../star';
 import { airs, hung, lying } from './air';
-import { drawInside, RANGES } from './below';
+import { RANGES } from './below';
 import { deskAt, drawDesk, SHEET } from './desk';
-import { sea } from './sea';
+import { around, bank, gapIn, type Gap } from './heaps';
+import { sea, type Far } from './sea';
 
 /* ── 9. The night: one word in one line, a sea of clouds, and the desk it was all drawn on ─ */
 
@@ -69,9 +70,40 @@ const MIDDLE: P3 = [500 * K, 0, 214 * K];
 /* ── How high, and where the desk is ───────────────────────────────────── */
 
 const UP = 120;
-/** The tops of the clouds; where you are inside them; and where the sheet lies that is under them. */
-const [TOPS, IN, OUT, DESK] = [UP - 30, END + 850, END + 985, END + 1196];
-const high = (s: number) => lerp(lerp(78, UP, soft(part(s, -170, 60))), 30, soft(part(s, END + 770, DESK + 10)));
+/** The clouds, and where the sheet lies that is under them. */
+const [TOPS, DESK] = [UP - 30, END + 980];
+/** Level over them, and then down: as steeply as the camera looks. */
+const high = (s: number) => lerp(lerp(78, UP, soft(part(s, -170, 60))), 30, soft(part(s, DESK - 206, DESK - 46)));
+/** Where they part: the edges of the way down, one under the other, each a little further on, because that is how you go through them. */
+const [WELL, STEP_DOWN] = [DESK - 148, 1.33];
+const EDGES: [y: number, r: number][] = [[TOPS, 48], [TOPS - 6, 46], [TOPS - 13, 45], [TOPS - 21, 45]];
+const FLOOR = EDGES[EDGES.length - 1][0];
+/** So much longer the way you come than across it: you look in at a slant. */
+const LONG = 1.2;
+const edgeAt = (i: number, open: number): Gap => {
+  const [y, r] = EDGES[i];
+  const s = WELL + (TOPS - y) * STEP_DOWN;
+  const [o, a, b] = [road.side(s, 0, y), road.side(s + 1, 0, y), road.side(s, 1, y)];
+  return { o, a: [0, 1, 2].map((k) => a[k] - o[k]) as P3, b: [0, 1, 2].map((k) => b[k] - o[k]) as P3, r: r * open, seed: i * 5 + 3, lumps: 25 - i * 2, long: LONG };
+};
+/** What is heaped up round the edge of it: which way from its middle, how far out, how large, and which. */
+const ROUND = Array.from({ length: 30 }, (_, i): [q: number, out: number, r: number, n: number] => (i < 17
+  ? [(i + 0.5 * hash(i + 3)) / 17, 6 + 6 * hash(i + 11), lerp(10, 15, hash(i + 19)), i * 7 + 1]
+  : [(i - 17 + 0.6 * hash(i + 5)) / 13, 24 + 9 * hash(i + 13), lerp(18, 25, hash(i + 23)), i * 11 + 2]));
+/** What lies where they part goes aside: out to the edge, all of it a little further, and lower there than the rest. What was right in the middle is gone by then. */
+const aside = (open: number) => {
+  const { o, a } = edgeAt(0, 1);
+  const [edge, out] = [EDGES[0][1] * open, 168];
+  return (x: number, z: number): [x: number, z: number, much: number] => {
+    const [dx, dz] = [x - o[0], z - o[2]];
+    // As the gap has it: longer the one way.
+    const along = dx * a[0] + dz * a[2];
+    const d = Math.hypot(along / LONG, dz * a[0] - dx * a[2]);
+    if (d > out || !open) return [x, z, 1];
+    const to = (edge + 26 * open + (d * (out - edge - 26 * open)) / out) / (d || 1);
+    return [o[0] + dx * to, o[2] + dz * to, lerp(1, soft(part(d, 8, 46)) * lerp(0.5, 1, part(d, 20, out)), Math.min(1, open * 1.6))];
+  };
+};
 const desk = deskAt(road.at(DESK).p, road.at(DESK).h + 90);
 /** Straight ahead at the end of the open sky: where the star goes down. */
 const [FAR, AHEAD] = [road.at(END + 1980), road.at(END + 1980).h];
@@ -169,10 +201,16 @@ const ribbon = (c: Ctx, tail: number, alpha: number) => {
 /** From high up the plane would be a speck: it is let grow, so that its span is never less than this many pixels. */
 const least = (w: number, h: number) => clamp(Math.min(w, h * 1.6) * 0.07, 40, 112);
 const SPAN = 10.2;
+/**
+ * A shot of the way down: so far behind the plane and so far over it, looking so
+ * steeply down. `off` is how far away what it turns about is: more and more of
+ * it, until that is the sheet. `size` is by the plane, as everywhere.
+ */
+const dive = (q: number, back: number, up: number, pitch: number, off: number, size: number, cy: number): Key => ({ q, at: [off * Math.cos(pitch * DEG) - back, up - off * Math.sin(pitch * DEG), 0], yaw: 90, pitch, dist: off, size: (size * 46) / off, fit: 1, cx: 0.5, cy });
 export const WORD: Scene = {
-  id: 'night', road, lane: () => 0, high, lean: 34, shade: (s) => part(s, OUT - 4, OUT + 50),
-  run: [[0, -210], [0.11, GO + 4], [0.19, -66], [0.27, 0], [0.62, END * 0.95], [0.7, END], [1, END + 190], [2, END + 640], [2.24, IN - 14], [2.44, OUT + 4], [2.8, DESK - 30], [3, DESK + 38]],
-  stops: [[0.1, 'Let go of the cloth', GO], [0.8, 'One word, one line', END], [2, 'Down through the clouds', IN], [3, 'Back on paper', DESK]],
+  id: 'night', road, lane: () => 0, high, lean: 34, shade: (s) => part(s, DESK - 96, DESK - 58), late: 0.84,
+  run: [[0, -210], [0.11, GO + 4], [0.19, -66], [0.27, 0], [0.62, END * 0.95], [0.7, END], [1, END + 190], [2, END + 640], [2.16, DESK - 232], [2.26, DESK - 180], [2.4, DESK - 112], [2.5, DESK - 78], [2.64, DESK - 46], [2.8, DESK - 14], [3, DESK + 38]],
+  stops: [[0.1, 'Let go of the cloth', GO], [0.8, 'One word, one line', END], [2, 'Down through the clouds', WELL], [3, 'Back on paper', DESK]],
   keys: [
     { q: 0.1, at: [-14, -2, 0], yaw: 16, pitch: 7, dist: 60, size: 18.5, cx: 0.53, cy: 0.46 },
     { q: 0.19, at: [-30, -7, 0], yaw: 26, pitch: 15, dist: 104, size: 11, cx: 0.52, cy: 0.48 },
@@ -182,30 +220,54 @@ export const WORD: Scene = {
     { q: 1, yaw: 90, pitch: 1.5, dist: 40, size: 21, cx: 0.5, cy: 0.905 },
     { q: 1.5, yaw: 87, pitch: 1.5, dist: 40, size: 21, cx: 0.5, cy: 0.905 },
     { q: 2, yaw: 90, pitch: 1.5, dist: 40, size: 21, cx: 0.5, cy: 0.905 },
-    { q: 2.2, yaw: 80, pitch: 9, dist: 40, size: 27, cx: 0.5, cy: 0.6 },
-    { q: 2.44, at: [22, -7, 0], yaw: 88, pitch: 15, dist: 96, size: 11.5, cx: 0.5, cy: 0.5 },
-    { q: 2.62, at: [40, -26, 0], yaw: 90, pitch: 33, dist: 150, size: 7.4, cx: 0.5, cy: 0.52 },
-    { q: 2.8, at: [22, -28, 0], yaw: 90, pitch: 62, dist: 140, size: 8, cx: 0.5, cy: 0.52 },
+    // Nose down with it and through the gap; and once you are out under them, up and over the sheet, as it comes up to you.
+    dive(2.11, 43, 11, 13, 55, 23.5, 0.62), dive(2.25, 38, 25, 32.5, 85, 19, 0.53), dive(2.4, 38, 25.7, 34.5, 105, 17, 0.5), dive(2.48, 38, 25.7, 35.5, 112, 17, 0.5),
+    { q: 2.66, pin: road.at(DESK).p, yaw: 90, pitch: 54, dist: 116, size: 7.7, cx: 0.5, cy: 0.5 },
   ],
   from: (r, car, s) => hung(cloth(car, s), banner(r.shape).face),
   to: (r) => lying(road, { s: DESK, z: 0 }, r.shape, SHEET),
   draw: (c) => {
     const { pen, v, s, q, w, h, t, car } = c;
     airs(c, part(q, 0.02, 0.1));
-    const sky = part(q, 0.86, 1) * (1 - part(q, 2.1, 2.4));
-    const white = part(s, IN - 46, IN) * (1 - part(s, OUT, OUT + 34));
+    const sky = part(q, 0.86, 1);
     const all: Item[] = [];
-    if (s > (IN + OUT) / 2) all.push(...drawDesk(c, desk));
-    else {
+    // Under the clouds there is only the desk; and it stays so when you go up again to have all of it.
+    if (q > 2.52 || (q > 2.3 && v.eye[1] < FLOOR + 0.6)) { all.push(...drawDesk(c, desk)); smoke.gap = [DESK - SHEET / 2 - 3, DESK + 900]; paint(c, all); return; }
+    const open = soft(part(s, WELL - 178, WELL - 66));
+    // Before the word there are no clouds yet to be over.
+    const over = q < 1 || v.eye[1] > TOPS + 0.6;
+    const top = gapIn(c, edgeAt(0, open));
+    if (open > 0) {
+      // It is there before you are: the desk first, and then the clouds over it, less the way down.
+      smoke.gap = [DESK - SHEET / 2 - 3, DESK + 900];
+      drawDesk(c, desk).sort((a, b) => a.depth - b.depth).forEach((i) => i.draw());
+      // An upright screen has the sky in it as well: in among them there is none, and the wall behind the desk comes out of that.
+      const ahead = v.turn([v.eye[0] + 6e4 * Math.cos(road.at(s).h * DEG), v.eye[1], v.eye[2] + 6e4 * Math.sin(road.at(s).h * DEG)]);
+      const level = ahead[2] < v.near ? v.flat(ahead)[1] : 0;
+      if (!over && level > 0) pen.path(`M0 0H${w}V${level.toFixed(1)}H0Z`, 'glass', part(v.eye[1], FLOOR + 0.6, TOPS - 4));
+      for (let i = EDGES.length - 1; i > 0; i--) if (v.eye[1] > EDGES[i][0] + 0.6) bank(c, edgeAt(i, open), { out: 700, line: lerp(0.9, 0.6, i / 3), ink: (['glass', 'dark', 'earth', 'field'] as const)[i] }).forEach((e) => e.draw());
+      if (over) pen.path(around([[0, 0], [w, 0], [w, h], [0, h]], top.hole), 'page');
+    }
+    if (over) {
       drawStars(pen, v, w, t, lerp(0.8, 0.55, sky), 0, 0, sky);
-      const cover = q < 1 ? soft(part(q, 0.79, 0.9)) : 1;
+      const cover = q < 1 ? part(q, 0.79, 0.92) : 1;
       moonlit(c, part(q, 0.78, 0.9));
       // Behind all there is on the ground, the mountains first.
       if (q > 1 && handover.star) { const p = v.turn([FAR.p[0], UP + 70, FAR.p[2]]); if (p[2] < v.near) drawFall(pen, handover.star, v.flat(p), t); }
-      if (cover < 1) asleep(c, 1 - cover);
+      if (cover < 1) asleep(c, 1 - part(cover, 0, 0.6));
       if (cover > 0) {
-        all.push(...sea(c, { y: TOPS, seed: 7, alpha: cover }));
-        if (cover === 1) for (const [m, d, z, turn, size] of PEAKS) { const at = road.side(END + d, z, TOPS - 6); all.push({ depth: v.turn(at)[2], draw: () => drawModel(pen, v, m, { at, heading: AHEAD + 90 + turn, size }) }); }
+        if (cover > 0.6) for (const [m, d, z, turn, size] of PEAKS) { const at = road.side(END + d, z, TOPS - 6); drawModel(pen, v, m, { at, heading: AHEAD + 90 + turn, size }); }
+        const more = open > 0 ? ROUND.flatMap(([turn, out, r, n]): Far[] => {
+          const e = EDGES[0][1] * open + out;
+          const p = edgeAt(0, 1);
+          const [a, b] = [Math.cos(turn * 2 * Math.PI) * e * LONG, Math.sin(turn * 2 * Math.PI) * e];
+          const at = v.turn([0, 1, 2].map((k) => p.o[k] + p.a[k] * a + p.b[k] * b) as P3);
+          if (at[2] > v.near) return [];
+          const [x, y, k] = v.flat(at);
+          return [{ depth: at[2], n, x, y, u: r * k * soft(part(open, 0.1, 0.7)), up: 0.56, down: 0.44, line: 1 }];
+        }) : [];
+        sea(c, { y: TOPS, seed: 7, up: cover, gap: top, clear: open > 0 ? aside(open) : undefined, more });
+        if (open > 0) pen.path(around([[0, 0], [w, 0], [w, h], [0, h]], top.hole), 'glass', 1 - part(v.eye[1], TOPS + 1, TOPS + 8));
       }
     }
     if (q < 1) {
@@ -225,13 +287,7 @@ export const WORD: Scene = {
       paint({ ...c, car: { ...car, size } }, all);
       return;
     }
-    drawInside(c, white);
-    smoke.much = 1 - white;
-    // The line ends where the paper starts: from there on it is the page's own.
-    if (s > OUT) smoke.gap = [DESK - SHEET / 2 - 3, DESK + 900];
     paint(c, all);
-    // What you took for the moon is still there in the white, and is a lamp when that is gone.
-    if (white > 0) through(c, white);
   },
 };
 
@@ -254,13 +310,4 @@ const moonlit = (c: Ctx, alpha: number) => {
   c.pen.path(round(x, y, r * 1.9), 'beam', alpha * 0.22);
   c.pen.path(round(x, y, r * 1.42), 'beam', alpha * 0.32);
   c.pen.path(round(x, y, r), 'lit', alpha);
-};
-const through = (c: Ctx, white: number) => {
-  const { v, s } = c;
-  const [a, b] = [moonAt(c), v.turn(desk.head)];
-  if (!a || b[2] > v.near) return;
-  const [x, y, k] = v.flat(b);
-  const g = soft(part(s, IN - 10, OUT + 6));
-  const [cx, cy, r] = [lerp(a[0], x, g), lerp(a[1], y, g), lerp(a[2], 11.5 * k, g)];
-  for (const [e, o] of [[2.6, 0.16], [1.8, 0.24], [1.15, 0.5]]) c.pen.path(round(cx, cy, r * e), 'beam', white * o);
 };

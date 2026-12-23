@@ -11,6 +11,7 @@
  */
 
 import { clamp, lerp, part, soft, type P3, type Shot } from '../journey/stage';
+import { glide, LEAVE, LINES } from './acts';
 
 export type Seg = [P3, P3];
 export type Side = 1 | -1;
@@ -29,7 +30,8 @@ export type Stage = {
   top: [x: number, y: number];
 };
 
-export const CABLES = 16;
+/** To each side of the mast. */
+export const CABLES = LINES / 2;
 /** The road between its kerbs, half of it: two lanes each way. And the deck. */
 export const ROAD = 6.7;
 export const DECK = 7.4;
@@ -42,6 +44,14 @@ export const slowLane = (x: number, fast: number) => lerp(SLOW, fast, soft(part(
 /** Where the line at the road's edge is painted: straight in, and on. */
 export const TAPER: [number, number] = [WIDE - 2, NARROW + 2];
 export const edgeLine = (x: number) => lerp(ROAD - 0.25, 3.62, part(x, ...TAPER));
+
+/** Where the car waits until the page moves, at the side of its own half of the road; and metres right of the middle on its way in there and out again, into its lane. */
+const SIDE = -5.6;
+export const waitsAt = (s: Stage) => -s.span * 0.8;
+export const pulledOver = (s: Stage, x: number, lane: number) => {
+  const p = waitsAt(s);
+  return x < p ? lerp(lane, SIDE, soft(part(x, p - 16, p - 3))) : lerp(SIDE, lane, soft(part(x, p, p + 12)));
+};
 
 /** How far up the mast its two legs are tied, and where they become one. */
 const TIE: [number, number] = [0.45, 0.52];
@@ -105,20 +115,19 @@ export function mast(s: Stage, low: number) {
 }
 export type Mast = ReturnType<typeof mast>;
 
-/** Where the car is when the turn starts, when it ends, and when the drive does: the first of the film. */
+/** Where the car is as the drive ends: the first of the film. */
 export const HANDED = 28;
 /** The last place the camera has, clear of the tie over its head. */
 const past = (s: Stage) => Math.max(8.7, s.top[0] * TIE[1] + 2.4);
 const behind = (s: Stage) => -(s.span + 7);
 /** Moving from the first notch of the wheel, and gathering speed. */
 const gather = (going: number) => going * (0.45 + 0.55 * going);
-export const carAt = (s: Stage, turn: number, going: number) =>
-  lerp(lerp(-s.span * 0.8, behind(s) + 19.5, turn), HANDED, (going * 0.35 + gather(going) * 1.02) / 1.37);
-
-/** The plane, once it is over the deck: further ahead of you, being wider; and how high, over whoever drives under it and under the tie of the mast. Where it is as the drive ends, the first of its own film. */
-export const ALOFT = 40;
-export const planeAt = (s: Stage, going: number) => lerp(behind(s) + 30, ALOFT, (going * 0.35 + gather(going) * 1.02) / 1.37);
-export const passage = (s: Stage) => clamp(0.289 * s.top[1] - 0.7, 3.4, 5.2);
+/** The car stands until the page moves; it is out in its lane by the time you are behind it, and goes on from there without a stop, at the end as fast as the film. */
+export function carAt(s: Stage, scrolled: number) {
+  const [from, out] = [waitsAt(s), waitsAt(s) + 13];
+  const [start, pass, end] = [20, 43, 146];
+  return scrolled < LEAVE ? glide(part(scrolled, 0.006, LEAVE), from, out, start * LEAVE, pass * LEAVE) : glide(part(scrolled, LEAVE, 1), out, HANDED, pass * (1 - LEAVE), end * (1 - LEAVE));
+}
 
 /** `lean`: degrees round it and metres up, as the cursor asks. */
 export function look(s: Stage, turn: number, going = 0, lean: [number, number] = [0, 0]): Shot {
