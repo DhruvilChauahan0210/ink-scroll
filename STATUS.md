@@ -633,6 +633,12 @@ at all.
 - [x] Docs: both READMEs, `/vs-aos` "switch in one line" section, llms.txt, agent skill
 - [x] Released as 2.11.0
 
+### Skill: explain by scrolling (branch `feat/explain-skill`, 2026-12-24)
+- [x] The jet engine page, `template.html`, `SKILL.md`, `scripts/look.mjs` (each of ten broken pages is caught)
+- [x] Tried by two fresh agents: `examples/lock.html` and `examples/rebase.html` are theirs, and what they stumbled over is fixed
+- [x] Docs: `skills/README.md`, both READMEs, `llms.txt`
+- [ ] Merged to `main`
+
 ### 2.10.2 — reach pass (branch `feat/day2-reach`, 2026-10-30)
 - [x] `/blocks` + shadcn registry (9 blocks from 2.19.0's site work), agent skill in `skills/`
 - [x] Titles ≤ 60 chars site-wide, `/vs-gsap` table up top, 2025 guide → 2026 with redirect

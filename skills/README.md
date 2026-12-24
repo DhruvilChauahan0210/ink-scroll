@@ -1,5 +1,33 @@
 # Agent skills for svg-scroll-draw
 
+Two skills for AI coding agents:
+
+- **[explain-by-scrolling](explain-by-scrolling/SKILL.md)** turns "explain how X
+  works" into one web page: a line drawing that the reader runs forwards and
+  backwards by scrolling. Finished ones are in its
+  [examples](explain-by-scrolling/examples): a door lock, a jet engine, git rebase.
+- **[svg-scroll-draw](svg-scroll-draw/SKILL.md)** teaches the library itself.
+
+```
+skills/
+├── explain-by-scrolling/
+│   ├── SKILL.md                    # the story, the drawing, the checks
+│   ├── template.html               # the page to start from (a lever)
+│   ├── examples/                   # finished pages
+│   └── scripts/look.mjs            # photographs every step and finds faults (Node 22 + your Chrome)
+└── svg-scroll-draw/                # below
+```
+
+## Install explain-by-scrolling
+
+```bash
+npx skills add DhruvilChauahan0210/ink-scroll --skill explain-by-scrolling
+```
+
+or copy the folder into your agent's skills directory (`.claude/skills/` for Claude Code). Then ask: "Explain how a door lock knows its own key."
+
+## svg-scroll-draw
+
 Instructions that teach AI coding agents to use
 [svg-scroll-draw](https://www.npmjs.com/package/svg-scroll-draw) correctly: which
 entry to import for which effect, the real options (no invented ones), framework
@@ -15,9 +43,7 @@ skills/
         └── migrate-from-gsap.md    # ScrollTrigger → svg-scroll-draw, and when not to migrate
 ```
 
-## Install
-
-### Claude Code
+### Install it in Claude Code
 
 Copy the `svg-scroll-draw` folder into a skills directory:
 
@@ -42,7 +68,7 @@ Claude Code loads the skill when a task matches its `description` (scroll
 animation, SVG path drawing, reveal, parallax, pin, snap, counters, text
 split, video scrub, replacing ScrollTrigger/AOS). You can also ask for it by name.
 
-### Other agents (Cursor, Copilot, Codex, Windsurf, Cline, …)
+### Install it in other agents (Cursor, Copilot, Codex, Windsurf, Cline, …)
 
 Point the agent at `SKILL.md`: add it to your rules/instructions file, or
 reference it in context, e.g.

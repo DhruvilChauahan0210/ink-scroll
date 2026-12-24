@@ -36,6 +36,7 @@ License: MIT
 Repo: https://github.com/DhruvilChauahan0210/ink-scroll
 npm: https://www.npmjs.com/package/svg-scroll-draw
 Agent skill (Claude Code and other coding agents): https://github.com/DhruvilChauahan0210/ink-scroll/blob/main/skills/svg-scroll-draw/SKILL.md
+Agent skill that turns "explain how X works" into a page that explains it on scroll: https://github.com/DhruvilChauahan0210/ink-scroll/blob/main/skills/explain-by-scrolling/SKILL.md
 
 ## What it does
 

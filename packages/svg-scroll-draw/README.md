@@ -51,6 +51,8 @@ Each drop-in is tested side by side against the original in real browsers (AOS 2
 
 **Ready-made sections:** [scrollfx](https://github.com/DhruvilChauahan0210/scrollfx) is a folio of generative sections for React and Tailwind built on this library: pen-plotter drawings (a flow field, a contour map, a hatched chart, a globe) that ink themselves in as the reader scrolls, installed with the shadcn CLI.
 
+**Want something explained?** The [explain-by-scrolling skill](https://github.com/DhruvilChauahan0210/ink-scroll/blob/main/skills/explain-by-scrolling/SKILL.md) lets a coding agent turn "explain how X works" into a page that explains it as you scroll.
+
 **Using an AI coding agent?** Give it the [svg-scroll-draw skill](https://github.com/DhruvilChauahan0210/ink-scroll/blob/main/skills/svg-scroll-draw/SKILL.md) or point it at [llms.txt](https://svg-scroll-draw.pages.dev/llms.txt).
 
 If this saves you time, a ⭐ [on GitHub](https://github.com/DhruvilChauahan0210/ink-scroll) helps others find it.

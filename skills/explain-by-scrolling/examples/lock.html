@@ -1,0 +1,421 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How does a lock know its own key?</title>
+<meta name="description" content="No chip, no memory: five little stacks of metal. Scroll to go inside a door lock and follow one blue pin.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='13' fill='none' stroke='%238a6310' stroke-width='2.6'/%3E%3Cpath d='M16 9v14' stroke='%231c5fd1' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E">
+<!-- National Park is drawn from letters cut into signs with a round router bit, which is also how numbers get onto keys. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=National+Park:wght@400;700&display=swap" rel="stylesheet">
+<script>document.documentElement.className = 'js';</script>
+<style>
+  /* YOURS: the colours, the typeface, the size of the headings. --live is the thing the reader follows. --top is the height of the band of words. */
+  /* Cool grey of a door plate, graphite, brass for the key, and the blue of a locksmith's colour-coded pins. */
+  :root { --sheet: #e9ebea; --ink: #26231f; --soft: #62625e; --rule: #c3c6c4; --live: #1c5fd1; --second: #8a6310; --hole: #26231f; --face: "National Park", "Trebuchet MS", sans-serif; --head: clamp(32px, 3.3vw, 54px); --top: 204px; color-scheme: light dark; }
+  @media (prefers-color-scheme: dark) { :root { --sheet: #1a1c1c; --ink: #e8e6e0; --soft: #a2a39d; --rule: #3b3f3e; --live: #78a8ff; --second: #d9ac4e; --hole: #050606; } }
+
+  /* The page. */
+  * { box-sizing: border-box; margin: 0; }
+  :root { --side: clamp(20px, 4vw, 64px); --foot: 44px; }
+  body { background: var(--sheet); color: var(--ink); font: 400 17px/1.5 var(--face); -webkit-font-smoothing: antialiased; }
+  a { color: inherit; text-underline-offset: .22em; text-decoration-thickness: 1px; }
+  a:focus-visible { outline: 2px solid var(--live); outline-offset: 4px; }
+
+  /* The drawing stays; the steps scroll past it. --k keeps lines and letters the same size however close the camera is. */
+  #stage { position: fixed; left: 0; top: var(--top); width: 100%; height: calc(100% - var(--top) - var(--foot)); display: block; border-top: 1px solid var(--rule); }
+  #stage :is(path, circle, ellipse, line, rect) { fill: none; stroke: var(--ink); stroke-width: calc(var(--w, 1.5) * var(--k, 1)); stroke-linecap: round; stroke-linejoin: round; }
+  #stage text { font: 400 calc(15px * var(--k, 1)) var(--face); fill: var(--ink); text-anchor: middle; }
+  #stage .fill { fill: var(--sheet); }   /* solid: hides what is behind it */
+  #stage .tint { stroke: none; fill: var(--live); fill-opacity: .12; }
+  #stage .dot { stroke: none; fill: var(--ink); }
+  #stage .thin { --w: .8; }
+  #stage .bold { --w: 2.4; }
+  #stage .soft { stroke: var(--soft); }
+  #stage .live { stroke: var(--live); }
+  #stage .second { stroke: var(--second); }
+  #stage text { paint-order: stroke; stroke: var(--sheet); stroke-width: calc(6px * var(--k, 1)); stroke-linejoin: round; }   /* readable on the hatching */
+  #stage .bare { stroke: none; font-weight: 700; }
+  #stage .figure { font-weight: 700; font-size: calc(19px * var(--k, 1)); stroke: none; }
+  @media (max-width: 760px) { #stage .figure { font-size: calc(13px * var(--k, 1)); } }
+  #stage .steel { fill: color-mix(in oklab, var(--ink) 11%, var(--sheet)); }
+  #stage .part { stroke: none; fill: color-mix(in oklab, var(--second) 44%, var(--sheet)); }
+  #stage .pin { fill: color-mix(in oklab, var(--live) 26%, var(--sheet)); }
+  #stage .brass { fill: color-mix(in oklab, var(--second) 20%, var(--sheet)); }
+  #stage .brass-side { fill: var(--second); stroke: var(--second); }
+  #stage .flat * { vector-effect: non-scaling-stroke; }
+  #stage .flat { --k: 1; }   /* these groups are squeezed sideways as the lock turns: their lines must not be */
+
+  .step { padding: 32px var(--side); }
+  html:not(.js) :is(#stage, #dials, nav) { display: none; }
+  .js main { padding-top: 50vh; }
+  .js .step { position: relative; height: 170vh; padding: 0; }
+  .js .step:first-of-type { height: 100vh; }
+  .js .step:last-of-type { height: 190vh; }
+  .draw { position: absolute; left: 0; width: 1px; }   /* the stretch of its step in which a drawing is drawn */
+  .js .say { position: fixed; z-index: 2; inset: 0 0 auto; height: var(--top); padding: 30px var(--side) 0; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 4.4fr) minmax(0, 2.6fr); gap: 12px clamp(24px, 3.4vw, 64px); align-content: start; opacity: 0; visibility: hidden; transition: opacity .28s, visibility 0s .28s; }
+  .js .say.on { opacity: 1; visibility: visible; transition: opacity .4s .16s, visibility 0s; }
+  h1, h2 { font-weight: 700; font-size: var(--head); line-height: 1.06; letter-spacing: -.025em; text-wrap: balance; }
+  .say p { font-size: clamp(16px, 1.25vw, 20px); max-width: 44ch; padding-top: .35em; text-wrap: pretty; }
+
+  #dials { position: fixed; z-index: 2; right: var(--side); top: 0; width: calc((100% - 2 * var(--side) - 2 * clamp(24px, 3.4vw, 64px)) * .2167); padding-top: 34px; display: grid; gap: 12px; opacity: 0; transition: opacity .4s; font-variant-numeric: tabular-nums; }
+  #dials.on { opacity: 1; }
+  #dials dt { font-size: 14px; color: var(--soft); }
+  #dials dd { font-size: clamp(22px, 2.1vw, 34px); font-weight: 700; letter-spacing: -.02em; line-height: 1.15; white-space: nowrap; }
+
+  nav { position: fixed; z-index: 3; left: var(--side); right: var(--side); bottom: 0; height: var(--foot); border-top: 1px solid var(--rule); display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; }
+  nav a { position: relative; font-size: 14px; line-height: 44px; color: var(--soft); text-decoration: none; white-space: nowrap; }
+  nav a::before { content: ""; position: absolute; left: 0; right: 0; top: -1px; height: 3px; background: var(--ink); transform: scaleX(var(--p, 0)); transform-origin: 0 0; }
+  nav a[aria-current] { color: var(--ink); }
+
+  footer { position: relative; z-index: 4; background: var(--sheet); border-top: 1px solid var(--rule); padding: 72px var(--side) 120px; display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 32px clamp(24px, 5vw, 88px); }
+  footer h2 { font-size: clamp(26px, 2.4vw, 38px); }
+  footer ul { padding: 0; list-style: none; }
+  footer li + li { margin-top: .6em; }
+  footer div > * + * { margin-top: 1em; }
+
+  /* A tall subject: <body class="tall"> puts the words in a column on the left. */
+  @media (min-width: 761px) {
+    .tall { --col: clamp(300px, 34vw, 640px); }
+    .tall #stage { left: var(--col); top: 0; width: calc(100% - var(--col)); height: calc(100% - var(--foot)); border-top: 0; border-left: 1px solid var(--rule); }
+    .js .tall .say { inset: 0 auto auto 0; width: var(--col); height: auto; padding: 40px clamp(20px, 2.6vw, 44px) 0 var(--side); grid-template-columns: 1fr; gap: 18px; }
+    .tall #dials { right: auto; left: var(--side); top: auto; bottom: calc(var(--foot) + 28px); width: auto; padding: 0; }
+  }
+  @media (max-width: 760px) {
+    :root { --top: 256px; --head: clamp(29px, 8.2vw, 40px); }
+    .js .say { grid-template-columns: 1fr; padding-top: 22px; }
+    .say p { padding-top: 0; }
+    nav a { font-size: 0; }
+    nav { gap: 6px; height: 28px; }
+    #dials { top: auto; bottom: 28px; left: 0; right: 0; width: auto; padding: 10px 20px 12px; background: var(--sheet); border-top: 1px solid var(--rule); grid-template-columns: 1fr 1fr; }
+    #stage { height: calc(100% - var(--top) - 108px); }
+    #stage text { font-size: calc(12px * var(--k, 1)); }
+    footer { grid-template-columns: 1fr; }
+  }
+  @media (max-height: 620px) and (min-width: 761px) { :root { --top: 170px; --head: 32px; } .js .say { padding-top: 16px; } #dials { padding-top: 16px; gap: 6px; } }
+</style>
+</head>
+<body class="tall">
+<svg id="stage" role="img" aria-label="A door lock and its key. The lock turns to its side and is cut open: five stacks of pins stand in it, one of them blue. The key slides in, lifts every pin to the edge of the round plug, and the plug turns and draws back the bolt."><defs></defs><g id="world"></g></svg>
+
+<main>
+  <section class="step" id="start" data-name="Start" data-still=".3"><div class="say"><h1>How does a lock know its own key?</h1><p>It has no chip and no memory. All it has is five short stacks of metal pins. Scroll to go inside, and keep your eye on the blue one.</p></div></section>
+  <section class="step" id="inside" data-name="Inside" data-still=".92"><div class="say"><h2>Cut the door in half</h2><p>Behind the keyhole is a round plug that can turn. Five pins hang in it. On each one sits an upper pin, with a spring pressing both down.</p></div></section>
+  <section class="step" id="stuck" data-name="Locked" data-still=".72"><div class="say"><h2>Why it will not turn</h2><p>Now look straight in, as if through the keyhole. The upper pin stands partly in the plug and partly in the metal around it. One would be enough to stop it. There are five.</p></div></section>
+  <section class="step" id="key" data-name="Key in" data-still=".84"><i class="draw" data-draw="#line" style="top:62%;height:20%"></i><div class="say"><h2>The key pushes them up</h2><p>The pins ride up and down over the teeth. When the key is all the way in, all five pairs part at the same height: exactly at the edge of the plug.</p></div></section>
+  <section class="step" id="sum" data-name="The trick" data-still=".88"><div class="say"><h2>Low cut, long pin</h2><p>Where the key is cut low, the pin is long. Where the key stays high, the pin is short. Together they always make 12.7 mm, the full height of the plug.</p></div></section>
+  <section class="step" id="wrong" data-name="Wrong key" data-still=".8"><div class="say"><h2>Too high is wrong too</h2><p>One cut 0.4 mm too low, and the upper pin still blocks. 0.4 mm too high, and the blue pin itself sticks out over the edge. Pushing further does not help.</p></div></section>
+  <section class="step" id="turn" data-name="Turn" data-still=".72"><div class="say"><h2>The right key lets it go</h2><p>Now nothing stands across the edge. The plug turns and carries the key and the blue pin round with it. The upper pin and its spring stay behind.</p></div></section>
+  <section class="step" id="open" data-name="Open" data-still=".42"><div class="say"><h2>It never knew the key</h2><p>It measured it, in five places at once. All five fit, so the plug goes round and the bolt slides back. Take the key out, and the springs push every pin down again.</p></div></section>
+</main>
+
+<dl id="dials" aria-hidden="true"><div><dt>Key, under this pin</dt><dd id="under"></dd></div><div><dt>Pin</dt><dd id="long"></dd></div><div><dt>Together</dt><dd id="both"></dd></div></dl>
+<nav aria-label="Steps"></nav>
+
+<footer>
+  <h2>Where this comes from</h2>
+  <div>
+    <p>This is a pin tumbler lock with five stacks. Others have four, six or seven. The sizes of the pins and of the cuts are those of a common full-size cylinder; 0.4 mm is one step between two cuts, 0.381 mm to be exact.</p>
+    <p>Left out: why the keyhole is wavy, extra pins for master keys, and the parts between the plug and the bolt. The knob is closer than on a real door. The spacing and thickness of the pins, the shape of the key's tip and handle, where the pins rest without a key, and the full turn that draws the bolt back are from memory, not from a source.</p>
+    <ul>
+      <li><a href="https://us.allegion.com/content/dam/allegion-us-2/web-files/schlage/technical-documents/Schlage_LFIC_Service_Manual_015806.pdf">Schlage service manual</a>, key bitting specifications: height of the key at each of the ten cuts, length of each pin. Each pair adds up to 0.500 inch, 12.7 mm</li>
+      <li><a href="https://s3.amazonaws.com/s3-absupply-net/pdf/schlage_key_systems_answer_book.pdf">Schlage key systems answer book</a>: the standard plug is half an inch across</li>
+      <li><a href="http://www.mattblaze.org/notes/picking/">Matt Blaze</a>, notes on pin tumbler locks: why cuts that are too low or too high both block, and how many stacks are usual</li>
+      <li><a href="https://en.wikipedia.org/wiki/Pin_tumbler_lock">Wikipedia, Pin tumbler lock</a>: the parts, and what draws back the bolt</li>
+    </ul>
+    <p>One HTML file, drawn with <a href="https://github.com/DhruvilChauahan0210/ink-scroll">svg-scroll-draw</a>.</p>
+  </div>
+</footer>
+
+<!-- If the library cannot be fetched, the words are still there to read. -->
+<script type="module" onerror="document.documentElement.className = ''">
+import scrollama from 'https://cdn.jsdelivr.net/npm/svg-scroll-draw@2.36.0/dist/scrollama/index.mjs';
+
+/* ================= helpers ================= */
+const TAU = Math.PI * 2;
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+const lerp = (a, b, t) => a + (b - a) * t;
+const ease = (t) => { t = clamp(t); return t * t * t * (t * (t * 6 - 15) + 10); };
+const seq = (n, f) => Array.from({ length: n }, (_, i) => f(i));
+/** A value that passes through [step, value] pairs: keyed([[1, 0], [1.8, 40]], g). Eased between them, or pass (t) => t for an even speed. */
+const keyed = (keys, at, soft = ease) => {
+  if (at <= keys[0][0]) return keys[0][1];
+  for (let i = 1; i < keys.length; i++) if (at <= keys[i][0]) return lerp(keys[i - 1][1], keys[i][1], soft((at - keys[i - 1][0]) / (keys[i][0] - keys[i - 1][0])));
+  return keys.at(-1)[1];
+};
+/** 1 between two moments, 0 outside them, fading in and out: for opacity. */
+const during = (at, from, to = Infinity, fade = .15) => clamp((at - from) / fade) * clamp((to - at) / fade);
+/** Numbers from 0 to 1 that are the same on every visit. Call it once, never inside draw(). */
+const random = (seed) => () => { seed = (seed + 0x6d2b79f5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+const n1 = (v) => Math.round(v * 10) / 10;
+/** Straight lines through points, and a smooth one: both give a path's d. */
+const poly = (pts, close) => 'M' + pts.map(([x, y]) => `${n1(x)} ${n1(y)}`).join('L') + (close ? 'Z' : '');
+const curve = (pts, close) => {
+  const at = (i) => (close ? pts[(i + pts.length) % pts.length] : pts[clamp(i, 0, pts.length - 1)]);
+  let d = `M${n1(pts[0][0])} ${n1(pts[0][1])}`;
+  for (let i = 0; i < pts.length - (close ? 0 : 1); i++) {
+    const [a, b, c, e] = [at(i - 1), at(i), at(i + 1), at(i + 2)];
+    d += `C${n1(b[0] + (c[0] - a[0]) / 6)} ${n1(b[1] + (c[1] - a[1]) / 6)} ${n1(c[0] - (e[0] - b[0]) / 6)} ${n1(c[1] - (e[1] - b[1]) / 6)} ${n1(c[0])} ${n1(c[1])}`;
+  }
+  return d + (close ? 'Z' : '');
+};
+const world = document.getElementById('world');
+/** Add an SVG element to a group; it comes back, so that draw() can change it. */
+const add = (to, tag, attrs = {}) => { const e = document.createElementNS('http://www.w3.org/2000/svg', tag); for (const k in attrs) e.setAttribute(k, attrs[k]); to.append(e); return e; };
+/** Groups are painted in the order they are made: make the ones at the back first. */
+const group = (id, to = world) => add(to, 'g', id ? { id } : {});
+const show = (el, v) => { el.style.opacity = v; el.style.display = v ? '' : 'none'; };
+/** Shading: parallel lines inside a closed path that covers [x, y, width, height]. */
+let clips = 0;
+const hatch = (to, d, [x, y, w, h], { gap = 9, lean = .5, cls = 'thin soft' } = {}) => {
+  const id = 'clip' + ++clips, k = h * lean;
+  add(add(document.querySelector('#stage defs'), 'clipPath', { id }), 'path', { d });
+  return add(add(to, 'g', { 'clip-path': `url(#${id})` }), 'path', { class: cls, d: seq(Math.ceil((w + Math.abs(k)) / gap) + 1, (i) => { const a = x - Math.max(0, k) + i * gap; return `M${n1(a)} ${n1(y + h)}L${n1(a + k)} ${n1(y)}`; }).join('') });
+};
+/** A name with a thin line to the thing it names. */
+const label = (to, word, [x, y], [px, py]) => { add(to, 'path', { class: 'thin', d: `M${x} ${y + (py > y ? 8 : -20)}L${px} ${py}` }); add(to, 'text', { x, y }).textContent = word; };
+
+/* ================= YOURS: the subject ================= */
+/* One unit is a thousandth of an inch. x runs along the lock, into the door; the plug's axis is y = 0; the blue pin is at x = 0. */
+const OUT = [-40, 330, 3300, 2850], CUT = [-140, -215, 1640, 1420], END = [0, -190, 1240, 1240];
+const NEAR = [[0, -120, 520, 540], [0, -190, 330, 400]];
+const SHOTS = [[0, OUT], [1.05, OUT], [1.62, CUT], [2.02, CUT], [2.35, END], [2.5, END], [2.72, [0, -190, 700, 660]], [2.9, [0, -190, 700, 660]], [3.15, [-200, -200, 1560, 1420]], [3.6, [-120, -170, 1420, 1100], [-165, -170, 1420, 1100]], [3.9, [-120, -170, 1420, 1100], [-165, -170, 1420, 1100]],
+  [4.1, [0, -90, 900, 900]], [4.88, [0, -90, 900, 900]], [5.16, ...NEAR], [5.9, ...NEAR], [6.2, END], [6.9, END], [7.3, [150, -180, 2500, 1700], [40, -180, 2750, 1700]]];
+
+const R = 250, FRONT = -543, BODY = 575, RIM = 640, MID = -225, CAP = -745, HOLE = 60, PIN = 57.5, REST = 75, DOOR = 1207, EDGE = 760;
+const AT = [-312, -156, 0, 156, 312], RED = 2;                          // the five stacks, and the one to follow
+const KEY = [.290, .230, .260, .305, .245].map((v) => v * 1000);        // height of the key at each cut (cuts 3 7 5 2 6)
+const LOWER = [.210, .270, .240, .195, .255].map((v) => v * 1000);      // the pin that belongs to each
+const UPPER = [235, 165, 200, 235, 200], NOTCH = 15;                    // the upper pins, and one step between two cuts
+const n3 = (v) => Math.round(v * 1000) / 1000;
+const mm = (v) => `${(v * .0254).toFixed(1)} mm`;
+
+/* ---------- the key: a flat shape, its height measured from its lower edge ---------- */
+const TIP = 480, FULL = 343;
+const top = (x) => (x > TIP ? 0 : Math.min(FULL, 120 + (TIP - x) * 1.1, ...KEY.map((h, i) => h + Math.max(0, Math.abs(x - AT[i]) - 20) * .84)));
+const NECK = FRONT - 200, BOW = [NECK - 440, -75];
+const blade = [...seq(171, (i) => [lerp(FRONT, TIP, i / 170), top(lerp(FRONT, TIP, i / 170)) - R]), [TIP - 22, -R]];
+const bow = seq(37, (i) => { const a = lerp(.42, TAU - .42, i / 36); return [BOW[0] + 480 * Math.cos(a), BOW[1] - 500 * Math.sin(a)]; });
+const keyShape = [...blade, [FRONT, -R], [FRONT, -R - 50], [NECK, -R - 50], ...bow, [NECK, 150], [FRONT, 150]];
+const keyHole = seq(28, (i) => [BOW[0] - 290 + 85 * Math.cos((i / 28) * TAU), BOW[1] + 85 * Math.sin((i / 28) * TAU)]);
+/** What is left of a shape in front of the lock. */
+const outside = (pts) => pts.flatMap((p, i) => { const q = pts[(i + 1) % pts.length], a = p[0] <= FRONT, b = q[0] <= FRONT, k = (FRONT - p[0]) / (q[0] - p[0]); return [...(a ? [p] : []), ...(a !== b ? [[FRONT, lerp(p[1], q[1], k)]] : [])]; });
+/** How high above the key's lower edge the point of a pin rides, with the key still d short of home. */
+const ride = (i, d) => Math.max(R - REST, ...seq(23, (j) => { const u = -55 + j * 5; return top(AT[i] + d + u) - Math.max(0, Math.abs(u) - 15) * .7; }));
+
+/* ---------- shapes seen from the front ---------- */
+const ring = (r, y = 0, n = 180) => seq(n, (i) => [r * Math.sin((i / n) * TAU), y - r * Math.cos((i / n) * TAU)]);
+const MIDDLE = [[-125, 12], [50, 12], [85, -12], [150, -12], [185, 10], [262, 10]];   // the wavy keyway: its middle at each height
+const middle = (y) => keyed(MIDDLE, y, (t) => t);
+const onPlug = (z, r = R) => Math.sqrt(r * r - z * z);
+const slot = (from, half, r) => { const ys = [from, ...MIDDLE.map((m) => m[0]).filter((y) => y > from && y < 240)]; const side = (k) => [...ys.map((y) => [middle(y) + k * half, y]), [middle(250) + k * half, onPlug(middle(250) + k * half, r)]]; return [...side(1), ...side(-1).reverse()]; };
+const arc = (r, a, b, y = 0) => seq(81, (i) => { const q = lerp(a, b, i / 80); return [r * Math.sin(q), y - r * Math.cos(q)]; });
+
+/* ---------- the lock from the side, cut through the middle: squeezed to nothing as we walk round to the front ---------- */
+const back = group('back'), side = group('side'), slice = group('slice'), keyIn = group('key-in'), stacks = group('stacks'), marks = group('marks'), outer = group('outer');
+side.setAttribute('class', 'flat'); slice.setAttribute('class', 'flat');
+const rect = (x, y, X, Y) => `M${n1(x)} ${n1(y)}H${n1(X)}V${n1(Y)}H${n1(x)}Z`;
+const solid = (to, d, box, opt = {}) => { add(to, 'path', { class: 'fill ' + (opt.edge ?? 'bold'), d }); return hatch(to, d, box, { gap: 22, ...opt }); };
+const F2 = FRONT + 70, TAIL = 500;
+for (const [a, b] of [[-2600, MID - BODY - 12], [MID + BODY + 12, 2600]]) solid(side, rect(F2, a, DOOR, b), [F2, a, DOOR - F2, b - a], { gap: 60, lean: -.5, edge: '' });
+const roof = `M${FRONT} ${MID - RIM}H${F2}V${MID - BODY}H${TAIL}V${-R}` + [...AT].reverse().map((x) => `H${x + HOLE}V${CAP}H${x - HOLE}V${-R}`).join('') + `H${FRONT}Z`;
+solid(side, roof, [FRONT, MID - RIM, TAIL - FRONT, 700]);
+const floor = `M${FRONT} ${R}H${TAIL}V${MID + BODY}H${F2}V${MID + RIM}H${FRONT}Z`;
+solid(side, floor, [FRONT, R, TAIL - FRONT, 200]);
+add(side, 'path', { class: 'fill thin', d: rect(FRONT, -R, TAIL + 40, R) });                      // the far wall of the keyway
+add(side, 'path', { class: 'thin soft', d: `M${FRONT} 50H${TAIL - 10}M${FRONT} 85H${TAIL - 10}M${FRONT} 150H${TAIL - 10}M${FRONT} 185H${TAIL - 10}` });
+const teeth = `M${FRONT} ${-R}` + AT.map((x) => `H${x - HOLE}V-125H${x + HOLE}V${-R}`).join('') + `H${TAIL + 40}V${R}H${TAIL - 10}V-125H${FRONT}Z`;
+const plugSide = add(side, 'g');
+solid(plugSide, teeth, [FRONT, -R, TAIL + 40 - FRONT, 2 * R], { lean: -.5, gap: 16, edge: '' });
+add(plugSide, 'path', { class: 'thin soft', d: AT.map((x) => `M${x - HOLE} -125V48L${x - 25} ${REST + 8}H${x + 25}L${x + HOLE} 48V-125`).join('') });
+add(side, 'path', { class: 'fill', d: rect(TAIL + 40, -620, TAIL + 105, 190) });                  // the finger that will draw back the bolt
+
+/* ---------- the same lock from the front, sliced at the blue pin ---------- */
+const shell = poly([...arc(BODY, Math.asin(HOLE / BODY), TAU - Math.asin(HOLE / BODY), MID), [-HOLE, CAP], [-HOLE, -onPlug(HOLE)], ...arc(R, -Math.asin(HOLE / R), -TAU + Math.asin(HOLE / R)), [HOLE, -onPlug(HOLE)], [HOLE, CAP]], true);
+add(slice, 'path', { class: 'fill bold', d: poly(ring(BODY, MID), true) });
+solid(slice, shell, [-BODY, MID - BODY, 2 * BODY, 2 * BODY]);
+const plug = add(slice, 'g');
+add(plug, 'path', { class: 'fill thin', d: poly(ring(R - 1), true) });
+const aL = Math.asin((middle(250) + 40) / R), aR = Math.asin((middle(250) - 40) / R), q0 = Math.asin(HOLE / R), way = slot(REST + 8, 40, R);
+const cutPlug = [[HOLE, -onPlug(HOLE)], ...arc(R, q0, Math.PI - aL), ...way.slice(0, way.length / 2).reverse(), [HOLE, 48], [HOLE, -onPlug(HOLE)]];
+const cutPlug2 = [[-HOLE, -onPlug(HOLE)], ...arc(R, -q0, -Math.PI - aR), ...way.slice(way.length / 2), [-HOLE, 48], [-HOLE, -onPlug(HOLE)]];
+for (const half of [cutPlug, cutPlug2]) solid(plug, poly(half, true), [-R, -R, 2 * R, 2 * R], { lean: -.5, gap: 16 });
+const keyCut = add(plug, 'path', { class: 'brass bold second' });
+
+/* ---------- the key in the lock, and the five stacks in front of it ---------- */
+const keyBody = add(keyIn, 'path', { class: 'brass bold second' }), keyLine = add(keyIn, 'path', { class: 'thin second' });
+const cap = (w, r) => r - Math.sqrt(r * r - w * w);
+/** A pin from below: blunt point, straight sides, a top rounded like the plug. */
+const lowerPin = (L) => `M-15 0L${-PIN} -30V${n1(-L + cap(PIN, R))}A${R} ${R} 0 0 1 ${PIN} ${n1(-L + cap(PIN, R))}V-30L15 0Z`;
+const upperPin = (L) => `M${-PIN + 7} 0L${-PIN} -8V${-L + 6}L${-PIN + 6} ${-L}H${PIN - 6}L${PIN} ${-L + 6}V-8L${PIN - 7} 0Z`;
+const stack = AT.map((x, i) => {
+  const g = add(stacks, 'g'), spring = add(g, 'path', {}), up = add(g, 'path', { class: 'fill bold steel', d: upperPin(UPPER[i]) });
+  const low = add(g, 'path', { class: i === RED ? 'pin live bold' : 'fill bold steel', d: lowerPin(LOWER[i]) });
+  return { g, spring, up, low };
+});
+const coil = (from, to) => curve([[-48, from], ...seq(9, (j) => [j % 2 ? -48 : 48, lerp(from, to, (j + .5) / 9)]), [48, to]]);
+
+/* ---------- names, lines and measures ---------- */
+const names = group('names', marks), sides = group('sides', marks), gauge = group('gauge', marks), slip = group('slip', marks);
+for (const [word, y, x, Y] of [['spring', -640, -350, -600], ['upper pin', -420, -340, -390], ['plug', -190, -480, -190]]) {
+  add(names, 'path', { d: `M-650 ${y}L${x} ${Y}` }); add(names, 'circle', { class: 'dot', cx: x, cy: Y, r: 7 });
+  add(names, 'text', { x: -665, y: y + 8, style: 'text-anchor:end' }).textContent = word;
+}
+const line = group('line', marks);
+add(line, 'path', { class: 'bold', d: `M-820 ${-R}H640` });
+const edgeName = add(marks, 'text', { x: -690, y: -R - 24 }); edgeName.textContent = 'edge of the plug';
+const turns = add(sides, 'text', { x: 0, y: 0 }), stays = add(sides, 'text', { x: 0, y: 0 }); turns.textContent = 'turns'; stays.textContent = 'stays';
+const goes = add(sides, 'path', { class: 'bold second' });
+const sizes = AT.map((x, i) => {
+  const g = add(gauge, 'g');
+  add(g, 'path', { class: 'part', d: rect(x - 30, R - KEY[i] + 4, x + 30, R - 4) });
+  add(g, 'text', { class: 'figure', x, y: 125 }).textContent = (KEY[i] * .0254).toFixed(1); add(g, 'text', { class: 'figure', x, y: -150 }).textContent = (LOWER[i] * .0254).toFixed(1);
+  return g;
+});
+const over = add(slip, 'path', { class: 'dot' });
+/* The bit that stands across the edge: of the upper pin, or of the blue one. */
+const lip = arc(R, -.231, .231), tooLow = poly([...lip, [57, -240], [51, -R + NOTCH], [-51, -R + NOTCH], [-57, -240]], true), tooHigh = poly([...lip, ...lip.map(([z, y]) => [z, y - NOTCH]).reverse()], true);
+const edgeNear = add(slip, 'path', { class: 'bold', d: poly(arc(R, -.62, .62)) }), slipName = add(slip, 'text', { class: 'bare', x: 0, y: -320 });
+
+/* ---------- the door from outside ---------- */
+/* yaw 0 looks into the keyhole, yaw 90 looks along the door. A point is x (into the door), z (to the right), y (down). */
+const wall = add(outer, 'path', { class: 'fill' }), edge = add(outer, 'path', { class: 'fill bold' }), plate = add(outer, 'path', { class: 'thin' });
+const bolt = add(outer, 'path', { class: 'fill bold' }), boltEnd = add(outer, 'path', { class: 'fill bold' }), boltLines = add(outer, 'path', { class: 'thin soft' });
+const neck = add(outer, 'path', { class: 'fill bold' }), knob = add(outer, 'circle', { class: 'fill bold', cy: 1330, r: 350 }), shine = add(outer, 'path', { class: 'thin soft' });
+const rim = add(outer, 'path', { class: 'fill bold' }), face = add(outer, 'path', { class: 'fill bold' }), plugFace = add(outer, 'path', { class: 'fill bold' }), hole = add(outer, 'path', { class: 'bold', style: 'fill:var(--hole)' });
+const keyOut = group('key-out', outer), layers = seq(27, () => add(keyOut, 'path', { class: 'brass-side' })), keyFace = add(keyOut, 'path', { class: 'brass bold second' }), keyEye = add(keyOut, 'path', { class: 'fill second' }), keyGroove = add(keyOut, 'path', { class: 'thin second' });
+
+function door(yaw, turn, d, out) {
+  const s = Math.sin(yaw), c = Math.cos(yaw), X = (x, z) => x * s + z * c;
+  const flat = (pts, x, spin = 0) => poly(pts.map(([z, y]) => [X(x, z * Math.cos(spin) - y * Math.sin(spin)), z * Math.sin(spin) + y * Math.cos(spin)]), true);
+  const box = (a, y, b, Y) => rect(a, y, Math.max(a, b), Y);
+  wall.setAttribute('d', box(X(F2, -4200), -2600, X(F2, EDGE), 4200));
+  edge.setAttribute('d', box(X(F2, EDGE), -2600, X(DOOR, EDGE), 4200));
+  plate.setAttribute('d', box(X(60, EDGE), -760, X(660, EDGE), 760));
+  const far = EDGE + out;
+  bolt.setAttribute('d', box(X(130, EDGE), -260, X(130, far), 260)); boltEnd.setAttribute('d', box(X(130, far), -260, X(590, far), 260));
+  boltLines.setAttribute('d', seq(3, (i) => `M${n1(X(130, EDGE))} ${-130 + i * 130}H${n1(X(130, far))}`).join(''));
+  neck.setAttribute('d', flat(ring(430, 1330), F2)); knob.setAttribute('cx', n1(X(F2 - 420, 0)));
+  const kx = X(F2 - 420, 0); shine.setAttribute('d', curve(seq(9, (i) => [kx - 270 * Math.cos(.1 + i * .13), 1330 - 270 * Math.sin(.1 + i * .13)])));
+  const a = arc(RIM, 0, Math.PI, MID), b = arc(RIM, Math.PI, TAU, MID);
+  rim.setAttribute('d', poly([...a.map(([z, y]) => [X(F2, z), y]), ...b.map(([z, y]) => [X(FRONT, z), y])], true));
+  face.setAttribute('d', flat(ring(RIM, MID), FRONT)); plugFace.setAttribute('d', flat(ring(R), FRONT, turn)); hole.setAttribute('d', flat(slot(-125, 40, R - 4), FRONT, turn));
+  // The key is flat: every point of it is a distance along the lock and a height, and the height turns with the plug.
+  const put = (pts, w) => pts.map(([x, h]) => [X(x, h * Math.sin(turn) + w * Math.cos(turn)), -h * Math.cos(turn) + w * Math.sin(turn)]);
+  const shape = outside(keyShape.map(([x, h]) => [x - d, h])), near = Math.cos(turn) < 0 ? -1 : 1;
+  layers.forEach((l, i) => l.setAttribute('d', poly(put(shape, near * (-40 + i * 3)), true)));
+  keyFace.setAttribute('d', poly(put(shape, near * 40), true)); keyEye.setAttribute('d', poly(put(keyHole.map(([x, h]) => [x - d, h]), near * 40), true));
+  const g0 = NECK + 60 - d, g1 = Math.min(FRONT, TIP - 40 - d); keyGroove.setAttribute('d', g1 > g0 ? poly(put([[g0, -130], [g1, -130]], near * 40)) : 'M0 0');
+}
+
+const dials = document.getElementById('dials'), [under, long, both] = ['under', 'long', 'both'].map((id) => document.getElementById(id));
+const even = (t) => t, TIGHT = .02;                 // the plug can move about one degree before a pin stops it
+/** One moment: g is the step and how far through it. Nothing here runs by itself, so t is not used. */
+function draw(g, t) {
+  const yaw = (keyed([[0, 28], [1.05, 29], [1.5, 90], [2.03, 90], [2.33, 0], [2.9, 0], [3.14, 90], [4.9, 90], [5.14, 0], [7.02, 0], [7.3, 36]], g) * Math.PI) / 180, s = Math.sin(yaw), c = Math.cos(yaw);
+  const home = keyed([[0, 1480], [1, 1300], [3.1, 1300], [3.62, 0]], g, g > 3 ? even : ease);
+  // How hard somebody is trying to turn it, and how far it goes.
+  const push = keyed([[2.5, 0], [2.6, 1], [2.68, .3], [2.78, 1], [2.88, 0], [5.3, 0], [5.38, 1], [5.48, 0], [5.7, 0], [5.78, 1], [5.88, 0]], g), free = keyed([[6.2, 0], [6.8, 105], [7.05, 105], [7.62, 360]], g);
+  const turn = g < 6 ? push * TIGHT : (free * Math.PI) / 180;
+  const off = g > 5 && g < 6.2 ? keyed([[5.05, -NOTCH], [5.5, -NOTCH], [5.62, NOTCH], [5.92, NOTCH], [6.08, 0]], g) : 0;
+
+  // From outside.
+  const seen = g < 3 ? during(g, -1, 1.68, .2) : during(g, 6.94, Infinity, .12);
+  show(outer, seen); if (seen) door(yaw, turn, home, keyed([[7.24, 700], [7.44, 40]], g, even));
+
+  // Cut open: from the side, and from the front.
+  const inside = g > 1.45 && g < 7.1, sideOn = inside ? clamp((s - .35) / .5) : 0, frontOn = inside && g > 2 ? clamp((c - .1) / .5) : 0;
+  show(side, sideOn); side.setAttribute('transform', `scale(${n3(Math.max(.01, s))} 1)`);
+  show(slice, frontOn); slice.setAttribute('transform', `scale(${n3(Math.max(.01, c))} 1)`);
+  plug.setAttribute('transform', `rotate(${n3((turn * 180) / Math.PI)})`);
+  const keyHere = g > 3.4, cutHigh = KEY[RED] + off;
+  show(keyCut, keyHere ? 1 : 0); keyCut.setAttribute('d', poly(slot(R - cutHigh, 34, R - 3), true));
+  show(keyIn, g < 5.2 ? sideOn : 0);
+  const put = (pts) => pts.map(([x, h]) => [(x - home) * s, -h]);
+  keyBody.setAttribute('d', poly(put(keyShape), true)); keyLine.setAttribute('d', poly(put([[NECK + 60, -130], [TIP - 40, -130]])));
+
+  show(stacks, inside ? 1 : 0);
+  stack.forEach(({ g: all, spring, up, low }, i) => {
+    show(all, i === RED ? 1 : clamp((s - .72) / .25));
+    const point = R - (g > 5 ? KEY[i] + (i === RED ? off : 0) : ride(i, home)), split = point - LOWER[i], x = n1(AT[i] * s);
+    all.setAttribute('transform', `translate(${x} 0)`);
+    low.setAttribute('transform', `${i === RED ? `rotate(${n3((turn * 180) / Math.PI)}) ` : ''}translate(0 ${n1(point)})`);
+    up.setAttribute('transform', `translate(0 ${n1(split)})`);
+    spring.setAttribute('d', coil(CAP + 6, split - UPPER[i] - 4));
+  });
+
+  // Names and measures.
+  show(names, during(g, 1.72, 2.06, .08));
+  show(line, during(g, 3.58, 4.96, .06)); show(edgeName, during(g, 3.74, 4.04, .06));
+  const trying = during(g, 2.42, 2.92, .08), going = during(g, 6.16, 6.94, .08);
+  show(sides, Math.max(trying, going));
+  const far = g > 4 ? 1 : 0, a0 = far ? .5 + turn : .42 + push * .12, a1 = a0 + .62, r = far ? 300 : 278, tip = [r * Math.sin(a1), -r * Math.cos(a1)], arrow = (k) => [tip[0] - 40 * Math.cos(a1 + k), tip[1] - 40 * Math.sin(a1 + k)];
+  goes.setAttribute('d', poly(arc(r, a0, a1)) + poly([arrow(.55), tip, arrow(-.55)]));
+  const place = (el, x, y) => { el.setAttribute('x', x); el.setAttribute('y', y); };
+  { const q = far ? turn : 0; place(turns, -150 * Math.cos(q) - 20 * Math.sin(q), 20 * Math.cos(q) - 150 * Math.sin(q)); } place(stays, 215, -430);
+  // One stack after the other is measured: these are the real sizes, so they jump from one to the next.
+  const n = clamp(Math.floor((g - 4.08) / .16), 0, 4), measuring = during(g, 4.06, 4.92, .05), since = (i) => clamp((g - 4.08 - i * .16) / .05);
+  show(gauge, measuring);
+  sizes.forEach((e, i) => show(e, since(i)));
+  show(slip, during(g, 5.16, 5.98, .06)); show(slipName, off && Math.abs(off) === NOTCH ? 1 : 0); show(over, Math.abs(off) === NOTCH ? 1 : 0); over.setAttribute('d', off < 0 ? tooLow : tooHigh); over.style.fill = off < 0 ? '' : 'var(--live)'; over.setAttribute('transform', off < 0 ? '' : `rotate(${n3((turn * 180) / Math.PI)})`);
+  slipName.textContent = off < 0 ? 'cut too low' : 'cut too high';
+  const [k, p] = g < 5 ? [KEY[n], LOWER[n]] : [cutHigh, LOWER[RED]];
+  under.textContent = mm(k); long.textContent = mm(p); both.textContent = mm(k + p);
+  dials.classList.toggle('on', (g > 4.06 && g < 4.94) || (g > 5.1 && g < 6.1));
+}
+
+/* ================= the page: nothing to change below ================= */
+const svg = document.getElementById('stage'), nav = document.querySelector('nav');
+const steps = [...document.querySelectorAll('.step')], says = steps.map((s) => s.querySelector('.say')), last = steps.length - 1;
+const links = steps.map((s) => { const a = document.createElement('a'); a.href = '#' + s.id; a.textContent = s.dataset.name; a.setAttribute('aria-label', s.dataset.name); nav.append(a); return a; });
+let W = 0, H = 0;
+const measure = () => { W = svg.clientWidth; H = svg.clientHeight; };
+addEventListener('resize', measure); measure();
+
+function camera(g) {
+  let i = 1; while (i < SHOTS.length - 1 && g > SHOTS[i][0]) i++;
+  const box = ([, wide, tall]) => (tall && W < H ? tall : wide), A = box(SHOTS[i - 1]), B = box(SHOTS[i]), k = ease((g - SHOTS[i - 1][0]) / (SHOTS[i][0] - SHOTS[i - 1][0]));
+  // Zooming evenly means easing the logarithm of the size.
+  const [w, h] = [2, 3].map((n) => Math.exp(lerp(Math.log(A[n]), Math.log(B[n]), k))), q = Math.abs(A[2] - B[2]) < 1 ? k : (w - A[2]) / (B[2] - A[2]);
+  return [lerp(A[0], B[0], q), lerp(A[1], B[1], q), Math.min(W / w, H / h)];
+}
+function frame(g, t) {
+  const [x, y, scale] = camera(g);
+  world.setAttribute('transform', `translate(${n1(W / 2)} ${n1(H / 2)}) scale(${scale}) translate(${-x} ${-y})`);
+  svg.style.setProperty('--k', 1 / scale);
+  draw(g, t);
+}
+const speak = (i) => { says.forEach((s, j) => s.classList.toggle('on', j === i)); links.forEach((a, j) => (j === i ? a.setAttribute('aria-current', 'step') : a.removeAttribute('aria-current'))); };
+const still = matchMedia('(prefers-reduced-motion: reduce)'), stepOf = (g) => clamp(Math.floor(g), 0, last), stillOf = (i) => i + Number(steps[i].dataset.still ?? .6);
+let aim = 0, g = 0, t = 0, then = 0, on = -1, held = false;
+scrollama().setup({ step: '.step', offset: .5, progress: true, threshold: 1 }).onStepProgress(({ index, progress }) => { aim = index + progress; });
+if (document.querySelector('.draw')) scrollama().setup({ step: '.draw', offset: .5 });   // each one draws its data-draw as it passes the middle of the window
+function tick(now) {
+  requestAnimationFrame(tick);
+  const dt = Math.min(.05, (now - then) / 1000 || 0), was = g; then = now;
+  if (held) return;
+  const to = still.matches ? stillOf(stepOf(aim)) : aim;
+  g = still.matches || Math.abs(to - g) < .0004 ? to : g + (to - g) * (1 - Math.exp(-dt * 9));
+  if (!still.matches) t += dt * .55 + (g - was) * 5;
+  if (on !== stepOf(aim)) speak((on = stepOf(aim)));
+  links.forEach((a, i) => a.style.setProperty('--p', clamp(aim - i)));
+  // Rest while the sources at the end cover the drawing, once it has caught up.
+  if (g !== was || scrollY < document.documentElement.scrollHeight - innerHeight * 1.02) frame(g, t);
+}
+/** For taking pictures (scripts/look.mjs): at() draws a moment, go() scrolls there as well and stops the clock. */
+window.explain = {
+  at: (g, t = g * 5) => frame(g, t),
+  async go(g, t = g * 5) {
+    held = true; measure();
+    const r = steps[stepOf(g)].getBoundingClientRect(), nap = () => new Promise(requestAnimationFrame);
+    scrollTo(0, scrollY + r.top + r.height * (g - stepOf(g)) - innerHeight / 2);
+    await nap(); await nap(); await nap();
+    speak((on = stepOf(g))); links.forEach((a, i) => a.style.setProperty('--p', clamp(g - i))); frame(g, t);
+  },
+};
+frame(0, 0); speak(0); requestAnimationFrame(tick);
+</script>
+</body>
+</html>

@@ -1,0 +1,435 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What happens inside a jet engine</title>
+<meta name="description" content="Eleven puffs of air go into a jet engine. Scroll to follow the one that gets burnt.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cg fill='none' stroke='%231f6fd1' stroke-width='2.4'%3E%3Ccircle cx='16' cy='16' r='13'/%3E%3Cpath d='M16 16c0-7 4-10 8-10M16 16c7 0 10 4 10 8M16 16c0 7-4 10-8 10M16 16c-7 0-10-4-10-8'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- B612 was drawn for the screens of Airbus cockpits. -->
+<link href="https://fonts.googleapis.com/css2?family=B612:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<script>document.documentElement.className = 'js';</script>
+<style>
+  :root { --sheet: #eff3f3; --ink: #13242c; --soft: #526770; --rule: #c3cfd2; --air: #1668c9; --heat: #dd3d12; --top: 204px; color-scheme: light dark; }
+  @media (prefers-color-scheme: dark) { :root { --sheet: #0d1a20; --ink: #e4eef0; --soft: #93a9b1; --rule: #2c414a; --air: #67abff; --heat: #ff6f42; } }
+  * { box-sizing: border-box; margin: 0; }
+  body { background: var(--sheet); color: var(--ink); font: 400 17px/1.5 B612, "Segoe UI", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+  a { color: inherit; text-underline-offset: .22em; text-decoration-thickness: 1px; }
+  a:focus-visible { outline: 2px solid var(--air); outline-offset: 4px; }
+
+  /* The drawing stays; the steps scroll past it. */
+  #stage { position: fixed; left: 0; top: var(--top); width: 100%; height: calc(100% - var(--top) - 44px); display: block; border-top: 1px solid var(--rule); }
+  #stage path, #stage circle, #stage line, #stage ellipse { fill: none; stroke: var(--ink); stroke-width: calc(var(--w, 1.5) * var(--k, 1)); stroke-linecap: round; stroke-linejoin: round; }
+  #stage .fill { fill: var(--sheet); }
+  #stage .tint { stroke: none; }
+  #stage text { font: 400 calc(15px * var(--k, 1)) B612, sans-serif; fill: var(--ink); text-anchor: middle; }
+  #stage .thin { --w: .8; }
+  #stage .bold { --w: 2.2; }
+  #stage .soft { stroke: var(--soft); }
+  #stage .air { stroke: var(--air); }
+  #stage .heat { stroke: var(--heat); }
+  #stage .core-air { stroke: url(#warming); }
+
+  /* The words sit in one band across the top, like the title block of a drawing. */
+  .step { padding: 32px clamp(20px, 4vw, 64px); }
+  html:not(.js) #stage, html:not(.js) #dials, html:not(.js) nav { display: none; }
+  .js .step { position: relative; height: 170vh; padding: 0; }
+  .draw { position: absolute; left: 0; width: 1px; } /* the stretch of its step in which a drawing is drawn */
+  .js .step:first-of-type { height: 130vh; }
+  .js .step.last { height: 190vh; }
+  .js .say { position: fixed; z-index: 2; inset: 0 0 auto; height: var(--top); padding: 30px clamp(20px, 4vw, 64px) 0; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 4.4fr) minmax(0, 2.6fr); gap: 12px clamp(24px, 3.4vw, 64px); align-content: start; opacity: 0; visibility: hidden; transition: opacity .28s, visibility 0s .28s; }
+  .js .say.on { opacity: 1; visibility: visible; transition: opacity .4s .16s, visibility 0s; }
+  h1, h2 { font-weight: 700; font-size: clamp(34px, 3.9vw, 62px); line-height: 1.04; letter-spacing: -.035em; text-wrap: balance; }
+  .say p { font-size: clamp(16px, 1.25vw, 20px); max-width: 44ch; padding-top: .35em; text-wrap: pretty; }
+
+  #dials { position: fixed; z-index: 2; right: clamp(20px, 4vw, 64px); top: 0; width: calc((100% - 2 * clamp(20px, 4vw, 64px) - 2 * clamp(24px, 3.4vw, 64px)) * .2167); padding-top: 34px; display: grid; gap: 12px; opacity: 0; transition: opacity .4s; font-variant-numeric: tabular-nums; }
+  #dials.on { opacity: 1; }
+  #dials dt { font-size: 14px; color: var(--soft); }
+  #dials dd { font-size: clamp(22px, 2.1vw, 34px); font-weight: 700; letter-spacing: -.02em; line-height: 1.15; white-space: nowrap; }
+  #dials dd.hot { color: var(--heat); }
+
+  nav { position: fixed; z-index: 3; left: clamp(20px, 4vw, 64px); right: clamp(20px, 4vw, 64px); bottom: 0; height: 44px; border-top: 1px solid var(--rule); display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; }
+  nav a { position: relative; font-size: 14px; line-height: 44px; color: var(--soft); text-decoration: none; white-space: nowrap; }
+  nav a::before { content: ""; position: absolute; left: 0; right: 0; top: -1px; height: 3px; background: var(--ink); transform: scaleX(var(--p, 0)); transform-origin: 0 0; }
+  nav a[aria-current] { color: var(--ink); }
+
+  footer { position: relative; z-index: 4; background: var(--sheet); border-top: 1px solid var(--rule); padding: 72px clamp(20px, 4vw, 64px) 120px; display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 32px clamp(24px, 5vw, 88px); }
+  footer h2 { font-size: clamp(26px, 2.4vw, 38px); }
+  footer p + p, footer ul, footer ul + p { margin-top: 1em; }
+  footer ul { padding: 0; list-style: none; }
+  footer li + li { margin-top: .6em; }
+
+  @media (max-width: 760px) {
+    :root { --top: 256px; }
+    .js .say { grid-template-columns: 1fr; padding-top: 22px; }
+    h1, h2 { font-size: clamp(30px, 8.6vw, 40px); }
+    .say p { padding-top: 0; }
+    nav a { font-size: 0; }
+    nav { gap: 6px; height: 28px; }
+    #dials { top: auto; bottom: 28px; left: 0; right: 0; width: auto; padding: 10px 20px 12px; background: var(--sheet); border-top: 1px solid var(--rule); grid-template-columns: 1fr 1fr; }
+    #stage { height: calc(100% - var(--top) - 108px); }
+    #stage text { font-size: calc(12px * var(--k, 1)); }
+    footer { grid-template-columns: 1fr; }
+  }
+  @media (max-height: 620px) and (min-width: 761px) { :root { --top: 170px; } .js .say { padding-top: 16px; } h1, h2 { font-size: 32px; } #dials { padding-top: 16px; gap: 6px; } }
+</style>
+</head>
+<body>
+<svg id="stage" role="img" aria-label="A drawing of a jet engine cut open along its length. Eleven puffs of air enter at the fan. Ten pass around the outside. One goes through the compressor, the flame and the turbine, and out of the back.">
+  <defs>
+    <linearGradient id="warming" gradientUnits="userSpaceOnUse" x1="430" x2="1250" y1="0" y2="0">
+      <stop offset="0" stop-color="var(--air)"/><stop offset=".12" stop-color="var(--air)"/>
+      <stop offset=".34" stop-color="var(--heat)"/><stop offset="1" stop-color="var(--heat)"/>
+    </linearGradient>
+    <linearGradient id="cool-tint" gradientUnits="userSpaceOnUse" x1="-60" x2="1560" y1="0" y2="0">
+      <stop offset="0" stop-color="var(--air)" stop-opacity="0"/><stop offset=".2" stop-color="var(--air)" stop-opacity=".13"/>
+      <stop offset=".62" stop-color="var(--air)" stop-opacity=".13"/><stop offset="1" stop-color="var(--air)" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="warm-tint" gradientUnits="userSpaceOnUse" x1="430" x2="1630" y1="0" y2="0">
+      <stop offset="0" stop-color="var(--air)" stop-opacity=".13"/><stop offset=".08" stop-color="var(--air)" stop-opacity=".15"/>
+      <stop offset=".24" stop-color="var(--heat)" stop-opacity=".2"/><stop offset=".52" stop-color="var(--heat)" stop-opacity=".16"/><stop offset="1" stop-color="var(--heat)" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <g id="sky"></g>
+  <g id="world"></g>
+</svg>
+
+<main>
+  <section class="step" id="start" data-name="Start" data-still=".1"><div class="say on"><h1>What happens inside a jet engine</h1><p>Eleven puffs of air are about to go in, and only one of them gets burnt. Scroll to follow it.</p></div></section>
+  <section class="step" id="open" data-name="Inside" data-still=".95"><i class="draw" data-draw="#cut" style="top:0%;height:72%"></i><div class="say"><h2>Take the cover off</h2><p>Most of it is an empty tube with a big fan at the front. The engine proper is the small part in the middle, behind the fan.</p></div></section>
+  <section class="step" id="fan" data-name="Fan" data-still=".7"><div class="say"><h2>The fan pulls air in</h2><p>It does what a propeller does: it grabs air and throws it backwards. Here come our eleven puffs.</p></div></section>
+  <section class="step" id="round" data-name="Ten round" data-still=".55"><div class="say"><h2>Ten go round</h2><p>They slip past the outside of the hot part and leave at the back, still cold. The eleventh turns inwards. In big new engines it really is about ten to one.</p></div></section>
+  <section class="step" id="squeeze" data-name="Squeeze" data-still=".7"><div class="say"><h2>One gets squeezed</h2><p>Row after row of small blades, each in a tighter space than the last, press it to 60 times the pressure outside. That alone makes it hot. Nothing has burnt yet.</p></div></section>
+  <section class="step" id="burn" data-name="Burn" data-still=".6"><i class="draw" data-draw="#fuel" style="top:0%;height:32%"></i><div class="say"><h2>Then it meets the fire</h2><p>Fuel is sprayed in and burns without a break, more like a blowtorch than a car engine. The flame is hot enough to melt the walls, so cooler air is kept flowing along them.</p></div></section>
+  <section class="step" id="turbine" data-name="Turbine" data-still=".55"><i class="draw" data-draw="#shaft-hot" style="top:38%;height:42%"></i><div class="say"><h2>It turns the turbine</h2><p>The hot gas rushes through more blades and spins them. They sit on a shaft, and at the other end of that shaft is the fan. This is how the engine keeps itself going.</p></div></section>
+  <section class="step" id="push" data-name="Push" data-still=".6"><i class="draw" data-draw="#thrust" style="top:4%;height:58%"></i><div class="say"><h2>Out it goes</h2><p>Throw air backwards and you get pushed forwards. The ten cold puffs do most of the pushing. The hot one was there to turn the fan.</p></div></section>
+  <section class="step last" id="fly" data-name="Fly" data-still=".7"><i class="draw" data-draw="#trail" style="top:12%;height:43%"></i><div class="say"><h2>And the plane goes with it</h2><p>Now scroll back up. The air goes back the way it came.</p></div></section>
+</main>
+
+<dl id="dials" aria-hidden="true"><div><dt>Pressure, against outside</dt><dd id="press"></dd></div><div><dt>Temperature</dt><dd id="temp"></dd></div></dl>
+<nav aria-label="Steps"></nav>
+
+<footer>
+  <h2>Where the numbers come from</h2>
+  <div>
+    <p>The engine is a simplified big twin-jet engine, with fewer blades than a real one. The puffs swell and shrink by the right amount for their pressure and temperature.</p>
+    <ul>
+      <li><a href="https://www.geaerospace.com/products/commercial-engines/ge9x-engine">GE Aerospace, GE9X</a>: ten to one, and 60 times the pressure</li>
+      <li><a href="https://www.popsci.com/technology/how-does-a-jet-engine-work/">Popular Science</a>: how hot the squeezed air gets, from a GE engineer</li>
+      <li><a href="https://icas.org/ICAS_ARCHIVE/ICAS2012/PAPERS/306.PDF">ICAS 2012, paper 306</a>: over 2,000 °C in the flame, and why the walls need cooling</li>
+      <li><a href="https://stem.org.uk/system/files/elibrary-resources/2016/01/Catalyst_26_2_633.pdf">Catalyst</a>: over 1,500 °C at the turbine</li>
+      <li><a href="https://www.grc.nasa.gov/www/k-12/BGP/aturbf.html">NASA Glenn</a>: how the turbine drives the fan</li>
+    </ul>
+    <p>One HTML file, drawn with <a href="https://github.com/DhruvilChauahan0210/ink-scroll">svg-scroll-draw</a>.</p>
+  </div>
+</footer>
+
+<!-- If the library cannot be fetched, the words are still there to read. -->
+<script type="module" onerror="document.documentElement.className = ''">
+import scrollama from 'https://cdn.jsdelivr.net/npm/svg-scroll-draw@2.36.0/dist/scrollama/index.mjs';
+
+/* ---------- small helpers ---------- */
+const TAU = Math.PI * 2, Y = 450; // Y: the engine's centre line
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+const lerp = (a, b, t) => a + (b - a) * t;
+const ease = (t) => { t = clamp(t); return t * t * t * (t * (t * 6 - 15) + 10); };
+const seq = (n, f) => Array.from({ length: n }, (_, i) => f(i));
+/** A value that passes through [at, value] pairs, eased between them. */
+const keyed = (keys, at, soft = ease) => {
+  if (at <= keys[0][0]) return keys[0][1];
+  for (let i = 1; i < keys.length; i++) if (at <= keys[i][0]) return lerp(keys[i - 1][1], keys[i][1], soft((at - keys[i - 1][0]) / (keys[i][0] - keys[i - 1][0])));
+  return keys.at(-1)[1];
+};
+const n1 = (v) => Math.round(v * 10) / 10;
+const poly = (pts, close) => 'M' + pts.map(([x, y]) => `${n1(x)} ${n1(y)}`).join('L') + (close ? 'Z' : '');
+/** A smooth line through points (Catmull-Rom). */
+const curve = (pts, close) => {
+  const at = (i) => (close ? pts[(i + pts.length) % pts.length] : pts[clamp(i, 0, pts.length - 1)]);
+  let d = `M${n1(pts[0][0])} ${n1(pts[0][1])}`;
+  for (let i = 0; i < pts.length - (close ? 0 : 1); i++) {
+    const [a, b, c, e] = [at(i - 1), at(i), at(i + 1), at(i + 2)];
+    d += `C${n1(b[0] + (c[0] - a[0]) / 6)} ${n1(b[1] + (c[1] - a[1]) / 6)} ${n1(c[0] - (e[0] - b[0]) / 6)} ${n1(c[1] - (e[1] - b[1]) / 6)} ${n1(c[0])} ${n1(c[1])}`;
+  }
+  return d + (close ? 'Z' : '');
+};
+const NS = 'http://www.w3.org/2000/svg';
+const add = (to, tag, attrs = {}) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); to.append(e); return e; };
+const group = (id, to = world) => add(to, 'g', id ? { id } : {});
+const world = document.getElementById('world');
+/** Draws something above the centre line and its mirror image below. */
+const both = (to, make, cls = '') => [1, -1].map((s) => add(to, 'path', { d: make(s), class: cls }));
+
+/* ---------- the engine's shape: radius at each x ---------- */
+const flat = (keys) => { // a smooth line through the keys that never overshoots them (Fritsch and Carlson)
+  const n = keys.length, m = keys.map(([x, y], i) => { if (!i || i === n - 1) return 0; const a = (y - keys[i - 1][1]) / (x - keys[i - 1][0]), b = (keys[i + 1][1] - y) / (keys[i + 1][0] - x); return a * b <= 0 ? 0 : (2 * a * b) / (a + b); });
+  m[0] = (keys[1][1] - keys[0][1]) / (keys[1][0] - keys[0][0]); m[n - 1] = (keys[n - 1][1] - keys[n - 2][1]) / (keys[n - 1][0] - keys[n - 2][0]);
+  return (x) => { if (x <= keys[0][0]) return keys[0][1]; if (x >= keys[n - 1][0]) return keys[n - 1][1]; let i = 1; while (x > keys[i][0]) i++; const [x0, y0] = keys[i - 1], [x1, y1] = keys[i], h = x1 - x0, t = (x - x0) / h; return (1 + 2 * t) * (1 - t) ** 2 * y0 + t * (1 - t) ** 2 * h * m[i - 1] + t * t * (3 - 2 * t) * y1 + t * t * (t - 1) * h * m[i]; };
+};
+const DUCT = flat([[170, 288], [186, 274], [240, 262], [400, 262], [600, 266], [980, 236]]);     // inside of the cover
+const SKIN = flat([[170, 288], [182, 304], [230, 322], [330, 336], [470, 340], [700, 318], [980, 240]]);     // outside of the cover
+const COWL = flat([[428, 132], [520, 158], [700, 172], [900, 160], [1140, 106]]);    // outside of the hot part
+const WALL = flat([[428, 128], [520, 112], [664, 80], [700, 84], [730, 122], [800, 122], [838, 92], [900, 104], [1010, 132], [1060, 126], [1140, 102]]); // outside of the core's channel
+const DRUM = flat([[380, 76], [428, 78], [664, 58], [700, 56], [730, 48], [800, 48], [838, 58], [1010, 74], [1060, 62], [1210, 2]]); // inside of it
+const MID = (x) => (x < 428 ? 103 : x > 1140 ? 52 : (WALL(x) + DRUM(x)) / 2);
+const span = (a, b, n, f) => seq(n + 1, (i) => { const x = lerp(a, b, i / n); return [x, f(x)]; });
+
+/* ---------- back to front ---------- */
+const plane = group('plane'), trail = group('trail'), sky = document.getElementById('sky');
+const streams = group('streams'), cut = group('cut');
+const fuel = group('fuel'), fire = group('fire'), shaftHot = group('shaft-hot');
+const drums = group('drums'), puffs = group('puffs'), fan = group('fan-blades'), thrust = group('thrust');
+
+/* The plane, about 77 m long at the engine's scale. */
+{
+  const top = [[-3490, -50], [-3470, -140], [-3380, -240], [-3210, -345], [-2980, -485], [-2700, -585], [-2350, -636], [-1900, -650], [2000, -650], [5400, -650], [6300, -640]];
+  const tail = [[6300, -640], [7300, -590], [8120, -520]], belly = [[8120, -440], [7000, -200], [5600, 130], [4300, 262], [2000, 300], [-1600, 300], [-2400, 280], [-2900, 215], [-3280, 110], [-3450, 25], [-3490, -50]];
+  add(plane, 'path', { class: 'fill', d: poly([[5900, -560], [6300, -760], [7460, -1980], [7560, -2050], [8130, -2050], [7840, -500]], false) });
+  add(plane, 'path', { class: 'thin', d: poly([[7980, -2050], [7560, -560]]) });
+  add(plane, 'path', { class: 'fill', d: curve(top) + curve(tail).replace('M', 'L') + 'L8120 -440' + curve(belly).replace('M', 'L') });
+  add(plane, 'path', { class: 'fill', d: poly([[6900, -330], [8360, -560], [8640, -560], [8000, -300]], true) });
+  add(plane, 'path', { class: 'fill', d: poly([[-3185, -330], [-2960, -466], [-2700, -455], [-2760, -300]], true) + poly([[-2960, -466], [-2950, -312]]) });
+  add(plane, 'path', { class: 'thin air', d: curve([[-3440, 20], [-2400, 60], [3000, 60], [6000, -60], [7600, -400]]) });
+  add(plane, 'path', { class: 'soft', d: seq(74, (i) => -2300 + i * 112).filter((x) => ![-2300 + 9 * 112, -2300 + 30 * 112, -2300 + 52 * 112].includes(x)).map((x) => `M${x} -255V-165`).join('') });
+  add(plane, 'path', { class: 'thin', d: [-2480, -2300 + 9 * 112 - 40, -2300 + 30 * 112 - 40, -2300 + 52 * 112 - 40].map((x) => `M${x} 40V-300H${x + 130}V40Z`).join('') });
+  // The wing, and the arm the engine hangs from.
+  add(plane, 'path', { class: 'fill', d: poly([[560, 126], [820, 60], [1500, 60], [1500, 200], [1000, 214]], true) });
+  add(plane, 'path', { class: 'fill bold', d: poly([[700, 160], [1050, 96], [3560, -230], [3720, -230], [3000, 236], [2300, 262], [1100, 236]], true) });
+  add(plane, 'path', { class: 'thin', d: poly([[2300, 150], [3500, -170]]) + poly([[2300, 150], [2120, 256]]) + poly([[3560, -230], [3640, -420], [3730, -420], [3720, -230]]) });
+}
+/* What the engine looks like with its cover on. */
+const cover = group('cover');
+add(cover, 'path', { class: 'fill bold', d: curve([...span(170, 980, 14, (x) => Y - SKIN(x))]) + 'L980 ' + (Y + 240) + curve(span(170, 980, 14, (x) => Y + SKIN(x)).reverse()).replace('M', 'L') + 'Z' });
+add(cover, 'path', { class: 'fill', d: `M980 ${Y - 150}L1140 ${Y - 106}V${Y + 106}L980 ${Y + 150}` + `M1140 ${Y - 60}L1210 ${Y}L1140 ${Y + 60}` });
+add(cover, 'path', { class: 'thin', d: `M236 ${Y - 316}Q262 ${Y} 236 ${Y + 316}M640 ${Y - 328}Q664 ${Y} 640 ${Y + 328}` });
+
+/* The cut-open engine: these lines draw themselves in the step "Take the cover off". */
+const paper = add(cut, 'path', { class: 'fill', d: cover.firstChild.getAttribute('d') + `M980 ${Y - 150}L1140 ${Y - 106}V${Y + 106}L980 ${Y + 150}Z`, style: 'stroke:none', 'data-quiet': '' });
+cut.before(paper); // under the streams of air it would hide them
+streams.before(paper);
+const tint = group('tint'); streams.before(tint);
+both(tint, (s) => poly([[-60, Y - s * 330], [170, Y - s * 288], ...span(186, 980, 30, (x) => Y - s * DUCT(x)), [1560, Y - s * 252], [1560, Y - s * 118], ...span(430, 1140, 24, (x) => Y - s * COWL(x)).reverse(), [430, Y - s * DRUM(430)], [400, Y - s * 77], [372, Y - s * 77], [252, Y], [-60, Y]], true), 'tint').forEach((e) => (e.style.fill = 'url(#cool-tint)'));
+both(tint, (s) => poly([...span(430, 1140, 60, (x) => Y - s * WALL(x)), [1630, Y - s * 116], [1630, Y], [1210, Y], ...span(430, 1200, 60, (x) => Y - s * DRUM(x)).reverse()], true), 'tint').forEach((e) => (e.style.fill = 'url(#warm-tint)'));
+both(cut, (s) => curve([...span(170, 980, 18, (x) => Y - s * SKIN(x)), ...span(170, 980, 18, (x) => Y - s * DUCT(x)).reverse().slice(1, -1)], true), 'bold');
+both(cut, (s) => curve(span(428, 1140, 26, (x) => Y - s * COWL(x))), 'bold');
+both(cut, (s) => curve(span(428, 1140, 40, (x) => Y - s * WALL(x))), '');
+both(cut, (s) => poly([[1140, Y - s * 106], [1140, Y - s * 102]]), 'bold');
+both(cut, (s) => curve(span(400, 1210, 40, (x) => Y - s * DRUM(x))), '');
+// Hatching on the metal that was cut through.
+const hatch = (a, b, lo, hi, gap, lean) => (s) => { let d = ''; for (let x = a; x < b; x += gap) { const u = x + lean; if (u < b && hi(x) - lo(x) > 6) d += `M${n1(x)} ${n1(Y - s * (lo(x) + 2))}L${n1(x + lean * clamp((hi(x) - lo(x)) / 60))} ${n1(Y - s * (hi(x + lean * clamp((hi(x) - lo(x)) / 60)) - 2))}`; } return d; };
+both(cut, hatch(190, 972, DUCT, SKIN, 9, 44), 'thin soft');
+both(cut, hatch(440, 1120, WALL, COWL, 9, 40), 'thin soft');
+// Still vanes: the big ones behind the fan, the small ones between the moving rows.
+both(cut, (s) => poly([[452, Y - s * COWL(452)], [462, Y - s * DUCT(462)], [492, Y - s * DUCT(492)], [476, Y - s * COWL(476)]]), '');
+const ROWS = seq(9, (i) => 446 + i * 24.5), HOT_ROWS = [848, 884, 922, 950, 978, 1006];
+for (const x of [...ROWS.map((x) => x + 12), 866, 904, 937, 965, 993]) both(cut, (s) => poly([[x - 2.5, Y - s * (WALL(x) - 1)], [x - 1.5, Y - s * (DRUM(x) + 4)], [x + 2.5, Y - s * (DRUM(x) + 4)], [x + 3.5, Y - s * (WALL(x) - 1)]]), 'thin');
+both(cut, (s) => [...ROWS, ...HOT_ROWS].map((x, i) => { const r = DRUM(x), foot = i < 9 || x < 900 ? 34 : 17; return `M${x - 5} ${n1(Y - s * r)}C${x - 1.5} ${n1(Y - s * (r - 8))} ${x - 1.5} ${n1(Y - s * (foot + 8))} ${x - 6} ${n1(Y - s * foot)}H${x + 6}C${x + 1.5} ${n1(Y - s * (foot + 8))} ${x + 1.5} ${n1(Y - s * (r - 8))} ${x + 5} ${n1(Y - s * r)}`; }).join(''), 'thin');
+// The burner: a ring-shaped can, seen where the cut goes through it.
+both(cut, (s) => curve([[708, Y - s * 78], [718, Y - s * 104], [742, Y - s * 113], [790, Y - s * 111], [824, Y - s * 92]]) + curve([[708, Y - s * 78], [718, Y - s * 62], [742, Y - s * 57], [790, Y - s * 58], [824, Y - s * 68]]), '');
+both(cut, (s) => seq(5, (i) => `M${738 + i * 14} ${n1(Y - s * 116)}v${6 * s}M${738 + i * 14} ${n1(Y - s * 54)}v${-6 * s}`).join(''), 'thin');
+// Two shafts, one inside the other.
+both(cut, (s) => `M668 ${Y - s * 30}H842`, 'thin');
+both(cut, (s) => `M376 ${Y - s * 13}H1010`, '');
+const axis = add(world, 'path', { class: 'thin soft', d: `M150 ${Y}H1290`, 'stroke-dasharray': '18 7 3 7' });
+streams.before(axis);
+
+/* Fuel lines, the hot shaft and the arrows: each drawn in its own step. */
+both(fuel, (s) => curve([[640, Y - s * 330], [660, Y - s * 240], [690, Y - s * 180], [700, Y - s * 132], [704, Y - s * 84], [716, Y - s * 82]]), 'heat bold');
+add(shaftHot, 'path', { class: 'heat bold', d: `M1010 ${Y - 13}H350M1010 ${Y + 13}H350` });
+both(thrust, (s) => `M1010 ${Y - s * 205}H1560L1522 ${Y - s * 205 - 26}L1560 ${Y - s * 205}L1522 ${Y - s * 205 + 26}`, 'air bold');
+add(thrust, 'path', { class: 'heat bold', d: `M1240 ${Y}H1470L1436 ${Y - 24}L1470 ${Y}L1436 ${Y + 24}` });
+/* The air the plane leaves behind. */
+seq(3, (i) => add(trail, 'path', { class: ['air', 'core-air', 'air'][i], d: curve(seq(26, (j) => [1300 + j * 420, Y + (i - 1) * (70 + j * 6) + Math.sin(j * 0.9 + i * 2) * (8 + j * 2.4)])) }));
+for (const [x, y, w] of [[-4900, -1500, 1500], [-2600, 1050, 2100], [2100, -1650, 1800], [4600, 900, 1700], [9000, -1100, 1600], [-6400, 300, 1500]]) add(sky, 'path', { class: 'thin soft', d: curve([[x, y], [x + w * .12, y - 150], [x + w * .28, y - 170], [x + w * .42, y - 300], [x + w * .62, y - 260], [x + w * .74, y - 120], [x + w * .9, y - 110], [x + w, y]]) + `M${x - 160} ${y}H${x + w + 200}` });
+
+/* The names of the parts, in the step that opens the engine. */
+const names = group('names');
+for (const [word, x, y] of [['Fan', 354, 262], ['Compressor', 545, 352], ['Burner', 768, 366], ['Turbine', 940, 338]]) {
+  add(names, 'path', { class: 'thin', d: `M${x} 92V${y}` }); add(names, 'circle', { cx: x, cy: y, r: 3.5, style: 'fill:var(--ink)' });
+  add(names, 'text', { x, y: 74 }).textContent = word;
+}
+
+/* ---------- moving air ---------- */
+const flows = [];
+for (const s of [1, -1]) {
+  for (const f of [.12, .32, .52, .72, .9]) { // round the outside
+    const r = (x) => (x < 430 ? lerp(lerp(150, 262, f), lerp(COWL(430), DUCT(430), f), clamp((x - 200) / 230)) : x < 980 ? lerp(COWL(x), DUCT(x), f) : lerp(lerp(COWL(980), DUCT(980), f), lerp(120, 250, f), clamp((x - 980) / 500)));
+    flows.push([add(streams, 'path', { class: 'air thin', d: curve([...span(-760, 430, 18, (x) => Y - s * r(x) * lerp(1.16, 1, clamp((x + 760) / 960))), ...span(430, 1900, 26, (x) => Y - s * r(x)).slice(1)]) }), 34 + f * 30, 70 + ((f * 170) % 40), f * 97]);
+  }
+  for (const f of [.22, .5, .78]) { // through the core
+    const r = (x) => (x < 430 ? lerp(lerp(84, 148, f), lerp(DRUM(430), WALL(430), f), clamp((x - 250) / 180)) : x < 1140 ? lerp(DRUM(x) + 3, WALL(x) - 3, f) : lerp(lerp(DRUM(1140), WALL(1140), f), lerp(8, 100, f), clamp((x - 1140) / 300)));
+    flows.push([add(streams, 'path', { class: 'core-air thin', d: curve([...span(-760, 430, 18, (x) => Y - s * r(x)), ...span(430, 1900, 90, (x) => Y - s * r(x)).slice(1)]) }), 16 + f * 12, 30 + f * 16, f * 61]);
+  }
+}
+
+/* ---------- things that turn ---------- */
+const BLADES = 20, blades = seq(BLADES, () => add(fan, 'path', { class: 'fill' }));
+const nose = add(fan, 'path', { class: 'fill bold', d: `M400 ${Y - 77}H372C330 ${Y - 74} 262 ${Y - 40} 252 ${Y}C262 ${Y + 40} 330 ${Y + 74} 372 ${Y + 77}H400Z` });
+const swirl = add(fan, 'path', { class: 'bold' });
+/** One fan blade: nearly in line with the engine at its foot, nearly flat across at its tip. */
+const blade = (phi) => {
+  const edge = (k) => seq(7, (i) => { const u = i / 6, r = lerp(74, 257, u), half = lerp(36, 26, u), turn = lerp(.16, .2, u) * k; return [354 + half * k - 14 * Math.sin(u * 3) + 8, Y - r * Math.sin(phi + turn - .1 * u)]; });
+  return curve(edge(-1)) + curve(edge(1).reverse()).replace('M', 'L') + 'Z';
+};
+const rungs = add(drums, 'path', { class: 'thin' }), rows = add(drums, 'path', {}), hotRows = add(drums, 'path', { class: 'heat' });
+function turnAll(a) {
+  const list = [];
+  for (let i = 0; i < BLADES; i++) { let phi = ((i / BLADES) * TAU + a) % TAU; if (phi < 0) phi += TAU; if (phi > Math.PI) phi -= TAU; if (Math.abs(phi) < 1.62) list.push(phi); }
+  list.sort((p, q) => Math.abs(q) - Math.abs(p));
+  blades.forEach((b, i) => { if (i < list.length) { b.setAttribute('d', blade(list[i])); b.style.display = ''; } else b.style.display = 'none'; });
+  // The spiral painted on the nose of every airliner's engine.
+  let d = '', down = false;
+  for (let i = 0; i <= 60; i++) { const u = i / 60, t = a + u * 7.4, r = 66 * Math.sin(u * 1.5), x = 256 + 96 * (1 - Math.cos(u * 1.5)); if (Math.cos(t) > 0) { d += `${down ? 'L' : 'M'}${n1(x)} ${n1(Y - r * Math.sin(t))}`; down = true; } else down = false; }
+  swirl.setAttribute('d', d || 'M0 0');
+  // The moving rows: their blades swell a little as they pass the cut. Marks run over the shaft.
+  rungs.setAttribute('d', seq(16, (i) => { const q = ((i / 16) * 2 + a / 1.6) % 1, u = q < 0 ? q + 1 : q, x = 410 + i * 37; return `M${x} ${n1(Y + 12 - u * 24)}l9 ${n1(-3 * Math.sin(u * Math.PI))}`; }).join(''));
+  const row = (x, w, i, n, spin) => [1, -1].map((s) => { const c = w * (.8 + .2 * Math.cos(spin * n + i * 1.7 + s)); return poly([[x - c, Y - s * (DRUM(x) + 1)], [x - c * .55, Y - s * (WALL(x) - 4)], [x + c * .8, Y - s * (WALL(x) - 4)], [x + c, Y - s * (DRUM(x) + 1)]], true); }).join('');
+  rows.setAttribute('d', ROWS.map((x, i) => row(x, 4.6, i, 9, a)).join(''));
+  hotRows.setAttribute('d', HOT_ROWS.map((x, i) => row(x, i < 2 ? 8 : 7, i, 9, a)).join(''));
+}
+
+/* ---------- fire ---------- */
+const flames = seq(4, (i) => add(fire, 'path', { class: 'heat' + (i > 1 ? ' thin' : ''), style: `fill:color-mix(in oklab, var(--heat) ${i > 1 ? 34 : 15}%, var(--sheet))` })), spray = add(fire, 'path', { class: 'heat bold' });
+// The cooler air that keeps the burner's walls from melting.
+const cooling = [1, -1].flatMap((s) => [(x) => WALL(x) - 3.5, (x) => DRUM(x) + 3.5].map((r) => add(fire, 'path', { class: 'air', d: curve(span(692, 846, 16, (x) => Y - s * r(x))), 'stroke-dasharray': '9 7' })));
+function burn(t, on) {
+  fire.style.opacity = on;
+  if (!on) return;
+  for (const c of cooling) c.style.strokeDashoffset = -t * 60;
+  flames.forEach((f, i) => {
+    const s = i % 2 ? -1 : 1, big = i < 2 ? 1 : .56, base = Y - s * 83, L = 100 * big, F = 21 * big;
+    const n = (k) => Math.sin(t * (7 + k * 2.3) + k * 2 + i) * .6 + Math.sin(t * (13 + k) + k * 5 + i) * .4; // flicker
+    const P = (u, v) => `${n1(717 + u * L)} ${n1(base + v * F)}`;
+    f.setAttribute('d', `M${P(0, -.12)}C${P(.1, -.9)} ${P(.3, -1.08)} ${P(.66 + n(1) * .05, -.98 + n(2) * .12)}Q${P(.5, -.74)} ${P(.52, -.46 + n(3) * .08)}Q${P(.8, -.42)} ${P(1 + n(4) * .07, .02 + n(5) * .3)}Q${P(.74, .2)} ${P(.56, .42 + n(6) * .08)}Q${P(.6, .72)} ${P(.8 + n(7) * .05, .94 + n(8) * .12)}C${P(.3, 1.12)} ${P(.1, .9)} ${P(0, .12)}Z`);
+  });
+  spray.setAttribute('d', [1, -1].map((s) => seq(7, (i) => { const u = (i * .37 + t * 1.6) % 1, v = ((i * 5) % 7) / 6 - .5; return `M${n1(712 + u * 20)} ${n1(Y - s * 83 + v * u * 22)}h.1`; }).join('')).join(''));
+}
+
+/* ---------- the eleven puffs ---------- */
+/** What happens to the eleventh, by step (6.5 = halfway through the seventh): where it is, its pressure and its temperature in °C. */
+const PATH = [[1.95, -760], [2.62, 236], [2.95, 330], [3.75, 426], [4.05, 440], [4.85, 676], [5.1, 706], [5.9, 806], [6.1, 836], [6.75, 1012], [7, 1070], [7.7, 1420], [8, 1900]];
+const PRESS = [[2.7, 1], [2.98, 1.5], [4.05, 1.5], [4.85, 60], [5.95, 58], [6.8, 1.4], [7, 1]];
+const TEMP = [[2.7, 15], [4.05, 45], [4.85, 680], [5.15, 700], [5.75, 2050], [5.98, 1800], [6.15, 1560], [6.8, 640], [7.2, 600]];
+const linear = (t) => t;
+const soften = (t) => t * t * (3 - 2 * t);
+const OTHERS = seq(10, (i) => ({ s: i % 2 ? -1 : 1, f: [.16, .5, .9, .22, .78][i >> 1], late: [.0, .1, .03, .27, .2][i >> 1] + (i % 2) * .05 }));
+const puffAt = (el, x, y, r, t, i) => {
+  // A small cloud: seven round lobes that turn over as it goes, and a curl inside.
+  const lobes = 7, at = (j) => { const a = (j / lobes) * TAU + t * .35 + i, q = r * (.84 + .1 * Math.sin(j * 2.4 + i)); return [x + Math.cos(a) * q, y + Math.sin(a) * q]; };
+  let d = 'M' + at(0).map(n1).join(' ');
+  for (let j = 1; j <= lobes; j++) { const [ax, ay] = at(j - 1), [bx, by] = at(j % lobes), q = Math.hypot(bx - ax, by - ay) * .56; d += `A${n1(q)} ${n1(q)} 0 0 1 ${n1(bx)} ${n1(by)}`; }
+  const curl = seq(7, (j) => { const a = t * .35 + i * 2 + j * .5; return [x + Math.cos(a) * r * (.1 + j * .06), y + Math.sin(a) * r * (.1 + j * .06)]; });
+  el.setAttribute('d', d + 'Z' + curve(curl));
+};
+const was = add(puffs, 'circle', { class: 'thin soft', r: 21, 'stroke-dasharray': '3 4' }); // the size it came in with
+const puffEls = seq(11, (i) => add(puffs, 'path', { class: 'fill bold ' + (i < 10 ? 'air' : '') }));
+const mix = (hot) => `color-mix(in oklab, var(--heat) ${Math.round(hot * 100)}%, var(--air))`;
+function movePuffs(g, t) {
+  puffs.style.display = g > 1.9 && g < 8.2 ? '' : 'none';
+  OTHERS.forEach(({ s, f, late }, i) => {
+    const x = keyed([[1.95, -860], [2.62, 215], [2.95, 330], [3.15, 440], [3.85, 1120], [4.2, 1900]], g - late * .75, linear);
+    const inR = lerp(152, 250, f), r = x < 428 ? inR : x < 980 ? lerp(COWL(x) + 22, DUCT(x) - 22, f) : lerp(lerp(COWL(980) + 22, DUCT(980) - 22, f), inR, clamp((x - 980) / 600));
+    puffAt(puffEls[i], x, Y - s * (r + Math.sin(t * 1.3 + i * 2) * 3), 21, t, i);
+  });
+  // In the last steps ten more go by, so that the push can be seen.
+  if (g > 6.9) OTHERS.forEach(({ s, f, late }, i) => { const u = (((g - 6.9) * 1.1 + late * 4.2 + i * .013 + t * .1) % 1 + 1) % 1, x = lerp(420, 1900, u), r = x < 980 ? lerp(COWL(x) + 22, DUCT(x) - 22, f) : lerp(150, 250, f); puffAt(puffEls[i], x, Y - s * r, 21 * clamp(u * 8) * clamp((1 - u) * 6), t, i); });
+  const x = keyed(PATH, g, linear), p = keyed(PRESS, g, soften), c = keyed(TEMP, g, soften);
+  // The gas law: how much room the same air takes at this pressure and temperature.
+  const size = 21 * Math.cbrt(((c + 273) / 288) / p), wobble = Math.sin(t * 1.7) * Math.min(3, size * .12);
+  const y = Y - lerp(118, MID(x), clamp((x - 150) / 260)) - wobble;
+  puffAt(puffEls[10], x, y, size, t * 1.5, 0);
+  puffEls[10].style.stroke = mix(clamp((c - 60) / 900));
+  was.setAttribute('cx', x); was.setAttribute('cy', y); was.style.opacity = clamp((g - 4.15) * 6) * clamp((6.1 - g) * 6);
+  return { x, y, p, c, size };
+}
+
+/* ---------- the camera: what has to be in view, by step [centre x, centre y, width, height] ---------- */
+const FRONT = [-150, -260, 7400, 3000], PLANE = [2500, -560, 13400, 3700], ENGINE = [680, 420, 1130, 780];
+const SHOTS = [[0, PLANE], [.25, PLANE], [1.05, ENGINE], [1.9, ENGINE], [2.25, [250, 450, 760, 700]], [2.85, [330, 450, 760, 700]], [3.3, [690, 450, 1120, 700]], [3.8, [610, 420, 860, 620]], [4.15, [510, 385, 300, 200]], [4.85, [655, 385, 270, 185]], [5.12, [762, 372, 250, 200]], [5.9, [770, 374, 250, 200]], [6.15, [900, 420, 420, 320]], [6.42, [900, 425, 440, 340]], [6.75, [680, 450, 1080, 660]], [7.05, [1010, 450, 1300, 700]], [7.9, [1010, 450, 1300, 700]], [8.4, PLANE], [9, PLANE]];
+function camera(g) {
+  let i = 1; while (i < SHOTS.length - 1 && g > SHOTS[i][0]) i++;
+  // A narrow screen opens on the front of the plane, or it would be a toy.
+  const shot = ([at, box]) => [at, box === PLANE && at < 1 && W < H ? FRONT : box];
+  const [a, A] = shot(SHOTS[i - 1]), [b, B] = shot(SHOTS[i]), k = ease((g - a) / (b - a));
+  // Zooming evenly means easing the logarithm of the size.
+  const w = Math.exp(lerp(Math.log(A[2]), Math.log(B[2]), k)), h = Math.exp(lerp(Math.log(A[3]), Math.log(B[3]), k));
+  const q = Math.abs(A[2] - B[2]) < 1 ? k : (w - A[2]) / (B[2] - A[2]);
+  return [lerp(A[0], B[0], q), lerp(A[1], B[1], q), w, h];
+}
+
+/* ---------- putting a frame together ---------- */
+const svg = document.getElementById('stage'), dials = document.getElementById('dials'), press = document.getElementById('press'), temp = document.getElementById('temp');
+const steps = [...document.querySelectorAll('.step')], says = steps.map((s) => s.querySelector('.say')), nav = document.querySelector('nav');
+const links = steps.map((s) => { const a = document.createElement('a'); a.href = '#' + s.id; a.textContent = s.dataset.name; a.setAttribute('aria-label', s.dataset.name); nav.append(a); return a; });
+let W = 0, H = 0;
+const measure = () => { W = svg.clientWidth; H = svg.clientHeight; };
+addEventListener('resize', measure); measure();
+
+function frame(g, t) {
+  const [cx, cy, w, h] = camera(g), room = H, scale = Math.min(W / w, room / h);
+  const climb = ease((g - 8.3) / .5), tilt = 7 * climb;
+  const place = `scale(${scale}) translate(${-cx} ${-cy})`, middle = `translate(${n1(W / 2)} ${n1(room / 2)})`;
+  world.setAttribute('transform', `${middle} rotate(${tilt}) ${place}`);
+  sky.setAttribute('transform', `${middle} translate(${climb * W * .06} ${climb * room * .12}) ${place}`); // the clouds stay level
+  svg.style.setProperty('--k', 1 / scale);
+  const fit = ([, , bw, bh]) => Math.log(Math.min(W / bw, room / bh)), into = (Math.log(scale) - fit(PLANE)) / (fit(ENGINE) - fit(PLANE));
+  const near = clamp((into - .55) / .3), far = 1 - clamp((into - .6) / .3);
+  const opened = clamp((g - 1.0) / .5) * near;
+  plane.style.opacity = sky.style.opacity = far; plane.style.display = sky.style.display = far ? '' : 'none';
+  cover.style.opacity = 1 - opened; cover.style.display = opened < 1 ? '' : 'none';
+  paper.style.opacity = axis.style.opacity = opened; cut.style.opacity = near;
+  const run = clamp((g - 1.55) / .4) * near;
+  streams.style.opacity = run * .9; drums.style.opacity = fan.style.opacity = tint.style.opacity = opened; names.style.opacity = near * clamp((g - 1.62) * 6) * clamp((2.22 - g) * 6); fan.style.display = drums.style.display = opened ? '' : 'none';
+  thrust.style.opacity = near * clamp((g - 6.95) * 8); fuel.style.opacity = near * (1 - clamp((g - 6.05) * 5)); shaftHot.style.opacity = near * clamp((g - 6.1) * 6) * (1 - clamp((g - 7) * 5)); trail.style.opacity = far * clamp((g - 8) * 4);
+  if (opened) turnAll(-t * 1.5);
+  if (run) for (const [el, dash, gap, start] of flows) { el.style.strokeDasharray = `${dash} ${gap}`; el.style.strokeDashoffset = start - t * 130; }
+  burn(t, near * clamp((g - 1.6) * 3));
+  const it = movePuffs(g, t);
+  puffs.style.opacity = near * clamp((g - 1.98) * 7);
+  const show = g > 2.55 && g < 7.96;
+  dials.classList.toggle('on', show);
+  if (show) {
+    press.textContent = it.p < 1.05 ? '1 ×' : `${it.p < 10 ? it.p.toFixed(1) : Math.round(it.p)} ×`;
+    temp.textContent = g > 6.25 ? 'dropping' : `${(it.c < 100 ? Math.round(it.c) : Math.round(it.c / 10) * 10).toLocaleString('en')} °C`;
+    temp.className = it.c > 400 && g < 6.6 ? 'hot' : '';
+  }
+}
+
+/* ---------- the scroll ---------- */
+const still = matchMedia('(prefers-reduced-motion: reduce)');
+const stepOf = (g) => Math.min(steps.length - 1, Math.floor(g)), stillOf = (i) => i + Number(steps[i].dataset.still);
+let aim = 0, g = 0, t = 0, last = 0, on = 0, held = false;
+const speak = (i) => { if (i === on && says[i].classList.contains('on')) return; on = i; says.forEach((s, j) => s.classList.toggle('on', j === i)); links.forEach((a, j) => (j === i ? a.setAttribute('aria-current', 'step') : a.removeAttribute('aria-current'))); };
+scrollama().setup({ step: '.step', offset: .5, progress: true, threshold: 1 }).onStepProgress(({ index, progress }) => { aim = index + progress; });
+scrollama().setup({ step: '.draw', offset: .5 }); // each one draws its data-draw as it passes the middle of the window
+
+function tick(now) {
+  requestAnimationFrame(tick);
+  const dt = Math.min(.05, (now - last) / 1000 || 0); last = now;
+  if (held) return;
+  // With reduced motion each step is one still picture.
+  const to = still.matches ? stillOf(stepOf(aim)) : aim;
+  const was = g; g = still.matches ? to : Math.abs(to - g) < .0004 ? to : g + (to - g) * (1 - Math.exp(-dt * 9));
+  // The air moves by itself, and faster when the page does: scroll up and it runs backwards.
+  if (!still.matches) t += dt * .55 + (g - was) * 5;
+  speak(stepOf(aim));
+  links.forEach((a, i) => a.style.setProperty('--p', clamp(aim - i)));
+  // Rest while the sources at the end cover the drawing, once it has caught up.
+  if (g !== was || scrollY < document.documentElement.scrollHeight - innerHeight * 1.02) frame(g, t);
+}
+/** For taking pictures (scripts/look.mjs): at() draws a moment, go() scrolls there as well and stops the clock. */
+window.explain = {
+  at: (g, t = g * 5) => frame(g, t),
+  async go(g, t = g * 5) {
+    held = true; measure();
+    const r = steps[stepOf(g)].getBoundingClientRect(), nap = () => new Promise(requestAnimationFrame);
+    scrollTo(0, scrollY + r.top + r.height * (g - stepOf(g)) - innerHeight / 2);
+    await nap(); await nap(); await nap();
+    speak(stepOf(g)); links.forEach((a, i) => a.style.setProperty('--p', clamp(g - i))); frame(g, t);
+  },
+};
+frame(0, 0); requestAnimationFrame(tick);
+</script>
+</body>
+</html>
