@@ -11,7 +11,7 @@ import { legs, slung } from './props';
 import { seat } from './rail/seat';
 import { drive, flown, scenes, shoot, type Ctx, type Facts, type Room, type Scene, type Side } from './scenes';
 import type { Pose } from './solid';
-import { clamp, corners, Inker, laid, lerp, part, Relay, view, type Lite, type P2, type View } from './stage';
+import { clamp, corners, Inker, laid, lerp, part, Relay, soft, view, type Lite, type P2, type View } from './stage';
 
 /**
  * The journey. One car goes down the whole page, and each chapter is a place on
@@ -268,9 +268,10 @@ export function Journey({ facts }: { facts: Facts }) {
         const shot = shoot(scene, q, car, room, scene === scenes()[0] ? handover.opening : null);
         // It leans with the cursor, and otherwise stands as still as the world. Square on to a page.
         const set = part(q, 0.05, 0.2) * (1 - part(q, end - 0.22, end - 0.06));
-        const small = shot.dist < 6 ? 0.35 : 1;
+        // Less of it from the seat, and none from straight above: a little at a time on the way there.
+        const small = lerp(0.35, 1, soft(part(shot.dist, 4, 9)));
         shot.yaw += ax * 5 * set * small;
-        shot.pitch += ay * 2.4 * set * small * (shot.pitch > 60 ? 0 : 1);
+        shot.pitch += ay * 2.4 * set * small * (1 - soft(part(shot.pitch, 46, 70)));
         v = view(shot);
       }
       const reel = reels.find((r) => r.scene === scene);

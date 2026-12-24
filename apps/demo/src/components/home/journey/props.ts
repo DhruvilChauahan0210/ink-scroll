@@ -124,8 +124,8 @@ export const slower = (c: Ctx, list: Slow[]): Item[] => list.map(([m, meet, pace
   const s = meet + (c.s - meet) * pace;
   return vehicle(c, m, s, ASIDE, false, s, dawn(s - c.s, sight(c, 300)));
 });
-/** Our own lane, and out of it a little for each of them. */
-export const passing = (list: Slow[]) => (s: number) => LANE + 1.05 * list.reduce((m, [, meet]) => Math.max(m, soft(1 - part(Math.abs(s - meet), 5, 25))), 0);
+/** Our own lane, and out of it a little for each of them; it stays out between two that are close together, and never turns back on the spot. */
+export const passing = (list: Slow[]) => (s: number) => LANE + 1.05 * (1 - list.reduce((m, [, meet]) => m * (1 - soft(1 - part(Math.abs(s - meet), 5, 25))), 1));
 
 /** What stands where people walk: how far along, how far from the middle, and half its length and its depth. */
 export type Block = [s: number, z: number, long: number, deep: number];
@@ -290,7 +290,10 @@ export const lamps = (c: Ctx, every = 26, z = EDGE + 2.3, o: { from?: number; un
     if (d < (o.from ?? -1e9) || d > (o.until ?? 1e9)) continue;
     const p = (a: number, y: number) => road.side(d, side * a, y);
     const depth = v.turn(p(z, 0))[2];
-    const clear = faint(part(v.near - depth, 3, 7) * (1 - part(d - s, far * 0.8, far)));
+    // Seen from up there its head comes past far closer than its foot: gone before it lies across the picture.
+    const over = part(v.eye[1], 4, 7);
+    const head = part(v.near - v.turn(p(z - 2.3, 8.5))[2], lerp(3, 6, over), lerp(7, 13, over));
+    const clear = faint(Math.min(part(v.near - depth, 3, 7), head) * (1 - part(d - s, far * 0.8, far)));
     if (clear <= 0) continue;
     out.push({ depth, p: p(z, 0), draw: () => {
       const foot = [p(z + 0.16, 0), p(z + 0.16, 0.9), p(z - 0.16, 0.9), p(z - 0.16, 0)];
