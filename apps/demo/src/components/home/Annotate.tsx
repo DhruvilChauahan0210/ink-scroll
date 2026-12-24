@@ -289,7 +289,12 @@ export function Annotate() {
       cancelAnimationFrame(raf);
       raf = requestAnimationFrame(() => {
         if (!alive) return;
+        // Hung on its board by the journey, the chapter is seen small and at a slant: measured as it lies on the page.
+        const chapter = pin.closest<HTMLElement>('section');
+        const hung = chapter?.style.transform;
+        if (chapter && hung) chapter.style.transform = '';
         const next = measure(pin, sheet, para);
+        if (chapter && hung) chapter.style.transform = hung;
         if (next) setM((prev) => (prev && prev.sig === next.sig ? prev : next));
       });
     };
