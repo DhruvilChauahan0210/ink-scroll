@@ -162,8 +162,8 @@ Attributes: `name` (Lucide's name or an old alias, e.g. `edit`), `size`, `color`
 One file defines `<draw-icon>` with every icon registered (and the morph pairs), and sets `window.DrawIcons`. No bundler, no modules:
 
 ```html
-<script src="https://unpkg.com/svg-scroll-draw-icons@0.3.0"></script>
-<!-- or https://cdn.jsdelivr.net/npm/svg-scroll-draw-icons@0.3.0 -->
+<script src="https://unpkg.com/svg-scroll-draw-icons@0.4.1"></script>
+<!-- or https://cdn.jsdelivr.net/npm/svg-scroll-draw-icons@0.4.1 -->
 
 <draw-icon name="check"></draw-icon>
 <button><draw-icon name="bell" trigger="hover"></draw-icon> Alerts</button>
@@ -177,7 +177,7 @@ One file defines `<draw-icon>` with every icon registered (and the morph pairs),
 The bare URL serves `dist/cdn/draw-icons.global.js` (the package's `unpkg` and `jsdelivr` fields). It is every icon, so it is large ([Sizes](#sizes)); `dist/cdn/draw-icons.top200.global.js` has the 200 most-used icons and every icon that morphs (265 icons, 105 pairs), at under a third of the size:
 
 ```html
-<script src="https://unpkg.com/svg-scroll-draw-icons@0.3.0/dist/cdn/draw-icons.top200.global.js"></script>
+<script src="https://unpkg.com/svg-scroll-draw-icons@0.4.1/dist/cdn/draw-icons.top200.global.js"></script>
 ```
 
 `window.DrawIcons` has the plain JavaScript API (`createIcon`, which takes `morphTo`; `createIcons`, `toSvg`, `registerIcons`, `drawIcon`), `icons` (the registered icons by PascalCase name) and `MORPH_PAIRS`.
@@ -357,13 +357,13 @@ Measured with esbuild (minified, tree-shaken, frameworks external, production bu
 | `<draw-icon>` + Check registered | 13.08 kB | 5.71 kB | 5.20 kB |
 | `svg-scroll-draw-icons/all` (every icon) | 639.19 kB | 142.68 kB | 114.77 kB |
 | morph, vanilla: `createIcon` + Menu (menu ↔ x, menu ↔ arrow-left) | 17.88 kB | 7.61 kB | 6.92 kB |
-| morph, React: `<Menu morphTo="x" />` | 20.33 kB | 8.47 kB | 7.68 kB |
-| morph, React: `<Menu />` + `<Copy />` + `<Play />` | 25.11 kB | 10.13 kB | 9.00 kB |
-| morph, Vue: `<Menu morph-to="x" />` | 19.45 kB | 8.28 kB | 7.53 kB |
-| morph, Solid: `<Menu morphTo="x" />` | 19.81 kB | 8.41 kB | 7.65 kB |
-| morph, Angular: `<svg lucideMenu morphTo="x">` | 25.13 kB | 9.58 kB | 8.71 kB |
+| morph, React: `<Menu morphTo="x" />` | 20.33 kB | 8.47 kB | 7.69 kB |
+| morph, React: `<Menu />` + `<Copy />` + `<Play />` | 25.11 kB | 10.13 kB | 9.01 kB |
+| morph, Vue: `<Menu morph-to="x" />` | 19.45 kB | 8.28 kB | 7.50 kB |
+| morph, Solid: `<Menu morphTo="x" />` | 19.86 kB | 8.46 kB | 7.68 kB |
+| morph, Angular: `<svg lucideMenu morphTo="x">` | 25.13 kB | 9.58 kB | 8.72 kB |
 | morph, `<draw-icon morph-to>` + Menu registered | 18.80 kB | 7.95 kB | 7.23 kB |
-| script tag: `dist/cdn/draw-icons.global.js` (every icon, morphs included) | 743.45 kB | 179.97 kB | 144.56 kB |
+| script tag: `dist/cdn/draw-icons.global.js` (every icon, morphs included) | 743.45 kB | 179.97 kB | 144.45 kB |
 | script tag: `dist/cdn/draw-icons.top200.global.js` (265 icons, morphs included) | 165.21 kB | 50.45 kB | 42.41 kB |
 
 The shared runtime is about 5.3 kB gzip, 2.7 kB of which is svg-scroll-draw's scroll engine. Each further icon adds about 70–80 B gzip. One icon module is 359 B (median, 198 B gzip). In Solid a further icon costs the same as in React; in Angular about 0.24 kB gzip, since each icon is its own linked component with its elements in its template. Re-measure with `npm run size`.
