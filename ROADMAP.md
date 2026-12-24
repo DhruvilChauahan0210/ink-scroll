@@ -275,6 +275,8 @@ of examining a single API in a real browser.
 - [x] Shared ESM chunks between entries (2.16.0): one tsup config with `splitting`; `size.mjs` counts imported chunks; main + `/react` 18.1 → 13.2 KB as shipped files
 - [x] `/vs-gsap` title under 60 chars, comparison table above the fold; every page title ≤ 60 chars, brand once
 - [x] Copy-paste blocks (`/blocks`, shadcn registry, 9 blocks with 2.19.0's site work, run in a browser by `test:blocks`) and an agent skill (`skills/svg-scroll-draw`)
+- [x] A skill that turns "explain how X works" into a page that explains it on scroll (`skills/explain-by-scrolling`)
+- [ ] Open all three projects to every AI agent: one free MCP server, "Copy for AI" on every scrollfx drawing, `llms.txt` for scrollfx, and the skills tried in an agent that is not Claude
 - [x] AOS drop-in (`svg-scroll-draw/aos`), parity-tested against AOS 2.3.4 — AOS has 383k weekly downloads and no release since 2.3.4
 - [x] Idle-cost e2e test counts update-body runs instead of milliseconds — no more Firefox flake, no retries
 - [x] ScrollReveal drop-in (`svg-scroll-draw/scrollreveal`), MIT, inline styles matched byte for byte against 4.0.9

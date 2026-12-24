@@ -6,6 +6,14 @@ All notable changes to `svg-scroll-draw` are documented here.
 
 ## [Unreleased]
 
+### Agent skills
+
+- **`skills/explain-by-scrolling`: "explain how X works" becomes a page that
+  explains it as you scroll.** One HTML file: a line drawing that scrolling runs
+  forwards and backwards, a camera, numbers that change, sources at the end. With
+  a starter page, three finished ones (a door lock, a jet engine, git rebase) and `scripts/look.mjs`, which
+  photographs every step on a laptop, a phone and in the dark and says what is wrong.
+
 ### Site
 
 - **No SVG errors on leaving the homepage.** A link away from it logged

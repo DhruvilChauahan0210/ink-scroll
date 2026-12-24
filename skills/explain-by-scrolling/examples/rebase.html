@@ -1,0 +1,405 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What does git rebase really do?</title>
+<meta name="description" content="Three commits, one conflict and a label. Scroll to run a git rebase, and scroll back to undo it.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M1 18Q16 24 31 18' fill='none' stroke='%23667' stroke-width='2.4'/%3E%3Ccircle cx='16' cy='19' r='9' fill='%23d08a00' stroke='%231c2328' stroke-width='2.4'/%3E%3C/svg%3E">
+<!-- Recursive: one family with a typeface for words and one for code. The colours are those of git log in a terminal: amber for commit names, cyan for the others. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Recursive:wght,MONO@400..800,0..1&display=swap" rel="stylesheet">
+<script>document.documentElement.className = 'js';</script>
+<style>
+  :root { --sheet: #f3f5f5; --ink: #1c2328; --soft: #5d686f; --rule: #c9d0d3; --live: #d08a00; --second: #08748a; --on: #1c2328; --face: Recursive, ui-monospace, Consolas, monospace; --head: clamp(30px, 3.3vw, 54px); --top: 204px; color-scheme: light dark; }
+  @media (prefers-color-scheme: dark) { :root { --sheet: #12171a; --ink: #e4eaec; --soft: #94a1a8; --rule: #323c41; --live: #f0b02e; --second: #5cc4d8; } }
+  #stage text, code, dd { font-variation-settings: "MONO" 1; }
+  code { font-family: var(--face); font-size: .94em; font-weight: 600; white-space: nowrap; }
+
+  /* The page. */
+  * { box-sizing: border-box; margin: 0; }
+  :root { --side: clamp(20px, 4vw, 64px); --foot: 44px; }
+  body { background: var(--sheet); color: var(--ink); font: 400 17px/1.5 var(--face); -webkit-font-smoothing: antialiased; }
+  a { color: inherit; text-underline-offset: .22em; text-decoration-thickness: 1px; }
+  a:focus-visible { outline: 2px solid var(--live); outline-offset: 4px; }
+
+  /* The drawing stays; the steps scroll past it. --k keeps lines and letters the same size however close the camera is. */
+  #stage { position: fixed; left: 0; top: var(--top); width: 100%; height: calc(100% - var(--top) - var(--foot)); display: block; border-top: 1px solid var(--rule); }
+  #stage :is(path, circle, ellipse, line, rect) { fill: none; stroke: var(--ink); stroke-width: calc(var(--w, 1.5) * var(--k, 1)); stroke-linecap: round; stroke-linejoin: round; }
+  #stage text { font: 400 calc(15px * var(--k, 1)) var(--face); fill: var(--ink); text-anchor: middle; }
+  #stage .fill { fill: var(--sheet); }   /* solid: hides what is behind it */
+  #stage .tint { stroke: none; fill: var(--live); fill-opacity: .12; }
+  #stage .dot { stroke: none; fill: var(--ink); }
+  #stage .thin { --w: .8; }
+  #stage .bold { --w: 2.4; }
+  #stage .soft { stroke: var(--soft); }
+  #stage .live { stroke: var(--live); }
+  #stage .second { stroke: var(--second); }
+
+  .step { padding: 32px var(--side); }
+  html:not(.js) :is(#stage, #dials, nav) { display: none; }
+  .js main { padding-top: 50vh; }
+  .js .step { position: relative; height: 170vh; padding: 0; }
+  .js .step:first-of-type { height: 100vh; }
+  .js .step:last-of-type { height: 190vh; }
+  .draw { position: absolute; left: 0; width: 1px; }   /* the stretch of its step in which a drawing is drawn */
+  .js .say { position: fixed; z-index: 2; inset: 0 0 auto; height: var(--top); padding: 30px var(--side) 0; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 4.4fr) minmax(0, 2.6fr); gap: 12px clamp(24px, 3.4vw, 64px); align-content: start; opacity: 0; visibility: hidden; transition: opacity .28s, visibility 0s .28s; }
+  .js .say.on { opacity: 1; visibility: visible; transition: opacity .4s .16s, visibility 0s; }
+  h1, h2 { font-weight: 700; font-size: var(--head); line-height: 1.06; letter-spacing: -.025em; text-wrap: balance; }
+  .say p { font-size: clamp(16px, 1.25vw, 20px); max-width: 44ch; padding-top: .35em; text-wrap: pretty; }
+
+  #dials { position: fixed; z-index: 2; right: var(--side); top: 0; width: calc((100% - 2 * var(--side) - 2 * clamp(24px, 3.4vw, 64px)) * .2167); padding-top: 34px; display: grid; gap: 12px; opacity: 0; transition: opacity .4s; font-variant-numeric: tabular-nums; }
+  #dials.on { opacity: 1; }
+  #dials dt { font-size: 14px; color: var(--soft); }
+  #dials dd { font-size: clamp(22px, 2.1vw, 34px); font-weight: 700; letter-spacing: -.02em; line-height: 1.15; white-space: nowrap; }
+
+  nav { position: fixed; z-index: 3; left: var(--side); right: var(--side); bottom: 0; height: var(--foot); border-top: 1px solid var(--rule); display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; }
+  nav a { position: relative; font-size: 14px; line-height: 44px; color: var(--soft); text-decoration: none; white-space: nowrap; }
+  nav a::before { content: ""; position: absolute; left: 0; right: 0; top: -1px; height: 3px; background: var(--ink); transform: scaleX(var(--p, 0)); transform-origin: 0 0; }
+  nav a[aria-current] { color: var(--ink); }
+
+  footer { position: relative; z-index: 4; background: var(--sheet); border-top: 1px solid var(--rule); padding: 72px var(--side) 120px; display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 32px clamp(24px, 5vw, 88px); }
+  footer h2 { font-size: clamp(26px, 2.4vw, 38px); }
+  footer ul { padding: 0; list-style: none; }
+  footer li + li { margin-top: .6em; }
+  footer div > * + * { margin-top: 1em; }
+
+  /* A tall subject: <body class="tall"> puts the words in a column on the left. */
+  @media (min-width: 761px) {
+    .tall { --col: clamp(300px, 34vw, 640px); }
+    .tall #stage { left: var(--col); top: 0; width: calc(100% - var(--col)); height: calc(100% - var(--foot)); border-top: 0; border-left: 1px solid var(--rule); }
+    .js .tall .say { inset: 0 auto auto 0; width: var(--col); height: auto; padding: 40px clamp(20px, 2.6vw, 44px) 0 var(--side); grid-template-columns: 1fr; gap: 18px; }
+    .tall #dials { right: auto; left: var(--side); top: auto; bottom: calc(var(--foot) + 28px); width: auto; padding: 0; }
+  }
+  @media (max-width: 760px) {
+    :root { --top: 256px; --head: clamp(29px, 8.2vw, 40px); }
+    .js .say { grid-template-columns: 1fr; padding-top: 22px; }
+    .say p { padding-top: 0; }
+    nav a { font-size: 0; }
+    nav { gap: 6px; height: 28px; }
+    #dials { top: auto; bottom: 28px; left: 0; right: 0; width: auto; padding: 10px 20px 12px; background: var(--sheet); border-top: 1px solid var(--rule); grid-template-columns: 1fr 1fr; }
+    #stage { height: calc(100% - var(--top) - 108px); }
+    #stage text { font-size: calc(12px * var(--k, 1)); }
+    footer { grid-template-columns: 1fr; }
+  }
+  @media (max-height: 620px) and (min-width: 761px) { :root { --top: 170px; --head: 32px; } .js .say { padding-top: 16px; } #dials { padding-top: 16px; gap: 6px; } }
+</style>
+</head>
+<body>
+<svg id="stage" role="img" aria-label="Commits drawn as beads on a string. Three of yours hang on a branch below the string called main. One by one they are copied onto the end of main, the label feature is untied from the old end and tied to the new one, and the old beads stay where they were."><defs></defs><g id="world"></g></svg>
+
+<main>
+  <section class="step" id="start" data-name="Start" data-still=".85"><div class="say"><h1>What does git rebase really do?</h1><p>You and your team are changing one soup recipe. Each bead is a commit. Three are yours, on a branch called feature. Meanwhile main grows by two. Follow the amber one.</p></div></section>
+  <section class="step" id="inside" data-name="Inside" data-still=".8"><i class="draw" data-draw="#before" style="top:50%;height:22%"></i><div class="say"><h2>A commit is sealed with a name</h2><p>It holds a copy of every file, a note of who, when and why, and the name of the commit before it. From all of that, git works out its own name: 8e6f.</p></div></section>
+  <section class="step" id="fixed" data-name="Fixed" data-still=".75"><i class="draw" data-draw="#onto-main" style="top:16%;height:26%"></i><div class="say"><h2>So nothing can move it</h2><p>To sit at the end of main, its “after” line would have to change. Then the name comes out as c173. Another name is another commit, and 8e6f is still where it was.</p></div></section>
+  <section class="step" id="copy" data-name="Copy" data-still=".95"><div class="say"><h2>Rebase makes copies instead</h2><p>Git walks back to where you left main. Then it takes your commits in order, makes the same change again at the new end, and gives each copy a new name.</p></div></section>
+  <section class="step" id="ask" data-name="Conflict" data-still=".5"><i class="draw" data-draw="#strike" style="top:54%;height:10%"></i><div class="say"><h2>Sometimes it stops to ask</h2><p>You wrote a pinch of salt. Main now says two spoons. Git will not guess: you choose, and it goes on. Or type <code>git rebase --abort</code>, and everything is as it was.</p></div></section>
+  <section class="step" id="label" data-name="Label" data-still=".98"><div class="say"><h2>Then the label changes ends</h2><p>With the third copy made, git unties the label feature from the old end and ties it to the new one. That is all a branch is: a label on a commit.</p></div></section>
+  <section class="step" id="undo" data-name="Undo" data-still=".8"><i class="draw" data-draw="#entry" style="top:14%;height:24%"></i><div class="say"><h2>The old ones are still there</h2><p>With no label they drop out of sight. But git keeps a diary of where each label has been, for at least 30 days. <code>git reset --hard feature@{1}</code> ties it back, and nothing is lost.</p></div></section>
+  <section class="step" id="danger" data-name="Danger" data-still=".95"><i class="draw" data-draw="#twice" style="top:76%;height:16%"></i><div class="say"><h2>The one thing to be careful of</h2><p>Suppose Ana had built on your old commits. You rebase, she joins the two ends, and your work is in there twice. So rebase only what nobody else has built on.</p></div></section>
+  <section class="step" id="done" data-name="Done" data-still=".6"><div class="say"><h2>Copied, and a label moved</h2><p>That is a rebase: your changes, made again on top of the newest main. Scroll back up and every commit goes home.</p></div></section>
+</main>
+
+<dl id="dials" aria-hidden="true"><div><dt>Amber on feature</dt><dd id="amber"></dd></div><div><dt>Copies made</dt><dd id="made"></dd></div></dl>
+<nav aria-label="Steps"></nav>
+
+<footer>
+  <h2>Where this comes from</h2>
+  <div>
+    <p>The soup is real: a small repository was made and rebased with git 2.56 for this page, and every name is one git gave. Names are 40 characters long; these are the first four. The page leaves out HEAD, the marker for where you are working. A copy’s name also depends on the time it is made, so c173 is what you get if only the “after” line changes. When Ana joined the two ends she met a conflict of her own, left out here.</p>
+    <p>The diary only knows about work you committed, and <code>reset --hard</code> throws away changes you have not committed. 30 days is the usual setting; yours may differ. The diary is on your computer, not on the server.</p>
+    <ul>
+      <li><a href="https://git-scm.com/book/en/v2/Git-Branching-Rebasing">Pro Git, Rebasing</a>: how the copies are made, work appearing twice, and what not to rebase</li>
+      <li><a href="https://git-scm.com/docs/git-rebase">git rebase</a>: the order of the steps, stopping on a conflict, <code>--abort</code></li>
+      <li><a href="https://git-scm.com/book/en/v2/Git-Internals-Git-Objects">Pro Git, Git Objects</a>: what is in a commit and where its name comes from</li>
+      <li><a href="https://git-scm.com/book/en/v2/Git-Branching-Branches-in-a-Nutshell">Pro Git, Branches in a Nutshell</a>: a branch is a movable pointer to a commit</li>
+      <li><a href="https://git-scm.com/docs/git-reflog">git reflog</a> and <a href="https://git-scm.com/docs/git-gc">git gc</a>: the diary, and the 30 days</li>
+    </ul>
+    <p>One HTML file, drawn with <a href="https://github.com/DhruvilChauahan0210/ink-scroll">svg-scroll-draw</a>.</p>
+  </div>
+</footer>
+
+<!-- If the library cannot be fetched, the words are still there to read. -->
+<script type="module" onerror="document.documentElement.className = ''">
+import scrollama from 'https://cdn.jsdelivr.net/npm/svg-scroll-draw@2.36.0/dist/scrollama/index.mjs';
+
+/* ================= helpers ================= */
+const TAU = Math.PI * 2;
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+const lerp = (a, b, t) => a + (b - a) * t;
+const ease = (t) => { t = clamp(t); return t * t * t * (t * (t * 6 - 15) + 10); };
+const seq = (n, f) => Array.from({ length: n }, (_, i) => f(i));
+/** A value that passes through [step, value] pairs: keyed([[1, 0], [1.8, 40]], g). Eased between them, or pass (t) => t for an even speed. */
+const keyed = (keys, at, soft = ease) => {
+  if (at <= keys[0][0]) return keys[0][1];
+  for (let i = 1; i < keys.length; i++) if (at <= keys[i][0]) return lerp(keys[i - 1][1], keys[i][1], soft((at - keys[i - 1][0]) / (keys[i][0] - keys[i - 1][0])));
+  return keys.at(-1)[1];
+};
+/** 1 between two moments, 0 outside them, fading in and out: for opacity. */
+const during = (at, from, to = Infinity, fade = .15) => clamp((at - from) / fade) * clamp((to - at) / fade);
+/** Numbers from 0 to 1 that are the same on every visit. Call it once, never inside draw(). */
+const random = (seed) => () => { seed = (seed + 0x6d2b79f5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+const n1 = (v) => Math.round(v * 10) / 10;
+/** Straight lines through points, and a smooth one: both give a path's d. */
+const poly = (pts, close) => 'M' + pts.map(([x, y]) => `${n1(x)} ${n1(y)}`).join('L') + (close ? 'Z' : '');
+const curve = (pts, close) => {
+  const at = (i) => (close ? pts[(i + pts.length) % pts.length] : pts[clamp(i, 0, pts.length - 1)]);
+  let d = `M${n1(pts[0][0])} ${n1(pts[0][1])}`;
+  for (let i = 0; i < pts.length - (close ? 0 : 1); i++) {
+    const [a, b, c, e] = [at(i - 1), at(i), at(i + 1), at(i + 2)];
+    d += `C${n1(b[0] + (c[0] - a[0]) / 6)} ${n1(b[1] + (c[1] - a[1]) / 6)} ${n1(c[0] - (e[0] - b[0]) / 6)} ${n1(c[1] - (e[1] - b[1]) / 6)} ${n1(c[0])} ${n1(c[1])}`;
+  }
+  return d + (close ? 'Z' : '');
+};
+const world = document.getElementById('world');
+/** Add an SVG element to a group; it comes back, so that draw() can change it. */
+const add = (to, tag, attrs = {}) => { const e = document.createElementNS('http://www.w3.org/2000/svg', tag); for (const k in attrs) e.setAttribute(k, attrs[k]); to.append(e); return e; };
+/** Groups are painted in the order they are made: make the ones at the back first. */
+const group = (id, to = world) => add(to, 'g', id ? { id } : {});
+const show = (el, v) => { el.style.opacity = v; el.style.display = v ? '' : 'none'; };
+/** Shading: parallel lines inside a closed path that covers [x, y, width, height]. */
+let clips = 0;
+const hatch = (to, d, [x, y, w, h], { gap = 9, lean = .5, cls = 'thin soft' } = {}) => {
+  const id = 'clip' + ++clips, k = h * lean;
+  add(add(document.querySelector('#stage defs'), 'clipPath', { id }), 'path', { d });
+  return add(add(to, 'g', { 'clip-path': `url(#${id})` }), 'path', { class: cls, d: seq(Math.ceil((w + Math.abs(k)) / gap) + 1, (i) => { const a = x - Math.max(0, k) + i * gap; return `M${n1(a)} ${n1(y + h)}L${n1(a + k)} ${n1(y)}`; }).join('') });
+};
+/** A name with a thin line to the thing it names. */
+const label = (to, word, [x, y], [px, py]) => { add(to, 'path', { class: 'thin', d: `M${x} ${y + (py > y ? 8 : -20)}L${px} ${py}` }); add(to, 'text', { x, y }).textContent = word; };
+
+/* ================= YOURS: the subject ================= */
+/* The upper string is main, the lower one is feature. One bead every 120. */
+const TOP = 0, LOW = 230, R = 26;
+const ALL = [345, 120, 850, 420], CARD = [340, 298, 440, 272], REACH = [300, 186, 520, 480], SALT = [640, 38, 470, 272];
+const SHOTS = [
+  [0, [235, 125, 620, 420], [235, 125, 620, 400]], [.9, [235, 125, 620, 420], [235, 125, 620, 400]],
+  [1.2, CARD, [348, 332, 376, 300]], [2, CARD, [348, 332, 376, 300]], [2.2, REACH, [335, 195, 330, 490]], [2.9, REACH, [335, 195, 330, 490]],
+  [3.12, ALL, [345, 120, 510, 420]], [3.45, ALL, [345, 120, 510, 420]], [3.95, ALL, [345, 120, 510, 420]], [4.2, SALT, [650, 60, 440, 310]], [4.8, SALT, [650, 60, 440, 310]],
+  [5.1, [425, 120, 880, 420], [560, 120, 490, 420]], [6, [425, 120, 880, 420], [560, 120, 490, 420]], [6.15, [628, 125, 560, 360], [640, 125, 440, 360]], [6.85, [628, 125, 560, 360], [640, 125, 440, 360]],
+  [7.1, [425, 120, 880, 420], [555, 120, 730, 420]], [7.9, [425, 120, 880, 420], [555, 120, 730, 420]], [8.35, [345, 125, 860, 400], [485, 170, 610, 420]],
+];
+
+/* The parts, back to front. */
+const threads = group('threads'), twice = group('twice'), beads = group('beads'), tags = group('tags');
+const card = group('card'), before = group('before'), onto = group('onto-main'), sheet = group('sheet'), strike = group('strike'), diary = group('diary'), entry = group('entry'), copies3 = group('copies'), ring = group('ring');
+
+/** What each commit did to the soup, as a picture on its bead. */
+const PICTURES = {
+  onion: 'M0 -15C-1 -8 -14 -7 -14 3C-14 11 -6 13 0 13C6 13 14 11 14 3C14 -7 1 -8 0 -15M0 -9C-7 -3 -7 8 0 13M0 -9C7 -3 7 8 0 13',
+  bread: 'M-13 10V0C-18 -6 -12 -11 0 -11C12 -11 18 -6 13 0V10ZM-6 -5l3 6M1 -6l3 6',
+  spoon: 'M-14 11L2 -2M2 -2C-1 -9 5 -14 10 -13C15 -11 14 -3 2 -2M-9 -9h.1M-4 -13h.1M-12 -3h.1',
+  garlic: 'M-3 -14C9 -9 14 4 4 12C-8 15 -13 3 -3 -14C3 -5 6 4 4 12',
+  thyme: 'M0 15C-1 5 1 -5 0 -15M0 8C-5 9 -9 6 -10 2C-5 1 -1 3 0 8C5 9 9 6 10 2C5 1 1 3 0 8M0 -2C-5 -1 -8 -4 -9 -8C-4 -8 -1 -7 0 -2C5 -1 8 -4 9 -8C4 -8 1 -7 0 -2',
+  pinch: 'M-7 -7h.1M5 -9h.1M-1 0h.1M9 2h.1M-10 4h.1M3 9h.1',
+  steam: 'M-9 12C-15 5 -3 -1 -9 -12M0 12C-6 5 6 -1 0 -12M9 12C3 5 15 -1 9 -12',
+  cheese: 'M-14 9V0L8 -11L14 0V9ZM-14 0H14M-5 5h.1M6 4h.1',
+  join: 'M-13 -9C-3 -9 -3 0 3 0H13M-13 9C-3 9 -3 0 3 0',
+};
+const bead = (to, picture, name, word, cls = '') => {
+  const whole = add(to, 'g'), amber = picture === 'pinch';
+  add(whole, 'circle', { class: 'fill', r: R, style: 'stroke:none' });
+  const g = add(whole, 'g');
+  add(g, 'circle', { class: 'fill bold ' + cls, r: R, style: amber ? 'fill:var(--live);stroke:var(--ink)' : '' });
+  add(g, 'path', { class: amber || picture === 'spoon' || picture === 'cheese' ? 'bold ' + cls : cls, d: PICTURES[picture], style: amber ? 'stroke:var(--on);--w:4' : '' });
+  const hash = add(g, 'text', { y: -R - 11 }), said = add(g, 'text', { y: -R - 11 });
+  hash.textContent = name; said.textContent = word;
+  return { whole, g, hash, said };
+};
+/** v fades the bead; its paper stays solid, so the string never shows through. */
+const fade = (b, v, solid = 1) => { show(b.whole, solid); show(b.g, v); };
+const at = (b, [x, y]) => b.whole.setAttribute('transform', `translate(${n1(x)} ${n1(y)})`);
+/** The string between two beads: it sags on the level, and swings down to the lower row. */
+const string = ([a, b], [c, d]) => (Math.abs(b - d) < 1 ? `M${n1(a)} ${n1(b)}Q${n1((a + c) / 2)} ${n1(b + 14)} ${n1(c)} ${n1(d)}` : `M${n1(a)} ${n1(b)}C${n1((a + c) / 2)} ${n1(b)} ${n1((a + c) / 2)} ${n1(d)} ${n1(c)} ${n1(d)}`);
+const line = (cls = '') => add(threads, 'path', { class: cls });
+
+const S = [[0, TOP], [120, TOP]], M = [[240, TOP], [360, TOP]], Y = [[240, LOW], [360, LOW], [480, LOW]], C = [[480, TOP], [600, TOP], [720, TOP]], ANA = [600, LOW], JOIN = [850, 115];
+add(threads, 'path', { d: 'M-46 6Q-24 12 0 0' }); add(threads, 'circle', { class: 'dot', cx: -46, cy: 6, r: 4 });
+add(threads, 'path', { d: string(...S) });
+const mainLines = [line(), line()], oldLines = [S[1], ...Y].slice(0, 3).map((p, i) => { const l = line(); l.setAttribute('d', string(p, Y[i])); return l; });
+const newLines = seq(3, () => line()), anaLine = line('second'), joinLines = [line('second'), line('second')];
+anaLine.setAttribute('d', string(Y[2], ANA)); joinLines[0].setAttribute('d', string(ANA, JOIN)); joinLines[1].setAttribute('d', string(C[2], JOIN));
+
+const shared = [bead(beads, 'onion', '711b', 'soup'), bead(beads, 'bread', 'e837', 'bread')];
+shared.forEach((b, i) => at(b, S[i]));
+const team = [bead(beads, 'spoon', '2402', 'more salt', 'second'), bead(beads, 'garlic', '2c9b', 'garlic', 'second')];
+const WORK = [['thyme', 'thyme'], ['pinch', 'less salt'], ['steam', 'serve hot']];
+const old = WORK.map(([p, w], i) => bead(beads, p, ['2763', '8e6f', 'aef9'][i], w));
+old.forEach((b, i) => at(b, Y[i]));
+const fresh = WORK.map(([p], i) => bead(copies3, p, ['4c6c', 'bb44', '96ae'][i], ''));
+const ana = bead(beads, 'cheese', '40b0', '', 'second'), join = bead(beads, 'join', 'efa8', '', 'second');
+at(ana, ANA); at(join, JOIN);
+[0, 1, 2].forEach((i) => add(twice, 'path', { class: i === 1 ? 'live bold' : 'soft', d: `M${Y[i][0] + 18} ${LOW - 22}C${Y[i][0] + 60} ${LOW - 90} ${C[i][0] - 70} ${TOP + 100} ${C[i][0] - 18} ${TOP + 22}` }));
+add(ring, 'circle', { class: 'bold', r: R + 9, 'stroke-dasharray': '10 8' });
+
+/** A paper label on a thread. It keeps its size on the screen, like the letters. */
+const tag = (word, cls = '') => {
+  const g = add(tags, 'g'), w = word.length * 4.7 + 13;
+  add(g, 'path', { class: cls, d: `M0 ${R}V52` });
+  const paper = add(g, 'g', { style: '--k:1' });
+  add(paper, 'path', { class: 'fill ' + cls, d: `M0 -7L${w - 8} 5V31H${8 - w}V5Z`.replace(`${w - 8}`, `${w}`).replace(`H${8 - w}`, `H${-w}`) });
+  add(paper, 'circle', { class: 'thin ' + cls, cy: 1.5, r: 2.6 });
+  add(paper, 'text', { y: 23.5, style: 'font-size:15px;font-weight:700' }).textContent = word;
+  return { g, paper };
+};
+const hang = (l, [x, y], s, sway) => { l.g.setAttribute('transform', `translate(${n1(x)} ${n1(y)}) rotate(${n1(sway)})`); l.paper.setAttribute('transform', `translate(0 52) scale(${(W < 761 ? .82 : 1) / s})`); };
+const mainTag = tag('main'), featureTag = tag('feature'), anaTag = tag('ana', 'second');
+
+/* What is in the amber commit. */
+const write = (to, words, x, y, size, style = '') => { const e = add(to, 'text', { x, y, style: `font-size:${size}px;text-anchor:start;${style}` }); e.textContent = words; return e; };
+add(card, 'path', { d: `M360 ${LOW + R}V${LOW + 46}` });
+add(card, 'path', { class: 'fill bold', d: `M214 ${LOW + 40}H436V${LOW + 184}H214Z` });
+add(card, 'circle', { class: 'thin', cx: 360, cy: LOW + 48, r: 3 });
+const ROWS = [['after', '2763'], ['files', 'soup.txt, all of it'], ['who', 'You, 3 Nov, 10:04'], ['why', 'Less salt']];
+const rows = ROWS.map(([a, b], i) => { const r = add(card, 'g'), y = LOW + 95 + i * 23; write(r, a, 226, y, 12.5, 'fill:var(--soft)'); return { r, value: write(r, b, 276, y, 12.5) }; });
+const cardName = write(card, '', 226, LOW + 68, 21, 'font-weight:800');
+add(before, 'path', { class: 'live bold', d: `M210 ${LOW + 91}C176 ${LOW + 80} 186 ${LOW + 44} 218 ${LOW + 26}l-13 1M218 ${LOW + 26}l-4 12` });
+add(onto, 'path', { class: 'second bold', d: `M316 ${LOW + 90}C400 ${LOW + 84} 452 ${LOW + 40} 428 130C420 80 420 40 392 12l2 14M392 12l14 4` });
+
+/* The recipe, and the two lines that want the same place. */
+const SOUP = ['Onion soup', 'garlic: 2 cloves', 'onions: 4', 'stock: 1 litre', 'salt: 2 spoons', 'bread: 4 slices', 'cook: 1 hour', 'thyme: 1 sprig', 'serve: hot'];
+const PAPER = 176, DESK = -30, ROW = 21, SALTY = 27 + 4 * ROW;
+const sheetPaper = add(sheet, 'path', { class: 'fill bold' });
+const soup = SOUP.map((w, i) => write(sheet, w, 14, 27 + i * ROW, 14, i === 0 ? 'font-weight:800' : i === 1 || i === 4 ? 'fill:var(--second)' : ''));
+const slip = add(sheet, 'g');
+add(slip, 'path', { class: 'fill', style: 'stroke:var(--live)', d: `M0 -15H128V6H0Z` }); write(slip, 'salt: a pinch', 9, 0, 14, 'font-weight:700');
+add(strike, 'path', { class: 'bold', d: `M698 ${DESK + SALTY - 4}L818 ${DESK + SALTY - 6}` });
+
+/* Git's diary: the reflog. */
+add(diary, 'path', { class: 'fill bold', d: 'M650 120H846V248H650Z' });
+add(diary, 'path', { class: 'thin', d: seq(9, (i) => `M${660 + i * 22} 114v12`).join('') });
+write(diary, 'Diary of feature', 664, 150, 14, 'font-weight:800');
+const lines = seq(3, (i) => write(diary, '', 664, 178 + i * 24, 14));
+add(entry, 'path', { class: 'bold', d: `M644 198C600 200 570 214 516 ${LOW - 2}l12 -9M516 ${LOW - 2}l14 5` });
+
+const amber = document.getElementById('amber'), made = document.getElementById('made'), dials = document.getElementById('dials');
+const HEX = '0123456789abcdef';
+/** One name turning into another, letter by letter. */
+const turn = (a, b, p) => (p <= 0 ? a : p >= 1 ? b : [...a].map((c, i) => (p * 5 - i > 1 ? b[i] : p * 5 - i > 0 ? HEX[Math.floor(p * 60 + i * 5) % 16] : c)).join(''));
+/** The way across: up between the two strings, along, and up again. */
+const across = ([a, b], [c, d], p) => { const q = 1 - p, m = 122, f = (w, x, y, z) => q * q * q * w + 3 * q * q * p * x + 3 * q * p * p * y + p * p * p * z; return [f(a, a, c, c), f(b, m, m, d)]; };
+const mixed = ([a, b], [c, d], p) => [lerp(a, c, p), lerp(b, d, p)];
+
+function draw(g, t) {
+  const s = camera(g)[2], sway = (i) => Math.sin(t * 1.4 + i * 2) * 1.6;
+  // The team's two commits arrive on main.
+  const came = [keyed([[.12, 0], [.42, 1]], g), keyed([[.42, 0], [.72, 1]], g)];
+  const spot = M.map((p, i) => mixed([p[0] + 170, p[1]], p, came[i]));
+  team.forEach((b, i) => { at(b, spot[i]); fade(b, 1, clamp(came[i] * 3)); show(mainLines[i], clamp(came[i] * 2 - 1)); mainLines[i].setAttribute('d', string(i ? M[0] : S[1], spot[i])); });
+  hang(mainTag, mixed(mixed(S[1], M[0], keyed([[.36, 0], [.48, 1]], g)), M[1], keyed([[.7, 0], [.83, 1]], g)), s, sway(0));
+
+  // First each bead says what it did, then what it is called.
+  const said = clamp((1.02 - g) / .1), named = clamp((g - 1.04) / .1);
+  for (const b of [...shared, ...team, ...old]) { show(b.said, said); show(b.hash, named); }
+
+  // Inside the amber commit.
+  const near = during(g, 1.12, 2.98);
+  show(card, near);
+  rows.forEach(({ r }, i) => show(r, clamp((g - 1.2 - i * .07) / .07)));
+  const other = keyed([[2.42, 0], [2.62, 1]], g);
+  rows[0].value.textContent = g > 2.44 ? '2c9b' : '2763'; rows[0].value.style.fill = g > 2.44 ? 'var(--second)' : 'var(--ink)';
+  cardName.textContent = g < 1.72 ? turn('····', '8e6f', (g - 1.5) / .2) : turn('8e6f', 'c173', other);
+  show(cardName, clamp((g - 1.48) / .04));
+  show(before, during(g, 1.4, 2.2)); show(onto, during(g, 2.1, 2.98));
+
+  // Git walks back to where the branch began.
+  const walk = keyed([[3.12, 0], [3.2, 1], [3.28, 2], [3.36, 3]], g), stop = [Y[2], Y[1], Y[0], S[1]], w = Math.min(2, Math.floor(walk));
+  ring.setAttribute('transform', `translate(${mixed(stop[w], stop[w + 1], walk - w).map(n1)})`);
+  show(ring, during(g, 3.04, 3.56, .08));
+
+  // The three copies. The second one has to wait for an answer.
+  const WAIT = [532, 84];
+  const go = [keyed([[3.5, 0], [3.88, 1]], g), keyed([[4.8, 0], [4.94, 1]], g), keyed([[5.12, 0], [5.42, 1]], g)];
+  const place = [across(Y[0], C[0], go[0]), g < 4.6 ? across(Y[1], WAIT, keyed([[4.04, 0], [4.3, 1]], g)) : mixed(WAIT, C[1], go[1]), across(Y[2], C[2], go[2])];
+  const seen = [g > 3.5, g > 4.04, g > 5.12], back = keyed([[6.48, 0], [6.72, 1]], g) - keyed([[7.28, 0], [7.5, 1]], g);
+  fresh.forEach((b, i) => {
+    at(b, place[i]); fade(b, 1 - .65 * back, seen[i] ? 1 : 0); show(b.hash, clamp((go[i] - .85) / .15));
+    newLines[i].setAttribute('d', string(i ? C[i - 1] : M[1], place[i])); show(newLines[i], clamp((go[i] - .7) / .3) * (1 - .65 * back));
+  });
+
+  // The recipe at the end of the new string.
+  const last = g > 7.5, [sx, sy] = last ? (W < H ? [380, 112] : [440, 100]) : [684, DESK], length = last ? 9 : 8;
+  show(sheet, last ? clamp((g - 8.2) / .15) : during(g, 4.16, 5.08, .08));
+  sheet.setAttribute('transform', `translate(${sx} ${sy}) scale(${last && W < H ? 1.35 : 1})`);
+  sheetPaper.setAttribute('d', `M0 0H${PAPER}V${length * ROW + 18}H0Z`);
+  show(soup[8], last ? 1 : 0); show(soup[4], last ? 0 : clamp((4.72 - g) / .06));
+  show(slip, clamp((g - 4.28) / .06));
+  slip.setAttribute('transform', `translate(${n1(last ? 5 : keyed([[4.28, -150], [4.4, -116], [4.7, -116], [4.8, 5]], g))} ${SALTY})`);
+  show(strike, during(g, 4.5, 4.74, .05));
+
+  // The label feature: to the new end, back to the old one, and over again.
+  const over = keyed([[5.52, 0], [5.84, 1]], g) - back;
+  hang(featureTag, across(Y[2], C[2], over), s, sway(1) + Math.sin(over * Math.PI) * 8);
+  // Beads that no label leads to drop out of sight, but Ana's label holds the old ones.
+  const forgotten = keyed([[5.84, 0], [5.98, 1]], g) - keyed([[6.48, 0], [6.72, 1]], g), gone = clamp((g - 8.02) / .2);
+  old.forEach((b) => fade(b, 1 - .62 * forgotten, 1 - gone)); oldLines.forEach((e) => show(e, (1 - .62 * forgotten) * (1 - gone)));
+
+  // The diary.
+  show(diary, during(g, 6.06, 6.98, .08)); show(entry, during(g, 6.1, 6.56, .06));
+  const tied = g > 6.72, book = tied ? ['aef9', '96ae', 'aef9'] : ['96ae', 'aef9', '8e6f'];
+  lines.forEach((e, i) => { e.textContent = `feature@{${i}} ${book[i]}`; e.style.fontWeight = (tied ? i === 0 : i === 1) ? 800 : 400; });
+
+  // Ana builds on the old end, then joins both.
+  const hers = clamp((g - 7.08) / .1) * (1 - gone), joined = clamp((g - 7.56) / .12) * (1 - gone);
+  show(ana.whole, hers); show(anaLine, hers); show(anaTag.g, hers); show(join.whole, joined); joinLines.forEach((e) => show(e, joined));
+  hang(anaTag, mixed(ANA, JOIN, keyed([[7.58, 0], [7.74, 1]], g)), s, sway(2));
+  show(twice, g > 7.7 ? 1 - gone : 0);
+
+  amber.textContent = over > .5 ? 'bb44' : '8e6f';
+  made.textContent = `${go.filter((p) => p >= 1).length} of 3`;
+  dials.classList.toggle('on', g > 1.04);
+}
+
+/* ================= the page: nothing to change below ================= */
+const svg = document.getElementById('stage'), nav = document.querySelector('nav');
+const steps = [...document.querySelectorAll('.step')], says = steps.map((s) => s.querySelector('.say')), last = steps.length - 1;
+const links = steps.map((s) => { const a = document.createElement('a'); a.href = '#' + s.id; a.textContent = s.dataset.name; a.setAttribute('aria-label', s.dataset.name); nav.append(a); return a; });
+let W = 0, H = 0;
+const measure = () => { W = svg.clientWidth; H = svg.clientHeight; };
+addEventListener('resize', measure); measure();
+
+function camera(g) {
+  let i = 1; while (i < SHOTS.length - 1 && g > SHOTS[i][0]) i++;
+  const box = ([, wide, tall]) => (tall && W < H ? tall : wide), A = box(SHOTS[i - 1]), B = box(SHOTS[i]), k = ease((g - SHOTS[i - 1][0]) / (SHOTS[i][0] - SHOTS[i - 1][0]));
+  // Zooming evenly means easing the logarithm of the size.
+  const [w, h] = [2, 3].map((n) => Math.exp(lerp(Math.log(A[n]), Math.log(B[n]), k))), q = Math.abs(A[2] - B[2]) < 1 ? k : (w - A[2]) / (B[2] - A[2]);
+  return [lerp(A[0], B[0], q), lerp(A[1], B[1], q), Math.min(W / w, H / h)];
+}
+function frame(g, t) {
+  const [x, y, scale] = camera(g);
+  world.setAttribute('transform', `translate(${n1(W / 2)} ${n1(H / 2)}) scale(${scale}) translate(${-x} ${-y})`);
+  svg.style.setProperty('--k', 1 / scale);
+  draw(g, t);
+}
+const speak = (i) => { says.forEach((s, j) => s.classList.toggle('on', j === i)); links.forEach((a, j) => (j === i ? a.setAttribute('aria-current', 'step') : a.removeAttribute('aria-current'))); };
+const still = matchMedia('(prefers-reduced-motion: reduce)'), stepOf = (g) => clamp(Math.floor(g), 0, last), stillOf = (i) => i + Number(steps[i].dataset.still ?? .6);
+let aim = 0, g = 0, t = 0, then = 0, on = -1, held = false;
+scrollama().setup({ step: '.step', offset: .5, progress: true, threshold: 1 }).onStepProgress(({ index, progress }) => { aim = index + progress; });
+if (document.querySelector('.draw')) scrollama().setup({ step: '.draw', offset: .5 });   // each one draws its data-draw as it passes the middle of the window
+function tick(now) {
+  requestAnimationFrame(tick);
+  const dt = Math.min(.05, (now - then) / 1000 || 0), was = g; then = now;
+  if (held) return;
+  const to = still.matches ? stillOf(stepOf(aim)) : aim;
+  g = still.matches || Math.abs(to - g) < .0004 ? to : g + (to - g) * (1 - Math.exp(-dt * 9));
+  if (!still.matches) t += dt * .55 + (g - was) * 5;
+  if (on !== stepOf(aim)) speak((on = stepOf(aim)));
+  links.forEach((a, i) => a.style.setProperty('--p', clamp(aim - i)));
+  // Rest while the sources at the end cover the drawing, once it has caught up.
+  if (g !== was || scrollY < document.documentElement.scrollHeight - innerHeight * 1.02) frame(g, t);
+}
+/** For taking pictures (scripts/look.mjs): at() draws a moment, go() scrolls there as well and stops the clock. */
+window.explain = {
+  at: (g, t = g * 5) => frame(g, t),
+  async go(g, t = g * 5) {
+    held = true; measure();
+    const r = steps[stepOf(g)].getBoundingClientRect(), nap = () => new Promise(requestAnimationFrame);
+    scrollTo(0, scrollY + r.top + r.height * (g - stepOf(g)) - innerHeight / 2);
+    await nap(); await nap(); await nap();
+    speak((on = stepOf(g))); links.forEach((a, i) => a.style.setProperty('--p', clamp(g - i))); frame(g, t);
+  },
+};
+frame(0, 0); speak(0); requestAnimationFrame(tick);
+</script>
+</body>
+</html>

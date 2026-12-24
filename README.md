@@ -142,6 +142,8 @@ npx svg-scroll-draw migrate --dry-run   # preview, then run without --dry-run
 
 **Ready-made sections:** [scrollfx](https://github.com/DhruvilChauahan0210/scrollfx) is a folio of generative sections for React and Tailwind built on this library: pen-plotter drawings (a flow field, a contour map, a hatched chart, a globe) that ink themselves in as the reader scrolls, installed with the shadcn CLI.
 
+**Want something explained?** The [explain-by-scrolling skill](skills/explain-by-scrolling/SKILL.md) lets a coding agent turn "explain how X works" into a page that explains it as you scroll.
+
 **Using an AI coding agent?** Give it the [svg-scroll-draw skill](skills/svg-scroll-draw/SKILL.md) or point it at [llms.txt](https://svg-scroll-draw.pages.dev/llms.txt).
 
 ---
