@@ -490,5 +490,6 @@ html:not(.dark) .home .hs-nib-core { fill: var(--accent); }
   font: 400 14px/1.5 var(--sans);
   color: var(--fg-3);
 }
+.home .site-index-support + .site-index-support { margin-top: 6px; padding-top: 0; border-top: 0; }
 .home .site-index-support a { padding: 0; color: var(--fg); text-decoration: underline; text-decoration-color: var(--line-2); text-underline-offset: 3px; }
 .home .site-index-support a:hover { text-decoration-color: var(--fg); }
