@@ -244,7 +244,7 @@ All notable changes to `svg-scroll-draw` are documented here.
   and a live demo, linked where the other drop-ins are; `/docs#annotate`
   with the seven types drawing as they scroll in.
 
-### `svg-scroll-draw-icons`, fixed since 0.4.0 (`packages/icons`, not released yet)
+### `svg-scroll-draw-icons` 0.4.1 (`packages/icons`, 2026-12-24)
 
 - **Solid: an icon whose state the app sets morphs.** `<Copy morphTo="check"
   active={copied()} />` jumped straight to the check. Reading `active` to see
@@ -261,6 +261,9 @@ All notable changes to `svg-scroll-draw` are documented here.
   (`e2e/painted.ts`), not only at how it ends. The old ones asked from outside
   the page whether the morph was over, sometimes before it had begun, which is
   how one of them failed in CI now and then.
+
+- The README's script tags name this version (they said 0.3.0), and its links
+  go to the site's current address.
 
 ### `svg-scroll-draw-icons` 0.4.0 (`packages/icons`, prepared 2026-12-19)
 

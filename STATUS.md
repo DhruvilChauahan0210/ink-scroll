@@ -17,7 +17,7 @@
 
 ---
 
-## Icons (`packages/icons`, svg-scroll-draw-icons 0.4.0 prepared on branch `claude/icons-0-4-0`; 0.3.0 merged in PR #43, tag `icons-v0.3.0`; 0.2.0 on npm with provenance since 2026-12-18)
+## Icons (`packages/icons`, svg-scroll-draw-icons 0.4.1, tag `icons-v0.4.1`; 0.4.0 merged in PR #45; 0.3.0 merged in PR #43, tag `icons-v0.3.0`; 0.2.0 on npm with provenance since 2026-12-18)
 
 - [x] Pipeline: `scripts/generate.mjs` reads lucide-react / lucide-static 1.94.0 (pinned devDependencies) and writes 2,199 icon modules + React, Vue, Svelte modules + `meta.json`
 - [x] Draw order: auto rules (`scripts/lib/plan.mjs`) + 9 overrides; top 200 reviewed (`data/`)
@@ -42,7 +42,7 @@
 - [x] Owner: 0.3.0 merged (PR #43) and tagged `icons-v0.3.0`
 - [x] Owner: 0.4.0 merged (PR #45) and on npm
 - [x] Fixed since 0.4.0 (2026-12-23): Solid morphs when the app sets `active`; no frame of the finished icon before a morph (`set()` in `src/morph/runtime.ts`); `e2e/painted.ts` checks what the frames paint
-- [ ] Owner: release these two fixes as 0.4.1 (version in `packages/icons/package.json`, the CHANGELOG heading, then the `icons-v0.4.1` tag)
+- [x] 0.4.1 (2026-12-24): the release of these two fixes, by the `icons-v0.4.1` tag
 
 ## Borders (`svg-scroll-draw/border`, branch `claude/border-d77c7b`, 2026-12-18)
 

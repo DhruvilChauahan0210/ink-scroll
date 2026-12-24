@@ -9,8 +9,8 @@
  */
 export const ICON_SIZES = {
   /** svg-scroll-draw-icons version these were measured on. */
-  version: '0.4.0',
-  measuredOn: '2026-12-19',
+  version: '0.4.1',
+  measuredOn: '2026-12-24',
   /** React: `<Check />`, the runtime included. */
   reactOne: 5.6,
   /** React: ten common icons (Check, X, Menu, Search, ChevronDown, ArrowRight, Settings, User, Bell, Heart). */
