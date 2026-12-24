@@ -8,6 +8,13 @@
 - `src/smooth/index.ts`: a critically damped spring solved exactly per frame. `components/home/SmoothScroll.tsx` runs it on every page through `SiteShell`; on the homepage (`journey`) it drives the frames itself, so what hangs in the journey moves in the same frame.
 - To tune the feel: `duration` (800 ms). `lenis` is out of the site's dependencies; `svg-scroll-draw/lenis` stays.
 
+## Site fixes after the smooth scroll (2026-12-24) — branch `fix/site-after-smooth`, not pushed
+
+- A stage taken off the page is told as 0 by 0 to its `ResizeObserver` before React cleans the effect up: that was the NaN on leaving the homepage (`openings/pinned.ts` skips it).
+- A chapter hung on its board is transformed, so whatever measures itself with `getBoundingClientRect` there gets the board's size. `Annotate.tsx` did when a font arrived late; it now measures with the chapter's transform off.
+- IndexNow: the workflow starts on a push to `main` as well as on Vercel's event, and `indexnow.mjs` waits for `/build.txt` to name the commit. First real run: after the next push to `main`; look at it once in Actions.
+- `scrollfx-ui.vercel.app` is still linked from eleven places on the site (blocks, three posts, `/react-scroll-animation`, the footer); it answers nothing while Vercel is blocked. Change them all once scrollfx has its new address.
+
 ## Hosting: Cloudflare and Vercel, both from `main` (2026-12-23)
 
 - Vercel answers 402 since 2026-12-21. `apps/demo/CLOUDFLARE.md` has the steps for `svg-scroll-draw.pages.dev` on Cloudflare Pages, free. Live there since 2026-12-23; its production branch is `main` since PR #49. Next: the owner deletes the wrong first project `ink-scroll`.
@@ -44,6 +51,7 @@
 - Not tested: Firefox (does not start on this laptop), a real iPhone or Android phone, Safari's own `OffscreenCanvas` (Playwright's WebKit has none and stays on elements, without errors).
 - Steady boards (2026-12-23): a painted picture is seen later than it was worked out, so `Journey.tsx` hands every change to the page's own sections to the painter as `acts`, done in the frame the picture goes up; `SmoothScroll.tsx` moves the page for the keyboard and tells the film in the same frame (`home:scrolled`). To check: compare a section's place with its board's in screen recordings, not in the DOM.
 - The version before the plane had its own film is in the sessions' notes folder, `journey-own-cars`.
+- A steady camera (2026-12-23): anything that moves the view has to change a little at a time with `q` or with metres, never by a `<` that flips. To check, without a browser: run `drive` and `shoot` over every scene and vehicle in steps of 1/2000 of `q` and compare each step with those round it (`camera-jerks` in the sessions' notes folder). It found the turn between two overtaken vehicles (`passing` in `props.ts`) and the cursor's lean near a cabin (`shootAt` in `Journey.tsx`). The lamps fade by their head for the same reason (`lamps` in `props.ts`).
 - To look at a scene without a browser: bundle `journey/film.ts` with esbuild, run a scene's `draw` with `new Inker(null)`, and rasterise what `take()` gives with sharp; a contact sheet of twelve frames takes two seconds. The scripts are in the sessions' notes folder, `rail-tools`.
 - Next: the README's hero-pen loop in `.github/media/` still shows the old hero and needs a new recording once this is live (both sites are paused by Vercel's transfer limit).
 

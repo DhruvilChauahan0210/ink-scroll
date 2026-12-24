@@ -25,7 +25,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     {
       // Written like the others so refresh-sitemap-dates.mjs finds it.
       url: `${SITE_URL}`,
-      lastModified: new Date("2026-12-23"),
+      lastModified: new Date("2026-12-24"),
       changeFrequency: "weekly",
       priority: 1,
     },
