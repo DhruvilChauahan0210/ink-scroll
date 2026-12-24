@@ -104,7 +104,8 @@ export function runPinned(el: SVGSVGElement, stage: string, reduced: boolean, ma
   // The next chapter comes up under the pinned stage only when there is a
   // machine to open it: without one it would stay covered.
   host.toggleAttribute('data-live', !reduced);
-  const ro = new ResizeObserver(() => { measure(); draw(performance.now()); });
+  // Taken off the page it has no size, and that is told before the effect is cleaned up: a view 0 by 0 draws nothing but NaN.
+  const ro = new ResizeObserver(() => { if (!pin.clientWidth || !pin.clientHeight) return; measure(); draw(performance.now()); });
   for (const s of [pin, title, row]) ro.observe(s);
   // The pens' paths are theirs alone: whoever comes next starts on a clean sheet.
   const clear = () => { ro.disconnect(); show.clear(); el.style.clipPath = ''; };
