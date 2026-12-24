@@ -43,7 +43,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     },
     {
       url: `${SITE_URL}/blocks`,
-      lastModified: new Date("2026-12-23"),
+      lastModified: new Date("2026-12-24"),
       changeFrequency: "monthly",
       priority: 0.8,
     },
@@ -69,7 +69,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     // ── Framework landing pages ─────────────────────────────────────────────
     {
       url: `${SITE_URL}/react-scroll-animation`,
-      lastModified: new Date("2026-12-23"),
+      lastModified: new Date("2026-12-24"),
       changeFrequency: "monthly",
       priority: 0.9,
     },
@@ -387,19 +387,19 @@ export default function sitemap(): MetadataRoute.Sitemap {
     },
     {
       url: `${SITE_URL}/blog/vue-scroll-animation-components`,
-      lastModified: new Date("2026-12-23"),
+      lastModified: new Date("2026-12-24"),
       changeFrequency: "monthly",
       priority: 0.8,
     },
     {
       url: `${SITE_URL}/blog/svelte-scroll-animation-components`,
-      lastModified: new Date("2026-12-23"),
+      lastModified: new Date("2026-12-24"),
       changeFrequency: "monthly",
       priority: 0.8,
     },
     {
       url: `${SITE_URL}/blog/generative-svg-line-art`,
-      lastModified: new Date("2026-12-23"),
+      lastModified: new Date("2026-12-24"),
       changeFrequency: "monthly",
       priority: 0.8,
     },

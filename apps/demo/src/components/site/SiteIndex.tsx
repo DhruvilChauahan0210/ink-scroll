@@ -8,7 +8,7 @@ const SPONSOR = 'https://github.com/sponsors/DhruvilChauahan0210';
 const ELSEWHERE: SiteLink[] = [
   { href: 'https://github.com/DhruvilChauahan0210/ink-scroll', label: 'GitHub' },
   { href: 'https://www.npmjs.com/package/svg-scroll-draw', label: 'npm' },
-  { href: 'https://scrollfx-ui.vercel.app', label: 'scrollfx' },
+  { href: 'https://scrollfx.pages.dev', label: 'scrollfx' },
   { href: 'https://human-ink.pages.dev', label: 'Human Ink' },
 ];
 

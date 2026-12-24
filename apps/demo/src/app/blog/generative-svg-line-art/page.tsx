@@ -225,14 +225,14 @@ export default function Page() {
         title="Sections drawn this way"
         lede={
           <>
-            <a href="https://scrollfx-ui.vercel.app">scrollfx</a> is a folio of React sections built on these drawings
+            <a href="https://scrollfx.pages.dev">scrollfx</a> is a folio of React sections built on these drawings
             (a flow-field hero, contour maps, a hatched chart, a harmonograph call to action), each installed with the
             shadcn CLI and timed to finish as the reader reaches it.
           </>
         }
         command="npm i svg-scroll-draw"
         links={[
-          { href: 'https://scrollfx-ui.vercel.app', label: 'See scrollfx →' },
+          { href: 'https://scrollfx.pages.dev', label: 'See scrollfx →' },
           { href: '/svg-line-drawing-generator', label: 'SVG line drawing generator' },
         ]}
       />
