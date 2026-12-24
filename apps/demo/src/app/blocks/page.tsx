@@ -39,7 +39,7 @@ import readingProgressItem from '../../../public/r/reading-progress.json';
 
 const SITE = 'https://svg-scroll-draw.pages.dev';
 /** scrollfx: a separate folio of sections built on this library. */
-const SCROLLFX = 'https://scrollfx-ui.vercel.app';
+const SCROLLFX = 'https://scrollfx.pages.dev';
 const SCROLLFX_REPO = 'https://github.com/DhruvilChauahan0210/scrollfx';
 
 const TITLE = 'Scroll Animation Blocks for React & shadcn';

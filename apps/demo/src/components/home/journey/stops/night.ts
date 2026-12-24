@@ -61,6 +61,8 @@ const climb = (c: Ctx, high: number, sky: number) => {
     else drawModel(pen, v, garage.ride.small, pose);
   } }];
   if (s < 40 && high < 0.6) all.push(stand(c, GATE_2, 'from'));
+  // On the way down the mountains come into sight with the horizon: they never turn up out of nothing.
+  if (c.q > 0.76 && high < 1) all.push(stand(c, LAST, 'to'));
   if (rise > 0.02) {
     if (rise === 1) all.push(...oncoming(c, { ...LATE, from: 60 }));
     else for (const { s: d, model: m } of comers(c.t, s, LATE)) if (d > 60) {
@@ -121,7 +123,7 @@ export const NIGHT: Scene = {
     trail(c);
     beams(c);
     const all: Item[] = [...oncoming(c, { ...LATE, from: 60, until: LAST.s - 4 }), ...plants(c, GREEN(lerp(1, 0.4, sky)), { until: LAST.s - 26 })];
-    if (s > LAST.s - 420) all.push(stand(c, LAST, 'to'));
+    all.push(stand(c, LAST, 'to'));
     if (s > LAST.s) {
       // Gone in: the mountain is in front of it now.
       paint(c, []);

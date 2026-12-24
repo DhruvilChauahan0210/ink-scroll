@@ -8,22 +8,31 @@
  * the push side of that for every engine but Google. One request names the
  * changed URLs; the engines fetch the key file below to check the site sent it.
  *
+ * When: EXPECT_COMMIT names the commit that was pushed or deployed, and nothing
+ * is sent before the live site's /build.txt names it, or one that came after
+ * it. So it does not matter which host serves the site, or how long it builds.
+ *
  * Which pages: every sitemap URL whose <lastmod> (the date of the last commit
- * behind the page, so a day, not a time) is on or after the day of the previous
- * production deploy. A day with several deploys sends that day's pages again;
- * IndexNow takes updated URLs more than once, and the list stays small.
+ * behind the page, so a day, not a time) is on or after the day of the build
+ * that was live before, and every one whose date differs from what the sitemap
+ * said until then (a branch merged late brings older dates). A day with several
+ * deploys sends that day's pages again; IndexNow takes updated URLs more than
+ * once, and the list stays small.
  *
  *   node scripts/indexnow.mjs              # after a deploy (the workflow runs it)
  *   node scripts/indexnow.mjs --all        # every sitemap URL, once, to catch up
  *   node scripts/indexnow.mjs --dry-run    # print the request, send nothing
  *
  * It fails on what this repo controls (no key file, a key file the site does
- * not serve, an empty sitemap, a request IndexNow calls malformed) and only
- * warns when the engines refuse the site or are busy (403, 429, 5xx).
+ * not serve, a build that never goes live, an empty sitemap, a request IndexNow
+ * calls malformed) and only warns when the engines refuse the site or are busy
+ * (403, 429, 5xx).
  *
- * GITHUB_TOKEN and GITHUB_REPOSITORY (set in Actions) find the previous
- * deploy; without them it falls back to the last day. SITEMAP_URL reads the
- * sitemap from somewhere else (a local `next start`) to try it before a deploy.
+ * GITHUB_TOKEN and GITHUB_REPOSITORY (set in Actions) find the date of the build
+ * before: the commit /build.txt named until then, else PREVIOUS_COMMIT, else
+ * Vercel's previous deployment. Without them it falls back to the last day.
+ * SITEMAP_URL and BUILD_URL read those two from somewhere else (a local
+ * `next start`) to try it before a deploy; WAIT_MINUTES is how long it waits.
  */
 import { existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -48,48 +57,102 @@ const fail = (msg) => {
 const here = dirname(fileURLToPath(import.meta.url));
 if (!existsSync(join(here, '..', 'public', `${KEY}.txt`))) fail(`public/${KEY}.txt is missing`);
 
+const { GITHUB_TOKEN: token, GITHUB_REPOSITORY: repo, EXPECT_COMMIT: expected } = process.env;
+const sitemapUrl = process.env.SITEMAP_URL ?? `${SITE}/sitemap.xml`;
+const buildUrl = process.env.BUILD_URL ?? `${SITE}/build.txt`;
+const sleep = (s) => new Promise((r) => setTimeout(r, s * 1000));
+
+const github = async (path) => {
+  if (!token || !repo) return null;
+  const res = await fetch(`https://api.github.com/repos/${repo}/${path}`, {
+    headers: { authorization: `Bearer ${token}`, accept: 'application/vnd.github+json' },
+  }).catch(() => null);
+  return res?.ok ? res.json() : null;
+};
+
+/** The commit the live site was built from; null while it does not say. */
+async function liveCommit() {
+  const res = await fetch(buildUrl, { cache: 'no-store' }).catch(() => null);
+  const said = res?.ok ? (await res.text()).trim() : '';
+  return /^[0-9a-f]{40}$/.test(said) ? said : null;
+}
+
+/** Every page the live sitemap names, with its date. */
+async function readSitemap() {
+  const xml = await (await fetch(sitemapUrl, { cache: 'no-store' })).text();
+  return [...xml.matchAll(/<url>([\s\S]*?)<\/url>/g)].map(([, body]) => ({
+    loc: /<loc>([^<]+)<\/loc>/.exec(body)?.[1]?.trim(),
+    lastmod: /<lastmod>([^<]+)<\/lastmod>/.exec(body)?.[1]?.trim(),
+  }));
+}
+
+/** Waits until the live site is built from the expected commit, or from one after it. */
+async function untilLive() {
+  const minutes = Number(process.env.WAIT_MINUTES ?? 25);
+  const until = Date.now() + minutes * 60_000;
+  let asked = null;
+  for (;;) {
+    const live = await liveCommit();
+    if (live === expected) return;
+    // Another push may have overtaken this one: then this commit never is the live one.
+    if (live && live !== asked) {
+      asked = live;
+      if ((await github(`compare/${expected}...${live}`))?.status === 'ahead') return;
+    }
+    if (Date.now() > until) fail(`${SITE} is not built from ${expected.slice(0, 7)} after ${minutes} minutes (it says ${live?.slice(0, 7) ?? 'nothing'}); nothing was sent`);
+    await sleep(20);
+  }
+}
+
 /** The live key file must answer with the key, or the engines refuse the request. */
 async function keyIsLive() {
   for (let i = 0; i < 6; i++) {
     const res = await fetch(KEY_LOCATION, { cache: 'no-store' }).catch(() => null);
     if (res?.ok && (await res.text()).trim() === KEY) return true;
-    await new Promise((r) => setTimeout(r, 10_000)); // a deploy can take a moment to reach the edge
+    await sleep(10); // a deploy can take a moment to reach the edge
   }
   return false;
 }
 
-/** Day (00:00 UTC) of the production deploy before this one, from GitHub's deployments. */
-async function previousDeployDay() {
-  const { GITHUB_TOKEN: token, GITHUB_REPOSITORY: repo } = process.env;
-  if (token && repo) {
-    const res = await fetch(`https://api.github.com/repos/${repo}/deployments?environment=Production&per_page=2`, {
-      headers: { authorization: `Bearer ${token}`, accept: 'application/vnd.github+json' },
-    });
-    if (res.ok) {
-      const list = await res.json();
-      // [0] is the deploy that triggered this run; [1] the one before it.
-      if (list[1]?.created_at) return new Date(`${list[1].created_at.slice(0, 10)}T00:00:00Z`);
-    }
+/** Day (00:00 UTC) of the build that was live before this one. */
+async function previousDeployDay(was) {
+  const day = (iso) => new Date(`${iso.slice(0, 10)}T00:00:00Z`);
+  const commit = was ?? process.env.PREVIOUS_COMMIT;
+  if (commit) {
+    const made = (await github(`commits/${commit}`))?.commit?.committer?.date;
+    if (made) return day(made);
+  } else {
+    // [0] is the deploy that triggered this run; [1] the one before it.
+    const list = await github('deployments?environment=Production&per_page=2');
+    if (list?.[1]?.created_at) return day(list[1].created_at);
   }
   return new Date(Date.now() - 24 * 60 * 60 * 1000);
 }
 
-const xml = await (await fetch(process.env.SITEMAP_URL ?? `${SITE}/sitemap.xml`, { cache: 'no-store' })).text();
-const entries = [...xml.matchAll(/<url>([\s\S]*?)<\/url>/g)].map(([, body]) => ({
-  loc: /<loc>([^<]+)<\/loc>/.exec(body)?.[1]?.trim(),
-  lastmod: /<lastmod>([^<]+)<\/lastmod>/.exec(body)?.[1]?.trim(),
-}));
+let was = null;
+/** What the sitemap said before this build went live; null when it already was. */
+let old = null;
+if (expected) {
+  const live = await liveCommit();
+  if (live !== expected) {
+    was = live;
+    old = new Map((await readSitemap().catch(() => [])).map((e) => [e.loc, e.lastmod]));
+    await untilLive();
+  }
+}
+const entries = await readSitemap();
 if (!entries.length) fail('the sitemap has no URLs');
 
-const since = ALL ? null : await previousDeployDay();
+const since = ALL ? null : await previousDeployDay(was);
+const moved = (e) => old?.size > 0 && old.get(e.loc) !== e.lastmod;
 const urlList = entries
   .filter((e) => e.loc?.startsWith(SITE))
-  .filter((e) => ALL || (e.lastmod && new Date(e.lastmod) >= since))
+  .filter((e) => ALL || (e.lastmod && new Date(e.lastmod) >= since) || moved(e))
   .map((e) => e.loc);
 
 console.log(ALL
   ? `${urlList.length} of ${entries.length} sitemap URLs (--all)`
-  : `${urlList.length} of ${entries.length} sitemap URLs changed on or after ${since.toISOString().slice(0, 10)}`);
+  : `${urlList.length} of ${entries.length} sitemap URLs changed on or after ${since.toISOString().slice(0, 10)}, or dated anew`);
 if (!urlList.length) process.exit(0);
 
 const body = { host: new URL(SITE).host, key: KEY, keyLocation: KEY_LOCATION, urlList };

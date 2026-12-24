@@ -1737,6 +1737,13 @@ Native CSS `animation-timeline: view()` fast path: Chrome and Edge 115+, Safari 
 
 ---
 
+## From the same maker
+
+- [Human Ink](https://human-ink.pages.dev): hand-drawn circles, arrows and notes that draw on scroll, plus a skill for coding agents ([GitHub](https://github.com/DhruvilChauahan0210/human-ink)).
+- [scrollfx](https://github.com/DhruvilChauahan0210/scrollfx): sections for React and Tailwind, built on this library.
+
+---
+
 ## License
 
 MIT

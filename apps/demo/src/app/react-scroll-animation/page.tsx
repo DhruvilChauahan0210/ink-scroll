@@ -383,7 +383,7 @@ export default function ReactScrollAnimationPage() {
               </p>
               <p className="stk-p stk-more">
                 Want whole sections rather than parts? The <Link href="/blocks">blocks</Link> install one component
-                each with the shadcn CLI, and <a href="https://scrollfx-ui.vercel.app">scrollfx</a> is a folio of
+                each with the shadcn CLI, and <a href="https://scrollfx.pages.dev">scrollfx</a> is a folio of
                 full sections built on this library, each with a pen-plotter drawing that draws itself as you scroll.
               </p>
               <p className="stk-p stk-more">

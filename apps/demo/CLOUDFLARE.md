@@ -52,5 +52,6 @@ neither needs the other switched off:
   add a deploy hook in Cloudflare and call it from a scheduled GitHub workflow.
 - `next/image` sends the original webp files, not resized ones.
 - Vercel Web Analytics counts only visits to the Vercel copy. Cloudflare Web Analytics is the free replacement.
-- `.github/workflows/indexnow.yml` starts on Vercel's deploy event; it has to be
-  started another way after the move.
+- Cloudflare reports no deployment to GitHub, so `.github/workflows/indexnow.yml`
+  also starts on a push to `main` and waits until `/build.txt` on the live site
+  names that commit (`CF_PAGES_COMMIT_SHA`, `VERCEL_GIT_COMMIT_SHA` or git).

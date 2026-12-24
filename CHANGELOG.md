@@ -8,6 +8,20 @@ All notable changes to `svg-scroll-draw` are documented here.
 
 ### Site
 
+- **No SVG errors on leaving the homepage.** A link away from it logged
+  `<path> attribute d: Expected number, "MNaN NaN…"`, up to some two hundred
+  times: the opening's stage reports a size of 0 by 0 as it leaves the page, and
+  a frame was drawn for that size (`openings/pinned.ts`).
+- **The proof's marks stay on its words.** When a font arrived while chapter 03
+  hung on its board by the road, its drawing was made for the size of the board
+  and was too small once the chapter landed (`Annotate.tsx`).
+- **"A quarter of the bytes", not a fifth.** The balance's headline now says what
+  its own figures do: 11.9 KB against 47.5.
+- **From the same maker.** The footer and both READMEs name
+  [Human Ink](https://human-ink.pages.dev) and scrollfx.
+- **IndexNow works for the Cloudflare copy.** It only started on Vercel's deploy
+  event. A push to `main` starts it too, and it waits until the live site's new
+  `/build.txt` names the pushed commit before it sends anything.
 - **The site can be built as plain files, for a host with no server.**
   `npm run build:static --workspace=apps/demo` writes `apps/demo/out/`:
   14,692 files for Cloudflare's static hosting, whose free plan takes 20,000.
@@ -81,6 +95,15 @@ All notable changes to `svg-scroll-draw` are documented here.
   homepage's sections pass `progressVar: false` where nothing reads the property.
   On the laptop it was built on that part went from 43 to 91 frames a second
   with the SUV, and from 37 to 66 with the train.
+- **The journey's camera no longer jerks.** Between two slow vehicles close
+  together the car turned back on the spot, and the view with it: 8 degrees
+  within a metre, three times on the way to the drive-in. The lean with the
+  cursor went from a third to the whole in one frame as the camera left a cabin,
+  and back and forth inside the train. And the mountains round the last tunnel
+  turned up all at once on the way down to the road; they now come into sight
+  with the horizon. A street lamp seen from above fades by the distance of its
+  head, not of its foot: on the way to the toll plaza one lay across the picture
+  as a grey bar for half a second.
 - **The homepage is one drive, shot like a film.** The car sets off across
   the hero's bridge and the camera never cuts again: every chapter of the page
   is a thing in the world it drives through. "If it's a line" plays on a

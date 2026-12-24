@@ -173,6 +173,8 @@ at all.
 
 ### Pages
 - [x] `/` can go by train (2026-12-23): the showroom's fifth choice is an express of eight coaches with an opening, nine scenes and a driver's cab of its own, nothing of the cars' or the plane's in it (`journey/rail/`, `openings/terminal.ts`); like the road and the flight, the line has its own shot in which all of it is one line: a map with eight stops and a loop (`journey/rail/chart.ts`)
+- [x] `/` camera without jerks (2026-12-23): overtaking in one smooth line, the cursor's lean eased in and out of the cabins, the last mountains in sight from the horizon on, no street lamp across the picture (`journey/props.ts`, `Journey.tsx`, `stops/night.ts`)
+- [x] Leaving `/` by a link logs no SVG errors, and chapter 03 measures itself right while it hangs on its board (2026-12-24)
 - [x] The homepage's sections no longer restyle everything inside them on every frame (2026-12-23): `progressVar: false` wherever nothing reads `--scroll-draw-progress` (`Toolkit.tsx` and nine others)
 - [x] `/` opens with the SUV on the bridge, and every way of travelling has an opening of its own (2026-12-23): the bridge for the cars, a runway for the plane, a station hall for the train, thirty-two lines each (`components/home/Opening.tsx`, `openings/`); the car waits at the side with its hazard lights on and pulls out with the scroll
 - [x] `/` can be flown (2026-12-23): the showroom's fourth choice is a small plane with nine scenes of its own, none of them on the cars' road (`journey/plane.ts`, `journey/flown/`)
@@ -472,6 +474,7 @@ at all.
 ### IndexNow and true sitemap dates (2026-11-06; site and CI, pushed in `975dce6`)
 
 - [x] `.github/workflows/indexnow.yml` + `apps/demo/scripts/indexnow.mjs`: after each successful production deploy, the sitemap URLs dated on or after the previous deploy's day go to IndexNow (key file `public/cff7b1aad337fe3f2e7de7398f3b57b9.txt`); a manual run with "all" sends all 64
+- [x] It works for the copy on Cloudflare (2026-12-24): a push to `main` starts it too, and it waits until `/build.txt` on the live site names that commit; tried against stubbed answers, not yet in Actions
 - [x] `refresh-sitemap-dates.mjs`: uncommitted files count as today, `/docs`, `/examples`, `/blocks` and the strip post read the files behind them, the example group includes the recipes and the framework group its guides; `--check` in verify and CI (full-history checkout). Eleven dates had sat at 2026-11-04 through a day of releases
 - [x] The homepage's own date is refreshed and checked too (2026-12-23): its entry was `url: SITE_URL`, which the script's pattern skipped, so it had read 2026-10-30 since then; `components/home` counts as its content
 - [x] A refusal by the engines warns instead of failing: 403, 429 and 5xx leave a GitHub warning annotation and exit 0; 400/422, a missing or unserved key file and an empty sitemap still fail. Bing answered 202 twice, then 403 "UserForbiddedToAccessSite" on `44e4dfd` and `08467e6` with the key file served correctly

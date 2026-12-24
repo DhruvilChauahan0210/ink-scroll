@@ -1,15 +1,20 @@
 name: IndexNow
 
 # Tells the IndexNow search engines (Bing, Yandex, Seznam, Naver and the rest)
-# which pages changed, as soon as Vercel reports a production deploy as live.
-# The pages are the sitemap URLs whose date is on or after the previous
-# production deploy's day (apps/demo/scripts/indexnow.mjs); the sitemap's dates
-# are kept true to git by `refresh-sitemap-dates.mjs --check` in CI.
+# which pages changed, once a push to main is live at the site's address. The
+# script (apps/demo/scripts/indexnow.mjs) waits for that: /build.txt names the
+# commit a copy was built from. Cloudflare Pages reports no deployment to
+# GitHub, so the push starts it; Vercel does, and its event works as before
+# (with both hosts up, the same pages are sent twice, which IndexNow takes).
+# The pages are the sitemap URLs dated on or after the day of the build before;
+# the dates are kept true to git by `refresh-sitemap-dates.mjs --check` in CI.
 #
 # Run it by hand with "all" to send every sitemap URL once (a catch-up after
 # pages sat as "Discovered – not indexed").
 
 on:
+  push:
+    branches: [main]
   deployment_status:
   workflow_dispatch:
     inputs:
@@ -20,7 +25,7 @@ on:
 
 permissions:
   contents: read
-  # Reads the previous production deployment's date.
+  # Reads the previous production deployment's date, when Vercel's event started it.
   deployments: read
 
 jobs:
@@ -28,10 +33,12 @@ jobs:
     name: Send changed pages
     if: >-
       github.event_name == 'workflow_dispatch' ||
+      github.event_name == 'push' ||
       (github.event.deployment_status.state == 'success' &&
        github.event.deployment.environment == 'Production')
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    # Cloudflare took 5 minutes to build on 2026-12-23; the script gives up after 25.
+    timeout-minutes: 30
 
     steps:
       - uses: actions/checkout@v7
@@ -45,3 +52,6 @@ jobs:
         run: node apps/demo/scripts/indexnow.mjs ${{ inputs.all && '--all' || '' }}
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # Empty when run by hand: then the site is taken as it is.
+          EXPECT_COMMIT: ${{ github.event_name == 'push' && github.sha || github.event.deployment.sha }}
+          PREVIOUS_COMMIT: ${{ github.event_name == 'push' && github.event.before || '' }}

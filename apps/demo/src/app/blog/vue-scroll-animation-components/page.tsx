@@ -176,7 +176,7 @@ export default function Page() {
         title="More sections, drawn like a plotter"
         lede={
           <>
-            <a href="https://scrollfx-ui.vercel.app">scrollfx</a> is a folio of plotter-art sections built on
+            <a href="https://scrollfx.pages.dev">scrollfx</a> is a folio of plotter-art sections built on
             svg-scroll-draw (a flow-field hero, a hatched chart, a harmonograph call to action, a ridgeline footer),
             each available for React, Vue and Svelte and installed with the matching shadcn CLI.
           </>
@@ -184,7 +184,7 @@ export default function Page() {
         command={`npx shadcn-vue@latest add ${SITE}/r/vue/signature-draw.json`}
         links={[
           { href: '/blocks', label: 'All blocks →' },
-          { href: 'https://scrollfx-ui.vercel.app', label: 'See scrollfx' },
+          { href: 'https://scrollfx.pages.dev', label: 'See scrollfx' },
         ]}
       />
     </BlogArticle>
