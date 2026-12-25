@@ -9,6 +9,9 @@ import { seoTitle } from '../_lib/seo';
 import { SiteShell } from '@/components/site/SiteShell';
 import { CodeBox } from '@/components/site/CodeBox';
 import { IconGallery, type IndexRow } from '@/components/icons/IconGallery';
+import { IconField } from '@/components/icons/IconField';
+import { CopyCommand } from '@/components/home/CopyCommand';
+import { GitHubStar } from '@/components/site/GitHubStar';
 import { MorphGallery } from '@/components/icons/MorphGallery';
 import Link from 'next/link';
 import { jsonLd, SITE_URL } from '@/lib/json-ld';
@@ -114,24 +117,22 @@ export default function IconsPage() {
     <SiteShell active="/icons" crumbs={[['Icons', '/icons']]} kicker="icons / your turn">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(JSON_LD) }} />
       <div className="guide">
-        <header className="pg-head">
-          <p className="pg-kicker">
-            <span>icons / {COUNT} <b>Lucide-compatible</b></span>
-            <span>React · Vue · Svelte · Solid · Angular · HTML</span>
-          </p>
-          <h1 className="pg-title">Icons that draw themselves</h1>
-          <p className="pg-lede">
-            Every Lucide icon, drawn stroke by stroke as it scrolls into view, when it is hovered, clicked or loaded, and
-            {' '}<a href="#morph" className="underline">{MORPHS} pairs that morph</a> into each other: menu into x, play into pause, sun into moon.
-            Same names and props as lucide-react, lucide-solid and @lucide/angular, so switching is a search-and-replace. Built on <Link href="/docs" className="underline">svg-scroll-draw</Link>.
-          </p>
-          <dl className="pg-facts">
-            <div><dt>Icons</dt><dd>{COUNT}</dd></div>
-            <div><dt>Order reviewed by hand</dt><dd>{meta.tuned}</dd></div>
-            <div><dt>Morph pairs</dt><dd>{MORPHS}</dd></div>
-            <div><dt>Triggers</dt><dd>{TRIGGERS.length}</dd></div>
-            <div><dt>Lucide</dt><dd>{meta.lucide}</dd></div>
-          </dl>
+        <header className="pg-head ic-open">
+          <div className="ic-open-l">
+            <p className="pg-kicker">
+              <span>React · Vue · Svelte · Solid · Angular · HTML</span>
+            </p>
+            <h1 className="pg-title">Icons that draw themselves</h1>
+            <p className="pg-lede">
+              All {COUNT} Lucide icons, drawn stroke by stroke, and <a href="#morph" className="underline">{MORPHS} pairs that morph</a>:
+              menu into x, play into pause. Same names and props as lucide-react.
+            </p>
+            <div className="pg-actions">
+              <CopyCommand command={`npm i ${NAME}`} />
+              <GitHubStar />
+            </div>
+          </div>
+          <IconField />
         </header>
 
         <div className="gd-body" style={{ display: 'block' }}>

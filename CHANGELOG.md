@@ -16,6 +16,10 @@ All notable changes to `svg-scroll-draw` are documented here.
 
 ### Site
 
+- **`/icons` opens with icons.** Its first screen had none, only words and five
+  figures. Now 48 icons draw themselves beside the title, then morph in waves and
+  under the pointer (`components/icons/IconField.tsx`); the install command and the
+  GitHub link are on the same screen.
 - **No SVG errors on leaving the homepage.** A link away from it logged
   `<path> attribute d: Expected number, "MNaN NaN…"`, up to some two hundred
   times: the opening's stage reports a size of 0 by 0 as it leaves the page, and
