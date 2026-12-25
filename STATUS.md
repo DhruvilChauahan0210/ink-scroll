@@ -34,6 +34,7 @@
 - [x] Site: `/icons` gallery (`apps/demo/src/app/icons`, `components/icons/IconGallery.tsx`)
 - [x] Site: `/icons/[name]`, one page per icon (`apps/demo/src/app/icons/[name]`, `data/icons.ts`, `components/icons/IconPlayground.tsx`)
 - [x] Name decided (`svg-scroll-draw-icons`), in CI (unit tests and Chromium/WebKit browser tests), 0.1.0 on npm (2026-12-18, published by hand, no provenance)
+- [x] Site: `/icons` opens with a live field of 48 icons that draw and morph in waves, with the install command (`components/icons/IconField.tsx`)
 - [x] Site: morph pairs on `/icons` (`components/icons/MorphGallery.tsx`, grouped with a filter since 0.4.0) and on the pair icons' pages (`MorphPairs.tsx`, lazy-loaded; since 0.4.0 the page sends the icon's own pairs as props instead of importing all of `/morph`)
 - [x] Site: `/morphing-icons` (0.4.0): every pair by group with what it is for (`data/morph-uses.ts`), the menu-to-x code, FAQ
 - [x] Site: Solid, Angular and HTML (script tag) code tabs on `/icons` and `/icons/[name]` (`components/icons/snippets.ts`); the module-based `<draw-icon>` tab is now "Element"

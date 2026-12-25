@@ -1,5 +1,16 @@
 /* /icons — the animated icon gallery. Scoped `.site .ig`. */
 
+/* The opening: the words, and a field of icons that draws itself and morphs in waves. */
+.site .ic-open { display: grid; gap: 40px; align-items: center; }
+.site .ic-open .pg-lede { max-width: 34ch; }
+.site .if { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); touch-action: pan-y; color: var(--fg); }
+.site .if-cell { display: grid; place-items: center; aspect-ratio: 1; transition: color 0.4s; }
+.site .if-cell.is-hot { color: var(--accent); transition-duration: 0s; }
+.site .if-cell svg { width: 50%; height: 50%; pointer-events: none; }
+@media (max-width: 599px) { .site .if-cell:nth-child(n + 31) { display: none; } }
+@media (min-width: 600px) { .site .if { grid-template-columns: repeat(8, minmax(0, 1fr)); } }
+@media (min-width: 1000px) { .site .ic-open { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 56px; min-height: min(78svh, 860px); } }
+
 .site .ig { --ig-cell: 104px; }
 .site .ig-bar {
   position: sticky;
