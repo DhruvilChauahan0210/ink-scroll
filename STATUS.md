@@ -5,14 +5,15 @@
 > across Chromium/Firefox/WebKit) · **218 mutations**, each caught by the one test
 > named for it · **91.5% line coverage** (gate 90/90/82/82)
 > Bundle: **11.9 KB gzipped** (main entry as shipped files, chunks included; per-API entries from 0.3 KB) · zero runtime dependencies
-> Last updated: 2026-12-23
+> Last updated: 2026-12-26
 
 ---
 
 ## Hosting
 
 - [x] Plain-file build for a host with no server: `npm run build:static --workspace=apps/demo` (2026-12-23); `main` is Cloudflare's production branch
-- [x] Site live at svg-scroll-draw.pages.dev (Cloudflare Pages, free, Node 26.15.1): 2,324 pages checked (2026-12-23)
+- [x] Main address back on svg-scroll-draw.vercel.app, in the code (2026-12-26); Vercel itself is paused until 2027-01-19 or an upgrade
+- [x] Backup copy live at svg-scroll-draw.pages.dev (Cloudflare Pages, free, Node 26.15.1): 2,324 pages checked (2026-12-23)
 - [x] Scroll-scrubbed films seek on Cloudflare: `scripts/range-worker.mjs` answers the Range requests Pages ignores (2026-12-23)
 
 ---

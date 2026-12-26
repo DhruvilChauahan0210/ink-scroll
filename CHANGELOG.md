@@ -16,6 +16,9 @@ All notable changes to `svg-scroll-draw` are documented here.
 
 ### Site
 
+- **The main address is `svg-scroll-draw.vercel.app` again.** Pages, sitemap, registry
+  files and READMEs name it; the copy on Cloudflare Pages stays up and names it as
+  canonical too.
 - **`/icons` opens with icons.** Its first screen had none, only words and five
   figures. Now 48 icons draw themselves beside the title, then morph in waves and
   under the pointer (`components/icons/IconField.tsx`); the install command and the

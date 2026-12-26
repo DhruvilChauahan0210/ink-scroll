@@ -19,7 +19,7 @@ export function jsonLd(data: unknown): string {
     .replace(/&/g, '\\u0026');
 }
 
-export const SITE_URL = 'https://svg-scroll-draw.pages.dev';
+export const SITE_URL = 'https://svg-scroll-draw.vercel.app';
 
 /** One step of a page's trail below Home: its name and path, e.g. ['Guides', '/guides']. */
 export type Crumb = [name: string, path: string];
