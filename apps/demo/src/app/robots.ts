@@ -8,6 +8,6 @@ export default function robots(): MetadataRoute.Robots {
       userAgent: "*",
       allow: "/",
     },
-    sitemap: "https://svg-scroll-draw.pages.dev/sitemap.xml",
+    sitemap: "https://svg-scroll-draw.vercel.app/sitemap.xml",
   };
 }

@@ -11,7 +11,7 @@ import { ScrollChain } from '@/components/stack/ScrollChain';
 import { SizeBars } from '@/components/stack/SizeBars';
 import { C, Sec, Toc, pad } from '@/components/stack/parts';
 
-const SITE_URL = 'https://svg-scroll-draw.pages.dev';
+const SITE_URL = 'https://svg-scroll-draw.vercel.app';
 const lenis = COMPETITORS.lenis;
 
 export const metadata: Metadata = {

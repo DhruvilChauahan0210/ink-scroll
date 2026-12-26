@@ -19,8 +19,8 @@ const SLUG = 'vue-scroll-animation-components';
 const TITLE = 'Scroll-Drawn Vue 3 Components, Installed With shadcn-vue';
 const DESCRIPTION =
   'Install ready-made scroll animation sections into a Vue 3 app with the shadcn-vue CLI, then the three Vue details that decide whether a drawing animates.';
-const URL = `https://svg-scroll-draw.pages.dev/blog/${SLUG}`;
-const SITE = 'https://svg-scroll-draw.pages.dev';
+const URL = `https://svg-scroll-draw.vercel.app/blog/${SLUG}`;
+const SITE = 'https://svg-scroll-draw.vercel.app';
 
 export const metadata: Metadata = {
   title: seoTitle(TITLE),
@@ -176,7 +176,7 @@ export default function Page() {
         title="More sections, drawn like a plotter"
         lede={
           <>
-            <a href="https://scrollfx.pages.dev">scrollfx</a> is a folio of plotter-art sections built on
+            <a href="https://scrollfx-ui.vercel.app">scrollfx</a> is a folio of plotter-art sections built on
             svg-scroll-draw (a flow-field hero, a hatched chart, a harmonograph call to action, a ridgeline footer),
             each available for React, Vue and Svelte and installed with the matching shadcn CLI.
           </>
@@ -184,7 +184,7 @@ export default function Page() {
         command={`npx shadcn-vue@latest add ${SITE}/r/vue/signature-draw.json`}
         links={[
           { href: '/blocks', label: 'All blocks →' },
-          { href: 'https://scrollfx.pages.dev', label: 'See scrollfx' },
+          { href: 'https://scrollfx-ui.vercel.app', label: 'See scrollfx' },
         ]}
       />
     </BlogArticle>

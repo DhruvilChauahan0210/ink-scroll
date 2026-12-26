@@ -1,7 +1,10 @@
-# Moving the site to Cloudflare
+# The copy of the site on Cloudflare
 
-Nothing here has been deployed. The build was tested on a local server that
-follows Cloudflare's rules (`scripts/serve-static.mjs`), not on Cloudflare.
+**Vercel is the site's home and its main address, `https://svg-scroll-draw.vercel.app`.**
+Cloudflare Pages (`svg-scroll-draw.pages.dev`, live since 2026-12-23) is a copy that
+stood in while Vercel had the account paused, and stays as a backup. The owner's rule
+(2026-12-26): nothing that search engines read (the canonical address, the sitemap's
+address, redirects, Search Console) moves to the copy without a question of its own.
 
 ## Build and look at it here
 
@@ -15,10 +18,9 @@ file, 2,000 redirects). On 2026-12-23 it was 14,692 files and 326 redirects.
 
 The owner wants it free (2026-12-23): Cloudflare Pages, at `svg-scroll-draw.pages.dev`.
 
-1. The address is already in the code. The name is only certain once the project
-   exists; if Cloudflare gives another, run
-   `node apps/demo/scripts/set-site-url.mjs https://THE-ADDRESS`, then
-   `npm run registry:build` and `npm run sitemap:dates` in `apps/demo`.
+1. The copy keeps Vercel's address in its pages. To change the main address, and only
+   when the owner asks for that: `node apps/demo/scripts/set-site-url.mjs https://THE-ADDRESS`,
+   then `npm run registry:build` and `npm run sitemap:dates` in `apps/demo`.
 2. Push to `main`.
 3. **Owner:** make a free Cloudflare account. No domain, no paid plan.
 4. In Cloudflare: Workers & Pages → create → Pages → connect the GitHub repository:
@@ -29,7 +31,7 @@ The owner wants it free (2026-12-23): Cloudflare Pages, at `svg-scroll-draw.page
    - build output directory: `apps/demo/out`
    - environment variable: `NODE_VERSION` = `26.15.1` (the current LTS; raise it when a Node security release comes out)
 5. When the address works, merge the branch to `main`.
-6. **Owner:** add the address to Google Search Console and Bing, submit `/sitemap.xml`.
+6. Search Console and Bing keep the Vercel address as the site; nothing to submit for the copy.
 
 ## Vercel and Cloudflare side by side
 
@@ -41,9 +43,8 @@ neither needs the other switched off:
 - Cloudflare runs `build:static`, the only thing that sets `STATIC_EXPORT=1`. It
   writes `out/`, which Vercel never reads. Never set that variable in Vercel.
 - Redirects are one list for both: `src/data/redirects.mjs`.
-- Both copies name `svg-scroll-draw.pages.dev` as the canonical address, so search
-  engines count one site, not two copies. To make another address the main one:
-  `scripts/set-site-url.mjs`, as in step 1.
+- Both copies name `svg-scroll-draw.vercel.app` as the canonical address, so search
+  engines count one site, not two copies, and the copy's visits do not compete with it.
 - CI builds the Vercel version; Cloudflare builds its own on every push.
 
 ## What changes without a server

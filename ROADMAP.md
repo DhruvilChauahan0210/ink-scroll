@@ -11,6 +11,8 @@
 - [x] Build the site as plain files (2026-12-23)
 - [x] Live at `svg-scroll-draw.pages.dev` (Cloudflare Pages, free), built from `feat/static-host` (2026-12-23)
 - [x] `feat/static-host` merged (PR #49) and `main` is Cloudflare's production branch (2026-12-23); Vercel keeps working beside it from the same code (`apps/demo/CLOUDFLARE.md`)
+- [x] `svg-scroll-draw.vercel.app` is the main address again; Cloudflare is the backup copy and names it as canonical (2026-12-26)
+- [ ] Once Vercel answers again: verify its Search Console property, resubmit the sitemap, restart the daily requests
 - [x] Leaving the homepage by a link no longer logs `<path> attribute d: … NaN` errors (2026-12-24): the opening's `ResizeObserver` was told a size of 0 by 0 as its stage left the page, and drew for it (`openings/pinned.ts`)
 - [x] IndexNow after a push is live on whichever host serves the site, Cloudflare included (2026-12-24): `/build.txt` names the commit a copy was built from
 

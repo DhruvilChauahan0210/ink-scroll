@@ -28,7 +28,7 @@ import { SiteIndex } from '@/components/site/SiteIndex';
 import { jsonLd, SITE_URL } from '@/lib/json-ld';
 
 export const metadata: Metadata = {
-  alternates: { canonical: 'https://svg-scroll-draw.pages.dev' },
+  alternates: { canonical: 'https://svg-scroll-draw.vercel.app' },
 };
 
 /** What the journey's signs say, all of it counted elsewhere. */

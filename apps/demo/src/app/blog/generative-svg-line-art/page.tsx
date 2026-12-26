@@ -17,7 +17,7 @@ import { flowField } from './listings/flow-field.js';
 const TITLE = 'Generative SVG Line Art That Draws Itself on Scroll';
 const DESCRIPTION =
   'A harmonograph and a flow field in plain JavaScript, drawn stroke by stroke as the reader scrolls and timed to finish as they reach the middle of the screen.';
-const URL = 'https://svg-scroll-draw.pages.dev/blog/generative-svg-line-art';
+const URL = 'https://svg-scroll-draw.vercel.app/blog/generative-svg-line-art';
 
 export const metadata: Metadata = {
   title: seoTitle(TITLE),
@@ -46,7 +46,7 @@ const articleJsonLd = {
   datePublished: '2026-11-15',
   dateModified: '2026-11-15',
   author: { '@type': 'Person', name: 'Dhruvil Chauhan', url: 'https://github.com/DhruvilChauahan0210' },
-  publisher: { '@type': 'Organization', name: 'svg-scroll-draw', url: 'https://svg-scroll-draw.pages.dev' },
+  publisher: { '@type': 'Organization', name: 'svg-scroll-draw', url: 'https://svg-scroll-draw.vercel.app' },
   image: `${URL}/opengraph-image`,
   mainEntityOfPage: { '@type': 'WebPage', '@id': URL },
 };
@@ -225,14 +225,14 @@ export default function Page() {
         title="Sections drawn this way"
         lede={
           <>
-            <a href="https://scrollfx.pages.dev">scrollfx</a> is a folio of React sections built on these drawings
+            <a href="https://scrollfx-ui.vercel.app">scrollfx</a> is a folio of React sections built on these drawings
             (a flow-field hero, contour maps, a hatched chart, a harmonograph call to action), each installed with the
             shadcn CLI and timed to finish as the reader reaches it.
           </>
         }
         command="npm i svg-scroll-draw"
         links={[
-          { href: 'https://scrollfx.pages.dev', label: 'See scrollfx →' },
+          { href: 'https://scrollfx-ui.vercel.app', label: 'See scrollfx →' },
           { href: '/svg-line-drawing-generator', label: 'SVG line drawing generator' },
         ]}
       />

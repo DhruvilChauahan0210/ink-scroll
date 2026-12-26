@@ -8,6 +8,13 @@
 - `look.mjs` opens each page in a window of its own: Chrome gives no frames to a tab behind another. `scripts/chrome.mjs` is shared by copy with scrollfx's `pen-draw`.
 - Next: an MCP server for svg-scroll-draw, scrollfx and Human Ink on Cloudflare's free plan, "Copy for AI" on scrollfx's drawings, `llms.txt` there.
 
+## Vercel is the main address again (2026-12-26) — branch `fix/vercel-main-address`
+
+- PR #49 had made `svg-scroll-draw.pages.dev` the canonical address without asking the owner. This branch puts `https://svg-scroll-draw.vercel.app` back everywhere, and scrollfx's links on `scrollfx-ui.vercel.app` (same branch name in the scrollfx repo).
+- **Order:** Vercel is paused until 2027-01-19, or until the owner upgrades. Its last good builds (`ed56293` here, `fbf6fcb` in scrollfx) already name the Vercel address, so it wakes up right. Merge this once Vercel answers again and **before any other push to `main`**: the next push is what Vercel builds. Merged earlier, every install command and link would point at a site that answers 402.
+- Then: verify the Vercel property in Search Console again, resubmit its sitemap, ask for the pages with the most clicks, turn the daily indexing task back on for the Vercel address.
+- Branches cut before this one still name `pages.dev` in new files: run `set-site-url.mjs` on them after merging `main` in.
+
 ## scrollfx moves to Cloudflare (2026-12-24)
 
 - scrollfx-ui.vercel.app answers 402, which broke every scrollfx install. Its new address is `scrollfx.pages.dev` (branch `feat/cloudflare-pages` in the scrollfx repo), and this site's links name it: put scrollfx live there before this branch goes to `main`.

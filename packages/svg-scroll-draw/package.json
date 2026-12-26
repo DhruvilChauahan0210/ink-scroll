@@ -93,7 +93,7 @@
     "highlight-text",
     "underline-animation"
   ],
-  "homepage": "https://svg-scroll-draw.pages.dev",
+  "homepage": "https://svg-scroll-draw.vercel.app",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/DhruvilChauahan0210/ink-scroll.git",
