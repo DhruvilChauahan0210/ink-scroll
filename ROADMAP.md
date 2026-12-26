@@ -41,9 +41,10 @@
 - [x] Morph pairs (0.2.0): 20 pairs, correspondence set by hand and matched at build time on svg-scroll-draw's morph engine; `/react/morph`, `/vue/morph`, `/svelte/morph`, `/morph`, `<draw-icon morph-to>`
 - [x] More pairs (0.4.0): 105 in six groups, most from `auto: true` rules; strokes that appear draw themselves in; `/morphing-icons`
 - [x] 0.4.1: Solid morphs when the app sets the state, and no flash of the finished icon before a morph (fixed 2026-12-23, released 2026-12-24)
+- [x] 0.5.0 (2026-12-26): `view` draws once, a click works with `active`, `data-draw-host`, its own `no-flash.css`, printing, morph icons in React Server Components, typed `morphTo`
 - [ ] Chains of three as one icon (sun → moon → monitor for a light/dark/system switch; volume-x → volume-1 → volume-2): `morphTo` takes one name today
 - [ ] Any icon into any other through `svg-scroll-draw/morph` at runtime
-- [ ] A pair whose data is only its own: today an icon from `/morph` brings every pair it is in (Check: nine, 10.4 KB in React); per-pair entries would let `<Copy morphTo="check" />` skip the rest
+- [ ] A pair whose data is only its own: today an icon from `/morph` brings every pair it is in (Check: nine, 10.8 KB in React); per-pair entries would let `<Copy morphTo="check" />` skip the rest
 - [ ] Multi-subpath elements in morph tracks (captions, shrink and expand have one `<path>` with several `M`s), then captions ↔ captions-off and expand ↔ shrink
 - [ ] Animated SVG export of a pair (SMIL or CSS `d` keyframes) for Figma, Webflow and README use
 - [ ] Plotted / hand-drawn style (scrollfx's wobble)

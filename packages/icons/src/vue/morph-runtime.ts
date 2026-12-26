@@ -7,11 +7,11 @@
  *
  * Its own entry, so an app that never morphs never bundles the morph code.
  */
-import { computed, defineComponent, h, inject, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { computed, defineComponent, h, inject, onBeforeUnmount, onMounted, ref, watch, type PropType } from 'vue';
 import { mergeClasses, svgAttributes } from '../core/svg.js';
-import type { DrawOptions, IconData, MorphController, MorphIconProps } from '../core/types.js';
-import { findPair, morphIcon } from '../morph/runtime.js';
-import { DRAW_ICON_DEFAULTS, createVueIcon, iconProps } from './runtime.js';
+import type { DrawOptions, IconData, MorphController, MorphIconProps, MorphName } from '../core/types.js';
+import { findPair, morphIcon, warnNoPair } from '../morph/runtime.js';
+import { DRAW_ICON_DEFAULTS, createVueIcon, iconProps, steadyEasing } from './runtime.js';
 
 export type { IconData, MorphController, MorphIconProps, MorphOptions, MorphPair, Trigger } from '../core/types.js';
 
@@ -19,13 +19,13 @@ const pascal = (s: string): string => s.replace(/(^|-)([a-z0-9])/g, (_, __, c: s
 
 const MORPH_KEYS = ['trigger', 'duration', 'delay', 'once', 'easing', 'scrollStart', 'scrollEnd', 'repeatDelay'] as const;
 
-/** One morph icon's component. Without `morph-to` it is the drawing icon, as from `svg-scroll-draw-icons/vue`. */
-export function createMorphVueIcon(icon: IconData) {
+/** One morph icon's component (`N`: the names it can morph to). Without `morph-to` it is the drawing icon, as from `svg-scroll-draw-icons/vue`. */
+export function createMorphVueIcon<N extends string = string>(icon: IconData) {
   const Plain = createVueIcon(icon);
   return defineComponent({
     name: pascal(icon.name),
     inheritAttrs: false,
-    props: { ...iconProps, morphTo: String, active: { type: Boolean, default: undefined } },
+    props: { ...iconProps, morphTo: String as unknown as PropType<MorphName<N>>, active: { type: Boolean, default: undefined } },
     emits: ['drawComplete', 'update:active'],
     setup(p, { attrs, slots, emit, expose }) {
       const defaults = inject(DRAW_ICON_DEFAULTS, {});
@@ -36,12 +36,13 @@ export function createMorphVueIcon(icon: IconData) {
       const state = computed(() => (controlled.value ? !!p.active : on.value));
       let controller: MorphController | null = null;
 
+      const option = steadyEasing((k: (typeof MORPH_KEYS)[number]) => p[k]);
       const start = (): void => {
         controller?.destroy();
         controller = null;
         if (!el.value || !pair.value) return;
         const o: DrawOptions = {};
-        for (const k of MORPH_KEYS) (o as Record<string, unknown>)[k] = p[k];
+        for (const k of MORPH_KEYS) (o as Record<string, unknown>)[k] = option(k);
         controller = morphIcon(el.value, icon, {
           ...o,
           morphTo: p.morphTo,
@@ -56,7 +57,7 @@ export function createMorphVueIcon(icon: IconData) {
         });
       };
       onMounted(start);
-      watch(() => [p.morphTo, controlled.value, ...MORPH_KEYS.map((k) => p[k])], start, { flush: 'post' });
+      watch([() => p.morphTo, controlled, ...MORPH_KEYS.map((k) => () => option(k))], start, { flush: 'post' });
       // After the DOM has the new state's elements: morph to it.
       watch(state, (s) => controller?.set(s), { flush: 'post' });
       onBeforeUnmount(() => controller?.destroy());
@@ -64,6 +65,7 @@ export function createMorphVueIcon(icon: IconData) {
 
       return () => {
         if (!pair.value) {
+          if (p.morphTo) warnNoPair(icon, p.morphTo);
           const { morphTo: _m, active: _a, ...plain } = p;
           return h(Plain, { ...attrs, ...plain, onDrawComplete: () => emit('drawComplete') }, slots);
         }
@@ -89,4 +91,4 @@ export function createMorphVueIcon(icon: IconData) {
 }
 
 /** The type of one morph icon's Vue component. */
-export type MorphVueComponent = ReturnType<typeof createMorphVueIcon>;
+export type MorphVueComponent<N extends string = string> = ReturnType<typeof createMorphVueIcon<N>>;

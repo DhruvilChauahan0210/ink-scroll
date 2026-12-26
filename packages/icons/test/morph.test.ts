@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createRequire } from 'node:module';
 import { icon, morphIcon, morphPairs } from './helpers';
+import { FakeObserver } from './helpers-dom';
 import { elementPath, resolveTracks } from '../scripts/lib/morph.mjs';
 import { flattenPath } from '../scripts/lib/path.mjs';
 import specs from '../data/morphs.mjs';
@@ -451,39 +452,25 @@ describe('morph runtime', () => {
     expect(own(b.element)).toEqual(staticNodes['lock-open']);
   });
 
-  it('view: morphs on entering the viewport, and goes back while out of it', async () => {
-    let fire: (v: boolean) => void = () => {};
-    vi.stubGlobal('IntersectionObserver', class {
-      constructor(cb: (e: { isIntersecting: boolean }[]) => void) {
-        fire = (v) => cb([{ isIntersecting: v }]);
-      }
-      observe() {}
-      disconnect() {}
-    });
+  it('view with once: false: morphs on entering the viewport, and goes back while out of it', async () => {
+    vi.stubGlobal('IntersectionObserver', FakeObserver);
     const Bell = await morphIcon('bell');
-    const m = createIcon(Bell, document.body, { morphTo: 'bell-off', trigger: 'view' });
+    const m = createIcon(Bell, document.body, { morphTo: 'bell-off', trigger: 'view', once: false });
     flush(600);
     expect(own(m.element)).toEqual(staticNodes.bell);
-    fire(true);
+    FakeObserver.see(m.element, true);
     flush(600);
     expect(own(m.element)).toEqual(staticNodes['bell-off']);
-    fire(false);
+    FakeObserver.see(m.element, false);
     expect(own(m.element)).toEqual(staticNodes.bell);
   });
 
   it('loop: there and back, holding repeatDelay at each end', async () => {
-    let fire: (v: boolean) => void = () => {};
-    vi.stubGlobal('IntersectionObserver', class {
-      constructor(cb: (e: { isIntersecting: boolean }[]) => void) {
-        fire = (v) => cb([{ isIntersecting: v }]);
-      }
-      observe() {}
-      disconnect() {}
-    });
+    vi.stubGlobal('IntersectionObserver', FakeObserver);
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
     const Wifi = await morphIcon('wifi');
     const m = createIcon(Wifi, document.body, { morphTo: 'wifi-off', trigger: 'loop', repeatDelay: 500 });
-    fire(true);
+    FakeObserver.see(m.element, true);
     flush(500);
     expect(own(m.element)).toEqual(staticNodes['wifi-off']);
     vi.advanceTimersByTime(500);
@@ -497,6 +484,8 @@ describe('morph runtime', () => {
     const Menu = await morphIcon('menu');
     const m = createIcon(Menu, document.body, { morphTo: 'house' });
     expect(warn.mock.calls[0][0]).toMatch(/menu has no morph to "house". Pairs: x, arrow-left/);
+    // It draws instead, as an icon without morphTo.
+    flush(900);
     expect(own(m.element)).toEqual(staticNodes.menu);
     warn.mockRestore();
   });
@@ -544,20 +533,13 @@ describe('<draw-icon morph-to>', () => {
 
 describe('the default trigger is view', () => {
   it('waits empty until the icon is in view, then draws it once', async () => {
-    let fire: (v: boolean) => void = () => {};
-    vi.stubGlobal('IntersectionObserver', class {
-      constructor(cb: (e: { isIntersecting: boolean }[]) => void) {
-        fire = (v) => cb([{ isIntersecting: v }]);
-      }
-      observe() {}
-      disconnect() {}
-    });
+    vi.stubGlobal('IntersectionObserver', FakeObserver);
     const { createIcon: draw } = await import('../src/runtime');
     const c = draw(await icon('check'), document.body);
     expect(c.element.hasAttribute('data-scroll-draw-pending')).toBe(false);
     flush(400);
     expect((c.element.children[0] as SVGElement).style.visibility).toBe('hidden');
-    fire(true);
+    FakeObserver.see(c.element, true);
     flush(900);
     expect((c.element.children[0] as SVGElement).style.strokeDasharray).toBe('');
     expect(c.progress()).toBe(1);

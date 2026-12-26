@@ -46,7 +46,8 @@ export function svgAttributes(icon: IconData, p: SvgAttributeInput): Record<stri
   const size = p.size ?? DEFAULT_ATTRIBUTES.width;
   let strokeWidth: number | string = p.strokeWidth ?? DEFAULT_ATTRIBUTES['stroke-width'];
   if (p.absoluteStrokeWidth) {
-    const scaled = (Number(strokeWidth) * 24) / Number(size);
+    // As Lucide: a width of its own sets the scale, before size does.
+    const scaled = (Number(strokeWidth) * 24) / Number(p.rest?.width ?? size);
     if (Number.isFinite(scaled)) strokeWidth = scaled;
   }
   const aliasClasses = (icon.aliases ?? []).map((a) => `lucide-${a}`);
@@ -78,7 +79,7 @@ const attrString = (attrs: Record<string, unknown>): string =>
  * (`drawIcons()`, or the `data-draw-icon` attribute this writes).
  */
 export function toSvg(icon: IconData, props: SvgAttributeInput & { attributes?: Record<string, unknown> } = {}): string {
-  const attrs: Record<string, unknown> = { ...svgAttributes(icon, { ...props, trigger: props.trigger ?? 'none' }), ...props.attributes };
+  const attrs: Record<string, unknown> = { ...svgAttributes(icon, { rest: props.attributes, ...props, trigger: props.trigger ?? 'none' }), ...props.attributes };
   if (props.trigger && props.trigger !== 'none') attrs['data-draw-icon'] = props.trigger;
   const children = icon.node.map(([tag, a]) => `<${tag}${attrString(a)}/>`).join('');
   return `<svg${attrString(attrs)}>${children}</svg>`;

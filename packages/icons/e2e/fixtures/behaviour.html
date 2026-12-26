@@ -1,0 +1,22 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'" />
+    <title>behaviour</title>
+    <link rel="stylesheet" href="/e2e/fixtures/behaviour.css" />
+    <script src="/dist/cdn/draw-icons.top200.global.js"></script>
+  </head>
+  <body>
+    <button id="save"><draw-icon name="check" trigger="hover" duration="300"></draw-icon> Save</button>
+    <label id="find"><draw-icon name="search" trigger="hover" duration="300"></draw-icon> <input id="q" /></label>
+    <table><tr id="row" data-draw-host><td><draw-icon name="bell" trigger="hover" duration="300"></draw-icon></td><td><a href="#1" id="one">One</a> <a href="#2" id="two">Two</a></td></tr></table>
+    <label id="agree"><input type="checkbox" /> <draw-icon name="square" morph-to="square-check"></draw-icon> <span>Agree</span></label>
+    <draw-icon id="odd" name="bell" morph-to="constructor" duration="200"></draw-icon>
+    <button id="menu"><draw-icon name="menu" morph-to="x" size="40"></draw-icon></button>
+    <div class="gap"></div>
+    <draw-icon id="once" name="heart" size="60" duration="200"></draw-icon>
+    <draw-icon id="again" name="star" size="60" duration="200" once="false"></draw-icon>
+    <div class="gap"></div>
+  </body>
+</html>

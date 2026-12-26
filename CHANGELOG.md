@@ -36,6 +36,12 @@ All notable changes to `svg-scroll-draw` are documented here.
   cannot draw and what to type instead; shape to path accepts `xlink:href` without
   its namespace and says what the React code leaves out.
   `scripts/test-copied-code.mjs` pastes each one into a blank page and scrolls it.
+- **`/icons.json`** lists every icon and morph pair for scripts and agents;
+  `/llms.txt` links to it.
+- **"Loading, then done"** on `/morphing-icons`: a save button whose spinner
+  turns into a check, live, with its code. The package README has it too.
+- **The icon pages fit a phone.** The size table on the React, Vue and Svelte
+  icon pages, and the props table on `/icons`, were wider than a 375 px screen.
 - **The main address is `svg-scroll-draw.vercel.app` again.** Pages, sitemap, registry
   files and READMEs name it; the copy on Cloudflare Pages stays up and names it as
   canonical too.
@@ -270,6 +276,70 @@ All notable changes to `svg-scroll-draw` are documented here.
 - **`/vs-rough-notation`**: the comparison page, with the migration snippet
   and a live demo, linked where the other drop-ins are; `/docs#annotate`
   with the seven types drawing as they scroll in.
+
+### `svg-scroll-draw-icons` 0.5.0 (`packages/icons`, 2026-12-26)
+
+What changes for code written for 0.4:
+
+- **A `view` icon draws once.** It drew again on every return to the screen.
+  `once={false}` (Vue `:once="false"`, Angular `[once]="false"`,
+  `<draw-icon once="false">`, `data-once="false"`) brings that back. A morph on
+  `view` also morphs once now, and stays morphed off screen.
+- **A morph with `active` listens for a click.** The default trigger was `none`
+  as soon as `active` was given; it is `click` now, and calls `onActiveChange`
+  (Vue `update:active`, Angular `activeChange`, so `v-model:active` and
+  `[(active)]` work as the README said). Without that callback nothing changes.
+  With it and a click handler that changes the state too, one click changes the
+  state twice: keep one of the two, or give the icon `trigger="none"`.
+- **More elements count as the icon's button.** `hover` and `click` also listen
+  on a `role` of `option`, `menuitemcheckbox` or `menuitemradio`, and
+  `<draw-icon>` on menu items and tabs, as the components did. An icon in one of
+  these used to listen on itself.
+- **`hover` draws once per visit.** Clicking the button under the pointer, or
+  moving focus between two controls in the same host, no longer draws it again.
+- **An unknown `morphTo` draws the icon** with `createIcon` and `<draw-icon>`, as
+  in the components. It showed the static icon, and `<draw-icon>` left that
+  marked for the no-flash stylesheet, so hidden. The warning comes once per
+  name, not on every render, and reads the same everywhere.
+- **An `easing` function written inline does not start the draw over** on each
+  render in React and Vue. A new function takes over from the next frame.
+- **A callback `ref` in React is called once**, not with `null` and the element
+  again on every render, and a cleanup it returns (React 19) runs.
+- **Types.** Svelte's icon components check their props, so a wrong `trigger` is
+  an error; `LucideProps` includes `ref`, as lucide-react's does; `IconNode`
+  takes Lucide's own type (attribute values of any type, an optional third item).
+
+New:
+
+- **`data-draw-host`** on a table row or a card: the `hover` and `click` icons in
+  it draw for the whole of it.
+- **`svg-scroll-draw-icons/no-flash.css`**, so the stylesheet no longer has to
+  come from `svg-scroll-draw` (that one still works). It gives up after four
+  seconds if the script never comes, and never hides an icon on paper.
+- **Printing** shows every icon whole, seen on screen yet or not.
+- **`morphTo` is typed.** An editor offers the names an icon has a pair with; any
+  string is accepted, since a name can come from data.
+
+Fixed:
+
+- **A morph icon renders from a React Server Component.** `/react/morph`'s
+  components passed a function to their client component, which React refuses.
+- **A click on a label with a checkbox in it morphs the icon once.** The browser
+  sends a second click to the checkbox, and the icon went there and back.
+- **`morphTo="constructor"`** and the like, from data, threw instead of warning.
+- **Every name lucide-react exports finds its icon**, in `createIcon`,
+  `<draw-icon>`, `data-lucide` and `morphTo`: `XCircle`, `CalendarX2`,
+  `AArrowDown` and fifteen more were "not registered".
+- `<draw-icon>` in the page before its icons are registered in the same script
+  no longer warns that they are missing.
+- `toSvg()` with an `aria-label` leaves out `aria-hidden`, and
+  `absoluteStrokeWidth` follows a `width` of its own, both as Lucide does.
+- Nothing is written that a strict Content-Security-Policy refuses while an icon
+  morphs, and a drawn icon keeps no empty `style` attribute.
+- One IntersectionObserver per threshold for all icons on a page, not one each.
+
+The first icon costs 0.36 kB gzip more in React than 0.4.1's (5.95 kB, was
+5.59), a further one the same as before.
 
 ### `svg-scroll-draw-icons` 0.4.1 (`packages/icons`, 2026-12-24)
 

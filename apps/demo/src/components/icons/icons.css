@@ -134,6 +134,11 @@
 .site .ig-table th { text-align: left; font: 500 10.5px/1.4 var(--mono); color: var(--fg-3); padding: 8px 12px 8px 0; border-bottom: 1px solid var(--line-2); }
 .site .ig-table td { padding: 10px 12px 10px 0; border-bottom: 1px solid var(--line); color: var(--fg-2); vertical-align: top; line-height: 1.55; }
 .site .ig-table td:first-child { white-space: nowrap; }
+/* On a phone, room for the longest prop name, or the table is wider than the screen. */
+@media (max-width: 640px) {
+  .site .ig-table td:first-child { white-space: normal; }
+  .site .ig-table td code { font-size: 11px; }
+}
 .site .ig-table code, .site .gd-p code, .site .gd-notes code { font: 12.5px var(--mono); color: var(--fg); }
 
 /* /icons/[name] — the playground */
@@ -250,3 +255,13 @@
 .site .mi-names a:hover { color: var(--accent); text-decoration-color: currentColor; }
 .site .mi-use { font-size: 14px; line-height: 1.5; color: var(--fg-2); }
 .site .mi-code { font: 400 11.5px/1.4 var(--mono); color: var(--fg-3); overflow-wrap: anywhere; }
+
+/* The loading-then-done recipe on /morphing-icons; the page prints .icon-spin. */
+.site .mi-save { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; margin: 18px 0; padding: 16px; border: 1px solid var(--line); font: 400 13px/1.4 var(--mono); color: var(--fg-2); }
+.site .mi-save button { display: inline-flex; align-items: center; gap: 8px; }
+.site .mi-save label { display: inline-flex; align-items: center; gap: 8px; margin-left: auto; cursor: pointer; }
+.icon-spin { animation: icon-spin 0.8s linear infinite; }
+@keyframes icon-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .icon-spin { animation: none; }
+}

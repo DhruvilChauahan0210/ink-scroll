@@ -15,10 +15,15 @@ import { GitHubStar } from '@/components/site/GitHubStar';
 import { MorphGallery } from '@/components/icons/MorphGallery';
 import Link from 'next/link';
 import { jsonLd, SITE_URL } from '@/lib/json-ld';
+import { HAND_ORDERED } from '@/data/icons';
+import { COMPETITORS } from '@/data/competitors';
+import { ICON_SIZES } from '@/data/icon-sizes';
 
 const NAME = pkg.name;
 const COUNT = meta.count.toLocaleString('en-US');
 const TITLE = 'Animated Icons, Lucide-Compatible: React, Vue, Svelte';
+/** `1.94`: Lucide adds icons in most releases, so the count belongs to a version. */
+const LUCIDE = meta.lucide.split('.').slice(0, 2).join('.');
 const MORPHS = (meta.morphs as [string, string][]).length;
 const DESCRIPTION = `${COUNT} Lucide-compatible icons that draw themselves as they come into view, on hover or click, and ${MORPHS} morph pairs like menu to x. Same props as lucide-react.`;
 
@@ -39,7 +44,7 @@ type MetaIcon = { name: string; aliases: string[]; rank: number | null; tags: st
 const ALL = meta.icons as MetaIcon[];
 const DATA = new Map(Object.values(icons as Record<string, IconData>).map((i) => [i.name, i]));
 
-/** The hand-reviewed icons, most used first, with their data: the grid's first screen. */
+/** The 200 most used icons, most used first, with their data: the grid's first screen. */
 const FEATURED: IconData[] = ALL.filter((i) => i.rank != null)
   .sort((a, b) => (a.rank ?? 0) - (b.rank ?? 0))
   .map((i) => DATA.get(i.name)!)
@@ -62,10 +67,10 @@ const MIGRATE = `- import { Check, Menu, ArrowRight } from 'lucide-react';
 + import { Check, Menu, ArrowRight } from '${NAME}/react';`;
 
 const TRIGGERS: [string, string][] = [
-  ['view', 'The default. Draws over duration once a quarter of it is on screen, and again each time it comes back unless once is set.'],
+  ['view', 'The default. Draws over duration the first time a quarter of it is on screen; with once={false}, every time it comes back.'],
   ['scroll', 'Draws as the icon moves up the screen, and undraws on the way back unless once is set.'],
-  ['hover', 'Shown whole; redraws when the pointer enters it, or the button, link or label around it, or when it gets keyboard focus.'],
-  ['click', 'Shown whole; redraws on click.'],
+  ['hover', 'Shown whole; redraws when the pointer enters it, or the button, link, label, tab, option or menu item around it, or when that gets keyboard focus. For a whole row or card, put data-draw-host on it.'],
+  ['click', 'Shown whole; redraws on a click of the same element. Put it in a button, so a keyboard can press it.'],
   ['mount', 'Draws once, as soon as it is on the page.'],
   ['loop', 'Draws, holds, and draws again, only while on screen.'],
   ['none', 'Lucide’s static icon, byte for byte.'],
@@ -80,7 +85,7 @@ const PROPS: [string, string, string][] = [
   ['duration', '800', 'Milliseconds for the whole icon, every trigger but scroll.'],
   ['delay', '0', 'Milliseconds before it starts.'],
   ['stagger', '0.85', 'The next stroke starts when this fraction of the one before has drawn: 1 one after another, 0 all at once.'],
-  ['once', 'false', 'Draw only the first time.'],
+  ['once', 'true for view, else false', 'Draw only the first time.'],
   ['scrollStart / scrollEnd', "'top 95%' / 'top 65%'", 'The scroll window, in svg-scroll-draw’s “icon edge, viewport edge” form.'],
   ['onDrawComplete', '—', 'Called when a draw finishes.'],
 ];
@@ -124,7 +129,7 @@ export default function IconsPage() {
             </p>
             <h1 className="pg-title">Icons that draw themselves</h1>
             <p className="pg-lede">
-              All {COUNT} Lucide icons, drawn stroke by stroke, and <a href="#morph" className="underline">{MORPHS} pairs that morph</a>:
+              {COUNT} icons from Lucide {LUCIDE}, drawn stroke by stroke, and <a href="#morph" className="underline">{MORPHS} pairs that morph</a>:
               menu into x, play into pause. Same names and props as lucide-react.
             </p>
             <div className="pg-actions">
@@ -150,7 +155,7 @@ export default function IconsPage() {
               <code> active</code> if your app keeps the state (an open menu, a playing video, a copied link); without it a
               click toggles. <code>trigger</code> also takes <code>hover</code>, <code>scroll</code>, <code>view</code> and
               <code> loop</code>. At rest the icon is Lucide’s own SVG, on the server too. Only the icons you import from
-              {' '}<code>/morph</code> carry the morph code (about 2.9 kB gzip on top of a drawing icon), and each carries
+              {' '}<code>/morph</code> carry the morph code (about {ICON_SIZES.morphExtra} kB gzip on top of a drawing icon), and each carries
               only its own pairs; the rest stay the size they were. <Link href="/morphing-icons" className="underline">Every pair by group</Link>, with what each is for.
             </p>
             <MorphGallery groups={meta.morphGroups as [string, [string, string][]][]} pkg={NAME} />
@@ -166,7 +171,15 @@ export default function IconsPage() {
                 The same export names, aliases included (<code>Edit</code>, <code>Home</code>, <code>Loader2</code>), and
                 the same props: <code>size</code>, <code>color</code>, <code>strokeWidth</code>,
                 <code> absoluteStrokeWidth</code>, <code>className</code>, and any SVG attribute. With
-                <code> trigger=&quot;none&quot;</code> the server HTML is exactly lucide-react’s.
+                <code> trigger=&quot;none&quot;</code> the server HTML is exactly lucide-react’s. Three things have no
+                counterpart here: the <code>icons</code> object, <code>lucide-react/dynamic</code> and one-file imports
+                such as <code>lucide-react/icons/check</code>.
+              </p>
+              <p className="gd-p">
+                Motion (Framer Motion) is not needed: the first icon is {ICON_SIZES.reactOne} KB gzipped in React, its
+                runtime included, and ten are {ICON_SIZES.reactTen} KB. lucide-react’s static icons are smaller: {COMPETITORS.lucideReact.gzipKb} KB and {ICON_SIZES.lucideTen} KB. What you get is strokes that draw and pairs that morph, not a movement made for each
+                icon, a bell that swings or a gear that turns. For those,{' '}
+                <a href="https://lucide-animated.com" className="underline">lucide-animated</a> is good; it uses Motion.
               </p>
               <CodeBox file="App.tsx">{MIGRATE}</CodeBox>
               <CodeBox file="terminal">{`npm install ${NAME}`}</CodeBox>
@@ -206,7 +219,7 @@ export default function IconsPage() {
               <h2 className="gd-h2" id="order">An order that looks drawn, not loaded</h2>
               <p className="gd-p">
                 Lucide’s files list strokes in whatever order they were made. Each icon here carries a draw order worked out
-                when the package is built, from five rules, and the {meta.tuned} most used icons were checked one by one.
+                when the package is built, from five rules; {HAND_ORDERED.length} icons where the rules drew it wrong have an order written by hand.
               </p>
               <ol className="gd-notes">
                 {RULES.map(([h, d], i) => (
@@ -223,7 +236,7 @@ export default function IconsPage() {
               <h2 className="gd-h2" id="frameworks">React, Vue, Svelte, Solid, Angular, or none</h2>
               <p className="gd-p">
                 Each icon is its own module, so a bundle carries only the icons it imports. Icons render on the server as
-                plain SVG; the ones that start empty are marked for <code>svg-scroll-draw/no-flash.css</code>, so they never
+                plain SVG; the ones that start empty are marked for <code>{NAME}/no-flash.css</code>, so they never
                 flash whole before their first frame. A <code>&lt;draw-icon name=&quot;check&quot;&gt;</code> element covers
                 any other page, and one <code>&lt;script&gt;</code> tag brings it with every icon, no build step needed.
               </p>
@@ -234,7 +247,7 @@ export default function IconsPage() {
 
             <section className="gd-sec" aria-labelledby="every">
               <p className="pg-kicker"><span>07 / every icon</span></p>
-              <h2 className="gd-h2" id="every">All {COUNT} icons, A–Z</h2>
+              <h2 className="gd-h2" id="every">{COUNT} icons, A–Z</h2>
               <p className="gd-p">Each has its own page: drawn large, its draw order step by step, its code and its SVG.</p>
               {AZ.map(([letter, names]) => (
                 <details key={letter} className="ic-az">

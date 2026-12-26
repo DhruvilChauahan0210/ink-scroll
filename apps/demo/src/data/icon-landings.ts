@@ -15,6 +15,8 @@
  * changes in the package, these change with it.
  */
 
+import { ICON_SIZES } from './icon-sizes';
+
 export type IconFramework = 'react' | 'vue' | 'svelte';
 
 export type IconSample = {
@@ -75,7 +77,7 @@ export const ICON_LANDINGS: IconLanding[] = [
     worksWith: 'React 17+ · Next.js App Router · Vite',
     title: 'Animated Icons for React: Lucide Icons That Draw',
     description:
-      'Animated Lucide icons for React: every lucide-react icon draws itself on scroll, hover or click, and menu morphs to x. Same names and props. Swap one import.',
+      'Animated Lucide icons for React: 2,199 icons that draw themselves on scroll, hover or click, and a menu that morphs to x. lucide-react’s names and props.',
     keywords: [
       'animated icons react',
       'react animated icons',
@@ -90,11 +92,11 @@ export const ICON_LANDINGS: IconLanding[] = [
     ],
     headline: 'Lucide’s, drawn.',
     intro:
-      'Every icon in lucide-react, with the same names and the same props, drawing itself stroke by stroke: as it comes into view, as the page scrolls, when it is hovered or clicked. And pairs that morph into each other: the hamburger menu into an x, a sun into a moon, copy into a check. Change one import and your icons move; nothing else in your JSX has to.',
+      '2,199 icons from Lucide 1.94, under lucide-react’s names and with its props, each drawing itself stroke by stroke: as it comes into view, as the page scrolls, when it is hovered or clicked. And pairs that morph into each other: the hamburger menu into an x, a sun into a moon, copy into a check. Change one import and your icons move. No Motion or Framer Motion needed.',
     migrate: `- import { Check, Menu, ArrowRight } from 'lucide-react';
 + import { Check, Menu, ArrowRight } from '${PKG}/react';`,
     migrateNote: [
-      'The export names are lucide-react’s, the old aliases included (`Home`, `Edit`, `Loader2`), and so are the props: `size`, `color`, `strokeWidth`, `absoluteStrokeWidth`, `className` and any SVG attribute. The rendered `<svg>` carries the same `lucide lucide-<name>` classes, so CSS written for lucide-react still applies.',
+      'The export names are lucide-react’s, the old aliases included (`Home`, `Edit`, `Loader2`), and so are the props: `size`, `color`, `strokeWidth`, `absoluteStrokeWidth`, `className` and any SVG attribute. The rendered `<svg>` carries the same `lucide lucide-<name>` classes, so CSS written for lucide-react still applies. Not here: the `icons` object, `lucide-react/dynamic` (`DynamicIcon`, `dynamicIconImports`) and one-file imports such as `lucide-react/icons/check`.',
       'What changes is that an icon now draws itself the first time it is on screen. Where that is wrong (a dense table, a toolbar that is always visible) give it `trigger="none"` and it is lucide-react’s static icon, byte for byte, server HTML included.',
     ],
     samples: [
@@ -103,7 +105,7 @@ export const ICON_LANDINGS: IconLanding[] = [
         k: 'view · scroll · hover',
         heading: 'Icons that draw on scroll and on hover',
         body: [
-          'With no props an icon draws once a quarter of it is on screen, and again each time it comes back; `once` keeps it to the first time. `trigger="scroll"` ties the stroke to the scroll position instead, so it draws as the icon moves up the page and undraws on the way back. `trigger="hover"` shows the icon whole and redraws it when the pointer enters it or the button, link or label around it, or when that gets keyboard focus.',
+          'With no props an icon draws the first time a quarter of it is on screen; `once={false}` draws it again each time it comes back. `trigger="scroll"` ties the stroke to the scroll position instead, so it draws as the icon moves up the page and undraws on the way back. `trigger="hover"` shows the icon whole and redraws it when the pointer enters it or the button, link or label around it, or when that gets keyboard focus. To draw it when a whole row or card is hovered, put `data-draw-host` on the row.',
         ],
         file: 'Features.tsx',
         code: `import { Bell, Check, Rocket } from '${PKG}/react';
@@ -112,7 +114,7 @@ export default function Features() {
   return (
     <section>
       <ul>
-        <li><Check once /> Draws itself the first time it is in view</li>
+        <li><Check /> Draws itself the first time it is in view</li>
         <li><Rocket trigger="scroll" size={32} /> Draws as you scroll past it</li>
       </ul>
       <button type="button">
@@ -203,7 +205,7 @@ export default function CopyButton({ text = 'npm install ${PKG}' }: { text?: str
       },
     ],
     note:
-      'Icon components hold no hooks, so a Server Component can render `<Check />` as it renders lucide-react’s; the drawing runs in a client component inside the package, the same split lucide-react uses. Only a component that keeps state, like the morph buttons above, needs `\'use client\'`. To avoid a flash of the whole icon before its first frame, import `svg-scroll-draw/no-flash.css` once, in your root layout.',
+      'Icon components hold no hooks, so a Server Component can render `<Check />` as it renders lucide-react’s; the drawing runs in a client component inside the package, the same split lucide-react uses. Only a component that keeps state, like the morph buttons above, needs `\'use client\'`. To avoid a flash of the whole icon before its first frame, import `svg-scroll-draw-icons/no-flash.css` once, in your root layout.',
     faq: [
       {
         q: 'Is this lucide-react with animation?',
@@ -211,11 +213,15 @@ export default function CopyButton({ text = 'npm install ${PKG}' }: { text?: str
       },
       {
         q: 'How do I animate a hamburger menu icon into an X in React?',
-        a: "Import Menu from 'svg-scroll-draw-icons/react/morph' and render <Menu morphTo=\"x\" active={open} /> inside the button that toggles open. Without active, a click on the icon toggles it by itself.",
+        a: "Import Menu from 'svg-scroll-draw-icons/react/morph' and render <Menu morphTo=\"x\" active={open} /> inside the button that toggles open. Without active, a click on the button around it toggles it by itself.",
+      },
+      {
+        q: 'Do I need Motion (Framer Motion)?',
+        a: `No. The first icon is ${ICON_SIZES.reactOne} KB gzipped, its runtime included, and no animation library is installed with it. The icons draw their strokes and morph in pairs; they do not each have a movement of their own, such as a bell that swings. If that is what you want, lucide-animated is good for it, and uses Motion.`,
       },
       {
         q: 'Does it work with the Next.js App Router and server rendering?',
-        a: 'Yes. Icons render on the server as plain SVG and need no "use client" of their own. Icons that start empty are marked for svg-scroll-draw/no-flash.css, so they never show whole and then jump to empty; without JavaScript they show whole.',
+        a: 'Yes. Icons render on the server as plain SVG and need no "use client" of their own. Icons that start empty are marked for svg-scroll-draw-icons/no-flash.css, so they never show whole and then jump to empty; without JavaScript they show whole.',
       },
       {
         q: 'What about users who prefer reduced motion?',
@@ -267,7 +273,7 @@ export default function CopyButton({ text = 'npm install ${PKG}' }: { text?: str
         k: 'view · scroll · hover',
         heading: 'Icons that draw on scroll and on hover',
         body: [
-          'With no props an icon draws once a quarter of it is on screen; `once` keeps it to the first time. `trigger="scroll"` maps the stroke to the scroll position, and `trigger="hover"` redraws the icon whenever the button around it is hovered or focused. The component emits `drawComplete` when a draw finishes.',
+          'With no props an icon draws the first time a quarter of it is on screen; `:once="false"` draws it each time it comes back. `trigger="scroll"` maps the stroke to the scroll position, and `trigger="hover"` redraws the icon whenever the button around it, or a row or card marked `data-draw-host`, is hovered or focused. The component emits `drawComplete` when a draw finishes.',
         ],
         file: 'Features.vue',
         code: `<script setup>
@@ -277,7 +283,7 @@ import { Bell, Check, Rocket } from '${PKG}/vue';
 <template>
   <section>
     <ul>
-      <li><Check once /> Draws itself the first time it is in view</li>
+      <li><Check /> Draws itself the first time it is in view</li>
       <li><Rocket trigger="scroll" :size="32" /> Draws as you scroll past it</li>
     </ul>
     <button type="button">
@@ -341,7 +347,7 @@ watch(dark, (on) => document.documentElement.classList.toggle('dark', on));
         k: 'copy ↔ check',
         heading: 'Copy to clipboard, then a check',
         body: [
-          'The copy icon turns into a check while `copied` is true and back when the timer clears it. The component also emits `update:active` when its own trigger changes the state, so an uncontrolled icon works with `v-model:active`.',
+          'The copy icon turns into a check while `copied` is true and back when the timer clears it. To let the icon change the ref itself, give it `trigger="click"` and `v-model:active`.',
         ],
         file: 'CopyButton.vue',
         pair: ['copy', 'check'],
@@ -367,7 +373,7 @@ async function copy() {
       },
     ],
     note:
-      'In Nuxt, import the components where you use them (or register them in a plugin): they render on the server as plain SVG and start drawing once hydrated. Import `svg-scroll-draw/no-flash.css` once, in `app.vue` or `nuxt.config`’s `css`, so an icon that draws in view never shows whole before its first frame.',
+      'In Nuxt, import the components where you use them (or register them in a plugin): they render on the server as plain SVG and start drawing once hydrated. Import `svg-scroll-draw-icons/no-flash.css` once, in `app.vue` or `nuxt.config`’s `css`, so an icon that draws in view never shows whole before its first frame.',
     faq: [
       {
         q: 'Is this a drop-in for lucide-vue-next?',
@@ -427,7 +433,7 @@ async function copy() {
         k: 'view · scroll · hover',
         heading: 'Icons that draw on scroll and on hover',
         body: [
-          'With no props an icon draws once a quarter of it is on screen; `once` keeps it to the first time. `trigger="scroll"` follows the scroll, and `trigger="hover"` redraws it when the button around it is hovered or focused. `onDrawComplete` is called when a draw ends.',
+          'With no props an icon draws the first time a quarter of it is on screen; `once={false}` draws it each time it comes back. `trigger="scroll"` follows the scroll, and `trigger="hover"` redraws it when the button around it, or a row or card marked `data-draw-host`, is hovered or focused. `onDrawComplete` is called when a draw ends.',
         ],
         file: 'Features.svelte',
         code: `<script>
@@ -436,7 +442,7 @@ async function copy() {
 
 <section>
   <ul>
-    <li><Check once /> Draws itself the first time it is in view</li>
+    <li><Check /> Draws itself the first time it is in view</li>
     <li><Rocket trigger="scroll" size={32} /> Draws as you scroll past it</li>
   </ul>
   <button type="button">
@@ -518,7 +524,7 @@ async function copy() {
       },
     ],
     note:
-      'For your own SVG there is also a `draw` action: `import { Check } from \'svg-scroll-draw-icons\'`, then `<svg use:draw={{ icon: Check, trigger: \'hover\' }}>`. In SvelteKit, import `svg-scroll-draw/no-flash.css` once in the root `+layout.svelte`, so an icon that draws in view never shows whole before its first frame.',
+      'For your own SVG there is also a `draw` action: `import { Check } from \'svg-scroll-draw-icons\'`, then `<svg use:draw={{ icon: Check, trigger: \'hover\' }}>` around the icon’s own paths, which you supply: the action draws what is there. In SvelteKit, import `svg-scroll-draw-icons/no-flash.css` once in the root `+layout.svelte`, so an icon that draws in view never shows whole before its first frame.',
     faq: [
       {
         q: 'Is this a drop-in for @lucide/svelte or lucide-svelte?',

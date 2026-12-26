@@ -17,9 +17,9 @@
  * morphs never bundles it.
  */
 import { scrollProgress } from 'svg-scroll-draw/progress';
-import { DEFAULTS, HOVER_HOST, PENDING, drawIcon, reducedMotion } from '../core/draw.js';
+import { DEFAULTS, PENDING, drawIcon, hostOf, observe, reducedMotion, staysInside } from '../core/draw.js';
 import { resolveEasing } from '../core/paint.js';
-import { toKebab } from '../core/registry.js';
+import { lookUp } from '../core/registry.js';
 import type { DrawOptions, IconData, MorphController, MorphOptions, MorphPair } from '../core/types.js';
 
 const NS = 'http://www.w3.org/2000/svg';
@@ -109,7 +109,29 @@ export const trackDrawn = (w: number, t: number): number => clamp(w === 2 ? t : 
 
 /** The pair for `icon` and the name `morphTo`, if it has one. */
 export function findPair(icon: Pick<IconData, 'morphs'>, morphTo: string | undefined): MorphPair | undefined {
-  return morphTo ? icon.morphs?.[toKebab(morphTo)] : undefined;
+  const { morphs } = icon;
+  if (!morphTo || !morphs) return undefined;
+  // The name can come from data: 'constructor' is on every object, and no pair.
+  return lookUp(morphTo, (n) => (Object.prototype.hasOwnProperty.call(morphs, n) ? morphs[n] : undefined));
+}
+
+const warned = new Set<string>();
+/** Say once, not on every render, that `icon` has no such pair. */
+export function warnNoPair(icon: IconData, morphTo: string): void {
+  const text = `[svg-scroll-draw-icons] ${icon.name} has no morph to "${morphTo}". Pairs: ${Object.keys(icon.morphs ?? {}).join(', ') || 'none'}.`;
+  if (warned.has(text)) return;
+  warned.add(text);
+  console.warn(text);
+}
+
+/**
+ * A click on a label comes twice where its control is: the click itself, then
+ * the one the browser gives the control. The first is not a second press.
+ */
+function comesAgain(host: Element, e: Event): boolean {
+  const target = e.target as Element;
+  const control = target.closest('label')?.control;
+  return !!control && host.contains(control) && !control.contains(target);
 }
 
 const elements = (icon: IconData): SVGElement[] =>
@@ -141,21 +163,23 @@ export function morphIcon(svg: Element, icon: IconData, options: MorphRuntimeOpt
   if (!options.morphTo) return { ...NOOP, ...drawIcon(svg, icon, options) };
   const pair = findPair(icon, options.morphTo);
   if (!pair) {
-    console.warn(`[svg-scroll-draw-icons] ${icon.name} has no morph to "${options.morphTo}". Pairs: ${Object.keys(icon.morphs ?? {}).join(', ') || 'none'}.`);
-    return NOOP;
+    // As the framework components do: the drawing icon.
+    warnNoPair(icon, options.morphTo);
+    return { ...NOOP, ...drawIcon(svg, icon, options) };
   }
   const { from, to, tracks } = orient(icon, pair);
-  const trigger = options.trigger ?? (options.controlled ? 'none' : 'click');
+  const trigger = options.trigger ?? 'click';
   const duration = Math.max(1, options.duration ?? MORPH_DURATION);
   const delay = Math.max(0, options.delay ?? 0);
-  const once = options.once ?? false;
+  const once = options.once ?? trigger === 'view';
   const ease = resolveEasing(options.easing, trigger === 'scroll' ? 'linear' : 'ease-in-out');
   const reduced = reducedMotion();
   const doc = svg.ownerDocument;
 
   const overlay = doc.createElementNS(NS, 'g');
   overlay.setAttribute('data-morph', '');
-  overlay.setAttribute('style', 'visibility:visible');
+  // The property, not a style attribute: a strict Content-Security-Policy refuses that.
+  overlay.style.visibility = 'visible';
   const paths = tracks.map(() => doc.createElementNS(NS, 'path'));
   /** What the overlay holds: -1 the tracks, 0 or 1 that state's elements. */
   let holds = NaN;
@@ -275,14 +299,6 @@ export function morphIcon(svg: Element, icon: IconData, options: MorphRuntimeOpt
     target.addEventListener(type, fn);
     cleanups.push(() => target.removeEventListener(type, fn));
   };
-  const observe = (onChange: (visible: boolean) => void, threshold = 0): void => {
-    if (typeof IntersectionObserver !== 'function') return onChange(true);
-    const io = new IntersectionObserver((entries) => {
-      for (const e of entries) onChange(e.isIntersecting);
-    }, { threshold });
-    io.observe(svg);
-    cleanups.push(() => io.disconnect());
-  };
 
   svg.removeAttribute(PENDING);
   paint(u);
@@ -292,15 +308,15 @@ export function morphIcon(svg: Element, icon: IconData, options: MorphRuntimeOpt
     // Reduced motion: the end state, at once.
     if (!u) want(true);
   } else {
-    const host = options.target ?? svg.closest(HOVER_HOST) ?? svg;
+    const host = options.target ?? hostOf(svg);
     switch (trigger) {
       case 'click':
-        listen(host, 'click', () => want(goal !== 1, true));
+        listen(host, 'click', (e) => comesAgain(host, e) || want(goal !== 1, true));
         break;
       case 'hover':
         for (const [type, v] of [['pointerenter', true], ['focusin', true], ['pointerleave', false], ['focusout', false]] as const) {
-          listen(host, type, () => {
-            if (goal !== (v ? 1 : 0)) want(v, true);
+          listen(host, type, (e) => {
+            if (goal !== (v ? 1 : 0) && !staysInside(host, e)) want(v, true);
           });
         }
         break;
@@ -308,7 +324,7 @@ export function morphIcon(svg: Element, icon: IconData, options: MorphRuntimeOpt
         if (!u) want(true);
         break;
       case 'view':
-        observe((v) => {
+        cleanups.push(observe(svg, (v) => {
           if (v && !goal && !(once && used)) want(true);
           else if (!v && goal && !once) {
             // Off screen: back to the start at once, to morph again on the way back in.
@@ -317,7 +333,7 @@ export function morphIcon(svg: Element, icon: IconData, options: MorphRuntimeOpt
             paint(0);
             tell(false);
           }
-        }, 0.25);
+        }, 0.25));
         break;
       case 'loop': {
         let visible = false;
@@ -329,12 +345,12 @@ export function morphIcon(svg: Element, icon: IconData, options: MorphRuntimeOpt
             timer = setTimeout(() => visible && cycle(), options.repeatDelay ?? DEFAULTS.repeatDelay);
           });
         };
-        observe((v) => {
+        cleanups.push(observe(svg, (v) => {
           if (v === visible) return;
           visible = v;
           if (v) cycle();
           else stop();
-        });
+        }));
         break;
       }
       case 'scroll': {

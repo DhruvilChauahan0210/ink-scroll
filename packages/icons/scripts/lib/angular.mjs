@@ -57,7 +57,7 @@ const body = (text) => text.replace(/^(\/\/[^\n]*\n)+/, '');
 /**
  * Read the compiled samples once; returns `stamp(kind, icon, P, template)`
  * giving `{ js, dts }` for one icon. `kind`: 'icon' (dist/angular/icons/) or
- * 'morph' (dist/angular/morph/icons/).
+ * 'morph' (dist/angular/morph/icons/). `names`: the type of the names a morph icon can morph to.
  */
 export function readSamples(out) {
   const dir = join(out, 'angular/sample');
@@ -65,7 +65,7 @@ export function readSamples(out) {
     icon: { js: body(readFileSync(join(dir, 'icon.js'), 'utf8')), dts: readFileSync(join(dir, 'icon.d.ts'), 'utf8'), cls: 'LucideSample', sel: 'lucideSample' },
     morph: { js: body(readFileSync(join(dir, 'morph-icon.js'), 'utf8')), dts: readFileSync(join(dir, 'morph-icon.d.ts'), 'utf8'), cls: 'LucideMorphSample', sel: 'lucideMorphSample' },
   };
-  return function stamp(kind, name, P, template) {
+  return function stamp(kind, name, P, template, names) {
     const s = src[kind];
     const what = `${kind} ${name}`;
     let js = s.js;
@@ -83,6 +83,7 @@ export function readSamples(out) {
       js = replaceCount(js, "from './data.js'", `from '../../../morph/icons/${name}.js'`, 1, what);
       js = replaceCount(js, "from '../morph-base.js'", "from '../../morph-base.js'", 1, what);
       dts = replaceCount(dts, "from '../morph-base.js'", "from '../../morph-base.js'", 1, what);
+      dts = replaceCount(dts, 'extends LucideMorphIconBase {', `extends LucideMorphIconBase<${names}> {`, 1, what);
       dts = dts.replace(/import\("\.\.\/([\w-]+)\.js"\)/g, 'import("../../$1.js")');
     }
     js = setTemplate(js, template, what);

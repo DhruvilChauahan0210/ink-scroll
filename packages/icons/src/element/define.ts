@@ -17,7 +17,7 @@
  * Setting or removing `active` morphs it; a trigger fires `activechange`
  * (`detail`: the new state).
  */
-import { drawIcon } from '../core/draw.js';
+import { drawIcon, hostOf } from '../core/draw.js';
 import { svgAttributes } from '../core/svg.js';
 import { getIcon, registerIcons } from '../core/registry.js';
 import type { DrawController, DrawOptions, Trigger } from '../core/types.js';
@@ -35,7 +35,9 @@ export class DrawIconElement extends Base {
   private scheduled = false;
 
   connectedCallback(): void {
-    this.render();
+    // Already in the page's HTML, it is defined before the script goes on to register its icons: look again after that.
+    if (getIcon(this.getAttribute('name') ?? '')) this.render();
+    else this.attributeChangedCallback();
   }
 
   disconnectedCallback(): void {
@@ -96,12 +98,12 @@ export class DrawIconElement extends Base {
       duration: this.num('duration'),
       delay: this.num('delay'),
       stagger: this.num('stagger'),
-      once: this.hasAttribute('once') && this.getAttribute('once') !== 'false',
+      // Absent: the trigger's own default (view draws once).
+      once: this.hasAttribute('once') ? this.getAttribute('once') !== 'false' : undefined,
       scrollStart: this.getAttribute('scroll-start') ?? undefined,
       scrollEnd: this.getAttribute('scroll-end') ?? undefined,
       repeatDelay: this.num('repeat-delay'),
-      // Hover the custom element itself unless it sits in a button or link.
-      target: this.closest('button, a, [role="button"], label, summary') ?? this,
+      target: hostOf(this),
       onComplete: () => this.dispatchEvent(new Event('drawcomplete')),
     };
     // An icon from svg-scroll-draw-icons/morph brings its own runtime: it reads morph-to, and `active` off this element.

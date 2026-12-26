@@ -1,5 +1,5 @@
 'use client';
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Bell, Heart, Rocket, Search, Settings, Star } from 'svg-scroll-draw-icons/react';
 import { Copy, Menu, Play, Sun } from 'svg-scroll-draw-icons/react/morph';
 
@@ -10,15 +10,23 @@ const MODES: { key: Mode; note: string }[] = [
   { key: 'click', note: 'Click an icon to redraw it.' },
   { key: 'loop', note: 'Each draws, holds, and draws again while on screen.' },
 ];
-const DRAW = [Rocket, Bell, Search, Settings, Heart, Star];
+const DRAW = [
+  { Icon: Rocket, name: 'rocket' },
+  { Icon: Bell, name: 'bell' },
+  { Icon: Search, name: 'search' },
+  { Icon: Settings, name: 'settings' },
+  { Icon: Heart, name: 'heart' },
+  { Icon: Star, name: 'star' },
+];
 
-/** One of the four morph pairs, as a toggle button. */
-const PAIRS = [
-  { Icon: Menu, to: 'x', label: 'Menu', name: 'menu ↔ x' },
-  { Icon: Sun, to: 'moon', label: 'Dark mode', name: 'sun ↔ moon' },
-  { Icon: Play, to: 'pause', label: 'Play', name: 'play ↔ pause' },
-  { Icon: Copy, to: 'check', label: 'Copy', name: 'copy ↔ check' },
-] as const;
+const ART = { size: 36, strokeWidth: 1.75 };
+/** The four morph pairs, each a toggle button. */
+const PAIRS: { icon: (on: boolean) => ReactNode; name: string; label: string }[] = [
+  { icon: (on) => <Menu morphTo="x" active={on} {...ART} />, label: 'Menu', name: 'menu ↔ x' },
+  { icon: (on) => <Sun morphTo="moon" active={on} {...ART} />, label: 'Dark mode', name: 'sun ↔ moon' },
+  { icon: (on) => <Play morphTo="pause" active={on} {...ART} />, label: 'Play', name: 'play ↔ pause' },
+  { icon: (on) => <Copy morphTo="check" active={on} {...ART} />, label: 'Copy', name: 'copy ↔ check' },
+];
 
 /**
  * The live demo beside an icon landing's opening: six icons that draw under
@@ -52,10 +60,10 @@ export function IconDemo({ framework }: { framework: string }) {
       </div>
       <p className="ig-note il-note">trigger=&quot;{mode}&quot;: {MODES.find((m) => m.key === mode)!.note}</p>
       <ul className="il-draw" key={`${mode}-${run}`}>
-        {DRAW.map((Icon, i) => (
-          <li key={i}>
+        {DRAW.map(({ Icon, name }, i) => (
+          <li key={name}>
             {mode === 'hover' || mode === 'click' ? (
-              <button type="button" className="il-cell" aria-label={`Redraw icon ${i + 1}`}>
+              <button type="button" className="il-cell" aria-label={`Draw the ${name} icon`}>
                 <Icon trigger={mode} size={36} strokeWidth={1.75} />
               </button>
             ) : (
@@ -69,7 +77,7 @@ export function IconDemo({ framework }: { framework: string }) {
 
       <div className="tb il-tb2"><span className="tb-n">⇄</span><span>live · morph pairs</span></div>
       <ul className="il-morph">
-        {PAIRS.map(({ Icon, to, label, name }, k) => (
+        {PAIRS.map(({ icon, label, name }, k) => (
           <li key={name}>
             <button
               type="button"
@@ -78,7 +86,7 @@ export function IconDemo({ framework }: { framework: string }) {
               aria-label={label}
               onClick={() => setOn((s) => s.map((v, i) => (i === k ? !v : v)))}
             >
-              <Icon morphTo={to} active={on[k]} size={36} strokeWidth={1.75} />
+              {icon(on[k])}
             </button>
             <span className="ig-name">{name}</span>
           </li>

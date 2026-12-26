@@ -1,18 +1,19 @@
 'use client';
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Bell, Copy, Eye, LoaderCircle, Menu, Play, Square, Sun } from 'svg-scroll-draw-icons/react/morph';
 
+const ART = { size: 36, strokeWidth: 1.75 };
 /** The most asked-for pairs, as toggle buttons. Each import carries only its own pairs. */
-const PAIRS = [
-  { Icon: Menu, to: 'x', name: 'menu ↔ x' },
-  { Icon: Play, to: 'pause', name: 'play ↔ pause' },
-  { Icon: Sun, to: 'moon', name: 'sun ↔ moon' },
-  { Icon: Copy, to: 'check', name: 'copy ↔ check' },
-  { Icon: LoaderCircle, to: 'circle-check', name: 'loader ↔ circle-check' },
-  { Icon: Eye, to: 'eye-off', name: 'eye ↔ eye-off' },
-  { Icon: Bell, to: 'bell-ring', name: 'bell ↔ bell-ring' },
-  { Icon: Square, to: 'square-check', name: 'square ↔ square-check' },
-] as const;
+const PAIRS: { icon: (on: boolean) => ReactNode; name: string }[] = [
+  { icon: (on) => <Menu morphTo="x" active={on} {...ART} />, name: 'menu ↔ x' },
+  { icon: (on) => <Play morphTo="pause" active={on} {...ART} />, name: 'play ↔ pause' },
+  { icon: (on) => <Sun morphTo="moon" active={on} {...ART} />, name: 'sun ↔ moon' },
+  { icon: (on) => <Copy morphTo="check" active={on} {...ART} />, name: 'copy ↔ check' },
+  { icon: (on) => <LoaderCircle morphTo="circle-check" active={on} {...ART} />, name: 'loader ↔ circle-check' },
+  { icon: (on) => <Eye morphTo="eye-off" active={on} {...ART} />, name: 'eye ↔ eye-off' },
+  { icon: (on) => <Bell morphTo="bell-ring" active={on} {...ART} />, name: 'bell ↔ bell-ring' },
+  { icon: (on) => <Square morphTo="square-check" active={on} {...ART} />, name: 'square ↔ square-check' },
+];
 
 /** The live demo beside /morphing-icons' opening: eight pairs, each a button that toggles it. */
 export function MorphShowcase() {
@@ -21,7 +22,7 @@ export function MorphShowcase() {
     <div className="il-demo">
       <div className="tb"><span className="tb-n">▶</span><span>live · click a pair</span></div>
       <div className="mi-show">
-        {PAIRS.map(({ Icon, to, name }, k) => (
+        {PAIRS.map(({ icon, name }, k) => (
           <button
             key={name}
             type="button"
@@ -29,7 +30,7 @@ export function MorphShowcase() {
             aria-pressed={on[k]}
             onClick={() => setOn((s) => s.map((v, i) => (i === k ? !v : v)))}
           >
-            <Icon morphTo={to} active={on[k]} size={36} strokeWidth={1.75} />
+            {icon(on[k])}
             <span>{name}</span>
           </button>
         ))}

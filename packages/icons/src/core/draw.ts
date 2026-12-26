@@ -1,5 +1,5 @@
 import { scrollProgress } from 'svg-scroll-draw/progress';
-import { createPainter, resolveEasing } from './paint.js';
+import { createPainter, resolveEasing, type Painter } from './paint.js';
 import type { DrawController, DrawOptions, DrawStep, IconData } from './types.js';
 
 const GEOMETRY = new Set(['path', 'circle', 'ellipse', 'line', 'polyline', 'polygon', 'rect']);
@@ -12,8 +12,16 @@ export function startsHidden(trigger: DrawOptions['trigger']): boolean {
   return trigger !== 'hover' && trigger !== 'click' && trigger !== 'none';
 }
 
-/** What hover and click listen on, around the icon: the control it sits in. */
-export const HOVER_HOST = 'button, a, [role="button"], [role="menuitem"], [role="tab"], label, summary';
+const HOVER_HOST = 'button, a, [role="button"], [role^="menuitem"], [role="tab"], [role="option"], label, summary';
+
+/**
+ * What hover and click listen on: the nearest element marked `data-draw-host`
+ * (a table row, a card), else the control the icon sits in, else `own`.
+ */
+export const hostOf = (icon: Element, own: Element = icon): Element => icon.closest('[data-draw-host]') ?? icon.closest(HOVER_HOST) ?? own;
+
+/** Focus going from one control inside `host` to another: not an arrival at it, nor a departure. */
+export const staysInside = (host: Element, e: Event): boolean => host.contains((e as FocusEvent).relatedTarget as Node | null);
 
 export const DEFAULTS = {
   duration: 800,
@@ -26,6 +34,67 @@ export const DEFAULTS = {
 
 export function reducedMotion(): boolean {
   return typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
+
+/** One observer per threshold for every icon on the page, however many there are. */
+const observers = new Map<number, IntersectionObserver>();
+const watched = new WeakMap<Element, (visible: boolean) => void>();
+
+/** Report when `svg` comes on and goes off screen; returns the way to stop. */
+export function observe(svg: Element, onChange: (visible: boolean) => void, threshold = 0): () => void {
+  if (typeof IntersectionObserver !== 'function') {
+    onChange(true);
+    return () => {};
+  }
+  if (watched.has(svg)) {
+    // A second draw on the same icon: the shared observer reports to one, and only once for what is on screen already.
+    const own = new IntersectionObserver((entries) => {
+      for (const e of entries) onChange(e.isIntersecting);
+    }, { threshold });
+    own.observe(svg);
+    return () => own.disconnect();
+  }
+  let io = observers.get(threshold);
+  if (!io) {
+    io = new IntersectionObserver((entries) => {
+      for (const e of entries) watched.get(e.target)?.(e.isIntersecting);
+    }, { threshold });
+    observers.set(threshold, io);
+  }
+  watched.set(svg, onChange);
+  io.observe(svg);
+  return () => {
+    watched.delete(svg);
+    io.unobserve(svg);
+  };
+}
+
+/**
+ * The icons to show whole on paper, seen on screen yet or not, with the progress
+ * each goes back to. Weak: an icon taken off the page without destroy() is let go.
+ */
+const onPaper = new Map<WeakRef<Painter>, number>();
+let listening = false;
+
+function showInPrint(painter: Painter): () => void {
+  if (typeof WeakRef !== 'function') return () => {};
+  if (!listening) {
+    listening = true;
+    window.addEventListener('beforeprint', () => {
+      for (const ref of onPaper.keys()) {
+        const p = ref.deref();
+        if (!p) onPaper.delete(ref);
+        else {
+          onPaper.set(ref, p.last());
+          p.paint(1);
+        }
+      }
+    });
+    window.addEventListener('afterprint', () => onPaper.forEach((held, ref) => ref.deref()?.paint(held)));
+  }
+  const ref = new WeakRef(painter);
+  onPaper.set(ref, 1);
+  return () => onPaper.delete(ref);
 }
 
 /** A plan for an icon that came without one: measured here, drawn in element order. */
@@ -75,7 +144,7 @@ export function drawIcon(svg: SVGSVGElement | Element, icon: Pick<IconData, 'pla
 
   const duration = Math.max(1, options.duration ?? DEFAULTS.duration);
   const delay = Math.max(0, options.delay ?? 0);
-  const once = options.once ?? false;
+  const once = options.once ?? trigger === 'view';
   const ease = resolveEasing(options.easing, trigger === 'scroll' ? 'linear' : 'ease-in-out');
   const painter = createPainter(els as (SVGElement & { style: CSSStyleDeclaration })[], plan, options.stagger ?? DEFAULTS.stagger, ease);
 
@@ -122,18 +191,6 @@ export function drawIcon(svg: SVGSVGElement | Element, icon: Pick<IconData, 'pla
     cleanups.push(() => target.removeEventListener(type, fn));
   };
 
-  const observe = (onChange: (visible: boolean) => void, threshold = 0): void => {
-    if (typeof IntersectionObserver !== 'function') {
-      onChange(true);
-      return;
-    }
-    const io = new IntersectionObserver((entries) => {
-      for (const e of entries) onChange(e.isIntersecting);
-    }, { threshold });
-    io.observe(svg);
-    cleanups.push(() => io.disconnect());
-  };
-
   switch (trigger) {
     case 'mount':
       play();
@@ -148,19 +205,19 @@ export function drawIcon(svg: SVGSVGElement | Element, icon: Pick<IconData, 'pla
         });
       };
       painter.paint(0);
-      observe((v) => {
+      cleanups.push(observe(svg, (v) => {
         if (v === visible) return;
         visible = v;
         if (v) cycle();
         else stop();
-      });
+      }));
       break;
     }
 
     case 'view': {
       painter.paint(0);
       let done = false;
-      observe((v) => {
+      cleanups.push(observe(svg, (v) => {
         if (v && !done) {
           if (once) done = true;
           play();
@@ -168,23 +225,24 @@ export function drawIcon(svg: SVGSVGElement | Element, icon: Pick<IconData, 'pla
           stop();
           painter.paint(0);
         }
-      }, 0.25);
+      }, 0.25));
       break;
     }
 
     case 'hover':
     case 'click': {
       painter.paint(1);
-      const host = options.target ?? svg.closest(HOVER_HOST) ?? svg;
+      const host = options.target ?? hostOf(svg);
       let used = false;
-      const go = (): void => {
-        if (once && used) return;
+      const go = (e: Event): void => {
+        if ((once && used) || staysInside(host, e)) return;
         used = true;
         play();
       };
       if (trigger === 'hover') {
         listen(host, 'pointerenter', go);
-        listen(host, 'focusin', go);
+        // Under the pointer it has drawn already: a click there also brings focus.
+        listen(host, 'focusin', (e) => host.matches(':hover') || go(e));
       } else {
         listen(host, 'click', go);
       }
@@ -236,6 +294,7 @@ export function drawIcon(svg: SVGSVGElement | Element, icon: Pick<IconData, 'pla
   }
 
   svg.removeAttribute(PENDING);
+  cleanups.push(showInPrint(painter));
 
   return {
     play,

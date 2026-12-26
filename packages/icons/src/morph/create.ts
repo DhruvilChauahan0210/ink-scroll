@@ -3,7 +3,7 @@ import { getIcon } from '../core/registry.js';
 import type { IconData, MorphController, MorphOptions } from '../core/types.js';
 import { morphIcon } from './runtime.js';
 
-export interface CreateMorphIconOptions extends CreateIconOptions, MorphOptions {}
+export interface CreateMorphIconOptions<N extends string = string> extends CreateIconOptions, MorphOptions<N> {}
 
 export interface CreatedMorphIcon extends CreatedIcon {
   /** Morph to this state (`true`: the `morphTo` icon). Without `morphTo`, does nothing. */
@@ -11,6 +11,9 @@ export interface CreatedMorphIcon extends CreatedIcon {
   /** The state it is morphing to, or rests at. */
   active(): boolean;
 }
+
+/** The names an icon can morph to: its pairs, or any name when its type does not list them. */
+export type MorphNames<I> = I extends { morphs: infer M } ? keyof M & string : string;
 
 /**
  * The main entry's `createIcon`, with `morphTo`: put an icon that morphs into
@@ -22,6 +25,7 @@ export interface CreatedMorphIcon extends CreatedIcon {
  *
  * Without `morphTo` it is the drawing icon, exactly as the main entry's.
  */
+export function createIcon<I extends IconData | string>(icon: I, target?: Element | null, options?: CreateMorphIconOptions<MorphNames<I>>): CreatedMorphIcon;
 export function createIcon(icon: IconData | string, target?: Element | null, options: CreateMorphIconOptions = {}): CreatedMorphIcon {
   const data = typeof icon === 'string' ? getIcon(icon) : icon;
   if (!options.morphTo || !data?.morphs) {

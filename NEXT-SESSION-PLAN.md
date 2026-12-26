@@ -99,6 +99,15 @@ Built in its own worktree session, in parallel with the `scrollama` drop-in; com
 - Merging beside `scrollama`: both edited tsup ENTRIES, package.json exports, size budgets, `mutation-check.mjs`, both READMEs, `DocsPage.tsx`, CHANGELOG `[Unreleased]` and the test counts. Each border edit is its own block (after `hatch`); the counts in README/STATUS/facts are not additive: re-run `check:claims` after the second merge and take its numbers.
 - Next: CI runs Firefox and the full suite; the owner approves the push and the release; then the ideas under ROADMAP "After `svg-scroll-draw/border`".
 
+## svg-scroll-draw-icons 0.5.0: released for the launch (2026-12-26), tag `icons-v0.5.0`
+
+Version in `packages/icons/package.json` and the lock file, script-tag URLs in its README, CHANGELOG section `` `svg-scroll-draw-icons` 0.5.0 `` with every case where 0.4 code behaves differently, "Upgrading from 0.4" in the package README.
+
+- Names: `lookUp` in `src/core/registry.ts` finds every name lucide-react exports (`XCircle`, `CalendarX2`); `morphTo` and `getIcon` share it.
+- `MorphName` in `src/core/types.ts` is a condition on purpose: as a plain union, TypeScript compares two icons' name lists and refuses `MorphIconComponent[]` and a component typed with `MorphIconProps`.
+- `/icons.json` lists the icons and pairs for scripts and agents, linked from `/llms.txt`. `/morphing-icons` has the "Loading, then done" recipe: `SaveButton.tsx` and the printed `SAVE_REACT` must stay in step, and the README prints it too.
+- `test/types.test.ts` type-checks `dist/`, so build before `npm run test:icons`.
+
 ## svg-scroll-draw-icons 0.4.0: 105 morph pairs (2026-12-19) — branch `claude/icons-0-4-0`
 
 Built in its own worktree session; merged in PR #45 and on npm. Version 0.4.0 in `packages/icons/package.json`, CHANGELOG section `` `svg-scroll-draw-icons` 0.4.0 `` under `[Unreleased]` (what `scripts/release-notes.mjs` reads).

@@ -10,8 +10,9 @@ import { seoTitle } from '../_lib/seo';
 import { SiteShell } from '@/components/site/SiteShell';
 import { CodeBox } from '@/components/site/CodeBox';
 import { CopyCommand } from '@/components/home/CopyCommand';
+import { SaveButtonDemo } from '@/components/icons/SaveButton';
 import { MorphShowcase } from '@/components/icons/MorphShowcase';
-import { pascal } from '@/components/icons/snippets';
+import { morphSnippet, pascal } from '@/components/icons/snippets';
 import { ICON_COUNT, LUCIDE_VERSION, MORPH_GROUPS, MORPH_PAIRS, iconData } from '@/data/icons';
 import { ICON_SIZES } from '@/data/icon-sizes';
 import { morphUse } from '@/data/morph-uses';
@@ -58,7 +59,7 @@ import { Menu } from '${NAME}/react/morph';
 export function MenuButton() {
   const [open, setOpen] = useState(false);
   return (
-    <button aria-label={open ? 'Close menu' : 'Open menu'} aria-expanded={open} onClick={() => setOpen(!open)}>
+    <button type="button" aria-label={open ? 'Close menu' : 'Open menu'} aria-expanded={open} onClick={() => setOpen(!open)}>
       <Menu morphTo="x" active={open} />
     </button>
   );
@@ -70,7 +71,7 @@ const open = ref(false);
 </script>
 
 <template>
-  <button :aria-expanded="open" @click="open = !open">
+  <button type="button" :aria-label="open ? 'Close menu' : 'Open menu'" :aria-expanded="open" @click="open = !open">
     <Menu morph-to="x" :active="open" />
   </button>
 </template>`;
@@ -79,19 +80,64 @@ const MENU_SVELTE = `<script>
   let open = $state(false);
 </script>
 
-<button aria-expanded={open} onclick={() => (open = !open)}>
+<button type="button" aria-label={open ? 'Close menu' : 'Open menu'} aria-expanded={open} onclick={() => (open = !open)}>
   <Menu morphTo="x" active={open} />
 </button>`;
-const MENU_HTML = `<script src="https://unpkg.com/${NAME}@latest"></script>
+const MENU_HTML = morphSnippet('html', 'menu', 'x', NAME);
 
-<button aria-label="Menu">
-  <draw-icon name="menu" morph-to="x"></draw-icon>
-</button>`;
+/** The recipe SaveButtonDemo runs, as a reader copies it. */
+const SAVE_REACT = `import { useState } from 'react';
+import { LoaderCircle } from '${NAME}/react/morph';
+
+export function SaveButton({ save }: { save: () => Promise<void> }) {
+  const [status, setStatus] = useState('');
+  const [done, setDone] = useState(false);
+  const saving = status === 'Saving…';
+
+  async function onClick() {
+    if (saving) return;
+    setDone(false);
+    setStatus('Saving…');
+    try {
+      await save();
+      setStatus('Saved');
+      // With reduced motion nothing turns, so there is no turn to wait for.
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) setDone(true);
+    } catch {
+      setStatus('Could not save');
+    }
+  }
+
+  return (
+    <>
+      <button type="button" aria-disabled={saving} onClick={onClick}>
+        Save
+        {(saving || status === 'Saved') && (
+          <LoaderCircle
+            morphTo="circle-check"
+            active={done}
+            size={18}
+            className={done ? undefined : 'icon-spin'}
+            // Saved: let the turn finish, so the ring closes from where it started.
+            onAnimationIteration={() => status === 'Saved' && setDone(true)}
+          />
+        )}
+      </button>
+      <span role="status">{status}</span>
+    </>
+  );
+}`;
+const SAVE_CSS = `.icon-spin { animation: icon-spin 0.8s linear infinite; }
+@keyframes icon-spin { to { transform: rotate(360deg); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .icon-spin { animation: none; }
+}`;
 
 const FAQ: { q: string; a: string }[] = [
   {
     q: 'How do I animate a hamburger menu icon into an X?',
-    a: `Import Menu from ${NAME}/react/morph (or /vue/morph, /svelte/morph, /solid/morph, /angular/morph) and render <Menu morphTo="x" active={open} />. The top and bottom bars swing into the cross while the middle one shrinks away; set active back to false and it runs the other way. Without active, a click on the icon or the button around it toggles it.`,
+    a: `Import Menu from ${NAME}/react/morph (or /vue/morph, /svelte/morph, /solid/morph, /angular/morph) and render <Menu morphTo="x" active={open} />. The top and bottom bars swing into the cross while the middle one shrinks away; set active back to false and it runs the other way. Without active, a click on the button around it toggles it.`,
   },
   {
     q: 'Do I need React?',
@@ -114,6 +160,7 @@ const FAQ: { q: string; a: string }[] = [
 export default function Page() {
   const toc: [string, string][] = [
     ['menu', 'Menu to X'],
+    ['loading', 'Loading, then done'],
     ['how', 'How a pair morphs'],
     ...MORPH_GROUPS.map(([g, ps]): [string, string] => [slug(g), `${g} · ${ps.length}`]),
     ['faq', `Questions · ${FAQ.length}`],
@@ -202,6 +249,20 @@ export default function Page() {
               </p>
             </section>
 
+            <section className="cmp-sec" aria-labelledby="loading">
+              <div className="tb"><span className="tb-n">{n('loading')}</span><span>promise</span></div>
+              <h2 id="loading" className="cmp-h2">Loading, then done</h2>
+              <p className="cmp-p">
+                A spinner that turns into a check when a promise resolves. CSS turns the loader; once the work is done the
+                current turn finishes, then the ring closes and the check draws. The text beside it changes at once and is a
+                {' '}<code className="fw-code">status</code>, so a screen reader hears it. With reduced motion the loader
+                stands still and the check replaces it. If the promise fails, the icon goes and the text says so.
+              </p>
+              <SaveButtonDemo />
+              <CodeBox file="SaveButton.tsx">{SAVE_REACT}</CodeBox>
+              <CodeBox file="styles.css">{SAVE_CSS}</CodeBox>
+            </section>
+
             <section className="cmp-sec" aria-labelledby="how">
               <div className="tb"><span className="tb-n">{n('how')}</span><span>how</span></div>
               <h2 id="how" className="cmp-h2">How a pair morphs</h2>
@@ -263,7 +324,7 @@ export default function Page() {
                 ))}
               </div>
               <p className="cmp-small">
-                Keep going: <Link href="/icons">all {COUNT} icons</Link>, <Link href="/react-animated-icons">animated icons for React</Link>,
+                Keep going: <Link href="/icons">{COUNT} icons</Link>, <Link href="/react-animated-icons">animated icons for React</Link>,
                 {' '}<Link href="/vue-animated-icons">for Vue</Link>, <Link href="/svelte-animated-icons">for Svelte</Link>, and
                 {' '}<Link href="/blog/animate-lucide-icons-react">animating Lucide icons in React</Link>.
               </p>
