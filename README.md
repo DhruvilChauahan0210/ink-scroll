@@ -185,13 +185,17 @@ const instance = scrollDraw('#my-svg-container', {
   fade: true,
   once: true,
 });
+```
 
-// Full playback control
+That is all it needs: the drawing follows the scroll. To control it later, from a button or when
+your component unmounts, call one of these on `instance`:
+
+```js
 instance.pause();
 instance.resume();
 instance.seek(0.5);   // jump to 50%
 instance.replay();
-instance.destroy();   // clean up on unmount
+instance.destroy();   // stop it and clean up
 ```
 
 ### React / Next.js
@@ -1833,7 +1837,7 @@ table is checked rather than remembered.
 
 ## From the same maker
 
-- [Human Ink](https://human-ink.pages.dev): hand-drawn circles, arrows and notes that draw on scroll, plus a skill for coding agents ([GitHub](https://github.com/DhruvilChauahan0210/human-ink)).
+- [Human Ink](https://human-ink-ui.vercel.app): hand-drawn circles, arrows and notes that draw on scroll, plus a skill for coding agents ([GitHub](https://github.com/DhruvilChauahan0210/human-ink)).
 - [scrollfx](https://github.com/DhruvilChauahan0210/scrollfx): sections for React and Tailwind, built on this library.
 
 ---

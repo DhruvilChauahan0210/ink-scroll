@@ -16,6 +16,26 @@ All notable changes to `svg-scroll-draw` are documented here.
 
 ### Site
 
+- **New tool: flatten SVG transforms** (`/svg-flatten-transforms`). Paste an SVG
+  and get the same drawing with every `translate`, `scale`, `rotate`, `skew` and
+  `matrix`, nested groups included, written into the coordinates. Both versions are
+  drawn and compared pixel by pixel on the page. A transform that cannot go without
+  changing the picture (a stretched outline, text, an image, a clip path) stays, and
+  is listed with its reason.
+- **New tool: dashed line animation** (`/svg-dashed-line-animation`). A dashed or
+  dotted line that draws itself and stays dashed, on load, in a loop or on scroll,
+  as plain HTML and CSS, with a `scrollDraw` version for scroll.
+- **The first sample in the docs and the README draws when pasted.** It went on to
+  call `pause()`, `seek()`, `replay()` and `destroy()` on the drawing it had just
+  made, so the line stayed undrawn. The controls are now a sample of their own.
+- **Code copied from the tools runs as pasted.** The JavaScript of the handwriting,
+  shape to path and text fill tools imports from the CDN, so it works in a page
+  without a bundler, and names the npm import. Handwriting and line drawing give the
+  `<div>` their code looks for; the shape to path React tab has the paths in it, not
+  a placeholder; text fill brings its page colour. Handwriting says which letters it
+  cannot draw and what to type instead; shape to path accepts `xlink:href` without
+  its namespace and says what the React code leaves out.
+  `scripts/test-copied-code.mjs` pastes each one into a blank page and scrolls it.
 - **The main address is `svg-scroll-draw.vercel.app` again.** Pages, sitemap, registry
   files and READMEs name it; the copy on Cloudflare Pages stays up and names it as
   canonical too.
@@ -33,7 +53,7 @@ All notable changes to `svg-scroll-draw` are documented here.
 - **"A quarter of the bytes", not a fifth.** The balance's headline now says what
   its own figures do: 11.9 KB against 47.5.
 - **From the same maker.** The footer and both READMEs name
-  [Human Ink](https://human-ink.pages.dev) and scrollfx.
+  [Human Ink](https://human-ink-ui.vercel.app) and scrollfx.
 - **IndexNow works for the Cloudflare copy.** It only started on Vercel's deploy
   event. A push to `main` starts it too, and it waits until the live site's new
   `/build.txt` names the pushed commit before it sends anything.

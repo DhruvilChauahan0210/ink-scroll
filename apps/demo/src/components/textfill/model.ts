@@ -333,7 +333,17 @@ function cssText(s: Settings, scope = ''): string {
 
 const pieceWord = (split: Split) => (split === 'chars' ? 'letter' : split === 'lines' ? 'line' : 'word');
 
-/** The CSS for the visitor's page. */
+/** The CSS tab: the page colour the text colours were picked against, then the fill. */
+export function cssCode(s: Settings): string {
+  return [
+    '/* The page colour these text colours are for. Leave it out if your page sets its own. */',
+    `body {\n  background: ${s.bg};\n}`,
+    '',
+    fillCss(s),
+  ].join('\n');
+}
+
+/** The fill's own CSS. */
 export function fillCss(s: Settings): string {
   if (s.engine === 'css') return cssOnly(s, {});
   if (s.engine === 'progress') return cssProgress(s);
@@ -412,9 +422,14 @@ function jsBody(s: Settings): string {
 const apiOf = (s: Settings) =>
   s.engine === 'text' ? { fn: 'scrollText', entry: 'text' } : { fn: 'scrollProgress', entry: 'progress' };
 
-export function jsCode(s: Settings): string {
+export function jsCode(s: Settings, version: string): string {
   const { fn, entry } = apiOf(s);
-  return `import { ${fn} } from 'svg-scroll-draw/${entry}';\n\n${jsBody(s)}`;
+  return [
+    `// Load this file with <script type="module">. With npm, import from 'svg-scroll-draw/${entry}'.`,
+    `import { ${fn} } from '${cdnModule(version, entry)}';`,
+    '',
+    jsBody(s),
+  ].join('\n');
 }
 
 // ── React ────────────────────────────────────────────────────────────────────
@@ -513,10 +528,10 @@ export const FILE_OF: Record<CodeTab, string> = {
 };
 
 /** One tab's listing, with the source line on top. */
-export function codeFor(s: Settings, tab: CodeTab): string {
-  if (tab === 'css') return withSource(fillCss(s), SLUG, 'css');
+export function codeFor(s: Settings, tab: CodeTab, version: string): string {
+  if (tab === 'css') return withSource(cssCode(s), SLUG, 'css');
   if (tab === 'html') return withSource(markup(s), SLUG, 'html');
-  if (tab === 'js') return withSource(jsCode(s), SLUG, 'js');
+  if (tab === 'js') return withSource(jsCode(s, version), SLUG, 'js');
   return withSource(reactComponent(s), SLUG, 'jsx');
 }
 

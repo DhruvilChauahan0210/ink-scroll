@@ -242,7 +242,7 @@ export function TextFillGenerator({ version }: { version: string }) {
   const tabs = tabsOf(s.engine);
   // CSS is every engine's first tab.
   const tab: CodeTab = tabsOf(s.engine).includes(pick) ? pick : 'css';
-  const code = useMemo(() => codeFor(s, tab), [s, tab]);
+  const code = useMemo(() => codeFor(s, tab, version), [s, tab, version]);
   const html = useMemo(() => runnableHtml(s, version), [s, version]);
   const react = useMemo(() => reactProject(s, version), [s, version]);
   const css = useMemo(() => previewCss(s, '.tfl-box', vp), [s, vp]);

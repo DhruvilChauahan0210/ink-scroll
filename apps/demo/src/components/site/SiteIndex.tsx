@@ -9,7 +9,7 @@ const ELSEWHERE: SiteLink[] = [
   { href: 'https://github.com/DhruvilChauahan0210/ink-scroll', label: 'GitHub' },
   { href: 'https://www.npmjs.com/package/svg-scroll-draw', label: 'npm' },
   { href: 'https://scrollfx-ui.vercel.app', label: 'scrollfx' },
-  { href: 'https://human-ink.pages.dev', label: 'Human Ink' },
+  { href: 'https://human-ink-ui.vercel.app', label: 'Human Ink' },
 ];
 
 /** Columns each register rules its page into, so that its links fill it; never more than eight rows. */
@@ -78,7 +78,7 @@ export function SiteIndex({ sheet }: { sheet?: boolean }) {
       </div>
       <p className="site-index-support">
         From the same maker:{' '}
-        <a href="https://human-ink.pages.dev" rel="noopener">Human Ink ↗</a>, hand-drawn circles, arrows and notes that
+        <a href="https://human-ink-ui.vercel.app" rel="noopener">Human Ink ↗</a>, hand-drawn circles, arrows and notes that
         draw on scroll, with a skill for coding agents (<a href="https://github.com/DhruvilChauahan0210/human-ink" rel="noopener">GitHub ↗</a>), and{' '}
         <a href="https://github.com/DhruvilChauahan0210/scrollfx" rel="noopener">scrollfx ↗</a>, sections for React built on this library.
       </p>

@@ -42,13 +42,11 @@ export type Conversion =
     /** Markup for the previews (always a whole <svg>), before and after. */
     before: string;
     after: string;
-    viewBox: string | null;
-    /** The pasted <svg>'s own attributes (none for a fragment), for the React code. */
-    rootAttrs: [string, string][];
   }
   | { ok: false; error: string };
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
+const XLINK = 'xmlns:xlink="http://www.w3.org/1999/xlink"';
 const SIZE_STYLE = /(^|;)\s*(x|y|width|height|rx|ry|cx|cy|r)\s*:/i;
 /** The same geometry properties in a <style> block (not stroke-width: the name must stand alone). */
 const SIZE_CSS = /(^|[{;\s])(x|y|width|height|rx|ry|cx|cy|r)\s*:/i;
@@ -74,10 +72,12 @@ export function convertSvg(input: string, options: ConvertOptions, enabled: read
     const doc = parser.parseFromString(s, 'image/svg+xml');
     return doc.getElementsByTagName('parsererror').length ? null : doc;
   };
-  let doc = parse(text);
+  // xlink:href with no xmlns:xlink is an error in XML, though HTML pages accept it: add it.
+  const xlink = /\sxlink:/.test(text) && !/xmlns:xlink\s*=/.test(text);
+  let doc = parse(xlink ? text.replace(/<svg(?=[\s>])/, `<svg ${XLINK}`) : text);
   let fragment = false;
   if (!doc || doc.documentElement.localName !== 'svg') {
-    const wrapped = /^<\?xml|<!DOCTYPE/i.test(text) ? null : parse(`<svg xmlns="${SVG_NS}">${text}</svg>`);
+    const wrapped = /^<\?xml|<!DOCTYPE/i.test(text) ? null : parse(`<svg xmlns="${SVG_NS}"${xlink ? ` ${XLINK}` : ''}>${text}</svg>`);
     if (!wrapped || !wrapped.documentElement.children.length) {
       return { ok: false, error: 'That is not valid SVG. Paste the whole <svg>…</svg>, or one or more shape elements.' };
     }
@@ -159,6 +159,7 @@ export function convertSvg(input: string, options: ConvertOptions, enabled: read
   });
 
   const warnings: string[] = [];
+  if (xlink) warnings.push('It uses xlink:href without declaring xmlns:xlink, which an .svg file needs. The output declares it.');
   const css = Array.from(doc.getElementsByTagName('style')).map((s) => s.textContent ?? '').join('\n');
   const named = [...converted].filter((t) => new RegExp(`(^|[\\s,>+~}(])${t}(?=[\\s,.:#\\[{>+~)])`).test(css));
   if (named.length) {
@@ -181,8 +182,6 @@ export function convertSvg(input: string, options: ConvertOptions, enabled: read
     warnings,
     before,
     after: serialize(doc),
-    viewBox: root.getAttribute('viewBox'),
-    rootAttrs: fragment ? [] : Array.from(root.attributes).map((a) => [a.name, a.value] as [string, string]),
   };
 }
 

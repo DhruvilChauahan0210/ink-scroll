@@ -303,7 +303,7 @@ export type ScrollPlan = {
  * stroke gets the whole trigger window, so the run is n windows; the window is
  * cut so the last stroke lands when the line's top is SCROLL_END% down.
  */
-export function scrollPlan(n: number): ScrollPlan {
+export function scrollPlan(n: number, version: string): ScrollPlan {
   const end = fmt(SCROLL_START - (SCROLL_START - SCROLL_END) / Math.max(1, n), 2);
   const trigger = { start: `top ${SCROLL_START}%`, end: `top ${end}%` };
   const options: ScrollDrawOptions = { stagger: 1, trigger };
@@ -316,7 +316,13 @@ export function scrollPlan(n: number): ScrollPlan {
     `  trigger: { start: '${trigger.start}', end: '${trigger.end}' },`,
     '});',
   ];
-  const code = [`// <div id="${SCROLL_ID}"> + the SVG below + </div>`, '', "import { scrollDraw } from 'svg-scroll-draw';", '', ...call].join('\n');
+  const code = [
+    `// Writes the <div id="${SCROLL_ID}"> in signature.html.`,
+    "// Load this file with <script type=\"module\">. With npm, import from 'svg-scroll-draw'.",
+    `import { scrollDraw } from '${cdnModule(version)}';`,
+    '',
+    ...call,
+  ].join('\n');
   return { options, call, code: withSource(code, SLUG, 'js') };
 }
 
@@ -389,7 +395,7 @@ export type Output = {
   css: string;
   /** The animated SVG file, with its source line. */
   file: string;
-  /** The bare SVG for scrollDraw, with its source line, and without. */
+  /** The bare SVG for scrollDraw: in the div main.js names, with the source line; and on its own. */
   scrollMarkup: string;
   rawScrollMarkup: string;
   scroll: ScrollPlan;
@@ -398,16 +404,16 @@ export type Output = {
   previewScroll: Tree;
 };
 
-export function buildOutput(s: Settings, previewName = 'hwg-pv'): Output {
+export function buildOutput(s: Settings, version: string, previewName = 'hwg-pv'): Output {
   const p = plan(s);
   const css = writeCss(p, s, OUT_NAME, OUT_NAME);
-  const scroll = scrollPlan(p.laid.strokes.length);
+  const scroll = scrollPlan(p.laid.strokes.length, version);
   const rawScrollMarkup = serialize(svgTree(p, s, 'scroll'));
   return {
     plan: p,
     css,
     file: withSource(serialize(svgTree(p, s, 'file', { css })), SLUG, 'svg'),
-    scrollMarkup: withSource(rawScrollMarkup, SLUG, 'html'),
+    scrollMarkup: withSource(`<div id="${SCROLL_ID}">\n${indent(rawScrollMarkup, 2)}\n</div>`, SLUG, 'html'),
     rawScrollMarkup,
     scroll,
     react: reactCode(p, s, scroll),

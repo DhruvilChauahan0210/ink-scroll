@@ -470,7 +470,7 @@ export function buildOutput(
     file: withSource(serialize(shape(src, 'file', ctx)), SLUG, 'svg'),
     css: withSource(raw.css, SLUG, 'css'),
     markup: withSource(raw.markup, SLUG, 'html'),
-    scrollMarkup: withSource(raw.scrollMarkup, SLUG, 'html'),
+    scrollMarkup: withSource(`<div id="drawing">\n${indent(raw.scrollMarkup, 2)}\n</div>`, SLUG, 'html'),
     scroll: scrollPlan(m.length, hasEllipse, fills, s),
     raw,
     preview: shape(src, 'preview', ctx),
@@ -563,7 +563,7 @@ export function scrollPlan(n: number, ellipse: boolean, fills: readonly number[]
     '});',
   ];
   const code = [
-    '// <div id="drawing"> + the markup below + </div>',
+    '// Draws the <div id="drawing"> in drawing.html.',
     '',
     "import { scrollDraw } from 'svg-scroll-draw';",
     '',

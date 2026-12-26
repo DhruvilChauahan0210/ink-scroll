@@ -1,0 +1,26 @@
+/* ── The dashed line generator (/svg-dashed-line-animation) ────────────────
+   The panel, the controls and the code are the line drawing generator's
+   (linedraw.css, ldg-). Here: the row of drawings, the toggles, the scroll
+   preview's place in the panel, and the figure (dshf-). */
+
+.site .dsh-start { display: grid; gap: 6px; padding: 16px 16px 0; }
+.site .dsh-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.site .dsh .ldg-btn[aria-pressed='true'] { background: var(--fg); border-color: var(--fg); color: var(--bg); }
+.site .dsh .ldg-btn:focus-visible { outline: 1px solid var(--fg); outline-offset: 2px; }
+.site .dsh .ldg-field.is-full { grid-column: 1 / -1; }
+.site .dsh .ldg-input textarea { min-height: 120px; }
+.site .dsh .dsh-scroll { border: 0; }
+.site .dsh .ldg-sbox { height: 320px; }
+.site .dsh .ldg-spacer { height: 320px; }
+.site .dsh .ldg-shost .ldg-svg { max-width: 480px; max-height: 200px; }
+
+.site .dshf svg { width: 100%; height: auto; overflow: visible; }
+.site .dshf-ink { color: var(--fg); }
+.site .dshf-k { font: 500 11px var(--mono); fill: var(--fg-2); }
+.site .dshf-n { font: 500 10px var(--mono); fill: var(--fg-3); }
+.site .dshf-frame { stroke: var(--line-2); }
+.site .dshf-mask { fill: #000; }
+@media (max-width: 559px) {
+  .site .dshf-k { font-size: 13px; }
+  .site .dshf-n { font-size: 12px; }
+}

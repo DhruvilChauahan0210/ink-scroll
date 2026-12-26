@@ -300,6 +300,12 @@ at all.
 - [ ] shadcn directory listing: the one-colour SVG logo is at `apps/demo/public/logo.svg` (served at /logo.svg); still needs signed commits by the owner
 - [x] Awesome-list PRs opened 2026-11-13: awesome-shadcn-ui#762, awesome-web-components#166, awesome-ui-component-library#80 (waiting on maintainers)
 
+### Two tools and code that runs as copied (2026-12-26; branch `feat/svg-tools-2`)
+
+- [x] `/svg-dashed-line-animation` (30th tool): a dashed line drawn through a mask, on load, looping or on scroll; `scripts/test-dashed-line.mjs`
+- [x] `/svg-flatten-transforms` (31st tool): transforms written into the coordinates, before and after compared in the page; what has to stay is listed with its reason; `scripts/test-flatten.mjs`
+- [x] The docs' and README's first sample, and the code the handwriting, line drawing, shape to path and text fill tools give, run as pasted; `scripts/test-copied-code.mjs`
+
 ### Handwriting animation generator (2026-11-13; branch `feat/tool-handwriting`)
 
 - [x] `/handwriting-animation-generator` (29th tool): text in a Hershey single-stroke font (Script, Roman, Roman italic; public domain, `components/handwriting/hershey-data.ts`), strokes timed in pen order; CSS-only SVG file, `scrollDraw` with `stagger: 1`, React `<ScrollDraw>`; Run it page in `test:tools` (29 tools, 43 pages); checked in Chromium, Firefox and WebKit (file, `<img>`, loop, Run it page at 375 px in both themes, reduced motion)

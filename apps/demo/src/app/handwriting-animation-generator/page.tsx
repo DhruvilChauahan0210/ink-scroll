@@ -34,7 +34,7 @@ const ONE_CSS = withSource(writeCss(plan(ONE), ONE, OUT_NAME, OUT_NAME), SLUG, '
 /** The first two strokes of the sample's file, their path data cut short. */
 const STYLE_SAMPLE = [
   '<!-- Each stroke: its own start (--at) and length of time (--for). -->',
-  ...buildOutput(DEFAULTS).file.split('\n').filter((l) => l.trim().startsWith('<path')).slice(0, 2)
+  ...buildOutput(DEFAULTS, SELF.version).file.split('\n').filter((l) => l.trim().startsWith('<path')).slice(0, 2)
     .map((l) => l.trim().replace(/( d="M[\d.]+ [\d.]+L[\d.]+ [\d.]+)[^"]*"/, '$1 …"')),
 ].join('\n');
 

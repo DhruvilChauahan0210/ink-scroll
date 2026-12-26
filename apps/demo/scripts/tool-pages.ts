@@ -36,6 +36,13 @@ import { SAMPLE as JSX_SAMPLE, SAMPLE_NAME as JSX_NAME } from '@/components/jsx/
 import { INITIAL as KEYFRAMES_INITIAL, runnable as keyframesRunnable } from '@/components/keyframes/code';
 import { buildOutput, DEFAULTS as LINE_DEFAULTS, htmlPage as linePage, measure, toTree } from '@/components/linedraw/generate';
 import { SAMPLE as LINE_SAMPLE } from '@/components/linedraw/sample';
+import {
+  buildOutput as dashOutput, DEFAULTS as DASH_DEFAULTS, htmlPage as dashPage, measure as dashMeasure, solidByDefault,
+} from '@/components/dashed/generate';
+import { PRESETS as DASH_PRESETS } from '@/components/dashed/drawings';
+import { drawingOf, htmlPage as flattenPage } from '@/components/flatten/code';
+import { flattenSvg } from '@/components/flatten/flatten-svg';
+import { SAMPLE as FLATTEN_SAMPLE } from '@/components/flatten/sample';
 import { htmlPage as morphPage, type Settings as MorphSettings } from '@/components/morph/code';
 import {
   bounds as morphBounds, compatibility, lettersOf, matchShapes, num as morphNum, parsePath as morphParse, skeleton,
@@ -172,8 +179,33 @@ export function build(version: string): Record<string, string> {
     const output = buildOutput(toTree(parsed.svg), m.shapes, LINE_DEFAULTS, { viewBox: m.viewBox, bare: m.bare, previewName: 'ldg-pv' });
     out['svg-line-drawing-generator'] = linePage(output, version);
   }
+  {
+    // DashedLineGenerator.tsx: the first drawing with its own settings, on load; then the same on scroll.
+    const parsed = sanitizeSvg(DASH_PRESETS[0].svg);
+    if (!parsed.ok) throw new Error(`svg-dashed-line-animation: ${parsed.error}`);
+    const copy = mount(parsed.svg.cloneNode(true) as SVGSVGElement);
+    const m = dashMeasure(copy);
+    copy.remove();
+    const page = (trigger: 'load' | 'scroll') => dashPage(
+      dashOutput(toTree(parsed.svg), m, solidByDefault(m.shapes), { ...DASH_DEFAULTS, ...DASH_PRESETS[0].settings, trigger }),
+      version,
+    );
+    out['svg-dashed-line-animation'] = page('load');
+    out['svg-dashed-line-animation:scroll'] = page('scroll');
+  }
+  {
+    // FlattenTransforms: the sample, 3 decimals, simple shapes kept, drawn on scroll.
+    const flat = flattenSvg(FLATTEN_SAMPLE, { places: 3, keepShapes: true });
+    if (!flat.ok) throw new Error(`svg-flatten-transforms: ${flat.error}`);
+    const parsed = sanitizeSvg(flat.svg);
+    if (!parsed.ok) throw new Error(`svg-flatten-transforms: ${parsed.error}`);
+    const svg = mount(parsed.svg.cloneNode(true) as SVGSVGElement);
+    const drawing = drawingOf(svg);
+    svg.remove();
+    out['svg-flatten-transforms'] = flattenPage(drawing, version);
+  }
   // HandwritingGenerator.tsx: DEFAULTS, the CSS file on top and the scroll version below.
-  out['handwriting-animation-generator'] = hwPage(hwOutput(HW_DEFAULTS), version);
+  out['handwriting-animation-generator'] = hwPage(hwOutput(HW_DEFAULTS, version), version);
   {
     // MorphGenerator.tsx: circle to star, automatic matching, 1 decimal, the whole outline.
     const read = (key: Parameters<typeof presetOf>[0]) => {
