@@ -1,8 +1,8 @@
 'use client';
-import { createElement, forwardRef, useEffect, useLayoutEffect, useRef, type ReactNode, type SVGProps } from 'react';
+import { createElement, forwardRef, useCallback, useEffect, useLayoutEffect, useRef, type ForwardedRef, type MutableRefObject, type ReactNode, type SVGProps } from 'react';
 import { drawIcon } from '../core/draw.js';
 import { mergeClasses, svgAttributes } from '../core/svg.js';
-import type { DrawController, IconData, IconNode, IconProps } from '../core/types.js';
+import type { DrawController, DrawOptions, IconData, IconNode, IconProps } from '../core/types.js';
 import { useDrawIconContext } from './context.js';
 
 export interface DrawIconProps extends IconProps, Omit<SVGProps<SVGSVGElement>, keyof IconProps | 'ref'> {
@@ -18,18 +18,44 @@ export interface DrawIconBaseProps extends DrawIconProps {
   iconNode?: IconNode;
 }
 
-const useIsoLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
+export const useIsoLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
 
-const RENAME: Record<string, string> = {
+export const RENAME: Record<string, string> = {
   class: 'className',
   'stroke-width': 'strokeWidth',
   'stroke-linecap': 'strokeLinecap',
   'stroke-linejoin': 'strokeLinejoin',
 };
 
-function setRef<T>(ref: unknown, value: T | null): void {
-  if (typeof ref === 'function') ref(value);
-  else if (ref && typeof ref === 'object') (ref as { current: T | null }).current = value;
+/**
+ * The `<svg>` for us, and for the app's own ref: one callback for as long as
+ * that ref is the same, so React does not detach and attach it on every render.
+ */
+export function useSvgRef(inner: MutableRefObject<SVGSVGElement | null>, ref: ForwardedRef<SVGSVGElement>) {
+  return useCallback((el: SVGSVGElement | null) => {
+    inner.current = el;
+    if (typeof ref !== 'function') {
+      if (ref) ref.current = el;
+      return;
+    }
+    // React 19: a ref may return its cleanup, run in place of a call with null.
+    const cleanup = ref(el) as unknown;
+    if (typeof cleanup === 'function') {
+      return () => {
+        inner.current = null;
+        cleanup();
+      };
+    }
+  }, [inner, ref]);
+}
+
+/** An easing written inline is a new function on every render: one stand-in for it, so the draw does not start over. */
+export function useEasing(easing: DrawOptions['easing']): DrawOptions['easing'] {
+  const latest = useRef<((t: number) => number) | null>(null);
+  const standIn = useCallback((t: number) => latest.current!(t), []);
+  if (typeof easing !== 'function') return easing;
+  latest.current = easing;
+  return standIn;
 }
 
 /** The component every icon renders. Lucide's markup, plus the draw. */
@@ -49,7 +75,7 @@ export const DrawIcon = forwardRef<SVGSVGElement, DrawIconBaseProps>(function Dr
     delay = ctx.delay,
     stagger = ctx.stagger,
     once = ctx.once,
-    easing = ctx.easing,
+    easing: easingProp = ctx.easing,
     scrollStart = ctx.scrollStart,
     scrollEnd = ctx.scrollEnd,
     repeatDelay = ctx.repeatDelay,
@@ -78,7 +104,8 @@ export const DrawIcon = forwardRef<SVGSVGElement, DrawIconBaseProps>(function Dr
 
   // Stable across renders while the node is the same: an inline iconNode array would otherwise restart the draw.
   const nodeKey = iconProp ? icon.name : JSON.stringify(iconNode ?? []);
-  const easingKey = typeof easing === 'function' ? easing : String(easing);
+  const easing = useEasing(easingProp);
+  const svgRef = useSvgRef(inner, ref);
 
   useIsoLayoutEffect(() => {
     if (!inner.current) return;
@@ -92,17 +119,14 @@ export const DrawIcon = forwardRef<SVGSVGElement, DrawIconBaseProps>(function Dr
       c.destroy();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [nodeKey, trigger, duration, delay, stagger, once, easingKey, scrollStart, scrollEnd, repeatDelay]);
+  }, [nodeKey, trigger, duration, delay, stagger, once, easing, scrollStart, scrollEnd, repeatDelay]);
 
   return createElement(
     'svg',
     {
       ...svgProps,
       ...rest,
-      ref: (el: SVGSVGElement | null) => {
-        inner.current = el;
-        setRef(ref, el);
-      },
+      ref: svgRef,
       // The runtime removes the no-flash marker; React must not warn when it is gone on hydration.
       suppressHydrationWarning: true,
     },

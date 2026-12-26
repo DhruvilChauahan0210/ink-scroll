@@ -18,7 +18,7 @@
 
 ---
 
-## Icons (`packages/icons`, svg-scroll-draw-icons 0.4.1, tag `icons-v0.4.1`; 0.4.0 merged in PR #45; 0.3.0 merged in PR #43, tag `icons-v0.3.0`; 0.2.0 on npm with provenance since 2026-12-18)
+## Icons (`packages/icons`, svg-scroll-draw-icons 0.5.0, tag `icons-v0.5.0`, 2026-12-26; 0.4.1, tag `icons-v0.4.1`; 0.4.0 merged in PR #45; 0.3.0 merged in PR #43, tag `icons-v0.3.0`; 0.2.0 on npm with provenance since 2026-12-18)
 
 - [x] Pipeline: `scripts/generate.mjs` reads lucide-react / lucide-static 1.94.0 (pinned devDependencies) and writes 2,199 icon modules + React, Vue, Svelte modules + `meta.json`
 - [x] Draw order: auto rules (`scripts/lib/plan.mjs`) + 9 overrides; top 200 reviewed (`data/`)
@@ -30,8 +30,8 @@
 - [x] Angular (0.3.0): `/angular`, `/angular/morph`; @lucide/angular's standalone `svg[lucideCheck]` components, `svg[lucideIcon]`, `provideLucideIcons`, `provideLucideConfig`, and lucide-angular's `LucideAngularModule.pick()` / `<lucide-icon name>`; ngc partial compilation (`tsconfig.angular.json`), one component per icon stamped from `src/angular/sample/` (`scripts/lib/angular.mjs`); SSR and hydration
 - [x] Script tag (0.3.0): `dist/cdn/draw-icons.global.js` (every icon, morphs included) and `draw-icons.top200.global.js`; `unpkg` / `jsdelivr` fields; `window.DrawIcons` (`scripts/lib/cdn.mjs`)
 - [x] 105 morph pairs (0.4.0) in six groups (menus and panels, arrows and chevrons, media and calls, feedback and status, toggles, layout and view); `auto: true` tracks (`resolveTracks` in `scripts/lib/morph.mjs`): same strokes stay, moved ones slide, broken ones share out, the rest draw in (track `w`, a dash) from a check's short arm; old Lucide names as `morphTo`; `meta.json` `morphGroups`; `npm run storyboard:morphs -- --grid`
-- [x] Tests: 84 unit (`npm run test:icons`; the Angular file needs the build), 35 browser per engine (Chromium and WebKit here; Firefox does not start on the Windows laptop, CI's release runs all three)
-- [x] Size: 5.3 KB gzip runtime, ~75 B gzip per further icon, unchanged by morph; first morph icon +2.9 KB gzip (React), a pair's data 141–1,281 B gzip (median 278); Check, in nine pairs, 10.4 KB in React
+- [x] Tests: 129 unit (`npm run test:icons`; the Angular and types files need the build), 44 browser per engine (Chromium and WebKit here; Firefox does not start on the Windows laptop, CI's release runs all three)
+- [x] Size (0.5.0): 5.6 KB gzip runtime, ~75 B gzip per further icon, unchanged by morph; first morph icon +2.9 KB gzip (React), a pair's data 141–1,281 B gzip (median 278); Check, in nine pairs, 10.8 KB in React
 - [x] Site: `/icons` gallery (`apps/demo/src/app/icons`, `components/icons/IconGallery.tsx`)
 - [x] Site: `/icons/[name]`, one page per icon (`apps/demo/src/app/icons/[name]`, `data/icons.ts`, `components/icons/IconPlayground.tsx`)
 - [x] Name decided (`svg-scroll-draw-icons`), in CI (unit tests and Chromium/WebKit browser tests), 0.1.0 on npm (2026-12-18, published by hand, no provenance)
@@ -45,6 +45,9 @@
 - [x] Owner: 0.4.0 merged (PR #45) and on npm
 - [x] Fixed since 0.4.0 (2026-12-23): Solid morphs when the app sets `active`; no frame of the finished icon before a morph (`set()` in `src/morph/runtime.ts`); `e2e/painted.ts` checks what the frames paint
 - [x] 0.4.1 (2026-12-24): the release of these two fixes, by the `icons-v0.4.1` tag
+- [x] 0.5.0 (2026-12-26): `view` draws once; a click works with `active`; one list of hover hosts with `data-draw-host`; `no-flash.css` of its own; printing; morph icons render from a React Server Component (checked with `next build` on the packed tarball); typed `morphTo` that takes any string; every lucide-react name found by `createIcon` and `morphTo`; one shared IntersectionObserver
+- [x] 0.5.0's README and site samples (103: React, Vue, Svelte, Solid, Angular, script tag, element) run against the packed tarball in Chromium
+- [x] Site: `/icons.json`, linked from `/llms.txt`; "Loading, then done" on `/morphing-icons`
 
 ## Borders (`svg-scroll-draw/border`, branch `claude/border-d77c7b`, 2026-12-18)
 

@@ -25,7 +25,7 @@ export function IconGallery({
   index,
   pkg,
 }: {
-  /** The hand-reviewed icons, most used first, with their data. */
+  /** The 200 most used icons, most used first, with their data. */
   featured: IconData[];
   /** Every icon's name and aliases, for search. */
   index: IndexRow[];
@@ -127,7 +127,7 @@ export function IconGallery({
               ? `${names.length.toLocaleString('en-US')} ${names.length === 1 ? 'match' : 'matches'}`
               : all
                 ? `All ${names.length.toLocaleString('en-US')} icons, the most used first`
-                : `The ${featured.length} most used, each reviewed by hand`}
+                : `The ${featured.length} most used`}
           </p>
           <ul className="ig-grid">
             {shown.map((name) => {
@@ -192,7 +192,6 @@ export function IconGallery({
               <p className="ig-meta">
                 <code>{selected}</code>
                 {meta?.[1] ? <span> · also {meta[1].split(' ').join(', ')}</span> : null}
-                {meta?.[2] ? <span className="ig-badge">order reviewed by hand</span> : <span className="ig-badge is-auto">order from the rules</span>}
               </p>
               <div className="ig-tabs" role="tablist" aria-label="Framework">
                 {LANGS.map((l) => (

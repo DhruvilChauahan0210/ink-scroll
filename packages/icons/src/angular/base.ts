@@ -147,7 +147,7 @@ export abstract class DrawIconCore {
  *
  * The draw starts after the first render, so never on the server: there the
  * component renders Lucide's markup, marked `data-scroll-draw-pending` when
- * its first frame is empty (`svg-scroll-draw/no-flash.css` hides it until
+ * its first frame is empty (`svg-scroll-draw-icons/no-flash.css` hides it until
  * then).
  */
 @Directive({

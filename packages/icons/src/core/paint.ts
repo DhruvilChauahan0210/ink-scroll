@@ -58,6 +58,9 @@ export function paintStep(el: Styled, step: DrawStep, q: number, filled: boolean
     s.strokeDasharray = '';
     s.strokeDashoffset = '';
     if (filled) s.fillOpacity = '';
+    // No empty style attribute left behind either. (=== 0: a caller drawing to
+    // a string passes a plain object for the style, which has no length.)
+    if (s.length === 0) el.removeAttribute('style');
     return;
   }
   if (q <= 0) {

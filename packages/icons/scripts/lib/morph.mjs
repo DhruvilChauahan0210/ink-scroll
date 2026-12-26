@@ -41,9 +41,10 @@
  * With a turn, `to` is stored turned back by it, so the runtime mixes the two
  * and turns the result: at the end it lands on B's stroke exactly.
  */
-import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync, mkdirSync, renameSync, rmSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { createHash } from 'node:crypto';
 import ts from 'typescript';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
@@ -53,7 +54,9 @@ const GEOMETRY = resolve(root, '../svg-scroll-draw/src/morph/geometry.ts');
  * The engine's geometry module, from the library's source (its published entry
  * exports only interpolatePaths, which hides the matched cubics this needs).
  * Compiled with TypeScript (not esbuild, which refuses to load under the unit
- * tests' jsdom) into a cache file, then imported.
+ * tests' jsdom) into a cache file, then imported. The test files run at once in
+ * several processes: the file is named by its contents and moved into place
+ * whole, so none imports one that another is still writing.
  */
 async function loadEngine() {
   const js = ts.transpileModule(readFileSync(GEOMETRY, 'utf8'), {
@@ -61,8 +64,18 @@ async function loadEngine() {
   }).outputText;
   const dir = join(root, 'node_modules/.cache/svg-scroll-draw-icons');
   mkdirSync(dir, { recursive: true });
-  const file = join(dir, 'morph-geometry.mjs');
-  writeFileSync(file, js);
+  const file = join(dir, `morph-geometry-${createHash('sha256').update(js).digest('hex').slice(0, 12)}.mjs`);
+  if (!existsSync(file)) {
+    const temp = `${file}.${process.pid}-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+    writeFileSync(temp, js);
+    try {
+      renameSync(temp, file);
+    } catch (e) {
+      // Windows refuses to replace a file another process has open: that one is the same file.
+      rmSync(temp, { force: true });
+      if (!existsSync(file)) throw e;
+    }
+  }
   return import(pathToFileURL(file).href);
 }
 const { parsePath, pairRings, matchPair } = await loadEngine();

@@ -1,4 +1,4 @@
-import { createElement, forwardRef } from 'react';
+import { createElement, forwardRef, type RefAttributes } from 'react';
 import { DrawIcon, type DrawIconBaseProps, type DrawIconProps } from './DrawIcon.js';
 import type { IconData } from '../core/types.js';
 import { toKebab } from '../core/registry.js';
@@ -14,7 +14,8 @@ export type { DrawOptions, IconData, IconNode, DrawStep, Trigger } from '../core
 export type DrawIconComponent = ReturnType<typeof createDrawIcon>;
 /** lucide-react's name for an icon component's type. */
 export type LucideIcon = DrawIconComponent;
-export type LucideProps = DrawIconProps;
+/** lucide-react's name for an icon's props, `ref` among them. */
+export type LucideProps = DrawIconProps & RefAttributes<SVGSVGElement>;
 
 const pascal = (s: string): string => s.replace(/(^|-)([a-z0-9])/g, (_, __, c: string) => c.toUpperCase());
 

@@ -129,14 +129,17 @@ ${TOOL_LINES}
 
 ## Animated icons (svg-scroll-draw-icons)
 
-\`npm i svg-scroll-draw-icons\`: all ${iconsMeta.count.toLocaleString('en-US')} Lucide icons under lucide-react's names and
-props, drawing themselves in view, on scroll, on hover, on click, on mount or in a loop (\`trigger\`), and
+\`npm i svg-scroll-draw-icons\`: ${iconsMeta.count.toLocaleString('en-US')} icons from Lucide ${iconsMeta.lucide} under lucide-react's names and
+props (no \`icons\` object, no \`lucide-react/dynamic\`, no one-file imports), drawing themselves in view, on scroll, on hover, on click, on mount or in a loop (\`trigger\`), and
 ${iconsMeta.morphs.length} morph pairs such as menu ↔ x, sun ↔ moon, play ↔ pause and copy ↔ check.
 \`import { Check } from 'svg-scroll-draw-icons/react'\` replaces lucide-react's import;
 \`import { Menu } from 'svg-scroll-draw-icons/react/morph'\` then \`<Menu morphTo="x" active={open} />\`.
 Vue 3: '/vue' and '/vue/morph' (\`morph-to\`); Svelte 5: '/svelte' and '/svelte/morph'; plain JS:
 \`createIcon\` and Lucide's \`createIcons\`; a \`<draw-icon>\` element. Reduced motion shows every icon whole.
+Without \`active\` a morph icon toggles on a click: put it in a \`<button>\` with an \`aria-label\`. \`data-draw-host\` on a row or card
+makes hover icons inside it draw when it is hovered. No Motion needed; icons draw and morph, they have no movement of their own each.
 
+- [Icon names and morph pairs as JSON](https://svg-scroll-draw.vercel.app/icons.json): check a name or a pair here before writing it
 - [All icons](https://svg-scroll-draw.vercel.app/icons): search, watch each draw, copy its code; one page per icon at /icons/<name>
 - [Animated icons for React](https://svg-scroll-draw.vercel.app/react-animated-icons)
 - [Animated icons for Vue](https://svg-scroll-draw.vercel.app/vue-animated-icons)

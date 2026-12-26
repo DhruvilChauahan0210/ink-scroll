@@ -29,8 +29,13 @@ export function registerIcons(icons: Record<string, IconData> | IconData[]): voi
   }
 }
 
+/** Find `name` as it is, in kebab case, or with each capital a word: `XCircle` is `x-circle`, `CalendarX2` `calendar-x-2`. */
+export function lookUp<T>(name: string, get: (name: string) => T | undefined): T | undefined {
+  return get(name) ?? get(toKebab(name)) ?? get(toKebab(name.replace(/([A-Z])(?=[A-Z0-9])/g, '$1-')));
+}
+
 export function getIcon(name: string): IconData | undefined {
-  return registry.get(name) ?? registry.get(toKebab(name));
+  return lookUp(name, (n) => registry.get(n));
 }
 
 export function registeredNames(): string[] {

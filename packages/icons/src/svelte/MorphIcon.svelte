@@ -2,7 +2,7 @@
   import { untrack } from 'svelte';
   import Icon from './Icon.svelte';
   import { svgAttributes } from '../core/svg.js';
-  import { findPair, morphIcon } from '../morph/runtime.js';
+  import { findPair, morphIcon, warnNoPair } from '../morph/runtime.js';
 
   /** @type {import('./types').MorphIconSvelteProps} */
   let {
@@ -42,6 +42,7 @@
   let controller = null;
 
   $effect(() => {
+    if (morphTo && !pair) warnNoPair(icon, morphTo);
     if (!svg || !pair) return;
     const options = { morphTo, trigger, duration, delay, once, easing, scrollStart, scrollEnd, repeatDelay, controlled };
     const c = morphIcon(svg, icon, {

@@ -5,20 +5,24 @@
  * package README's size table is the same run. lucide-react's own figure, for
  * the static icons these replace, is `COMPETITORS.lucideReact`.
  *
- * Re-run after a change to packages/icons and update these with the version.
+ * Re-run after a change to packages/icons and update these.
  */
+import pkg from 'svg-scroll-draw-icons/package.json';
+
 export const ICON_SIZES = {
   /** svg-scroll-draw-icons version these were measured on. */
-  version: '0.4.1',
-  measuredOn: '2026-12-24',
+  version: pkg.version,
+  measuredOn: '2026-12-26',
   /** React: `<Check />`, the runtime included. */
-  reactOne: 5.6,
+  reactOne: 6.0,
   /** React: ten common icons (Check, X, Menu, Search, ChevronDown, ArrowRight, Settings, User, Bell, Heart). */
-  reactTen: 6.3,
+  reactTen: 6.7,
   /** Vue: `<Check />`. */
-  vueOne: 5.4,
+  vueOne: 5.8,
   /** React: `<Menu morphTo="x" />`, the morph runtime and both of Menu's pairs included. */
-  reactMorph: 8.5,
+  reactMorph: 8.9,
   /** What the first morph icon adds over a drawing icon, in React. */
   morphExtra: 2.9,
+  /** lucide-react 1.94.0, the same ten icons, static. */
+  lucideTen: 2.5,
 } as const;

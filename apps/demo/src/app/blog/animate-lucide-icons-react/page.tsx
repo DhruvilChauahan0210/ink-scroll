@@ -8,7 +8,7 @@ import '@/components/icons/icons.css';
 import '@/components/icon-landings/icon-landings.css';
 import { COMPETITORS } from '@/data/competitors';
 import { ICON_SIZES } from '@/data/icon-sizes';
-import { ICON_COUNT, MORPH_PAIRS } from '@/data/icons';
+import { ICON_COUNT, LUCIDE_VERSION, MORPH_PAIRS } from '@/data/icons';
 
 // Searches this post is for: "animate lucide icons react", "lucide react
 // animation", "animated lucide icons", "animated hamburger menu icon react",
@@ -179,7 +179,7 @@ export default function Saved() {
 }`;
 
 const LAYOUT = `// app/layout.tsx, once: icons that start empty stay hidden until their first frame.
-import 'svg-scroll-draw/no-flash.css';`;
+import 'svg-scroll-draw-icons/no-flash.css';`;
 
 const PROVIDER = `import { LucideProvider } from 'svg-scroll-draw-icons/react';
 
@@ -188,7 +188,7 @@ const PROVIDER = `import { LucideProvider } from 'svg-scroll-draw-icons/react';
 </LucideProvider>`;
 
 const TRIGGERS: [string, string, string][] = [
-  ['view', 'once a quarter of it is on screen, over duration; again on each return unless once', 'empty until seen'],
+  ['view', 'the first time a quarter of it is on screen, over duration; once={false}: on each return', 'empty until seen'],
   ['scroll', 'the scroll position, from scrollStart (top 95%) to scrollEnd (top 65%); undraws scrolling back', 'follows the scroll'],
   ['hover', 'the pointer entering the icon or the button, link, label or summary around it, or keyboard focus', 'whole'],
   ['click', 'a click on the same element hover listens on', 'whole'],
@@ -230,8 +230,8 @@ export default function Page() {
 
       <Section id="swap" k="one import" title="Swap the import, keep the JSX">
         <p>
-          <code>{pkg.name}</code> has every Lucide icon under the names lucide-react exports, the old aliases included,
-          and takes the same props: <code>size</code>, <code>color</code>, <code>strokeWidth</code>,{' '}
+          <code>{pkg.name}</code> has {COUNT} icons from Lucide {LUCIDE_VERSION} under the names lucide-react exports, the old aliases included
+          (but no <code>icons</code> object, <code>lucide-react/dynamic</code> or one-file imports), and takes the same props: <code>size</code>, <code>color</code>, <code>strokeWidth</code>,{' '}
           <code>absoluteStrokeWidth</code>, <code>className</code> and any SVG attribute. So the switch is a
           search-and-replace on the module name:
         </p>
@@ -276,8 +276,7 @@ export default function Page() {
         <Code file="Steps.tsx">{STEPS}</Code>
         <p>
           The order inside each icon is part of the package, not Lucide’s file order: outline first, details after, dots
-          last, every stroke in the direction a hand would draw it. The 200 most used icons were checked one by one, which
-          is why a rocket draws its body before its fins and flame.
+          last, every stroke in the direction a hand would draw it.
         </p>
       </Section>
 
@@ -291,7 +290,7 @@ export default function Page() {
         <p>
           The top and bottom bars swing into the cross while the middle one shrinks into the centre, in 400 ms. With{' '}
           <code>active</code> given, the state is yours and the icon only follows it; leave it out and a click on the
-          icon toggles it by itself, with <code>onActiveChange</code> telling you. Every pair runs both ways, so a
+          button toggles it by itself, with <code>onActiveChange</code> telling you. Every pair runs both ways, so a
           close button that starts as an x is <code>&lt;X morphTo=&quot;menu&quot; /&gt;</code>.
         </p>
         <Callout k="at rest">

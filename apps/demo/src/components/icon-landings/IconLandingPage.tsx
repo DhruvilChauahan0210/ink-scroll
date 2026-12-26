@@ -10,7 +10,7 @@ import { seoTitle } from '@/app/_lib/seo';
 import { ICON_LANDINGS, iconLanding, type IconLanding } from '@/data/icon-landings';
 import { ICON_SIZES } from '@/data/icon-sizes';
 import { COMPETITORS } from '@/data/competitors';
-import { ICON_COUNT, LUCIDE_VERSION, MORPH_GROUPS, MORPH_PAIRS, TOP_ICONS } from '@/data/icons';
+import { HAND_ORDERED, ICON_COUNT, LUCIDE_VERSION, MORPH_GROUPS, MORPH_PAIRS, TOP_ICONS } from '@/data/icons';
 import { jsonLd as serialiseJsonLd, SITE_URL } from '@/lib/json-ld';
 import { SiteShell } from '@/components/site/SiteShell';
 import { CodeBox } from '@/components/site/CodeBox';
@@ -49,7 +49,7 @@ function nextPages(l: IconLanding) {
     svelte: { href: '/svelte-scroll-animation', t: 'Svelte scroll animation', d: 'The library under the icons: actions that draw any SVG of your own on scroll.' },
   };
   return [
-    { href: '/icons', t: `All ${COUNT} icons`, d: 'Search every icon, see it draw, and copy its code for React, Vue, Svelte or HTML.' },
+    { href: '/icons', t: `All ${COUNT} icons`, d: 'Search them, see each draw, and copy its code for React, Vue, Svelte or HTML.' },
     ...ICON_LANDINGS.filter((o) => o.slug !== l.slug).map((o) => ({
       href: `/${o.slug}`,
       t: `Animated icons for ${o.name}`,
@@ -106,6 +106,7 @@ export function IconLandingPage({ slug }: { slug: string }) {
 
   const sizeRows: [string, string, number][] = [
     [`${lucide.label} ${lucide.version}`, '<Check />, static', lucide.gzipKb],
+    [`${lucide.label} ${lucide.version}`, 'ten icons, static', ICON_SIZES.lucideTen],
     [`${pkg.name} ${ICON_SIZES.version}`, l.fw === 'vue' ? 'Vue <Check />, drawing' : 'React <Check />, drawing', l.fw === 'vue' ? ICON_SIZES.vueOne : ICON_SIZES.reactOne],
     [`${pkg.name} ${ICON_SIZES.version}`, 'React, ten icons', ICON_SIZES.reactTen],
     [`${pkg.name} ${ICON_SIZES.version}`, 'React <Menu morphTo="x" />', ICON_SIZES.reactMorph],
@@ -216,9 +217,8 @@ export function IconLandingPage({ slug }: { slug: string }) {
               <div className="tb"><span className="tb-n">{n('popular')}</span><span>popular</span></div>
               <h2 id="popular" className="cmp-h2">The icons apps use most</h2>
               <p className="cmp-p">
-                Each has its own page: drawn large, its draw order step by step, and its {l.name} code. The draw order of
-                these {TOP_ICONS.length} was checked by hand: outline first, details after, dots last, and every stroke in
-                the direction a hand would draw it.
+                Each has its own page: drawn large, its draw order step by step, and its {l.name} code. The order
+                follows rules, outline first, details after, dots last; {HAND_ORDERED.length} icons have one written by hand.
               </p>
               <p className="il-chips">
                 {POPULAR.map((name) => (

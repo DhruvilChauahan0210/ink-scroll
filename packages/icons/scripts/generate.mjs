@@ -15,6 +15,7 @@
  *   dist/angular/icons/<name>.js  one Angular component per icon, stamped from the ngc-compiled sample
  *   dist/angular/morph/…         the morph icons as Angular components
  *   dist/cdn/*.global.js         the script-tag builds (scripts/lib/cdn.mjs)
+ *   dist/no-flash.css            hides an icon the server rendered until the script starts it (src/no-flash.css)
  *   dist/meta.json               Lucide version, every icon's names, tiers and whether it is hand-tuned, and the pairs
  *
  * Usage: node scripts/generate.mjs [--out dist]
@@ -100,7 +101,7 @@ async function main() {
   const svelte = [headerNote, "export { draw } from './action.js';\nexport { default as Icon } from './Icon.svelte';\n"];
   const svelteDts = [
     headerNote,
-    "import type { Component } from 'svelte';\nimport type { DrawIconSvelteProps } from './types.js';\nexport { draw } from './action.js';\nexport type { DrawIconSvelteProps } from './types.js';\nexport declare const Icon: Component<DrawIconSvelteProps>;\ntype I = Component<Omit<DrawIconSvelteProps, 'icon' | 'iconNode'>>;\n",
+    "import type { Component } from 'svelte';\nimport type { DrawIconSvelteProps, IconSvelteProps } from './types.js';\nexport { draw } from './action.js';\nexport type { DrawIconSvelteProps, IconSvelteProps } from './types.js';\nexport declare const Icon: Component<DrawIconSvelteProps>;\ntype I = Component<IconSvelteProps>;\n",
   ];
   const all = [headerNote, "import { registerIcons } from './runtime.js';\n"];
   const allNames = [];
@@ -192,7 +193,7 @@ async function main() {
   const mSolidDts = [headerNote, "export * from '../morph-runtime.js';\nimport type { MorphIconComponent } from '../morph-runtime.js';\n"];
   const mNg = [headerNote, "export * from '../morph-runtime.js';\n"];
   const mIdx = [headerNote, "export { createIcon } from './create.js';\nexport { morphIcon, findPair, orient, trackPath, trackOpacity, trackDrawn, MORPH_DURATION } from './runtime.js';\n", `export const MORPH_PAIRS = ${JSON.stringify(morphs.map((m) => [m.a.name, m.b.name]))};\n`];
-  const mIdxDts = [headerNote, "import type { IconData } from '../core/types.js';\nexport { createIcon } from './create.js';\nexport type { CreateMorphIconOptions, CreatedMorphIcon } from './create.js';\nexport { morphIcon, findPair, orient, trackPath, trackOpacity, trackDrawn, MORPH_DURATION } from './runtime.js';\nexport type { MorphRuntimeOptions } from './runtime.js';\nexport type { IconData, MorphController, MorphIconProps, MorphOptions, MorphPair, MorphTrack } from '../core/types.js';\n/** Every pair, as [icon, icon] names. Each works both ways. */\nexport declare const MORPH_PAIRS: [string, string][];\n"];
+  const mIdxDts = [headerNote, "import type { MorphIconData } from '../core/types.js';\nexport { createIcon } from './create.js';\nexport type { CreateMorphIconOptions, CreatedMorphIcon, MorphNames } from './create.js';\nexport { morphIcon, findPair, orient, trackPath, trackOpacity, trackDrawn, MORPH_DURATION } from './runtime.js';\nexport type { MorphRuntimeOptions } from './runtime.js';\nexport type { IconData, MorphController, MorphIconData, MorphIconProps, MorphOptions, MorphPair, MorphTrack } from '../core/types.js';\n/** Every pair, as [icon, icon] names. Each works both ways. */\nexport declare const MORPH_PAIRS: [string, string][];\n"];
   const mReact = [headerNote, "export * from '../morph-runtime.js';\n"];
   const mReactDts = [headerNote, "export * from '../morph-runtime.js';\nimport type { MorphIconComponent } from '../morph-runtime.js';\n"];
   const mVue = [headerNote, "export * from '../morph-runtime.js';\n"];
@@ -200,18 +201,22 @@ async function main() {
   const mSvelte = [headerNote, "export { default as MorphIcon } from '../MorphIcon.svelte';\n"];
   const mSvelteDts = [
     headerNote,
-    "import type { Component } from 'svelte';\nimport type { MorphIconSvelteProps } from '../types.js';\nexport type { MorphIconSvelteProps } from '../types.js';\nexport declare const MorphIcon: Component<MorphIconSvelteProps>;\ntype I = Component<Omit<MorphIconSvelteProps, 'icon'>>;\n",
+    "import type { Component } from 'svelte';\nimport type { MorphIconSvelteProps, MorphSvelteProps } from '../types.js';\nexport type { MorphIconSvelteProps, MorphSvelteProps } from '../types.js';\nexport declare const MorphIcon: Component<MorphIconSvelteProps>;\ntype I<N extends string> = Component<MorphSvelteProps<N>>;\n",
   ];
   for (const i of morphIcons) {
     const P = pascal(i.name);
     const pairs = pairsOf.get(i);
     const imports = pairs.map(([, file], k) => `import p${k} from '../pairs/${file}.js';\n`).join('');
     // Each pair under the other icon's name and its old names, so morphTo="frown" finds face-slightly-frowning.
-    const entries = pairs.flatMap(([other], k) => [other, ...(iconByName.get(other).aliases ?? [])].map((n) => `${JSON.stringify(n)}: p${k}`)).join(', ');
+    const others = pairs.flatMap(([other], k) => [other, ...(iconByName.get(other).aliases ?? [])].map((n) => [n, k]));
+    const entries = others.map(([n, k]) => `${JSON.stringify(n)}: p${k}`).join(', ');
+    // Its type names them, in both spellings morphTo takes: 'arrow-left' and 'ArrowLeft'.
+    const names = [...new Set(others.flatMap(([n]) => [n, pascal(n)]))].map((n) => `'${n}'`).join(' | ');
+    const typeOf = `/** What it can morph to. */\nexport type To = ${names};\n`;
     write(join(out, 'morph/icons', `${i.name}.js`), `${headerNote}import icon from '../../icons/${i.name}.js';\n${imports}import { morphIcon } from '../runtime.js';\nexport default { ...icon, morphs: { ${entries} }, morph: morphIcon };\n`);
-    write(join(out, 'morph/icons', `${i.name}.d.ts`), "import type { IconData } from '../../core/types.js';\ndeclare const icon: IconData;\nexport default icon;\n");
+    write(join(out, 'morph/icons', `${i.name}.d.ts`), `import type { MorphIconData } from '../../core/types.js';\n${typeOf}declare const icon: MorphIconData<To>;\nexport default icon;\n`);
     write(join(out, 'react/morph/icons', `${i.name}.js`), `import icon from '../../../morph/icons/${i.name}.js';\nimport { createMorphIcon } from '../../morph-runtime.js';\nexport default /* @__PURE__ */ createMorphIcon(icon);\n`);
-    write(join(out, 'react/morph/icons', `${i.name}.d.ts`), "import type { MorphIconComponent } from '../../morph-runtime.js';\ndeclare const C: MorphIconComponent;\nexport default C;\n");
+    write(join(out, 'react/morph/icons', `${i.name}.d.ts`), `import type { MorphIconComponent } from '../../morph-runtime.js';\nimport type { To } from '../../../morph/icons/${i.name}.js';\ndeclare const C: MorphIconComponent<To>;\nexport default C;\n`);
     write(join(out, 'vue/morph/icons', `${i.name}.js`), `import icon from '../../../morph/icons/${i.name}.js';\nimport { createMorphVueIcon } from '../../morph-runtime.js';\nexport default /* @__PURE__ */ createMorphVueIcon(icon);\n`);
     write(join(out, 'svelte/morph/icons', `${P}.svelte`), `<script>\n  import MorphIcon from '../../MorphIcon.svelte';\n  import icon from '../../../morph/icons/${i.name}.js';\n  let props = $props();\n</script>\n\n<MorphIcon {icon} {...props} />\n`);
     const as = i.exports.map((e) => `default as ${e}`).join(', ');
@@ -219,17 +224,17 @@ async function main() {
     mReact.push(`export { ${as} } from './icons/${i.name}.js';\n`);
     mVue.push(`export { ${as} } from './icons/${i.name}.js';\n`);
     mSvelte.push(`export { ${as} } from './icons/${P}.svelte';\n`);
-    mIdxDts.push(`export declare const ${i.exports.map((e) => `${e}: IconData`).join(', ')};\n`);
-    mReactDts.push(`export declare const ${i.exports.map((e) => `${e}: MorphIconComponent`).join(', ')};\n`);
-    mVueDts.push(`export declare const ${i.exports.map((e) => `${e}: MorphVueComponent`).join(', ')};\n`);
-    mSvelteDts.push(`export declare const ${i.exports.map((e) => `${e}: I`).join(', ')};\n`);
+    mIdxDts.push(`export declare const ${i.exports.map((e) => `${e}: MorphIconData<${names}>`).join(', ')};\n`);
+    mReactDts.push(`export declare const ${i.exports.map((e) => `${e}: MorphIconComponent<${names}>`).join(', ')};\n`);
+    mVueDts.push(`export declare const ${i.exports.map((e) => `${e}: MorphVueComponent<${names}>`).join(', ')};\n`);
+    mSvelteDts.push(`export declare const ${i.exports.map((e) => `${e}: I<${names}>`).join(', ')};\n`);
     write(join(out, 'solid/morph/icons', `${i.name}.js`), `import icon from '../../../morph/icons/${i.name}.js';\nimport { createSolidMorphIcon } from '../../morph-runtime.js';\nexport default /* @__PURE__ */ createSolidMorphIcon(icon);\n`);
-    write(join(out, 'solid/morph/icons', `${i.name}.d.ts`), "import type { MorphIconComponent } from '../../morph-runtime.js';\ndeclare const C: MorphIconComponent;\nexport default C;\n");
+    write(join(out, 'solid/morph/icons', `${i.name}.d.ts`), `import type { MorphIconComponent } from '../../morph-runtime.js';\nimport type { To } from '../../../morph/icons/${i.name}.js';\ndeclare const C: MorphIconComponent<To>;\nexport default C;\n`);
     mSolid.push(`export { ${as} } from './icons/${i.name}.js';\n`);
-    mSolidDts.push(`export declare const ${i.exports.map((e) => `${e}: MorphIconComponent`).join(', ')};\n`);
+    mSolidDts.push(`export declare const ${i.exports.map((e) => `${e}: MorphIconComponent<${names}>`).join(', ')};\n`);
     // Angular: the icon's own elements and those of every icon it morphs into, one case each.
     const states = [i, ...pairs.map(([other]) => iconByName.get(other))];
-    const ngMorph = ngStamp('morph', i.name, P, morphTemplate(states));
+    const ngMorph = ngStamp('morph', i.name, P, morphTemplate(states), names);
     write(join(out, 'angular/morph/icons', `${i.name}.js`), headerNote + ngMorph.js);
     write(join(out, 'angular/morph/icons', `${i.name}.d.ts`), ngMorph.dts);
     const ngNames = i.exports.filter((e) => e.startsWith('Lucide')).map((e) => (e === `Lucide${P}` ? e : `Lucide${P} as ${e}`));
@@ -255,6 +260,8 @@ async function main() {
   write(join(out, 'all.js'), all.join(''));
   write(join(out, 'all.d.ts'), "import type { IconData } from './runtime.js';\n/** Every icon, by PascalCase name. Importing this registers them all. */\nexport declare const icons: Record<string, IconData>;\n");
   copyFileSync(join(root, 'src/svelte/Icon.svelte'), join(out, 'svelte/Icon.svelte'));
+
+  copyFileSync(join(root, 'src/no-flash.css'), join(out, 'no-flash.css'));
 
   const tags = readTags();
   const meta = {

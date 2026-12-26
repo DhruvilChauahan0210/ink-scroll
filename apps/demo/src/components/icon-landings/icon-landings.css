@@ -61,8 +61,8 @@
 .site .il-size td:last-child { white-space: nowrap; font-family: var(--mono); color: var(--fg); }
 .site .il-bar-w { display: inline-block; width: 120px; height: 6px; margin-right: 10px; background: var(--bg-2); vertical-align: middle; }
 .site .il-bar-f { display: block; height: 100%; background: var(--fg-2); }
-.site .il-size tr:not(:first-child) .il-bar-f { background: var(--accent); }
-@media (max-width: 640px) { .site .il-bar-w { width: 56px; } }
+.site .il-size tr:nth-child(n + 3) .il-bar-f { background: var(--accent); }
+@media (max-width: 640px) { .site .il-bar-w { display: none; } }
 
 /* The arrow in each "keep going" row: an icon, rendered on the server. */
 .site .il-go { display: inline-flex; align-items: center; gap: 4px; }
