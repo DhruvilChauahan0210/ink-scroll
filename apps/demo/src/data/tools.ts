@@ -43,6 +43,8 @@ export const TOOL_GROUPS: ToolGroup[] = [
       { slug: 'handwriting-animation-generator', name: 'Handwriting animation generator', blurb: 'Type a name and get an SVG that writes itself stroke by stroke in a single-stroke font: CSS only, on scroll with scrollDraw, or React.' },
       { slug: 'svg-morph-generator', name: 'SVG morph generator', blurb: 'Pick or paste two shapes, match their points so nothing twists, watch scrollDraw morph them as you scroll, and copy the morphTo code.' },
       { slug: 'svg-shape-to-path-converter', name: 'SVG shape to path converter', blurb: 'Turn every rect, circle, ellipse, line, polyline and polygon into the exact path it equals, watch both draw, and copy the SVG.' },
+      { slug: 'svg-flatten-transforms', name: 'SVG transform flattener', blurb: 'Write every translate, scale, rotate, skew and matrix into the coordinates, see before and after over each other, and copy the SVG.' },
+      { slug: 'svg-dashed-line-animation', name: 'SVG dashed line animation', blurb: 'Make a dashed or dotted line that draws itself and stays dashed: on load, in a loop or on scroll, as plain HTML and CSS.' },
       { slug: 'svg-to-jsx-converter', name: 'SVG to JSX converter', blurb: 'Paste an SVG and get a React component in TSX or JSX: React’s prop names, style objects, typed props and an optional ScrollDraw wrapper.' },
       { slug: 'svg-wave-generator', name: 'SVG wave generator', blurb: 'Layered wave dividers from a seed: curves, peaks or steps, copied as SVG, React or a CSS background, or as a line drawn on scroll.' },
       { slug: 'svg-blob-generator', name: 'SVG blob generator', blurb: 'Random organic blob shapes from points, randomness and a seed; morph to the next one, draw the outline on scroll, copy SVG or React.' },

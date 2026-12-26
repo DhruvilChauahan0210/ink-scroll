@@ -755,14 +755,18 @@ const instance = scrollDraw('#hero-svg', {
   fade:   true,
   once:   true,
   onComplete: () => console.log('all paths drawn!'),
-});
-
-// Control playback later
-instance.pause();
+});`}
+            </CodeBlock>
+            <p className="text-sm text-graphite-border leading-relaxed mt-4 mb-2">
+              That is all it needs: the drawing follows the scroll. To control it later, from a button or when your
+              component unmounts, call one of these on <code className="font-mono text-pitch-black">instance</code>:
+            </p>
+            <CodeBlock file="controls.js">
+{`instance.pause();
 instance.resume();
 instance.seek(0.5);   // jump to 50%
 instance.replay();
-instance.destroy();   // cleanup on unmount`}
+instance.destroy();   // stop it and clean up`}
             </CodeBlock>
             <Note>
               SVG elements must have a <code className="font-mono">stroke</code> attribute and{' '}

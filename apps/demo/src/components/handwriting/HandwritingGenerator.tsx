@@ -11,7 +11,7 @@ import {
   COLOURS, DEFAULTS, FADE, HOLD, LIMITS, OUTPUTS, SCROLL_END, SCROLL_START, SLUG, buildOutput, htmlPage, reactApp,
   type ColourMode, type Output, type OutputKey, type Settings,
 } from './code';
-import { FONTS, MAX_CHARS, type FontKey } from './layout';
+import { FONTS, MAX_CHARS, missingNote, type FontKey } from './layout';
 
 /**
  * The handwriting animation generator.
@@ -52,7 +52,7 @@ export function HandwritingGenerator({ version }: { version: string }) {
   const reduced = useReducedMotion();
   const set = <K extends keyof Settings>(k: K, v: Settings[K]) => setS((p) => ({ ...p, [k]: v }));
 
-  const out = useMemo(() => buildOutput(s, PREVIEW_NAME), [s]);
+  const out = useMemo(() => buildOutput(s, version, PREVIEW_NAME), [s, version]);
   const html = useMemo(() => htmlPage(out, version), [out, version]);
   const app = useMemo(() => reactApp(out.plan, s, out.scroll), [out, s]);
   const laid = out.plan.laid;
@@ -121,18 +121,15 @@ export function HandwritingGenerator({ version }: { version: string }) {
         </div>
 
         {empty ? (
-          <p className="hwg-error" role="alert">Type some letters: there is nothing to write yet.</p>
+          <p className="hwg-error" role="alert">{missingNote(laid) || 'Type some letters: there is nothing to write yet.'}</p>
         ) : (
           <Preview out={out} loop={s.loop} reduced={reduced} />
         )}
       </div>
 
-      {laid.missing.length > 0 && (
+      {!empty && laid.missing.length > 0 && (
         <ul className="hwg-notes" aria-label="Checks">
-          <li>
-            Left out, not in the font: {laid.missing.map((c) => `“${c}”`).join(' ')}. The Hershey fonts have the 95
-            printable ASCII characters; accents are dropped (é is written e) and curly quotes and dashes are straightened.
-          </li>
+          <li>{missingNote(laid)}</li>
         </ul>
       )}
 

@@ -9,7 +9,7 @@ import { SHAPE_TAGS, fmt, type Precision, type ShapeTag } from './convert';
 import { convertSvg } from './convert-svg';
 import { SAMPLE } from './sample';
 import {
-  DEFAULT_SELECTOR, GEOMETRY, RUN_TITLE, SLUG, drawPlan, htmlPage, jsCode, markup, pathData, reactCode, reactProject, staggerFor, summary,
+  DEFAULT_SELECTOR, GEOMETRY, RUN_TITLE, SLUG, drawPlan, htmlPage, jsCode, leftOut, markup, pathData, reactCode, reactProject, staggerFor, summary,
   writeDrawings,
 } from './code';
 
@@ -174,21 +174,25 @@ export function ShapeToPath({ version }: { version: string }) {
   }, [ok]);
 
   const allPaths = !!ok && ok.rows.every((r) => r.status === 'converted');
+  /** The After preview written out, once it is this paste's and this view's. */
+  const drawing = written && written.src === preview && written.lineView === lineView ? written : null;
+  const missing = ok && preview?.after.ok ? leftOut(preview.after.removed, ok.after) : '';
   const code = useMemo(() => {
     if (!ok) return '';
     if (tab === 'svg') return withSource(ok.output, SLUG, 'svg');
     if (tab === 'd') return withSource(pathData(ok.rows), SLUG, 'js');
-    if (tab === 'js') return withSource(jsCode(stagger, plan.ellipse, allPaths), SLUG, 'js');
-    return withSource(reactCode(stagger, plan.ellipse, ok.rootAttrs, ok.viewBox ?? frame), SLUG, 'tsx');
-  }, [ok, tab, stagger, plan.ellipse, allPaths, frame]);
+    if (tab === 'js') return withSource(jsCode(stagger, plan.ellipse, allPaths, version), SLUG, 'js');
+    if (previewError) return '// There is no preview to write this from. The SVG tab has the conversion.';
+    return drawing ? withSource(reactCode(drawing.jsx, stagger, plan.ellipse), SLUG, 'tsx') : '';
+  }, [ok, tab, stagger, plan.ellipse, allPaths, version, previewError, drawing]);
   const run = useMemo(
-    () => (written && written.src === preview && written.lineView === lineView
+    () => (drawing
       ? {
-        html: htmlPage(written.markup, stagger, plan.ellipse, allPaths, version),
-        react: reactProject(written.jsx, stagger, plan.ellipse, version),
+        html: htmlPage(drawing.markup, stagger, plan.ellipse, allPaths, version),
+        react: reactProject(drawing.jsx, stagger, plan.ellipse, version),
       }
       : null),
-    [written, preview, lineView, stagger, plan.ellipse, allPaths, version],
+    [drawing, stagger, plan.ellipse, allPaths, version],
   );
 
   const error = conv && !conv.ok ? conv.error : '';
@@ -326,6 +330,7 @@ export function ShapeToPath({ version }: { version: string }) {
               <button type="button" className="s2p-btn s2p-dl" onClick={download}>↓ Download .svg</button>
             </div>
             <CodeBox file={TABS.find(([k]) => k === tab)?.[2] ?? 'converted.svg'}>{code}</CodeBox>
+            {run && missing && <p className="s2p-legend">{missing}</p>}
             {run && <ToolExport title={RUN_TITLE} filename="converted-drawing.html" html={run.html} react={run.react} />}
           </div>
         </>

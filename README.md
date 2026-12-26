@@ -185,13 +185,17 @@ const instance = scrollDraw('#my-svg-container', {
   fade: true,
   once: true,
 });
+```
 
-// Full playback control
+That is all it needs: the drawing follows the scroll. To control it later, from a button or when
+your component unmounts, call one of these on `instance`:
+
+```js
 instance.pause();
 instance.resume();
 instance.seek(0.5);   // jump to 50%
 instance.replay();
-instance.destroy();   // clean up on unmount
+instance.destroy();   // stop it and clean up
 ```
 
 ### React / Next.js

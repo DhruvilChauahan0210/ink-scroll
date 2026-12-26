@@ -76,15 +76,37 @@ const ASCII_FOR: Record<string, string> = {
 export function toAscii(input: string): { text: string; missing: string[] } {
   const missing = new Set<string>();
   let text = '';
-  for (const ch of input.normalize('NFD').replace(/[̀-ͯ]/g, '')) {
-    const mapped = ASCII_FOR[ch] ?? ch;
-    for (const c of mapped) {
-      const code = c.charCodeAt(0);
-      if (code >= 32 && code <= 126) text += c;
-      else missing.add(c);
+  // A letter with the marks on it, so one that is left out is listed whole.
+  for (const letter of input.normalize('NFC').match(/\P{M}[\p{M}\p{Cf}]*|\p{M}+/gu) ?? []) {
+    for (const ch of letter.normalize('NFD').replace(/[̀-ͯ]/g, '')) {
+      const mapped = ASCII_FOR[ch] ?? ch;
+      for (const c of mapped) {
+        const code = c.charCodeAt(0);
+        if (code >= 32 && code <= 126) text += c;
+        else missing.add(letter);
+      }
     }
   }
   return { text: text.slice(0, MAX_CHARS), missing: [...missing] };
+}
+
+/** Latin letters that are not a plain letter plus an accent, and what to type for them. */
+const PLAIN: Record<string, string> = {
+  Ł: 'L', ł: 'l', Ø: 'O', ø: 'o', Đ: 'D', đ: 'd', ß: 'ss', Æ: 'AE', æ: 'ae', Œ: 'OE', œ: 'oe', ı: 'i',
+};
+
+/** Which characters are not in the drawing, why, and what to type; '' when all are. */
+export function missingNote({ text, missing }: Pick<Laid, 'text' | 'missing'>): string {
+  if (!missing.length) return '';
+  const list = missing.map((c) => `“${c}”`).join(', ');
+  const swaps = missing.filter((c) => PLAIN[c]).map((c) => `“${PLAIN[c]}” for “${c}”`);
+  return [
+    text.trim()
+      ? `Not drawn: ${list}. The font has no such ${missing.length === 1 ? 'character' : 'characters'}, so the line reads “${text.trim()}”.`
+      : `Nothing to draw: the font has no ${list}.`,
+    swaps.length ? `Type ${swaps.join(', ')} instead.` : '',
+    'These fonts have only the English letters, digits and common punctuation; an accent is dropped (é is written e).',
+  ].filter(Boolean).join(' ');
 }
 
 /** One glyph's edges and strokes, in font units. */

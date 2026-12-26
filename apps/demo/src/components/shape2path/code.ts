@@ -108,10 +108,11 @@ function drawCall(stagger: number, ellipse: boolean): string {
   return opts.length ? `scrollDraw('#drawing', {\n${opts.join('\n')}\n});` : `scrollDraw('#drawing');`;
 }
 
-export function jsCode(stagger: number, ellipse: boolean, allPaths: boolean): string {
+export function jsCode(stagger: number, ellipse: boolean, allPaths: boolean, version: string): string {
   return `// <div id="drawing"> + the converted SVG + </div>
 
-import { scrollDraw } from 'svg-scroll-draw';
+// Load this file with <script type="module">. With npm, import from 'svg-scroll-draw'.
+import { scrollDraw } from '${cdnModule(version)}';
 
 ${drawNote(ellipse, allPaths)}
 ${drawCall(stagger, ellipse)}`;
@@ -129,18 +130,28 @@ ${svg}
 }`;
 }
 
-export function reactCode(stagger: number, ellipse: boolean, rootAttrs: [string, string][], viewBox: string | null): string {
-  // The <svg>'s own attributes (the stroke the paths inherit, often), in JSX names.
-  const attrs = rootAttrs.filter(([n]) => !/^(xmlns|version$|style$|xml:)/.test(n)).map(([n, v]) => [jsxName(n), v]);
-  if (viewBox && !attrs.some(([n]) => n === 'viewBox')) attrs.unshift(['viewBox', viewBox]);
-  const open = attrs.length > 2
-    ? `<svg\n${attrs.map(([n, v]) => `        ${n}="${v.replace(/"/g, '&quot;')}"`).join('\n')}\n      >`
-    : `<svg${attrs.map(([n, v]) => ` ${n}="${v.replace(/"/g, '&quot;')}"`).join('')}>`;
+/** The React tab: the drawing the After preview shows, as `markup(…, true)` wrote it. */
+export function reactCode(svgJsx: string, stagger: number, ellipse: boolean): string {
   return `import { ScrollDraw } from 'svg-scroll-draw/react';
 
-${drawingComponent(stagger, ellipse, `      ${open}
-        {/* the converted paths: in JSX, stroke-width is strokeWidth and class is className */}
-      </svg>`)}`;
+${drawingComponent(stagger, ellipse, indent(svgJsx, 6))}`;
+}
+
+/**
+ * What the React code and the page under the code leave out of the pasted
+ * drawing, as a sentence, or '' when nothing. Both are written from the
+ * preview, which sanitizeSvg rebuilt from plain shapes; the SVG tab keeps
+ * everything as pasted.
+ */
+export function leftOut(removed: Record<string, number>, svg: string): string {
+  const names = Object.keys(removed);
+  const paint = /(?:fill|stroke)\s*=\s*["']\s*url\(/i.test(svg);
+  if (!names.length && !paint) return '';
+  return [
+    names.length ? `The React code and the page below leave out ${names.join(', ')}.` : '',
+    paint ? 'In the React code and the page below, a gradient or pattern fill or stroke becomes currentColor.' : '',
+    'The SVG tab keeps them all.',
+  ].filter(Boolean).join(' ');
 }
 
 /**

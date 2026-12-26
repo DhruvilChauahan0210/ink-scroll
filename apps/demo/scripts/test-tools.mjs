@@ -533,6 +533,25 @@ const CASES = {
     if (new Set(seen).size < 3) t.fail('the path jumped between two shapes instead of morphing through the scroll');
   },
   'svg-shape-to-path-converter': async (t) => drawsOnScroll(t, '#drawing path', { min: 5 }),
+  'svg-flatten-transforms': async (t) => {
+    // The cloud's outline is stretched, so it alone keeps its transform.
+    const left = await t.page.evaluate(() => [...document.querySelectorAll('#drawing svg [transform]')].map((el) => el.localName).join(' '));
+    if (left !== 'ellipse') t.fail(`transforms left on: ${left || 'nothing'}, expected the ellipse alone`);
+    await drawsOnScroll(t, '#drawing :is(path, line, polyline, polygon, rect, circle, ellipse)', { min: 2 });
+  },
+  'svg-dashed-line-animation': async (t) => {
+    // The line shown is dashed throughout; what draws is its solid copy in the mask.
+    const shown = await t.page.evaluate(() => [...document.querySelectorAll('svg [stroke-dasharray]')].filter((el) => !el.closest('mask')).length);
+    if (!shown) t.fail('no dashed line outside the mask');
+    const drawnAtEnd = await t.page.evaluate(async () => {
+      const moving = document.querySelector('svg').getAnimations({ subtree: true });
+      await Promise.all(moving.map((a) => a.finished));
+      return moving.length;
+    });
+    if (!drawnAtEnd) t.fail('nothing moves when the page opens');
+  },
+  // The start, the dashed route (in its mask) and the pin draw in turn: one alone is quicker than a step of the walk.
+  'svg-dashed-line-animation:scroll': async (t) => drawsOnScroll(t, 'svg[class$="-js"] .pen', { min: 3 }),
   'svg-to-jsx-converter': async (t) => rendersSvg(t, '#drawing svg'),
   'svg-to-jsx-converter:wrap': async (t) => drawsOnScroll(t, '#drawing path', { min: 4 }),
   'svg-wave-generator': async (t) => {

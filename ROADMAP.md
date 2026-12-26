@@ -191,6 +191,7 @@
 - Paused by the owner (2026-11-17): the GSAP benchmark re-run. The page keeps its 2.27.3 numbers; the 2.29.0 setup (no-flash.css in the svg-scroll-draw setups) waits on `bench/2.29.0` until the owner asks for a run (about 10 h, overnight). Next; request indexing for the new pages (Google takes about 2 a day) and review them in Search Console after 2–3 weeks; a shadcn directory listing (logo ready, needs signed commits by the owner); links to inner pages (tools, posts), which Search Console shows as the bottleneck: 9 external links, all to the home page.
 - ~~Stacking cards and scroll marquee generators~~ — `/stacking-cards-scroll-generator` and `/scroll-marquee-generator` (28 tools), 2026-11-13.
 - ~~Handwriting animation generator~~ — `/handwriting-animation-generator` (29 tools), Hershey single-stroke fonts, 2026-11-13.
+- ~~Flatten SVG transforms and dashed line animation~~ — `/svg-flatten-transforms` and `/svg-dashed-line-animation` (31 tools), 2026-12-26. Not done: outlining a stretched stroke so its transform can go too.
 - ~~Handwriting in the library~~ — `scrollWrite()` in `svg-scroll-draw/write`, 2.31.0, 2026-11-21. Next: the generator could build its output on `writePaths` instead of its own copy of the layout and fonts; more than one line (wrap or `
 `); framework components once the API settles.
 - The rare first-frame flash on Chrome's native CSS path (agreed next, 2026-11-19): no repro yet.

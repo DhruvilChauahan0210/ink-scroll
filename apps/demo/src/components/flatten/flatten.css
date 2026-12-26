@@ -1,0 +1,57 @@
+/* ── The SVG transform flattener (/svg-flatten-transforms) ─────────────────
+   The converter's panel, controls and output (shape2path.css), with its own
+   three pictures, the line that measures them, and its table. */
+
+.site .flt .s2p-panel[data-over] { outline: 2px solid var(--fg); outline-offset: -2px; }
+.site .flt-three { display: grid; grid-template-columns: repeat(3, auto); gap: 8px; }
+.site .flt-three .s2p-btn { padding-inline: 6px; text-align: center; }
+.site .flt-file { position: relative; }
+.site .flt-file input { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; }
+.site .flt-file:focus-within { border-color: var(--fg); }
+
+.site .flt-bench { position: absolute; width: 400px; height: 0; overflow: hidden; visibility: hidden; pointer-events: none; }
+
+/* The pictures sit on paper of their own colour, not the page's: most pasted
+   drawings are black, and would vanish on the dark theme. */
+.site .flt-stages { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1px; background: var(--line-2); }
+.site .flt-stage { display: grid; grid-template-rows: auto 1fr; margin: 0; min-width: 0; background: var(--bg); }
+.site .flt-stage figcaption { padding: 10px 14px; font: 500 10px/1.4 var(--mono); color: var(--fg-2); }
+.site .flt-stage > div { display: grid; place-items: center; min-height: 200px; padding: clamp(10px, 1.6vw, 20px); background: #f8f6f1; }
+.site .flt-stages.is-dark .flt-stage > div { background: #0f0f11; }
+.site .flt-stage :is(img, canvas) { display: block; width: auto; height: auto; max-width: 100%; max-height: 260px; }
+@media (max-width: 699px) {
+  .site .flt-stages { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .site .flt-stage > div { min-height: 120px; }
+  .site .flt-stage:last-child { grid-column: 1 / -1; }
+}
+
+.site .flt-measure { margin: 0; padding: 12px 16px; border-top: 1px solid var(--line); min-height: 64px; font-size: 13.5px; line-height: 1.6; color: var(--fg-2); }
+.site .flt-measure b { font-weight: 500; color: var(--fg); }
+.site .flt-measure[data-bad] { border-left: 2px solid var(--accent); }
+
+.site .flt-table { width: 100%; border-collapse: collapse; }
+.site .flt-table :is(th, td) { padding: 8px 14px 8px 0; border-top: 1px solid var(--line); text-align: left; vertical-align: top; }
+.site .flt-table th { font: 500 10px/1.4 var(--mono); color: var(--fg-3); }
+.site .flt-table td { font: 400 12.5px/1.5 var(--mono); color: var(--fg-2); overflow-wrap: anywhere; }
+.site .flt-table td:nth-child(-n + 2) { white-space: nowrap; }
+.site .flt-table td:first-child { color: var(--fg); }
+.site .flt-table td:nth-child(3) { max-width: 260px; }
+.site .flt-table td:last-child { min-width: 200px; font: 400 13px/1.55 var(--sans); overflow-wrap: break-word; }
+.site .flt-table [data-status='kept'] td:nth-child(2) { color: var(--accent); }
+@media (max-width: 699px) {
+  .site .flt-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .site .flt-table, .site .flt-table tbody { display: block; }
+  .site .flt-table tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; padding: 10px 0; border-top: 1px solid var(--line); }
+  .site .flt-table td { padding: 0; border-top: 0; }
+  .site .flt-table td:first-child { white-space: normal; }
+  .site .flt-table td:nth-child(n + 3) { grid-column: 1 / -1; min-width: 0; max-width: none; }
+}
+
+/* Fig. 1: one square under two transforms. */
+.site .fltf svg { width: 100%; height: auto; overflow: visible; }
+.site .fltf text { font: 500 11px var(--mono); fill: var(--fg-2); }
+.site .fltf .is-strong { font-weight: 600; fill: var(--fg); }
+.site .fltf-pencil { color: var(--fg-3); }
+.site .fltf-ink { color: var(--fg); }
+@media (max-width: 559px) { .site .fltf text { font-size: 13px; } }
+@media (min-width: 640px) { .site .s2p-ref td.flt-what { min-width: 200px; white-space: normal; } }
