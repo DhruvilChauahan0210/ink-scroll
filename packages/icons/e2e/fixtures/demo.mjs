@@ -37,4 +37,4 @@ for (const n of top200) {
   s.textContent = data.name;
   cell.append(s);
 }
-document.getElementById('count').textContent = 'These are the 200 hand-reviewed icons; all 2,199 Lucide icons are in the package.';
+document.getElementById('count').textContent = 'These are the 200 hand-reviewed icons; all 2,212 Lucide icons are in the package.';

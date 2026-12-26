@@ -16,7 +16,7 @@ test.describe('script tag', () => {
       const d = (window as any).DrawIcons;
       return { icons: Object.keys(d.icons).length, fns: ['createIcon', 'createIcons', 'registerIcons', 'toSvg', 'drawIcon'].filter((k) => typeof d[k] === 'function'), pairs: d.MORPH_PAIRS.length, defined: !!customElements.get('draw-icon') };
     });
-    expect(api).toEqual({ icons: 2199, fns: ['createIcon', 'createIcons', 'registerIcons', 'toSvg', 'drawIcon'], pairs: 105, defined: true });
+    expect(api).toEqual({ icons: 2212, fns: ['createIcon', 'createIcons', 'registerIcons', 'toSvg', 'drawIcon'], pairs: 105, defined: true });
     expect(await page.locator('#c-check svg').getAttribute('class')).toBe('lucide lucide-check');
     expect(await page.locator('#c-check svg path').getAttribute('d')).toBe('M20 6 9 17l-5-5');
     expect(await page.locator('#c-check svg').getAttribute('width')).toBe('40');

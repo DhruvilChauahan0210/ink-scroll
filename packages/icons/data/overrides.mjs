@@ -1,5 +1,6 @@
 /**
- * Hand-tuned draw orders for the top 200 icons (data/top-200.mjs).
+ * Hand-tuned draw orders: for the top 200 icons (data/top-200.mjs), and for any
+ * other icon the auto rules draw in an odd order.
  *
  * Keyed by Lucide's canonical name. Indices are Lucide's element order (see the
  * icon's node in dist/icons/<name>.js, or run `npm run storyboard`).
@@ -24,6 +25,9 @@ export default {
   'eye-off': { order: [[0, 2], 1, 3], note: 'both lids together, the pupil, then the slash across' },
   power: { order: [0, 1], note: 'the bar, then the ring' },
   gift: { order: [3, 1, 0, 2], note: 'lid, box, ribbon, bow' },
+  // Not in the top 200: seen in the storyboard of Lucide 1.96's new icons.
+  'car-zap': { order: [2, 1, 5, 3, 4, 0], note: 'the car and its wheels, then the bolt' },
+  'laptop-minimal-off': { order: [1, 0, 3, 2], note: 'screen, base, then the slash across' },
 };
 
 /** Reviewed in the storyboard on 17 Dec 2026: the auto rules already draw these well. */

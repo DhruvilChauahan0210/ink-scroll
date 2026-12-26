@@ -12,7 +12,7 @@ import pkg from 'svg-scroll-draw-icons/package.json';
 export const ICON_SIZES = {
   /** svg-scroll-draw-icons version these were measured on. */
   version: pkg.version,
-  measuredOn: '2026-12-26',
+  measuredOn: '2026-12-27',
   /** React: `<Check />`, the runtime included. */
   reactOne: 6.0,
   /** React: ten common icons (Check, X, Menu, Search, ChevronDown, ArrowRight, Settings, User, Bell, Heart). */
@@ -23,6 +23,6 @@ export const ICON_SIZES = {
   reactMorph: 8.9,
   /** What the first morph icon adds over a drawing icon, in React. */
   morphExtra: 2.9,
-  /** lucide-react 1.94.0, the same ten icons, static. */
-  lucideTen: 2.5,
+  /** lucide-react 1.96.0, the same ten icons, static. */
+  lucideTen: 2.6,
 } as const;

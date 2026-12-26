@@ -77,7 +77,7 @@ export const ICON_LANDINGS: IconLanding[] = [
     worksWith: 'React 17+ · Next.js App Router · Vite',
     title: 'Animated Icons for React: Lucide Icons That Draw',
     description:
-      'Animated Lucide icons for React: 2,199 icons that draw themselves on scroll, hover or click, and a menu that morphs to x. lucide-react’s names and props.',
+      'Animated Lucide icons for React: 2,212 icons that draw themselves on scroll, hover or click, and a menu that morphs to x. lucide-react’s names and props.',
     keywords: [
       'animated icons react',
       'react animated icons',
@@ -92,7 +92,7 @@ export const ICON_LANDINGS: IconLanding[] = [
     ],
     headline: 'Lucide’s, drawn.',
     intro:
-      '2,199 icons from Lucide 1.94, under lucide-react’s names and with its props, each drawing itself stroke by stroke: as it comes into view, as the page scrolls, when it is hovered or clicked. And pairs that morph into each other: the hamburger menu into an x, a sun into a moon, copy into a check. Change one import and your icons move. No Motion or Framer Motion needed.',
+      '2,212 icons from Lucide 1.96, under lucide-react’s names and with its props, each drawing itself stroke by stroke: as it comes into view, as the page scrolls, when it is hovered or clicked. And pairs that morph into each other: the hamburger menu into an x, a sun into a moon, copy into a check. Change one import and your icons move. No Motion or Framer Motion needed.',
     migrate: `- import { Check, Menu, ArrowRight } from 'lucide-react';
 + import { Check, Menu, ArrowRight } from '${PKG}/react';`,
     migrateNote: [

@@ -1,6 +1,6 @@
 # svg-scroll-draw-icons
 
-Lucide-compatible icons that draw themselves: as they come into view, on scroll, on hover, on click, on mount, or in a loop. 2,199 icons from Lucide 1.94, under the names and props of `lucide-react`, `lucide-solid` and `@lucide/angular`, so for named imports switching is a search-and-replace ([what is not here](#switching-from-lucide)). And 105 [morph pairs](#morph-pairs): `<Menu morphTo="x" />`, play into pause, sun into moon, copy into check, a spinner into a check, a checkbox ticking itself. Built on [svg-scroll-draw](https://www.npmjs.com/package/svg-scroll-draw). React, Vue, Svelte, Solid, Angular, plain JavaScript, a `<draw-icon>` web component, and a [script-tag build](#script-tag-no-build-step) that needs no bundler.
+Lucide-compatible icons that draw themselves: as they come into view, on scroll, on hover, on click, on mount, or in a loop. 2,212 icons from Lucide 1.96, under the names and props of `lucide-react`, `lucide-solid` and `@lucide/angular`, so for named imports switching is a search-and-replace ([what is not here](#switching-from-lucide)). And 105 [morph pairs](#morph-pairs): `<Menu morphTo="x" />`, play into pause, sun into moon, copy into check, a spinner into a check, a checkbox ticking itself. Built on [svg-scroll-draw](https://www.npmjs.com/package/svg-scroll-draw). React, Vue, Svelte, Solid, Angular, plain JavaScript, a `<draw-icon>` web component, and a [script-tag build](#script-tag-no-build-step) that needs no bundler.
 
 ```diff
 - import { Check, Menu, ArrowRight } from 'lucide-react';
@@ -179,8 +179,8 @@ Attributes: `name` (Lucide's name or an old alias, e.g. `edit`), `size`, `color`
 One file defines `<draw-icon>` with every icon registered (and the morph pairs), and sets `window.DrawIcons`. No bundler, no modules:
 
 ```html
-<script src="https://unpkg.com/svg-scroll-draw-icons@0.5.0"></script>
-<!-- or https://cdn.jsdelivr.net/npm/svg-scroll-draw-icons@0.5.0 -->
+<script src="https://unpkg.com/svg-scroll-draw-icons@0.5.1"></script>
+<!-- or https://cdn.jsdelivr.net/npm/svg-scroll-draw-icons@0.5.1 -->
 
 <draw-icon name="check"></draw-icon>
 <button><draw-icon name="bell" trigger="hover"></draw-icon> Alerts</button>
@@ -194,7 +194,7 @@ One file defines `<draw-icon>` with every icon registered (and the morph pairs),
 The bare URL serves `dist/cdn/draw-icons.global.js` (the package's `unpkg` and `jsdelivr` fields). It is every icon, so it is large ([Sizes](#sizes)); `dist/cdn/draw-icons.top200.global.js` has the 200 most-used icons and every icon that morphs (265 icons, 105 pairs), at under a third of the size:
 
 ```html
-<script src="https://unpkg.com/svg-scroll-draw-icons@0.5.0/dist/cdn/draw-icons.top200.global.js"></script>
+<script src="https://unpkg.com/svg-scroll-draw-icons@0.5.1/dist/cdn/draw-icons.top200.global.js"></script>
 ```
 
 `window.DrawIcons` has the plain JavaScript API (`createIcon`, which takes `morphTo`; `createIcons`, `toSvg`, `registerIcons`, `drawIcon`), `icons` (the registered icons by PascalCase name) and `MORPH_PAIRS`.
@@ -457,7 +457,7 @@ The 200 most-used icons (the ones shadcn/ui and app UIs import most: check, x, c
 
 ## Sizes
 
-Measured with esbuild (minified, tree-shaken, frameworks external, production builds), Lucide 1.94.0. The Angular rows go through the Angular linker first, as your build links them; the script-tag rows are the files as they ship:
+Measured with esbuild (minified, tree-shaken, frameworks external, production builds), Lucide 1.96.0. The Angular rows go through the Angular linker first, as your build links them; the script-tag rows are the files as they ship:
 
 | Import | min | gzip | brotli |
 |---|---|---|---|
@@ -469,10 +469,10 @@ Measured with esbuild (minified, tree-shaken, frameworks external, production bu
 | Solid: `<Check />` | 13.15 kB | 5.90 kB | 5.41 kB |
 | Solid: 10 icons | 14.86 kB | 6.60 kB | 5.97 kB |
 | Angular: `<svg lucideCheck>` | 17.09 kB | 6.93 kB | 6.30 kB |
-| Angular: 10 icons | 30.72 kB | 9.12 kB | 7.72 kB |
+| Angular: 10 icons | 30.72 kB | 9.12 kB | 7.78 kB |
 | Angular: `<lucide-icon name>` + `pick({ Check })` | 24.08 kB | 8.43 kB | 7.66 kB |
-| `<draw-icon>` + Check registered | 14.00 kB | 6.04 kB | 5.51 kB |
-| `svg-scroll-draw-icons/all` (every icon) | 639.19 kB | 142.68 kB | 114.67 kB |
+| `<draw-icon>` + Check registered | 14.00 kB | 6.05 kB | 5.51 kB |
+| `svg-scroll-draw-icons/all` (every icon) | 643.38 kB | 143.44 kB | 115.20 kB |
 | morph, vanilla: `createIcon` + Menu (menu ↔ x, menu ↔ arrow-left) | 18.85 kB | 7.97 kB | 7.27 kB |
 | morph, React: `<Menu morphTo="x" />` | 21.10 kB | 8.86 kB | 8.05 kB |
 | morph, React: `<Menu />` + `<Copy />` + `<Play />` | 25.88 kB | 10.53 kB | 9.37 kB |
@@ -480,10 +480,10 @@ Measured with esbuild (minified, tree-shaken, frameworks external, production bu
 | morph, Solid: `<Menu morphTo="x" />` | 20.75 kB | 8.80 kB | 8.03 kB |
 | morph, Angular: `<svg lucideMenu morphTo="x">` | 26.13 kB | 9.96 kB | 9.06 kB |
 | morph, `<draw-icon morph-to>` + Menu registered | 19.79 kB | 8.33 kB | 7.58 kB |
-| script tag: `dist/cdn/draw-icons.global.js` (every icon, morphs included) | 744.56 kB | 180.34 kB | 144.93 kB |
-| script tag: `dist/cdn/draw-icons.top200.global.js` (265 icons, morphs included) | 166.32 kB | 50.90 kB | 42.77 kB |
+| script tag: `dist/cdn/draw-icons.global.js` (every icon, morphs included) | 748.74 kB | 180.97 kB | 145.53 kB |
+| script tag: `dist/cdn/draw-icons.top200.global.js` (265 icons, morphs included) | 166.32 kB | 50.90 kB | 42.74 kB |
 
-Lucide's static icons are smaller. Measured the same way, lucide-react 1.94.0 is 1.8 kB gzip for `<Check />` and 2.5 kB for the same ten icons, against 6.0 and 6.7 kB here, and 8.9 kB for a morph icon.
+Lucide's static icons are smaller. Measured the same way, lucide-react 1.96.0 is 1.8 kB gzip for `<Check />` and 2.6 kB for the same ten icons, against 6.0 and 6.7 kB here, and 8.9 kB for a morph icon.
 
 The shared runtime is about 5.6 kB gzip, 2.6 kB of which is svg-scroll-draw's scroll engine. Each further icon adds about 70–80 B gzip. One icon module is 359 B (median, 198 B gzip). In Solid a further icon costs the same as in React; in Angular about 0.24 kB gzip, since each icon is its own linked component with its elements in its template. Re-measure with `npm run size`.
 
@@ -499,7 +499,7 @@ Morph pairs cost nothing until you import from a `/morph` entry. The first morph
 ## Develop
 
 ```sh
-npm run build        # tsc, ngc (the Angular entry, partial compilation), then generate the 2,199 icon modules from Lucide, per framework, and the script-tag builds
+npm run build        # tsc, ngc (the Angular entry, partial compilation), then generate the 2,212 icon modules from Lucide, per framework, and the script-tag builds
 npm test             # pipeline, rules, runtime, server rendering in each framework (vitest; the Angular tests need the build)
 npm run test:e2e     # real browsers (Playwright): order on scroll and hover, reduced motion, geometry, Solid and Angular hydration, the script tag
 npm run storyboard   # review sheets for the top 200
@@ -508,7 +508,7 @@ npm run size
 npm run rename -- <new-name>   # the package name lives in package.json; this rewrites every other mention
 ```
 
-Lucide is pinned (`lucide-react`, `lucide-static`, `lucide-solid` and `@lucide/angular` 1.94.0, devDependencies); `scripts/generate.mjs` reads its icons at build time and the tests check every icon and every export name against them. To move to a new Lucide, bump both, rebuild, and run the storyboard for the top 200 and the morph storyboard (a pair whose icon changed fails the build if an element is left out of its tracks).
+Lucide is pinned (`lucide-react`, `lucide-static`, `lucide-solid` and `@lucide/angular` 1.96.0, devDependencies); `scripts/generate.mjs` reads its icons at build time and the tests check every icon and every export name against them. To move to a new Lucide, bump both, rebuild, and run the storyboard for the top 200 and the morph storyboard (a pair whose icon changed fails the build if an element is left out of its tracks).
 
 The Angular components are stamped, one per icon, out of `src/angular/sample/` as ngc compiled it (`scripts/lib/angular.mjs`): a change to the Angular base classes needs no change there.
 

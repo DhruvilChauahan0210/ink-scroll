@@ -277,13 +277,13 @@ export const COMPETITORS: Record<string, Competitor> = {
   lucideReact: {
     name: 'lucide-react',
     label: 'lucide-react',
-    version: '1.94.0',
+    version: '1.96.0',
     license: 'ISC',
     gzipKb: 1.8,
-    lastPublish: '2026-12-17',
-    command: "esbuild --bundle --minify of import { Check } from 'lucide-react' (react external), gzip -9; ten icons: 2.5 KB",
+    lastPublish: '2026-12-23',
+    command: "esbuild --bundle --minify of import { Check } from 'lucide-react' (react external), gzip -9; ten icons: 2.6 KB",
     measured: true,
-    measuredOn: '2026-12-18',
+    measuredOn: '2026-12-27',
     caveat:
       'Not a competitor: the static icons svg-scroll-draw-icons is compatible with. One icon, Check, with its createLucideIcon runtime. Smaller, because nothing animates; the drawing icons are ICON_SIZES in data/icon-sizes.ts.',
   },

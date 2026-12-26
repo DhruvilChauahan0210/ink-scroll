@@ -99,7 +99,9 @@ Built in its own worktree session, in parallel with the `scrollama` drop-in; com
 - Merging beside `scrollama`: both edited tsup ENTRIES, package.json exports, size budgets, `mutation-check.mjs`, both READMEs, `DocsPage.tsx`, CHANGELOG `[Unreleased]` and the test counts. Each border edit is its own block (after `hatch`); the counts in README/STATUS/facts are not additive: re-run `check:claims` after the second merge and take its numbers.
 - Next: CI runs Firefox and the full suite; the owner approves the push and the release; then the ideas under ROADMAP "After `svg-scroll-draw/border`".
 
-## svg-scroll-draw-icons 0.5.0: released for the launch (2026-12-26), tag `icons-v0.5.0`
+## svg-scroll-draw-icons 0.5.1 (2026-12-27, Lucide 1.96.0) and 0.5.0 (2026-12-26): released for the launch
+
+To follow a new Lucide: set the four `lucide` devDependencies in `packages/icons`, `npm run build` there, compare `icon-nodes.json`, look at the new icons with `npm run storyboard <names>` (an odd order goes in `data/overrides.mjs`), then the counts (`git grep` the old one) and `npm run size`.
 
 Version in `packages/icons/package.json` and the lock file, script-tag URLs in its README, CHANGELOG section `` `svg-scroll-draw-icons` 0.5.0 `` with every case where 0.4 code behaves differently, "Upgrading from 0.4" in the package README.
 
