@@ -143,8 +143,8 @@
     "@angular/core": ">=17.3",
     "react": ">=17",
     "solid-js": ">=1.6 <2",
-    "svelte": ">=5",
-    "vue": ">=3"
+    "svelte": "^5.63.0",
+    "vue": "^3.5.48"
   },
   "peerDependenciesMeta": {
     "@angular/core": {
@@ -171,11 +171,11 @@
     "@angular/platform-browser": "~21.2.0",
     "@angular/platform-server": "~21.2.0",
     "@babel/core": "^7.26.0",
-    "@lucide/angular": "1.94.0",
+    "@lucide/angular": "1.96.0",
     "esbuild": "^0.28.2",
-    "lucide-react": "1.94.0",
-    "lucide-solid": "1.94.0",
-    "lucide-static": "1.94.0",
+    "lucide-react": "1.96.0",
+    "lucide-solid": "1.96.0",
+    "lucide-static": "1.96.0",
     "rxjs": "^7.8.0",
     "solid-js": "^1.9.13"
   },
