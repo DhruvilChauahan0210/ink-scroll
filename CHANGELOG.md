@@ -33,7 +33,7 @@ All notable changes to `svg-scroll-draw` are documented here.
 - **"A quarter of the bytes", not a fifth.** The balance's headline now says what
   its own figures do: 11.9 KB against 47.5.
 - **From the same maker.** The footer and both READMEs name
-  [Human Ink](https://human-ink.pages.dev) and scrollfx.
+  [Human Ink](https://human-ink-ui.vercel.app) and scrollfx.
 - **IndexNow works for the Cloudflare copy.** It only started on Vercel's deploy
   event. A push to `main` starts it too, and it waits until the live site's new
   `/build.txt` names the pushed commit before it sends anything.
