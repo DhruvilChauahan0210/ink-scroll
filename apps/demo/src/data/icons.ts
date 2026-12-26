@@ -6,12 +6,14 @@ import meta from 'svg-scroll-draw-icons/meta.json';
 import pkg from 'svg-scroll-draw-icons/package.json';
 import { icons } from 'svg-scroll-draw-icons/all';
 import * as MORPH from 'svg-scroll-draw-icons/morph';
+import overrides from '../../../../packages/icons/data/overrides.mjs';
 import { timing, paintStep, EASINGS, type IconData } from 'svg-scroll-draw-icons';
 
 export const ICONS_PKG = pkg.name;
 export const LUCIDE_VERSION = meta.lucide;
 export const ICON_COUNT = meta.count;
-export const ICONS_TUNED = meta.tuned;
+/** The icons whose draw order is written out by hand; every other icon's comes from the rules. */
+export const HAND_ORDERED = Object.keys(overrides);
 
 export interface IconMeta {
   name: string;
@@ -63,7 +65,7 @@ const ALIAS = new Map<string, string>();
 for (const m of ICON_META) for (const a of m.aliases) if (!BY_NAME.has(a)) ALIAS.set(a, m.name);
 const DATA = new Map(Object.values(icons as Record<string, IconData>).map((i) => [i.name, i]));
 
-/** The hand-reviewed icons, most used first. */
+/** The 200 most used icons, most used first. */
 export const TOP_ICONS = ICON_META.filter((m) => m.rank != null).sort((a, b) => a.rank! - b.rank!);
 
 export function iconMeta(name: string): IconMeta | undefined {

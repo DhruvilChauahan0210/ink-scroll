@@ -1,30 +1,17 @@
 'use client';
-import { createElement, forwardRef, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { createElement, forwardRef, useRef, useState } from 'react';
 import { mergeClasses, svgAttributes } from '../core/svg.js';
 import type { IconData, MorphController, MorphOptions, MorphPair } from '../core/types.js';
-import { findPair, morphIcon } from '../morph/runtime.js';
-import { DrawIcon, type DrawIconProps } from './DrawIcon.js';
+import { findPair, morphIcon, warnNoPair } from '../morph/runtime.js';
+import { DrawIcon, RENAME, useEasing, useIsoLayoutEffect, useSvgRef, type DrawIconProps } from './DrawIcon.js';
 import { useDrawIconContext } from './context.js';
 
-export interface MorphIconProps extends DrawIconProps, MorphOptions {}
+/** `N`: the names it can morph to, which each icon's own component gives. */
+export interface MorphIconProps<N extends string = string> extends DrawIconProps, MorphOptions<N> {}
 
 export interface MorphIconBaseProps extends MorphIconProps {
   /** An icon from `svg-scroll-draw-icons/morph`. */
   icon: IconData;
-}
-
-const useIsoLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
-
-const RENAME: Record<string, string> = {
-  class: 'className',
-  'stroke-width': 'strokeWidth',
-  'stroke-linecap': 'strokeLinecap',
-  'stroke-linejoin': 'strokeLinejoin',
-};
-
-function setRef<T>(ref: unknown, value: T | null): void {
-  if (typeof ref === 'function') ref(value);
-  else if (ref && typeof ref === 'object') (ref as { current: T | null }).current = value;
 }
 
 const Morphing = forwardRef<SVGSVGElement, MorphIconBaseProps & { pair: MorphPair }>(function Morphing(props, ref) {
@@ -47,7 +34,7 @@ const Morphing = forwardRef<SVGSVGElement, MorphIconBaseProps & { pair: MorphPai
     delay,
     stagger: _stagger,
     once,
-    easing,
+    easing: easingProp,
     scrollStart,
     scrollEnd,
     repeatDelay,
@@ -76,7 +63,8 @@ const Morphing = forwardRef<SVGSVGElement, MorphIconBaseProps & { pair: MorphPai
   });
   const svgProps: Record<string, unknown> = {};
   for (const [k, v] of Object.entries(attrs)) svgProps[RENAME[k] ?? k] = v;
-  const easingKey = typeof easing === 'function' ? easing : String(easing);
+  const easing = useEasing(easingProp);
+  const svgRef = useSvgRef(inner, ref);
 
   useIsoLayoutEffect(() => {
     if (!inner.current) return;
@@ -106,7 +94,7 @@ const Morphing = forwardRef<SVGSVGElement, MorphIconBaseProps & { pair: MorphPai
     };
     // `state` is read once, as the state to start in: later changes go through set() below.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [icon.name, morphTo, trigger, duration, delay, once, easingKey, scrollStart, scrollEnd, repeatDelay, controlled]);
+  }, [icon.name, morphTo, trigger, duration, delay, once, easing, scrollStart, scrollEnd, repeatDelay, controlled]);
 
   useIsoLayoutEffect(() => {
     controller.current?.set(state);
@@ -117,10 +105,7 @@ const Morphing = forwardRef<SVGSVGElement, MorphIconBaseProps & { pair: MorphPai
     {
       ...svgProps,
       ...rest,
-      ref: (el: SVGSVGElement | null) => {
-        inner.current = el;
-        setRef(ref, el);
-      },
+      ref: svgRef,
       suppressHydrationWarning: true,
     },
     ...shown.node.map(([tag, a], i) =>
@@ -140,9 +125,7 @@ export const MorphIcon = forwardRef<SVGSVGElement, MorphIconBaseProps>(function 
   const { morphTo, active, onActiveChange, ...rest } = props;
   const pair = findPair(props.icon, morphTo);
   if (!pair) {
-    if (morphTo && typeof console !== 'undefined') {
-      console.warn(`[svg-scroll-draw-icons] <${props.icon.name}>: no morph to "${morphTo}".`);
-    }
+    if (morphTo) warnNoPair(props.icon, morphTo);
     return createElement(DrawIcon, { ...rest, ref });
   }
   return createElement(Morphing, { ...props, pair, ref });

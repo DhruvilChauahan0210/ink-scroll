@@ -1,5 +1,9 @@
-/** One Lucide element: its tag and attributes, exactly as Lucide writes them. */
-export type IconNode = [tag: string, attrs: Record<string, string>][];
+/**
+ * One Lucide element: its tag and attributes, exactly as Lucide writes them.
+ * Takes Lucide's own `IconNode` type too, whose attributes are any type and
+ * whose third item (nested elements, which no Lucide icon has) is not drawn.
+ */
+export type IconNode = [tag: string, attrs: Record<string, any>, children?: unknown][];
 
 /**
  * How one element draws, in the element's Lucide order:
@@ -31,6 +35,11 @@ export interface IconData {
   morph?: (svg: Element, icon: IconData, options: DrawOptions & MorphOptions & { host?: Element }) => MorphController;
 }
 
+/** An icon's data from a `/morph` entry. `N`: the names it can morph to. */
+export interface MorphIconData<N extends string = string> extends IconData {
+  morphs: { [K in N]: MorphPair };
+}
+
 /**
  * One stroke of a morph pair, worked out at build time: `[from, to?, opts?]`.
  * `from` and `to` are the stroke in the two icons as the same number of cubics
@@ -53,9 +62,9 @@ export interface MorphPair {
 /**
  * What starts the draw.
  *
- * - `view` (default): drawn over `duration` when it scrolls into view.
+ * - `view` (default): drawn over `duration` the first time it scrolls into view (`once: false`: every time).
  * - `scroll`: drawn by the scroll position as the icon moves up the screen.
- * - `hover`: shown whole; redraws when the pointer enters it (or the button or link around it) or it gets keyboard focus.
+ * - `hover`: shown whole; redraws when the pointer enters it (or its host: see `target`) or it gets keyboard focus.
  * - `click`: shown whole; redraws on click.
  * - `mount`: drawn once, as soon as it is on the page.
  * - `loop`: draws, holds for `repeatDelay`, and draws again, while on screen.
@@ -66,18 +75,26 @@ export type Trigger = 'scroll' | 'view' | 'hover' | 'click' | 'mount' | 'loop' |
 export type EasingName = 'linear' | 'ease-in' | 'ease-out' | 'ease-in-out';
 
 /**
+ * `N`, offered by an editor, or any string: a name can come from data. Written
+ * as a condition so that TypeScript compares what it comes to, and not the two
+ * `N`s: every morph icon is a `MorphIconComponent`, whatever its names.
+ */
+export type MorphName<N extends string = string> = (N extends string ? N : never) | (string & {});
+
+/**
  * The morph props, for an icon from a `/morph` entry. With `morphTo` the
  * trigger starts the morph instead of the draw: `click` (the default) toggles,
  * `hover` morphs while hovered or focused, `scroll` follows the scroll window,
  * `view` and `mount` morph once, `loop` morphs back and forth, `none` waits
- * for `active` to change.
+ * for `active` to change. The default is `click` with `active` given too: it
+ * then asks `onActiveChange` for the other state, and without one does nothing.
  */
-export interface MorphOptions {
-  /** The icon to morph into: `'x'`, `'arrow-left'`, `'ArrowLeft'`. */
-  morphTo?: string;
+export interface MorphOptions<N extends string = string> {
+  /** The icon to morph into: `'x'`, `'arrow-left'`, `'ArrowLeft'`. An editor offers the names the icon has a pair with; any other string is allowed, and warned about when it runs. */
+  morphTo?: MorphName<N>;
   /**
    * The state: `true` shows the `morphTo` icon, `false` this one; changing it
-   * morphs. Given, it is controlled: a trigger only calls `onActiveChange`.
+   * morphs. Given, it is controlled: a trigger (still `click` by default) only calls `onActiveChange`.
    */
   active?: boolean;
   /** Called when a trigger morphs the icon, with the state it morphs to. */
@@ -97,7 +114,10 @@ export interface DrawOptions {
    * Default 0.85.
    */
   stagger?: number;
-  /** Draw only the first time (scroll: never undraw on scrolling back; view/hover/click: only once). */
+  /**
+   * Draw only the first time (scroll: never undraw on scrolling back).
+   * Default `true` for `view`, `false` for every other trigger.
+   */
   once?: boolean;
   /** Each stroke's easing. Default `'ease-in-out'` (`'linear'` for scroll). */
   easing?: EasingName | ((t: number) => number);
@@ -107,7 +127,10 @@ export interface DrawOptions {
   scrollEnd?: string;
   /** Loop trigger: milliseconds to hold the drawn icon before drawing again. Default 1200. */
   repeatDelay?: number;
-  /** Hover and click triggers: the element that listens. Default: the closest button, link, label or summary around the icon, else the icon. */
+  /**
+   * Hover and click triggers: the element that listens. Default: the nearest element around the icon marked
+   * `data-draw-host`, else the button, link, label, summary, tab, option or menu item it sits in, else the icon.
+   */
   target?: Element | null;
   /** Called each time a draw completes. */
   onComplete?: () => void;
@@ -141,4 +164,4 @@ export interface IconProps extends Omit<DrawOptions, 'target'> {
 }
 
 /** The props of an icon from a `/morph` entry: an icon's, plus `morphTo`, `active` and `onActiveChange`. */
-export interface MorphIconProps extends IconProps, MorphOptions {}
+export interface MorphIconProps<N extends string = string> extends IconProps, MorphOptions<N> {}

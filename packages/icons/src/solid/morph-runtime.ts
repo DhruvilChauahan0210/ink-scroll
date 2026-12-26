@@ -9,21 +9,22 @@
  * Its own entry, so an app that never morphs never bundles the morph code.
  */
 import { createComponent, createEffect, createMemo, createSignal, mergeProps, on, onCleanup, splitProps, untrack, useContext, type JSX } from 'solid-js';
-import { findPair, morphIcon } from '../morph/runtime.js';
+import { findPair, morphIcon, warnNoPair } from '../morph/runtime.js';
 import type { IconData, MorphController, MorphOptions, MorphPair } from '../core/types.js';
 import { Icon, LucideContext, element, renderNode, setRef, solidAttributes, type LucideProps } from './runtime.js';
 
 export type { IconData, MorphController, MorphOptions, MorphPair, Trigger } from '../core/types.js';
 
 /** The props of an icon from `/solid/morph`: a drawing icon's, plus `morphTo`, `active` and `onActiveChange`. */
-export interface MorphIconProps extends LucideProps, MorphOptions {}
+export interface MorphIconProps<N extends string = string> extends LucideProps, MorphOptions<N> {}
 
 export interface MorphIconBaseProps extends MorphIconProps {
   /** An icon from `svg-scroll-draw-icons/morph`. */
   icon: IconData;
 }
 
-export type MorphIconComponent = (props: MorphIconProps) => JSX.Element;
+/** One morph icon's component. `N`: the names it can morph to. */
+export type MorphIconComponent<N extends string = string> = (props: MorphIconProps<N>) => JSX.Element;
 
 const MORPH_KEYS = ['trigger', 'duration', 'delay', 'once', 'easing', 'scrollStart', 'scrollEnd', 'repeatDelay'] as const;
 
@@ -100,7 +101,7 @@ export function MorphIcon(props: MorphIconBaseProps): JSX.Element {
   return createMemo(() => {
     const p = pair();
     if (p) return untrack(() => createComponent(Morphing, mergeProps(props, { pair: p })));
-    if (props.morphTo && typeof console !== 'undefined') console.warn(`[svg-scroll-draw-icons] <${props.icon.name}>: no morph to "${props.morphTo}".`);
+    if (props.morphTo) warnNoPair(props.icon, props.morphTo);
     const [, plain] = splitProps(props, ['morphTo', 'active', 'onActiveChange']);
     return untrack(() => createComponent(Icon, plain));
   }) as unknown as JSX.Element;

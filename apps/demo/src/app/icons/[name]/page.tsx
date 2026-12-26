@@ -12,7 +12,7 @@ import { MorphPairsLazy } from '@/components/icons/MorphPairsLazy';
 import { pascal, sentence, titled } from '@/components/icons/snippets';
 import { jsonLd, SITE_URL } from '@/lib/json-ld';
 import {
-  ICONS_PKG, ICON_META, LUCIDE_VERSION, TOP_ICONS, drawSteps, frameSvg, iconData, iconMeta, morphGroupOf, morphIconData, morphPairsOf, neighbours, relatedIcons, stepSvg,
+  ICONS_PKG, ICON_META, LUCIDE_VERSION, HAND_ORDERED, drawSteps, frameSvg, iconData, iconMeta, morphGroupOf, morphIconData, morphPairsOf, neighbours, relatedIcons, stepSvg,
 } from '@/data/icons';
 
 /**
@@ -105,7 +105,7 @@ export default async function IconPage({ params }: Props) {
         <header className="pg-head">
           <p className="pg-kicker">
             <span><Link href="/icons">icons</Link> / {name}</span>
-            <span>{meta.tuned ? <b>order reviewed by hand</b> : 'order from the rules'}</span>
+            <span>{HAND_ORDERED.includes(name) ? <b>order written by hand</b> : 'order from the rules'}</span>
           </p>
           <h1 className="pg-title">{P}</h1>
           <p className="pg-lede">
@@ -166,8 +166,8 @@ export default async function IconPage({ params }: Props) {
                 ))}
               </ol>
               <p className="gd-p">
-                {meta.tuned
-                  ? `One of the ${TOP_ICONS.length} most used icons: its order was checked by hand.`
+                {HAND_ORDERED.includes(name)
+                  ? `One of the ${HAND_ORDERED.length} icons whose order is written by hand, where the rules drew it wrong.`
                   : 'Its order comes from the package’s rules: outline first, arrowheads after their shaft, strokes the way a hand writes them, circles from 12 o’clock.'}{' '}
                 <Link href="/icons#order" className="underline">How the order is decided</Link>.
               </p>

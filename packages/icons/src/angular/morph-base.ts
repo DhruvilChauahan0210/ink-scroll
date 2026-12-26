@@ -1,6 +1,6 @@
 import { Directive, booleanAttribute, computed, effect, input, output, signal, untracked } from '@angular/core';
-import { findPair, morphIcon } from '../morph/runtime.js';
-import type { IconData, MorphController, MorphPair } from '../core/types.js';
+import { findPair, morphIcon, warnNoPair } from '../morph/runtime.js';
+import type { IconData, MorphController, MorphName, MorphPair } from '../core/types.js';
 import { LucideIconBase } from './base.js';
 
 /**
@@ -14,9 +14,9 @@ import { LucideIconBase } from './base.js';
  * emits `activeChange`. Without `morphTo` the icon draws like any other.
  */
 @Directive()
-export abstract class LucideMorphIconBase extends LucideIconBase {
+export abstract class LucideMorphIconBase<N extends string = string> extends LucideIconBase {
   /** The icon to morph into: `'x'`, `'arrow-left'` or `'ArrowLeft'`. */
-  readonly morphTo = input<string | undefined>();
+  readonly morphTo = input<MorphName<N> | undefined>();
   /** The state: `true` shows the `morphTo` icon. Given, it is controlled. */
   readonly active = input<boolean | undefined, unknown>(undefined, { transform: (v) => (v == null ? undefined : booleanAttribute(v)) });
   /** A trigger asks for this state (with `[(active)]`, it sets it). */
@@ -49,7 +49,11 @@ export abstract class LucideMorphIconBase extends LucideIconBase {
 
   protected override start(): void {
     const icon = this.icon();
-    if (!this.pair() || !icon) return super.start();
+    if (!this.pair() || !icon) {
+      const name = this.morphTo();
+      if (icon && name) warnNoPair(icon, name);
+      return super.start();
+    }
     this.controller?.destroy();
     this.controller = morphIcon(this.svgElement(), icon, {
       // The morph's trigger and timing are its own, not the provided draw defaults.

@@ -1,6 +1,6 @@
 {
   "name": "svg-scroll-draw-icons",
-  "version": "0.4.1",
+  "version": "0.5.0",
   "description": "Lucide-compatible icons that draw themselves, and 105 morph pairs (menu to x, play to pause, sun to moon, copy to check, loading to done). Same names and props as lucide-react, lucide-solid and @lucide/angular, built on svg-scroll-draw. React, Vue, Svelte, Solid, Angular, vanilla JS, a web component and a script-tag build.",
   "keywords": [
     "icons",
@@ -38,7 +38,8 @@
   "sideEffects": [
     "./dist/element/define.js",
     "./dist/all.js",
-    "./dist/cdn/*"
+    "./dist/cdn/*",
+    "./dist/no-flash.css"
   ],
   "main": "./dist/index.js",
   "module": "./dist/index.js",
@@ -112,6 +113,7 @@
       "types": "./dist/angular/morph/index.d.ts",
       "default": "./dist/angular/morph/index.js"
     },
+    "./no-flash.css": "./dist/no-flash.css",
     "./meta.json": "./dist/meta.json",
     "./cdn/*": "./dist/cdn/*",
     "./package.json": "./package.json"

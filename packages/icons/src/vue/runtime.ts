@@ -29,6 +29,21 @@ export const iconProps = {
 
 const DRAW_KEYS = ['trigger', 'duration', 'delay', 'stagger', 'once', 'easing', 'scrollStart', 'scrollEnd', 'repeatDelay'] as const;
 
+/**
+ * Read a draw option, an easing function as one stand-in for whichever is the
+ * latest: written inline it is a new function on every render, and would start the draw over.
+ */
+export function steadyEasing<K extends string>(read: (k: K) => unknown): (k: K) => unknown {
+  let latest: (t: number) => number;
+  const standIn = (t: number): number => latest(t);
+  return (k) => {
+    const v = read(k);
+    if (k !== 'easing' || typeof v !== 'function') return v;
+    latest = v as typeof latest;
+    return standIn;
+  };
+}
+
 function makeComponent(fixed: IconData | null, displayName: string) {
   return defineComponent({
     name: displayName,
@@ -42,16 +57,18 @@ function makeComponent(fixed: IconData | null, displayName: string) {
       const pick = <K extends keyof IconProps>(k: K): IconProps[K] => (p[k as keyof typeof p] ?? defaults[k]) as IconProps[K];
       const icon = (): IconData => fixed ?? { name: '', node: p.iconNode ?? [] };
 
+      const option = steadyEasing(pick);
       const start = (): void => {
         controller?.destroy();
         if (!el.value) return;
         const o: DrawOptions = {};
-        for (const k of DRAW_KEYS) (o as Record<string, unknown>)[k] = pick(k);
+        for (const k of DRAW_KEYS) (o as Record<string, unknown>)[k] = option(k);
         o.onComplete = () => emit('drawComplete');
         controller = drawIcon(el.value, icon(), o);
       };
       onMounted(start);
-      watch(() => [...DRAW_KEYS.map((k) => pick(k)), p.iconNode], start);
+      // Each compared by value, and after the render: the new elements are in the page by then.
+      watch([...DRAW_KEYS.map((k) => () => option(k)), () => JSON.stringify(p.iconNode)], start, { flush: 'post' });
       onBeforeUnmount(() => controller?.destroy());
       expose({ play: () => controller?.play(), seek: (v: number) => controller?.seek(v) });
 
