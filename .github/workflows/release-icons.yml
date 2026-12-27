@@ -79,7 +79,7 @@ jobs:
       - name: Type check the icons
         run: npm run typecheck --workspace=packages/icons
 
-      # 2,199 icon modules from the pinned Lucide, and the morph pairs.
+      # 2,212 icon modules from the pinned Lucide, and the morph pairs.
       - name: Build the icons
         run: npm run build:icons
 

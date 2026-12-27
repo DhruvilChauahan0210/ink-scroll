@@ -17,7 +17,7 @@ const VERSUS_PAGES_DATE = "2026-12-26";
 const EXAMPLE_PAGES_DATE = "2026-12-26";
 const GUIDE_PAGES_DATE = "2026-12-26";
 // /icons/[name]: one page per icon, from the icon package's data.
-const ICON_PAGES_DATE = "2026-12-26";
+const ICON_PAGES_DATE = "2026-12-27";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   return [
@@ -49,7 +49,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     },
     {
       url: `${SITE_URL}/icons`,
-      lastModified: new Date("2026-12-26"),
+      lastModified: new Date("2026-12-27"),
       changeFrequency: "monthly",
       priority: 0.8,
     },

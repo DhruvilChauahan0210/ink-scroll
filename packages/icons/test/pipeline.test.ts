@@ -143,7 +143,8 @@ describe('the hand-tuned top 200', () => {
   it('has every one reviewed: overridden or listed as right by the auto rules', async () => {
     const { icons } = await data();
     const top = icons.filter((i) => i.top).map((i) => i.name).sort();
-    const reviewed = [...Object.keys(overrides), ...REVIEWED].sort();
+    // An override may be for an icon outside the top 200 too.
+    const reviewed = [...Object.keys(overrides).filter((n) => top.includes(n)), ...REVIEWED].sort();
     expect(reviewed).toEqual(top);
   });
 
@@ -152,6 +153,9 @@ describe('the hand-tuned top 200', () => {
     expect(x.plan!.map((s) => s[0])).toEqual([1, 0]);
     const trophy = await icon('trophy');
     expect(trophy.plan!.map((s) => s[0])).toEqual([2, 2, 1, 3, 0, 1]);
+    // The slash comes last, outside the top 200 too.
+    const off = await icon('laptop-minimal-off');
+    expect(off.plan!.map((s) => s[0])).toEqual([1, 0, 3, 2]);
   });
 
   it('rejects a broken override with the icon name', () => {

@@ -18,9 +18,9 @@
 
 ---
 
-## Icons (`packages/icons`, svg-scroll-draw-icons 0.5.0, tag `icons-v0.5.0`, 2026-12-26; 0.4.1, tag `icons-v0.4.1`; 0.4.0 merged in PR #45; 0.3.0 merged in PR #43, tag `icons-v0.3.0`; 0.2.0 on npm with provenance since 2026-12-18)
+## Icons (`packages/icons`, svg-scroll-draw-icons 0.5.1, tag `icons-v0.5.1`, 2026-12-27; 0.5.0, tag `icons-v0.5.0`; 0.4.1, tag `icons-v0.4.1`; 0.4.0 merged in PR #45; 0.3.0 merged in PR #43, tag `icons-v0.3.0`; 0.2.0 on npm with provenance since 2026-12-18)
 
-- [x] Pipeline: `scripts/generate.mjs` reads lucide-react / lucide-static 1.94.0 (pinned devDependencies) and writes 2,199 icon modules + React, Vue, Svelte modules + `meta.json`
+- [x] Pipeline: `scripts/generate.mjs` reads lucide-react / lucide-static 1.96.0 (pinned devDependencies) and writes 2,212 icon modules + React, Vue, Svelte modules + `meta.json`
 - [x] Draw order: auto rules (`scripts/lib/plan.mjs`) + 9 overrides; top 200 reviewed (`data/`)
 - [x] Runtime: shared painter; scroll via `svg-scroll-draw/progress`; view/hover/click/mount/loop time-based; reduced motion; no-flash marker
 - [x] Default trigger `view` (0.2.0, breaking; was `scroll`)
@@ -46,6 +46,7 @@
 - [x] Fixed since 0.4.0 (2026-12-23): Solid morphs when the app sets `active`; no frame of the finished icon before a morph (`set()` in `src/morph/runtime.ts`); `e2e/painted.ts` checks what the frames paint
 - [x] 0.4.1 (2026-12-24): the release of these two fixes, by the `icons-v0.4.1` tag
 - [x] 0.5.0 (2026-12-26): `view` draws once; a click works with `active`; one list of hover hosts with `data-draw-host`; `no-flash.css` of its own; printing; morph icons render from a React Server Component (checked with `next build` on the packed tarball); typed `morphTo` that takes any string; every lucide-react name found by `createIcon` and `morphTo`; one shared IntersectionObserver
+- [x] 0.5.1 (2026-12-27): Lucide 1.96.0, 13 more icons (2,212), 6 redrawn by Lucide; two of the new ones have a hand-set order
 - [x] 0.5.0's README and site samples (103: React, Vue, Svelte, Solid, Angular, script tag, element) run against the packed tarball in Chromium
 - [x] Site: `/icons.json`, linked from `/llms.txt`; "Loading, then done" on `/morphing-icons`
 

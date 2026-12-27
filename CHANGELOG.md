@@ -277,6 +277,17 @@ All notable changes to `svg-scroll-draw` are documented here.
   and a live demo, linked where the other drop-ins are; `/docs#annotate`
   with the seven types drawing as they scroll in.
 
+### `svg-scroll-draw-icons` 0.5.1 (`packages/icons`, 2026-12-27)
+
+- **Lucide 1.96.0: 2,212 icons, 13 more.** `badge-off`, `calendar-day-first`,
+  `calendar-day-last`, `calendar-dot`, `car-plug`, `car-zap`, `laptop-minimal-off`,
+  `laptop-minimal-x`, `leather-off`, `parallelogram`, `search-plus`, `tag-cog` and
+  `user-clock`, in every framework and with a page each. No icon was removed or renamed.
+- **Six icons have Lucide's new shapes:** `bitcoin`, `git-branch-plus`, `joystick`,
+  `lasso-select`, `mail-search` and `regex`.
+- `car-zap` draws the car before the bolt, and `laptop-minimal-off` its slash last:
+  the rules had both the other way round.
+
 ### `svg-scroll-draw-icons` 0.5.0 (`packages/icons`, 2026-12-26)
 
 What changes for code written for 0.4:

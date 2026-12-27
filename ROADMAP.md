@@ -34,7 +34,7 @@
 - [x] Publish later versions from CI with provenance: `.github/workflows/release-icons.yml` on `icons-v*` tags (0.2.0, 2026-12-18); the trusted publisher entry on npmjs.com is the owner's
 - [x] Default trigger settled: `view` (0.2.0)
 - [x] `/icons` gallery on the docs site (2026-12-17, branch `feat/icons`): search, hover / scroll / loop, code per framework
-- [x] One page per icon, `/icons/[name]` (2,199 pages, all built with the site)
+- [x] One page per icon, `/icons/[name]` (2,212 pages, all built with the site)
 - [ ] Flip `ON_NPM` in `/icons` when the package is published; request indexing for `/icons` and the top icon pages
 - [x] Search pages per framework: `/react-animated-icons`, `/vue-animated-icons`, `/svelte-animated-icons`, and the post `/blog/animate-lucide-icons-react` (2026-12-18)
 - [ ] Solid, Angular and a vanilla/CDN page in the same template, once those entries ship
@@ -42,6 +42,7 @@
 - [x] More pairs (0.4.0): 105 in six groups, most from `auto: true` rules; strokes that appear draw themselves in; `/morphing-icons`
 - [x] 0.4.1: Solid morphs when the app sets the state, and no flash of the finished icon before a morph (fixed 2026-12-23, released 2026-12-24)
 - [x] 0.5.0 (2026-12-26): `view` draws once, a click works with `active`, `data-draw-host`, its own `no-flash.css`, printing, morph icons in React Server Components, typed `morphTo`
+- [x] 0.5.1 (2026-12-27): Lucide 1.96.0, all 2,212 icons
 - [ ] Chains of three as one icon (sun → moon → monitor for a light/dark/system switch; volume-x → volume-1 → volume-2): `morphTo` takes one name today
 - [ ] Any icon into any other through `svg-scroll-draw/morph` at runtime
 - [ ] A pair whose data is only its own: today an icon from `/morph` brings every pair it is in (Check: nine, 10.8 KB in React); per-pair entries would let `<Copy morphTo="check" />` skip the rest

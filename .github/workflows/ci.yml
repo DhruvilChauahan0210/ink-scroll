@@ -51,7 +51,7 @@ jobs:
         run: npm run build:lib
 
       # The site imports svg-scroll-draw-icons (packages/icons) through its
-      # dist/, which only exists after this build: 2,199 icon modules generated
+      # dist/, which only exists after this build: 2,212 icon modules generated
       # from the pinned Lucide.
       - name: Build icons package
         run: npm run build:icons

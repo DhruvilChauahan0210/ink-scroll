@@ -1,5 +1,5 @@
 /**
- * /icons/<name> is one template rendering 2,199 pages. The per-page crawls
+ * /icons/<name> is one template rendering 2,212 pages. The per-page crawls
  * (test-a11y: axe in Chromium, twice per page plus a light pass; test-seo)
  * would spend most of CI's time on them, so they check a sample: twelve icons
  * in a row, A–Z, around /icons/check. In a row, because each page links its

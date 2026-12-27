@@ -64,7 +64,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     ],
     alternates: { canonical: `/icons/${name}` },
     // The /icons image, prerendered once: a per-icon image was rendered on every
-    // request for 2,199 pages and counted against Vercel's Fast Origin Transfer.
+    // request for 2,212 pages and counted against Vercel's Fast Origin Transfer.
     openGraph: { title: t, description: d, url: `${SITE_URL}/icons/${name}`, images: [{ url: '/icons/opengraph-image', width: 1200, height: 630, alt: 'Animated icons, Lucide-compatible' }] },
     twitter: { card: 'summary_large_image', title: t, description: d },
   };
