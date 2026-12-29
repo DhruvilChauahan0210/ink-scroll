@@ -1923,6 +1923,17 @@ The first icon costs 0.36 kB gzip more in React than 0.4.1's (5.95 kB, was
 
 ---
 
+## [2.36.1] — 2026-12-29
+
+### Fixed
+
+- **Links go to the main address.** The npm page's homepage, every link in its
+  README and the docs link that `npx svg-scroll-draw init` prints named
+  `svg-scroll-draw.pages.dev`, the site's backup copy. They name
+  `svg-scroll-draw.vercel.app` again. Nothing else in the package changed.
+
+---
+
 ## [2.36.0] — 2026-12-23
 
 ### Added: `svg-scroll-draw/smooth`, smooth scrolling on the real scroll position

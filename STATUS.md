@@ -1,18 +1,18 @@
 # Project Status — svg-scroll-draw
 
-> Current version: **2.36.0** (`svg-scroll-draw/smooth`: smooth scrolling on the real scroll position); 2.35.0 before it on npm
+> Current version: **2.36.1** (the npm page and `init` link to the main address again); 2.36.0 before it on npm (`svg-scroll-draw/smooth`)
 > Tests: **1351 unit** across 56 suites · **446 browser tests** per engine (1338 runs
 > across Chromium/Firefox/WebKit) · **218 mutations**, each caught by the one test
 > named for it · **91.5% line coverage** (gate 90/90/82/82)
 > Bundle: **11.9 KB gzipped** (main entry as shipped files, chunks included; per-API entries from 0.3 KB) · zero runtime dependencies
-> Last updated: 2026-12-26
+> Last updated: 2026-12-29
 
 ---
 
 ## Hosting
 
 - [x] Plain-file build for a host with no server: `npm run build:static --workspace=apps/demo` (2026-12-23); `main` is Cloudflare's production branch
-- [x] Main address back on svg-scroll-draw.vercel.app, in the code (2026-12-26); Vercel itself is paused until 2027-01-19 or an upgrade
+- [x] Main address back on svg-scroll-draw.vercel.app, in the code and live (2026-12-26)
 - [x] Backup copy live at svg-scroll-draw.pages.dev (Cloudflare Pages, free, Node 26.15.1): 2,324 pages checked (2026-12-23)
 - [x] Scroll-scrubbed films seek on Cloudflare: `scripts/range-worker.mjs` answers the Range requests Pages ignores (2026-12-23)
 
