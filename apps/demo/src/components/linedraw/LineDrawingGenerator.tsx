@@ -4,7 +4,10 @@ import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactN
 import Link from 'next/link';
 import type { ScrollDrawOptions } from 'svg-scroll-draw';
 import { CodeBox } from '@/components/site/CodeBox';
+import { OpenSvg } from '@/components/tool-kit/OpenSvg';
+import { SaveMotion } from '@/components/tool-kit/SaveMotion';
 import { ToolExport } from '@/components/tool-kit/ToolExport';
+import { svgSource } from '@/lib/animation-export';
 import { sanitizeSvg, type Sanitized } from '@/lib/svg-sanitize';
 import { downloadText } from '@/lib/tool-export';
 import {
@@ -12,7 +15,7 @@ import {
   fmt, htmlPage, measure, round, toDom, toTree, type Easing, type Loop, type Measured, type Order, type Output, type OutputKey,
   type Settings, type StrokeMode, type Tree,
 } from './generate';
-import { SAMPLE } from './sample';
+import { SAMPLE, SAMPLES } from './sample';
 
 /**
  * The SVG line drawing generator.
@@ -131,6 +134,14 @@ export function LineDrawingGenerator({ version }: { version: string }) {
           />
         </label>
 
+        <div className="ldg-samples" role="group" aria-label="Open a file or try a sample">
+          <OpenSvg className="ldg-open" onText={setInput} />
+          <span>or try</span>
+          {SAMPLES.map((x) => (
+            <button key={x.name} type="button" aria-pressed={input === x.svg} onClick={() => setInput(x.svg)}>{x.name}</button>
+          ))}
+        </div>
+
         <div className="ldg-controls">
           <div className="ldg-grid">
             <Field label={`duration · ${fmt(s.duration, 1)}s`}>
@@ -191,7 +202,6 @@ export function LineDrawingGenerator({ version }: { version: string }) {
             </Field>
             <Field label="input">
               <span className="ldg-pair">
-                <button type="button" className="ldg-btn" onClick={() => setInput(SAMPLE)}>Sample</button>
                 <button type="button" className="ldg-btn" onClick={() => setInput('')}>Clear</button>
                 <button type="button" className="ldg-btn" onClick={() => setS(DEFAULTS)}>Reset</button>
               </span>
@@ -225,6 +235,15 @@ export function LineDrawingGenerator({ version }: { version: string }) {
         {error && <p className="ldg-error" role="alert">{error}</p>}
         <div hidden={!!error || !out}>
           {out && <Preview out={out} loop={s.loop} reduced={reduced} />}
+          {out && (
+            <SaveMotion
+              name="line-drawing"
+              onSvg={download}
+              make={({ size, ink }) => svgSource(toDom(out.preview) as SVGSVGElement, {
+                size, ink, loop, seconds: loop ? out.timeline.cycle : out.timeline.run,
+              })}
+            />
+          )}
         </div>
         <div ref={measureHost} className="ldg-measure" aria-hidden="true" />
       </div>

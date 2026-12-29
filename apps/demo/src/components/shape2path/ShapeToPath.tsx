@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { CodeBox } from '@/components/site/CodeBox';
+import { OpenSvg } from '@/components/tool-kit/OpenSvg';
 import { ToolExport } from '@/components/tool-kit/ToolExport';
 import { sanitizeSvg } from '@/lib/svg-sanitize';
 import { downloadText, withSource } from '@/lib/tool-export';
@@ -180,7 +181,7 @@ export function ShapeToPath({ version }: { version: string }) {
   const code = useMemo(() => {
     if (!ok) return '';
     if (tab === 'svg') return withSource(ok.output, SLUG, 'svg');
-    if (tab === 'd') return withSource(pathData(ok.rows), SLUG, 'js');
+    if (tab === 'd') return withSource(pathData(ok.all), SLUG, 'js');
     if (tab === 'js') return withSource(jsCode(stagger, plan.ellipse, allPaths, version), SLUG, 'js');
     if (previewError) return '// There is no preview to write this from. The SVG tab has the conversion.';
     return drawing ? withSource(reactCode(drawing.jsx, stagger, plan.ellipse), SLUG, 'tsx') : '';
@@ -234,8 +235,9 @@ export function ShapeToPath({ version }: { version: string }) {
               label="Decimal places"
             />
           </Field>
-          <Field label="input">
-            <span className="s2p-pair">
+          <Field label="input" wide>
+            <span className="s2p-actions">
+              <OpenSvg className="s2p-btn" onText={setInput} />
               <button type="button" className="s2p-btn" onClick={() => setInput(SAMPLE)}>Sample</button>
               <button type="button" className="s2p-btn" onClick={() => setInput('')}>Clear</button>
             </span>
@@ -324,7 +326,7 @@ export function ShapeToPath({ version }: { version: string }) {
             <div className="s2p-code-bar">
               <div className="s2p-tabs" role="tablist" aria-label="Output">
                 {TABS.map(([k, label]) => (
-                  <button key={k} type="button" role="tab" aria-selected={tab === k} className="s2p-tab" onClick={() => setTab(k)}>{label}</button>
+                  <button key={k} type="button" role="tab" aria-selected={tab === k} className="s2p-tab" onClick={() => setTab(k)}>{k === 'd' ? `${label} · ${ok.all.length}` : label}</button>
                 ))}
               </div>
               <button type="button" className="s2p-btn s2p-dl" onClick={download}>↓ Download .svg</button>

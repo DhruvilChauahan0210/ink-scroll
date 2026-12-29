@@ -2,8 +2,10 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { CodeBox } from '@/components/site/CodeBox';
+import { SaveMotion } from '@/components/tool-kit/SaveMotion';
 import { ToolExport } from '@/components/tool-kit/ToolExport';
 import { progressAt, triggerAt } from '@/data/trigger';
+import { typewriterSource } from './frames';
 import {
   CARETS, INITIAL, LIMITS, MAX_LEN, MAX_PHRASES, MODES, REACHES, SCROLL_START, TAB_LABEL, FILE_OF, TITLE,
   charCount, codeFor, cssLettersAt, cssTimes, endOf, firstLine, fmtS, followCaret, fullText, hasAstral, hasWide,
@@ -230,6 +232,8 @@ export function TypewriterGenerator({ version }: { version: string }) {
           </fieldset>
         </div>
 
+        <SaveMotion name="typewriter" make={(o) => typewriterSource(s, { ...o, ...fontsOf() })} />
+
         <Messages s={s} phrases={phrases} reduced={reduced} />
       </div>
 
@@ -255,6 +259,15 @@ export function TypewriterGenerator({ version }: { version: string }) {
   );
 }
 
+/** The preview's two typefaces, as the canvas needs them: names, not CSS variables. */
+function fontsOf(): { mono: string; sans: string } {
+  const site = getComputedStyle(document.querySelector('.typ') ?? document.body);
+  return {
+    mono: 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace',
+    sans: site.getPropertyValue('--sans').trim() || 'sans-serif',
+  };
+}
+
 // ── Messages ─────────────────────────────────────────────────────────────────
 
 function Messages({ s, phrases, reduced }: { s: Settings; phrases: string[]; reduced: boolean }) {
@@ -264,7 +277,7 @@ function Messages({ s, phrases, reduced }: { s: Settings; phrases: string[]; red
     out.push(
       <p key="one" className="typ-note">
         {s.mode === 'css' ? 'CSS types one line, so this way uses the first.' : 'This way types one text: the first line.'} To
-        type the others in turn, use the JS typer.
+        type the others in turn, use the JS typer{s.mode === 'css' ? <>; to type them one under another in CSS, see <a href="#lines">several lines</a></> : null}.
       </p>,
     );
   }

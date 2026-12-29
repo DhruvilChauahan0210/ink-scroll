@@ -208,3 +208,11 @@
   .site .ldg-ref td:first-child { width: auto; }
   .site .ldg-ref td[data-k]::before { content: attr(data-k); margin-right: 8px; font: 500 10px/1.4 var(--mono); color: var(--fg-3); }
 }
+
+/* The sample drawings, under the text box. */
+.site .ldg-samples { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; padding: 10px 16px; border-bottom: 1px solid var(--line); }
+.site .ldg-samples span { font: 500 10px/1.4 var(--mono); color: var(--fg-3); }
+.site .ldg-samples .ldg-open { padding: 8px 14px; border: 1px solid var(--line-2); background: transparent; font: 500 12px/1 var(--mono); color: var(--fg); cursor: pointer; }
+.site .ldg-samples .ldg-open:hover, .site .ldg-samples .ldg-open:focus-visible { border-color: var(--fg); }
+.site .ldg-samples button:not(.ldg-open) { padding: 4px 0; border: 0; border-bottom: 1px solid var(--line-2); background: transparent; font: 500 12px/1.2 var(--mono); color: var(--fg-2); cursor: pointer; }
+.site .ldg-samples button:hover, .site .ldg-samples button:focus-visible, .site .ldg-samples button[aria-pressed='true'] { border-bottom-color: var(--fg); color: var(--fg); outline: 0; }

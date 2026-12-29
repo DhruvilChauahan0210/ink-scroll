@@ -9,6 +9,7 @@ import { jsonLd, SITE_URL } from '@/lib/json-ld';
 import { CodeBox } from '@/components/site/CodeBox';
 import { ToolNextStep } from '@/components/tool-kit/ToolNextStep';
 import { TypewriterGenerator } from '@/components/typewriter/TypewriterGenerator';
+import { MultiLine } from '@/components/typewriter/MultiLine';
 import { StepsFigure } from '@/components/typewriter/StepsFigure';
 import {
   CARETS, INITIAL, MODES, SCROLL_START, SLUG, TYPER_FN, cssTimes, endOf, fmtS, jsCode, phrasesOf, typeCss, typerLength,
@@ -21,9 +22,9 @@ import { C, Note, Sec, Toc } from '@/components/stack/parts';
 // answers people mean by them, and says when each one fits: pure CSS on
 // steps(), letters typed by the scroll (scrollText), and a small JS typer that
 // deletes and retypes.
-const TITLE = 'Typewriter Effect Generator: CSS & JS Typing Animation';
+const TITLE = 'Typewriter Effect Generator: CSS, JS & Animated GIF';
 const DESCRIPTION =
-  'Make a typewriter effect in pure CSS with steps(), typed as the reader scrolls, or with a JS typer that deletes and retypes. Preview it, copy CSS, JS or React.';
+  'Make a typing animation online: copy the typewriter effect as CSS, for one line or several, as JavaScript or React, or save it as a GIF or video. Free.';
 
 /** Every figure below is worked from the generator's own defaults. */
 const ONCE = { ...INITIAL, loop: false };
@@ -84,6 +85,14 @@ const WAYS: { k: string; css: string; scroll: string; typer: string }[] = [
 
 const FAQ: { q: string; a: string }[] = [
   {
+    q: 'How do I make a CSS typewriter effect with multiple lines?',
+    a: 'Give each line an element of its own, display: block, and let it wait for the lines before it. Each one animates its width from 0 to its letters in ch, with steps() set to that count, and an animation-delay equal to the time the earlier lines take. Put the two numbers on each line as custom properties, --n for its letters and --at for the letters before it, and one CSS rule types them all. CSS cannot do this to a paragraph that wraps by itself, because it does not know where the lines break: write each line out. The section on several lines above makes the code for yours.',
+  },
+  {
+    q: 'How do I make a typewriter GIF?',
+    a: 'Type your text in the generator, set the speed and the caret, and press GIF. The JS typer way types several phrases in turn, all in one GIF. Choose the longest side, up to 1080 pixels, and a white, dark or see-through background. It is made in your browser, free and with no watermark.',
+  },
+  {
     q: 'How do I make a typewriter effect in CSS?',
     a: `Set the line in a monospace font with white-space: nowrap and overflow: hidden, and animate its width from 0 to its length in ch with steps() set to the same number: for a ${CSS_T.n}-character line, width: ${CSS_T.n}ch and animation: typing ${fmtS(CSS_T.type)} steps(${CSS_T.n}) both, with @keyframes typing { from { width: 0 } }. Each step uncovers one whole letter, because in a monospace font every letter is 1ch wide. A border-right on the same element is the caret, and a second animation on its colour, with step-end timing, makes it blink. The generator above writes the whole rule for your line.`,
   },
@@ -117,6 +126,7 @@ const TOC = [
   { id: 'generator', label: 'The generator' },
   { id: 'ways', label: `Three ways · ${MODES.length}` },
   { id: 'css', label: 'The CSS version' },
+  { id: 'lines', label: 'Several lines in CSS' },
   { id: 'scroll', label: 'Typing on scroll' },
   { id: 'readable', label: 'Accessible typing' },
   { id: 'use', label: 'Use it in your project' },
@@ -127,6 +137,7 @@ export const metadata: Metadata = {
   title: seoTitle(TITLE),
   description: DESCRIPTION,
   keywords: [
+    'typewriter effect generator online', 'typewriter effect css multiple lines', 'typewriter effect gif generator',
     'typewriter effect css', 'typewriter animation', 'typing animation css', 'typewriter effect javascript',
     'typewriter effect generator', 'css typing effect', 'typing text animation', 'typewriter effect react',
     'blinking cursor css', 'typewriter effect on scroll',
@@ -170,13 +181,13 @@ export default function TypewriterEffectGeneratorPage() {
           <div>
             <p className="pg-kicker">
               <span>tool / typewriter effect</span>
-              <span>css · javascript · react</span>
+              <span>css · javascript · react · gif</span>
             </p>
             <h1 className="pg-title stk-title">Typewriter effect generator</h1>
             <p className="pg-lede">
               Make text appear one letter at a time behind a blinking caret: in pure CSS with steps(), as the reader
               scrolls with scrollText, or with a small JavaScript typer that deletes and retypes several phrases.
-              Preview each one, then copy the CSS, HTML, JavaScript or React.
+              Preview each typing animation, copy the CSS, HTML, JavaScript or React, or save it as a GIF or a video.
             </p>
             <div className="pg-actions">
               <a href="#generator" className="btn btn-solid" data-magnetic>Open the generator ↓</a>
@@ -273,7 +284,22 @@ export default function TypewriterEffectGeneratorPage() {
               </Note>
             </Sec>
 
-            <Sec n={4} k="scrollText" id="scroll" title="Typing as the reader scrolls">
+            <Sec n={4} k="Pure CSS" id="lines" title="CSS typewriter effect with multiple lines">
+              <p className="stk-p">
+                Several lines need one more idea: each line is a block of its own, and starts when the letters before
+                it are done. Two numbers on each line say so, <C>--n</C> for its letters and <C>--at</C> for the letters
+                before it, and a single rule turns them into the steps, the time and the wait. Write your own lines and
+                copy both files.
+              </p>
+              <MultiLine />
+              <Note k="Wrapping">
+                CSS cannot tell where a paragraph wraps, so it cannot type one line after another inside it. Break the
+                text yourself, short enough for a phone, or use the JS typer or scrollText, which take text of any
+                length.
+              </Note>
+            </Sec>
+
+            <Sec n={5} k="scrollText" id="scroll" title="Typing as the reader scrolls">
               <p className="stk-p">
                 scrollText’s progress runs from 0, when the text’s top reaches {START_PCT} of the way down the window,
                 to 1, when it reaches {END_PCT}: its default trigger. With <C>{"split: 'chars'"}</C> every character
@@ -315,7 +341,7 @@ export default function TypewriterEffectGeneratorPage() {
               </Note>
             </Sec>
 
-            <Sec n={5} k="Accessibility" id="readable" title="Typing that everyone can read">
+            <Sec n={6} k="Accessibility" id="readable" title="Typing that everyone can read">
               <p className="stk-p">
                 <b className="typ-b">Read once, in full, from the start.</b> A screen reader should hear the sentence,
                 not letters arriving. Each way here keeps the whole text in the page from the first moment: the CSS
@@ -346,7 +372,7 @@ export default function TypewriterEffectGeneratorPage() {
               </p>
             </Sec>
 
-            <Sec n={6} k="Next" id="use" title="Use it in your project">
+            <Sec n={7} k="Next" id="use" title="Use it in your project">
               <ToolNextStep
                 slug={SLUG}
                 api="scrollText"
@@ -360,7 +386,7 @@ export default function TypewriterEffectGeneratorPage() {
               </Note>
             </Sec>
 
-            <Sec n={7} k={`${FAQ.length} questions`} id="faq" title="Typewriter effect questions">
+            <Sec n={8} k={`${FAQ.length} questions`} id="faq" title="Typewriter effect questions">
               <div className="stk-faq">
                 {FAQ.map((f, i) => (
                   <div key={f.q} className="stk-q">

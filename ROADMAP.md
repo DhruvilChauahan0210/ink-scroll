@@ -18,6 +18,13 @@
 
 ---
 
+## Tool pages for search
+
+- [x] Five pages improved, with GIF and video download on three of them (2026-12-29)
+- [ ] The Save it row on more tools: morph, dashed line, blob and wave
+
+---
+
 ## `svg-scroll-draw/smooth` (2.36.0)
 
 - [x] Smooth scrolling for the wheel, keys and in-page links on the real scroll position; the whole site uses it in place of Lenis (2026-12-23)

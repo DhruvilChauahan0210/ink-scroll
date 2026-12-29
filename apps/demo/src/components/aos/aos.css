@@ -129,3 +129,9 @@
   .site .aosg-control { flex: 1 1 140px; }
   .site .aosg-control select { min-width: 0; width: 100%; }
 }
+
+/* The staggered row under "delay, duration and offset": live data-aos cards. */
+.site .aosg-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
+.site .aosg-row li { min-width: 0; }
+.site .aosg-row li > div { display: grid; place-items: center; min-height: 96px; padding: 16px; border: 1px solid var(--line-2); background: var(--panel); }
+.site .aosg-row code { font: 500 11.5px/1.4 var(--mono); color: var(--fg); }

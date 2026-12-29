@@ -8,7 +8,7 @@
 .site .typ-panel {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  grid-template-areas: 'mode' 'view' 'controls' 'msgs';
+  grid-template-areas: 'mode' 'view' 'controls' 'save' 'msgs';
   min-width: 0;
   border: 1px solid var(--line-2);
 }
@@ -19,7 +19,7 @@
 @media (min-width: 900px) {
   .site .typ-panel {
     grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
-    grid-template-areas: 'mode mode' 'view controls' 'msgs msgs';
+    grid-template-areas: 'mode mode' 'view controls' 'save save' 'msgs msgs';
   }
   .site .typ-controls { border-left: 1px solid var(--line); }
 }
@@ -241,3 +241,23 @@
 .site .typf-code { font: 500 11.5px var(--mono); fill: var(--fg); }
 .site .typf-ch { font: 500 17px var(--mono); fill: var(--fg); }
 .site .typf-caret { fill: var(--fg); }
+
+/* The GIF and video row runs the panel's whole width. */
+.site .typ-panel > .tk-save { grid-area: save; }
+
+/* ── Several lines in CSS (MultiLine) ────────────────────────────────── */
+
+.site .typ-multi { display: grid; gap: 16px; min-width: 0; }
+.site .typ-multi .code-box { margin: 0; }
+.site .typ-multi-top { display: grid; grid-template-columns: minmax(0, 1fr); border: 1px solid var(--line-2); }
+.site .typ-multi-c { display: grid; align-content: start; gap: 12px; padding: 16px; border-top: 1px solid var(--line); }
+@media (min-width: 760px) {
+  .site .typ-multi-top { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); }
+  .site .typ-multi-c { border-top: 0; border-left: 1px solid var(--line); }
+}
+.site .typ-lines { container-type: inline-size; display: grid; align-content: center; min-height: 200px; padding: 24px; background: var(--panel); }
+.site .typ-lines p { margin: 0; color: var(--fg); }
+.site .typ-multi input[type='range'] { width: 100%; accent-color: var(--fg); }
+.site .typ-multi input[type='range']:focus-visible { outline: 1px solid var(--fg); outline-offset: 4px; }
+
+.site .typ-note a { color: var(--fg); text-decoration: underline; text-decoration-color: var(--line-2); text-underline-offset: 3px; }

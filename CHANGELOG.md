@@ -16,6 +16,19 @@ All notable changes to `svg-scroll-draw` are documented here.
 
 ### Site
 
+- **Save as a GIF or a video**, on the handwriting, line drawing and typewriter
+  tools: up to 1080 px, on white, dark or see-through, looping or once, and with the
+  finished picture first for mail programs that show only a GIF's first frame. Made in
+  the browser, with our own GIF writer (`lib/gif.ts`, `lib/animation-export.ts`):
+  nothing is uploaded and nothing was added to `package.json`.
+- **CSS typewriter for several lines** (`/typewriter-effect-generator#lines`): write
+  the lines, copy one rule that types them in order with no JavaScript.
+- **The shape to path converter gives all the path data**: every path in the result,
+  the ones that were paths already too, and all of them joined into one `d`.
+- **Open an .svg file** in the converter and the line drawing tool, which also has four
+  more sample drawings.
+- **`/aos-animation` starts with the effects**, and has the CDN link, npm setup, and
+  delay, duration and offset with a live staggered row.
 - **New tool: flatten SVG transforms** (`/svg-flatten-transforms`). Paste an SVG
   and get the same drawing with every `translate`, `scale`, `rotate`, `skew` and
   `matrix`, nested groups included, written into the coordinates. Both versions are

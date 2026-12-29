@@ -30,6 +30,8 @@ export type Row = {
   notes: string[];
 };
 
+export type PathItem = { tag: ShapeTag | 'path'; id: string | null; d: string; /** It or something around it has a transform. */ moved: boolean };
+
 export type Conversion =
   | {
     ok: true;
@@ -37,6 +39,8 @@ export type Conversion =
     /** Shapes pasted on their own, without an <svg> around them. */
     fragment: boolean;
     rows: Row[];
+    /** Every path in the result with its d, in document order: the ones that were paths already too. */
+    all: PathItem[];
     paths: number;
     warnings: string[];
     /** Markup for the previews (always a whole <svg>), before and after. */
@@ -96,6 +100,7 @@ export function convertSvg(input: string, options: ConvertOptions, enabled: read
   const animated = animatedAttributes(all);
   const rows: Row[] = [];
   const converted = new Set<ShapeTag>();
+  const from = new Map<Element, ShapeTag>();
 
   shapes.forEach((el, k) => {
     const tag = el.localName as ShapeTag;
@@ -148,6 +153,7 @@ export function convertSvg(input: string, options: ConvertOptions, enabled: read
     const holder = el.closest(NOT_DRAWN);
     if (holder) row.notes.push(`Inside <${holder.localName}>: converted, but drawn only where it is used, so not in the preview.`);
     el.replaceWith(path);
+    from.set(path, tag);
 
     converted.add(tag);
     Object.assign(row, { status: 'converted', d: res.d, commands: summarize(res.segments), after: res.length });
@@ -171,6 +177,7 @@ export function convertSvg(input: string, options: ConvertOptions, enabled: read
   }
   if (!shapes.length) warnings.push(`Nothing to convert: ${paths === 1 ? 'the drawing is' : `all ${paths} elements are`} already ${paths === 1 ? 'a path' : 'paths'}.`);
 
+  const list = Array.from(doc.getElementsByTagName('*')).filter((el) => el.localName === 'path' && el.namespaceURI === ns && el.getAttribute('d')?.trim());
   const out = fragment ? fragmentOf(root) : serialize(doc);
   const decl = fragment ? '' : (/^<\?xml[^>]*\?>/.exec(text)?.[0] ?? '');
   return {
@@ -178,6 +185,12 @@ export function convertSvg(input: string, options: ConvertOptions, enabled: read
     output: decl ? `${decl}\n${out}` : out,
     fragment,
     rows,
+    all: list.map((el) => ({
+      tag: from.get(el) ?? 'path',
+      id: el.getAttribute('id'),
+      d: el.getAttribute('d')!.trim().replace(/\s+/g, ' '),
+      moved: !!el.closest('[transform]'),
+    })),
     paths,
     warnings,
     before,

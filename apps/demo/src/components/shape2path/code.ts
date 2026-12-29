@@ -1,6 +1,6 @@
 import { cdnModule, escapeHtml, htmlFile, withSource, type ReactProject } from '@/lib/tool-export';
 import { fmt } from './convert';
-import type { Conversion, Row } from './convert-svg';
+import type { Conversion, PathItem, Row } from './convert-svg';
 
 /**
  * The shape to path converter's code, apart from the component: the preview
@@ -87,10 +87,29 @@ export function summary(rows: Row[], paths: number): string {
   return out.join(' · ');
 }
 
-export function pathData(rows: Row[]): string {
-  const done = rows.filter((r) => r.d);
-  if (!done.length) return '// Nothing was converted.';
-  return done.map((r) => `// <${r.tag}> #${r.i}${r.id ? ` (id="${r.id}")` : ''}\n${r.d}`).join('\n\n');
+/**
+ * The Path data tab: every path in the converted SVG as its d alone, the ones
+ * that were paths already too, then all of them joined into one.
+ */
+export function pathData(all: readonly PathItem[]): string {
+  if (!all.length) return '// There is no path in the result.';
+  const each = all.map((p, i) => `// ${i + 1} · ${p.tag === 'path' ? '<path>, as pasted' : `from <${p.tag}>`}${p.id ? ` (id="${p.id}")` : ''}\n${p.d}`);
+  const moved = all.some((p) => p.moved)
+    ? ['// Some paths have a transform, on them or around them, which d does not hold.\n// Flatten it first: https://svg-scroll-draw.vercel.app/svg-flatten-transforms']
+    : [];
+  const one = all.length > 1 ? [`// All ${all.length} as one path: one colour, one d\n${joined(all)}`] : [];
+  return [...moved, ...each, ...one].join('\n\n');
+}
+
+/**
+ * Several d values as one. A d may open with a relative m, which counts as
+ * absolute only at the very start, so each is made absolute first; pairs after
+ * a relative m are relative lines, and stay so.
+ */
+export function joined(all: readonly PathItem[]): string {
+  const NUM = '[-+]?(?:\\d+\\.?\\d*|\\.\\d+)(?:[eE][-+]?\\d+)?';
+  const lead = new RegExp(`^m\\s*(${NUM})[\\s,]*(${NUM})\\s*,?\\s*(?=(.?))`);
+  return all.map(({ d }) => d.replace(lead, (_, x: string, y: string, next: string) => `M ${x} ${y} ${/[-+.\d]/.test(next) ? 'l ' : ''}`)).join(' ');
 }
 
 /** The comment over the JavaScript tab's call, which the page under the code runs as written. */
