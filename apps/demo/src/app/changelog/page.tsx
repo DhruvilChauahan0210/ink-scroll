@@ -55,6 +55,14 @@ const KINDS: { k: Kind; label: string }[] = [
  */
 const RELEASES: Release[] = [
   {
+    version: '2.36.1',
+    title: 'Links to the main address',
+    date: '2026-12-29',
+    items: [
+      { type: 'fix', text: "The npm page's homepage, every link in its README and the docs link that `npx svg-scroll-draw init` prints go to svg-scroll-draw.vercel.app again. 2.36.0 named the site's backup copy. Nothing else in the package changed." },
+    ],
+  },
+  {
     version: '2.36.0',
     title: 'Smooth scrolling of its own',
     date: '2026-12-23',
