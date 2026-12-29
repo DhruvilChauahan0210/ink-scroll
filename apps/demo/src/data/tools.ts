@@ -15,7 +15,7 @@ export const TOOL_GROUPS: ToolGroup[] = [
     tools: [
       { slug: 'text-animation-generator', name: 'Text animation generator', blurb: 'Split a line by word, letter or line, choose how each piece arrives, and copy the JavaScript or React.' },
       { slug: 'text-fill-scroll-generator', name: 'Text fill on scroll generator', blurb: 'Make text fill with colour, or light up word by word, as it scrolls: pure CSS, scrollProgress or scrollText, scrolled live, with the code.' },
-      { slug: 'typewriter-effect-generator', name: 'Typewriter effect generator', blurb: 'Text that types one letter at a time behind a blinking caret: pure CSS steps(), typed on scroll by scrollText, or a JS typer.' },
+      { slug: 'typewriter-effect-generator', name: 'Typewriter effect generator', blurb: 'Text that types one letter at a time behind a blinking caret: pure CSS, on scroll or a JS typer, copied as code or saved as a GIF.' },
       { slug: 'counter-animation-generator', name: 'Counter animation generator', blurb: 'Set from, to, decimals, a prefix or suffix and the easing, watch the number count, and copy a scrollCounter call or a React component.' },
       { slug: 'scroll-reveal-generator', name: 'Scroll reveal generator', blurb: 'Pick a preset, stagger, easing and trigger, watch cards reveal in a box that scrolls, and copy one scrollReveal call or a React component.' },
       { slug: 'parallax-scrolling-generator', name: 'Parallax scrolling generator', blurb: 'Give each layer of a scene its own speed, scroll the little window to see the depth, and copy the scrollParallax code.' },
@@ -39,10 +39,10 @@ export const TOOL_GROUPS: ToolGroup[] = [
     tools: [
       { slug: 'svg-path-viewer', name: 'SVG path viewer', blurb: 'Paste an SVG: every path’s length and commands, what stops it drawing, and the draw code.' },
       { slug: 'svg-path-editor', name: 'SVG path editor', blurb: 'Drag a path’s points and handles or type into each command; make it absolute or relative, round, scale or reverse it, then draw it on scroll.' },
-      { slug: 'svg-line-drawing-generator', name: 'SVG line drawing generator', blurb: 'Paste any SVG and get one self-contained file that draws itself line by line with CSS and no JavaScript, or the scroll version.' },
-      { slug: 'handwriting-animation-generator', name: 'Handwriting animation generator', blurb: 'Type a name and get an SVG that writes itself stroke by stroke in a single-stroke font: CSS only, on scroll with scrollDraw, or React.' },
+      { slug: 'svg-line-drawing-generator', name: 'SVG line drawing generator', blurb: 'Open any SVG and save it drawing itself line by line: one SVG with CSS and no JavaScript, a GIF, a video, or the scroll version.' },
+      { slug: 'handwriting-animation-generator', name: 'Handwriting animation generator', blurb: 'Type a name and it writes itself stroke by stroke: save the signature as a GIF, a video or an SVG, or copy the scroll and React versions.' },
       { slug: 'svg-morph-generator', name: 'SVG morph generator', blurb: 'Pick or paste two shapes, match their points so nothing twists, watch scrollDraw morph them as you scroll, and copy the morphTo code.' },
-      { slug: 'svg-shape-to-path-converter', name: 'SVG shape to path converter', blurb: 'Turn every rect, circle, ellipse, line, polyline and polygon into the exact path it equals, watch both draw, and copy the SVG.' },
+      { slug: 'svg-shape-to-path-converter', name: 'SVG shape to path converter', blurb: 'Turn every rect, circle, ellipse, line, polyline and polygon into the exact path it equals, and copy the SVG or its path data.' },
       { slug: 'svg-flatten-transforms', name: 'SVG transform flattener', blurb: 'Write every translate, scale, rotate, skew and matrix into the coordinates, see before and after over each other, and copy the SVG.' },
       { slug: 'svg-dashed-line-animation', name: 'SVG dashed line animation', blurb: 'Make a dashed or dotted line that draws itself and stays dashed: on load, in a loop or on scroll, as plain HTML and CSS.' },
       { slug: 'svg-to-jsx-converter', name: 'SVG to JSX converter', blurb: 'Paste an SVG and get a React component in TSX or JSX: React’s prop names, style objects, typed props and an optional ScrollDraw wrapper.' },

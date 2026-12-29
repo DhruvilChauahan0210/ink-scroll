@@ -25,3 +25,43 @@ export const SAMPLE = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 
   <path d="M28 46 q 6 -6 12 0 q 6 -6 12 0"/>
   <path d="M52 30 q 4 -4 8 0 q 4 -4 8 0"/>
 </svg>`;
+
+const open = (box: string, width: number) =>
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${box}" fill="none" stroke="currentColor" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round">`;
+
+/** The buttons under the text box: what people come here to draw, all made for this page. */
+export const SAMPLES: { name: string; svg: string }[] = [
+  { name: 'House', svg: SAMPLE },
+  {
+    name: 'Logo',
+    svg: `${open('0 0 160 160', 5)}
+  <polygon points="80,14 137,47 137,113 80,146 23,113 23,47"/>
+  <polyline points="23,47 80,80 137,47"/>
+  <line x1="80" y1="80" x2="80" y2="146"/>
+  <circle cx="80" cy="80" r="9" fill="currentColor"/>
+</svg>`,
+  },
+  {
+    name: 'Check',
+    svg: `${open('0 0 120 120', 6)}
+  <circle cx="60" cy="60" r="46"/>
+  <path d="M39 62 L54 77 L83 45"/>
+</svg>`,
+  },
+  {
+    name: 'Heart',
+    svg: `${open('0 0 200 160', 4)}
+  <path d="M100 142 C 40 104, 18 76, 26 48 C 34 20, 78 14, 100 46 C 122 14, 166 20, 174 48 C 182 76, 160 104, 100 142 Z"/>
+  <path d="M10 84 H 66 L 78 62 L 94 108 L 110 70 L 118 84 H 190"/>
+</svg>`,
+  },
+  {
+    name: 'Route',
+    svg: `${open('0 0 240 140', 3)}
+  <circle cx="24" cy="112" r="7"/>
+  <path d="M31 110 C 70 98, 48 52, 92 54 S 128 108, 164 92 S 186 66, 200 62"/>
+  <path d="M206 62 C 190 44, 190 24, 206 22 C 222 24, 222 44, 206 62 Z"/>
+  <circle cx="206" cy="36" r="4" fill="currentColor"/>
+</svg>`,
+  },
+];

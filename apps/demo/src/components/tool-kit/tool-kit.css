@@ -48,3 +48,30 @@
 /* The star on GitHub, under the links (GitHubStar; its own styles in site.css). */
 .site .tk-next-star { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding-top: 4px; }
 .site .tk-next-star p { margin: 0; font-size: 13.5px; line-height: 1.5; color: var(--fg-2); }
+
+/* The animation as a GIF, a video or an SVG (SaveMotion), under the preview. */
+.site .tk-save { display: grid; gap: 10px; padding: 14px 16px; border-top: 1px solid var(--line); }
+.site .tk-save-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
+.site .tk-save-row .tk-btn { margin-left: -6px; }
+.site .tk-save-row .tk-export-k { margin-right: 0; }
+.site .tk-btn-solid { background: var(--fg); border-color: var(--fg); color: var(--bg); }
+.site .tk-btn-solid:hover, .site .tk-btn-solid:focus-visible { background: transparent; color: var(--fg); }
+.site .tk-btn:disabled { opacity: 0.45; cursor: default; }
+.site .tk-save-f { display: inline-flex; align-items: center; gap: 6px; }
+.site .tk-save-f span, .site .tk-save-c span { font: 500 10px/1.4 var(--mono); color: var(--fg-3); }
+.site .tk-save-f select {
+  padding: 6px 8px;
+  border: 1px solid var(--line-2);
+  border-radius: 0;
+  background: var(--bg);
+  font: 500 12px/1.2 var(--mono);
+  color: var(--fg);
+}
+.site .tk-save-f select:focus-visible { border-color: var(--fg); outline: 0; }
+.site .tk-save-c { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+.site .tk-save-c input { margin: 0; accent-color: var(--fg); }
+.site .tk-save-c input:focus-visible { outline: 1px solid var(--fg); outline-offset: 3px; }
+.site .tk-save-s { display: flex; align-items: center; gap: 12px; min-height: 18px; margin: 0; font: 500 11px/1.5 var(--mono); color: var(--fg-3); font-variant-numeric: tabular-nums; }
+.site .tk-save-bar { flex: 0 1 180px; height: 2px; background: var(--line-2); overflow: hidden; }
+.site .tk-save-bar i { display: block; height: 100%; background: var(--fg); transform-origin: 0 50%; }
+.site .tk-save-x { padding: 0; border: 0; background: transparent; font: inherit; color: var(--fg); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }

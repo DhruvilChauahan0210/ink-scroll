@@ -34,7 +34,7 @@ import { readSvg } from '@/components/jsx/read-svg';
 import { WRAP_DEFAULTS } from '@/components/jsx/convert';
 import { SAMPLE as JSX_SAMPLE, SAMPLE_NAME as JSX_NAME } from '@/components/jsx/sample';
 import { INITIAL as KEYFRAMES_INITIAL, runnable as keyframesRunnable } from '@/components/keyframes/code';
-import { buildOutput, DEFAULTS as LINE_DEFAULTS, htmlPage as linePage, measure, toTree } from '@/components/linedraw/generate';
+import { buildOutput, DEFAULTS as LINE_DEFAULTS, htmlPage as linePage, measure, toDom, toTree } from '@/components/linedraw/generate';
 import { SAMPLE as LINE_SAMPLE } from '@/components/linedraw/sample';
 import {
   buildOutput as dashOutput, DEFAULTS as DASH_DEFAULTS, htmlPage as dashPage, measure as dashMeasure, solidByDefault,
@@ -57,7 +57,7 @@ import { cssOnlyFile as pinCssOnly, jsFile as pinJs, PIN_DEFAULTS } from '@/comp
 import { cssOnlyFile as stackCssOnly, jsFile as stackJs, STACK_DEFAULTS } from '@/components/stackcards/stack-code';
 import { DEFAULTS as BAR_DEFAULTS, runnable as barRunnable } from '@/components/progressbar/code';
 import { revealHtml } from '@/components/reveal/reveal-code';
-import { drawPlan, htmlPage as s2pPage, markup as s2pMarkup, staggerFor, writeDrawings } from '@/components/shape2path/code';
+import { drawPlan, htmlPage as s2pPage, joined, markup as s2pMarkup, staggerFor, writeDrawings } from '@/components/shape2path/code';
 import { convertSvg } from '@/components/shape2path/convert-svg';
 import { SHAPE_TAGS } from '@/components/shape2path/convert';
 import { SAMPLE as S2P_SAMPLE } from '@/components/shape2path/sample';
@@ -66,7 +66,11 @@ import { htmlPage as viewerPage, staggers, writeDrawing } from '@/components/svg
 import { runnableHtml as textGenHtml } from '@/components/text-gen/code';
 import { INITIAL as TEXTFILL_INITIAL, runnableHtml as textFillHtml } from '@/components/textfill/model';
 import { triggerHtml } from '@/components/trigger/code';
+import { LINES_DEFAULT, linesHtml } from '@/components/typewriter/lines';
 import { INITIAL as TYPEWRITER_INITIAL, runnableHtml as typewriterHtml } from '@/components/typewriter/model';
+import { typewriterSource } from '@/components/typewriter/frames';
+import { svgSource, toGif, type FrameSource } from '@/lib/animation-export';
+import { GifWriter, buildPalette } from '@/lib/gif';
 import { DEFAULTS as SCRUB_DEFAULTS, FILM_SOURCE, scrubFile } from '@/components/videoscrub/scrub-code';
 import { DEFAULTS as FRAMES_DEFAULTS, DEMO_SEQUENCE, framesFile, videoSequence } from '@/components/frames/frames-code';
 import { buildWave, htmlPage as wavePage, type WaveSettings } from '@/components/wave/wave';
@@ -105,6 +109,7 @@ export function build(version: string): Record<string, string> {
   out['typewriter-effect-generator'] = typewriterHtml(TYPEWRITER_INITIAL, version);
   out['typewriter-effect-generator:scroll'] = typewriterHtml({ ...TYPEWRITER_INITIAL, mode: 'scroll' }, version);
   out['typewriter-effect-generator:typer'] = typewriterHtml({ ...TYPEWRITER_INITIAL, mode: 'typer' }, version);
+  out['typewriter-effect-generator:lines'] = linesHtml(LINES_DEFAULT.text, LINES_DEFAULT.speed);
   out['counter-animation-generator'] = counterHtml(COUNTER_INITIAL, counterResolve(COUNTER_INITIAL), version);
   // RevealGenerator.tsx: the defaults give no options; the perspective is on for a flip.
   out['scroll-reveal-generator'] = revealHtml({}, ['flip', 'flipX'].includes(REVEAL_DEFAULTS.preset), version);
@@ -301,4 +306,81 @@ export function build(version: string): Record<string, string> {
   out['aos-animation'] = aosHtml({ duration: 800, easing: 'ease-out-cubic' }, version);
 
   return out;
+}
+
+// ── The files the tools save ────────────────────────────────────────────────
+
+/** `blob` as the browser decodes it: a GIF's first frame. */
+async function pixels(blob: Blob): Promise<ImageData> {
+  const img = new Image();
+  img.src = URL.createObjectURL(blob);
+  await img.decode();
+  const c = document.createElement('canvas');
+  c.width = img.naturalWidth;
+  c.height = img.naturalHeight;
+  const ctx = c.getContext('2d')!;
+  ctx.drawImage(img, 0, 0);
+  return ctx.getImageData(0, 0, c.width, c.height);
+}
+
+/** The GIF writer, the animations drawn through it, and the joined path. Returns what went wrong. */
+export async function checks(): Promise<string[]> {
+  const bad: string[] = [];
+
+  // Noise in 200 colours: fills the LZW table many times over, and must come back exact.
+  const w = 317;
+  const h = 211;
+  const noise = new Uint8ClampedArray(w * h * 4);
+  let seed = 7;
+  for (let i = 0; i < w * h; i++) {
+    seed = (seed * 1103515245 + 12345) & 0x7fffffff;
+    const k = (seed >> 8) % 200;
+    noise.set([(k % 8) * 32 + 4, (Math.floor(k / 8) % 8) * 32 + 4, Math.floor(k / 64) * 48 + 4, 255], i * 4);
+  }
+  const pal = buildPalette([noise], false);
+  const gif = new GifWriter(w, h, pal, true);
+  gif.add(pal.index(noise), 10);
+  const back = await pixels(gif.finish());
+  const off = back.data.reduce((n, v, i) => n + (v === noise[i] ? 0 : 1), 0);
+  if (back.width !== w || back.height !== h || off) bad.push(`GIF: ${off} of ${noise.length} values came back changed`);
+
+  // Each tool's animation: finished first, so the decoded first frame is the finished picture.
+  const hw = hwOutput(HW_DEFAULTS, '0.0.0');
+  const sources: [string, FrameSource, number][] = [
+    ['handwriting', svgSource(toDom(hw.preview) as SVGSVGElement, { size: 480, ink: '#111111', seconds: hw.plan.run, loop: false }), hw.plan.run],
+    ['typewriter', typewriterSource({ ...TYPEWRITER_INITIAL, loop: false, caret: 'none' }, { size: 480, ink: '#111111', mono: 'monospace', sans: 'sans-serif' }), 99],
+  ];
+  for (const [name, src, end] of sources) {
+    const c = document.createElement('canvas');
+    c.width = src.width;
+    c.height = src.height;
+    const ctx = c.getContext('2d')!;
+    const ink = async (t: number) => {
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, c.width, c.height);
+      await src.draw(ctx, t);
+      return ctx.getImageData(0, 0, c.width, c.height).data;
+    };
+    const dark = (d: Uint8ClampedArray) => { let n = 0; for (let i = 0; i < d.length; i += 4) if (d[i] < 128) n++; return n; };
+    const none = dark(await ink(0));
+    const half = dark(await ink(src.seconds * 0.4));
+    const all = dark(await ink(end));
+    if (!(none < half && half < all && all > 200)) bad.push(`${name}: the picture does not fill in (${none}, ${half}, ${all} dark pixels)`);
+    const blob = await toGif(src, { back: '#ffffff', finishedFirst: true, repeat: true, onProgress: () => {}, signal: new AbortController().signal });
+    const first = dark((await pixels(blob)).data);
+    if (Math.abs(first - all) > all * 0.02) bad.push(`${name}: the GIF's first frame has ${first} dark pixels, the finished picture ${all}`);
+    src.dispose?.();
+  }
+
+  // Several d values joined: as long as the parts, wherever a part opens with a relative m.
+  const ds = ['M10 10 L50 10', 'm 5,5 10 0 0 10', 'm30 30h20v5z', 'm.5-.5.5.5'];
+  const len = (d: string) => {
+    const p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    p.setAttribute('d', d);
+    return p.getTotalLength();
+  };
+  const sum = ds.reduce((n, d) => n + len(d), 0);
+  const one = len(joined(ds.map((d) => ({ tag: 'path' as const, id: null, d, moved: false }))));
+  if (Math.abs(sum - one) > 0.01) bad.push(`joined path is ${one.toFixed(3)} long, its parts ${sum.toFixed(3)}`);
+  return bad;
 }

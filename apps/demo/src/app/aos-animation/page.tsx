@@ -29,6 +29,19 @@ const AOS_CDN = `<link rel="stylesheet" href="https://unpkg.com/aos@${AOS.versio
 
 <script>AOS.init();</script>`;
 
+const AOS_NPM = `import AOS from 'aos';
+import 'aos/dist/aos.css';
+
+AOS.init();`;
+
+/** The live row and its code: three cards, each a little later. */
+const STAGGER = [0, 150, 300];
+const STAGGER_CODE = STAGGER
+  .map((ms) => `<div data-aos="fade-up" data-aos-duration="600"${ms ? ` data-aos-delay="${ms}"` : ''}>…</div>`)
+  .join('\n');
+const OFFSET_CODE = `<!-- Starts once it is 300px inside the window, and takes 1.2 seconds. -->
+<div data-aos="fade-right" data-aos-offset="300" data-aos-duration="1200">…</div>`;
+
 const DROPIN_JS = `// The same markup and the same API. No aos.css: the styles ship inside.
 import AOS from 'svg-scroll-draw/aos';
 
@@ -57,6 +70,18 @@ const FAQ: { q: string; a: string }[] = [
     a: 'Load aos.css and aos.js (from npm or a CDN), add data-aos="fade-up" (or any effect name) to the elements to animate, and call AOS.init() once. Timing goes on each element with data-aos-duration, data-aos-delay and data-aos-easing, or for the whole page in the AOS.init() options.',
   },
   {
+    q: 'What is the AOS CDN link?',
+    a: `Two files, both on unpkg: https://unpkg.com/aos@${AOS.version}/dist/aos.css in a <link rel="stylesheet"> and https://unpkg.com/aos@${AOS.version}/dist/aos.js in a <script>, with AOS.init() called after the script. Without the stylesheet nothing moves, because the effects themselves are CSS.`,
+  },
+  {
+    q: 'How do I add a delay to an AOS animation?',
+    a: `Put data-aos-delay on the element, in milliseconds: data-aos-delay="300" waits 0.3 seconds after the element reaches its trigger point. In AOS ${AOS.version} it has to be a multiple of 50, up to 3000, because each value is a rule in aos.css. To make a row of items appear one after another, give each a larger delay than the one before.`,
+  },
+  {
+    q: 'What does data-aos-offset do?',
+    a: 'It moves the point where the animation starts. The default is 120, so an element starts once its top is 120px above the bottom of the window. A larger number starts it later, further into the window; 0 starts it as soon as its edge shows, and a negative number starts it before that.',
+  },
+  {
     q: 'Why is my AOS animation not working?',
     a: 'The usual causes: AOS.init() is never called, or is called before the elements exist (call AOS.refreshHard() after adding them); aos.css is not loaded, so nothing moves; or the element scrolls inside its own container, while AOS only watches the window scroll.',
   },
@@ -75,8 +100,9 @@ const FAQ: { q: string; a: string }[] = [
 ];
 
 const TOC = [
-  { id: 'answer', label: 'AOS in three lines' },
   { id: 'effects', label: `Every effect · ${AOS_EFFECT_COUNT}` },
+  { id: 'setup', label: 'CDN link and setup' },
+  { id: 'timing', label: 'Delay, duration, offset' },
   { id: 'attributes', label: `Attributes · ${AOS_ATTRIBUTES.length}` },
   { id: 'easings', label: `Easings · ${AOS_EASINGS.length}` },
   { id: 'use', label: 'Use it in your project' },
@@ -87,7 +113,7 @@ export const metadata: Metadata = {
   title: seoTitle(TITLE),
   description: DESCRIPTION,
   keywords: [
-    'aos animation', 'aos animation examples', 'animate on scroll', 'data-aos',
+    'aos animation', 'aos animation examples', 'aos cdn', 'data-aos-delay', 'data-aos-duration', 'data-aos-offset', 'animate on scroll', 'data-aos',
     'aos fade up', 'aos zoom', 'aos easing', 'aos react', 'aos nextjs', 'aos alternative',
   ],
   alternates: { canonical: '/aos-animation' },
@@ -127,10 +153,11 @@ export default function AosAnimationPage() {
               <span>aos / animate on scroll</span>
               <span>every effect, live</span>
             </p>
-            <h1 className="pg-title stk-title">AOS animation, every effect</h1>
+            <h1 className="pg-title stk-title">AOS animation examples</h1>
             <p className="pg-lede">
-              All {AOS_EFFECT_COUNT} <C>data-aos</C> effects running on this page, each with the markup to copy.
-              Set the duration and easing once and every specimen follows. The markup is the same for AOS {AOS.version}{' '}
+              Live examples of all {AOS_EFFECT_COUNT} <C>data-aos</C> effects, fade up to flip, each with the markup to
+              copy. Set the duration and easing once and every example follows. The CDN link, the delay and the offset
+              are below. The markup is the same for AOS {AOS.version}{' '}
               and for the drop-in this page runs on.
             </p>
             <div className="pg-actions">
@@ -151,15 +178,7 @@ export default function AosAnimationPage() {
           <Toc label="On this page" items={TOC} />
           <div className="stk-main">
 
-            <Sec n={1} k="The answer" id="answer" title="AOS in three lines">
-              <p className="stk-p">
-                Load the stylesheet and the script, name an effect on any element with <C>data-aos</C>, and call{' '}
-                <C>AOS.init()</C> once. The element animates when it scrolls into view.
-              </p>
-              <CodeBox file="index.html">{AOS_CDN}</CodeBox>
-            </Sec>
-
-            <Sec n={2} k={`${AOS_EFFECT_COUNT} effects · live`} id="effects" title="Every AOS effect, live">
+            <Sec n={1} k={`${AOS_EFFECT_COUNT} effects · live`} id="effects" title="Every AOS effect, live">
               <p className="stk-p">
                 {AOS_FAMILIES.map((f, i) => (
                   <span key={f.key}>{i > 0 && (i === AOS_FAMILIES.length - 1 ? ' and ' : ', ')}{f.effects.length} {f.title.toLowerCase()}</span>
@@ -171,7 +190,38 @@ export default function AosAnimationPage() {
               <AosGallery version={SELF.version} />
             </Sec>
 
-            <Sec n={3} k={`${AOS_ATTRIBUTES.length} attributes`} id="attributes" title="Every data-aos attribute">
+            <Sec n={2} k="CDN and setup" id="setup" title="AOS CDN link and setup">
+              <p className="stk-p">
+                Load the stylesheet and the script from the CDN, name an effect on any element with <C>data-aos</C>, and
+                call <C>AOS.init()</C> once. The element animates when it scrolls into view. With npm, install{' '}
+                <C>aos</C> and import both files instead.
+              </p>
+              <CodeBox file="index.html">{AOS_CDN}</CodeBox>
+              <CodeBox file="main.js (npm install aos)">{AOS_NPM}</CodeBox>
+            </Sec>
+
+            <Sec n={3} k="Timing" id="timing" title="data-aos-delay, duration and offset">
+              <p className="stk-p">
+                Three attributes answer most timing questions. <C>data-aos-delay</C> waits before the element moves,{' '}
+                <C>data-aos-duration</C> is how long it moves for, and <C>data-aos-offset</C> is how far it has to be
+                inside the window before it starts. Give a row of cards growing delays and they arrive one after
+                another, like these.
+              </p>
+              <ul className="aosg-row" aria-label="Three cards with growing delays">
+                {STAGGER.map((ms) => (
+                  <li key={ms}><div data-aos="fade-up" data-aos-duration="600" data-aos-delay={ms}><code>data-aos-delay=&quot;{ms}&quot;</code></div></li>
+                ))}
+              </ul>
+              <CodeBox file="A staggered row">{STAGGER_CODE}</CodeBox>
+              <CodeBox file="Start later, move slower">{OFFSET_CODE}</CodeBox>
+              <Note k="Steps of 50">
+                In AOS {AOS.version} the delay and the duration are rules in aos.css, written from 50 to 3000 in steps
+                of 50: <C>data-aos-delay=&quot;75&quot;</C> or <C>data-aos-duration=&quot;3500&quot;</C> matches none of
+                them and is ignored. The drop-in this page runs on takes any number.
+              </Note>
+            </Sec>
+
+            <Sec n={4} k={`${AOS_ATTRIBUTES.length} attributes`} id="attributes" title="Every data-aos attribute">
               <p className="stk-p">
                 Each attribute sets one element. The same settings for the whole page go in <C>AOS.init()</C>, under
                 the option name; an attribute on an element wins over the option.
@@ -196,7 +246,7 @@ export default function AosAnimationPage() {
               </Note>
             </Sec>
 
-            <Sec n={4} k={`${AOS_EASINGS.length} names`} id="easings" title="AOS easings">
+            <Sec n={5} k={`${AOS_EASINGS.length} names`} id="easings" title="AOS easings">
               <p className="stk-p">
                 <C>data-aos-easing</C> takes CSS’s five built-in timing names or one of AOS’s fifteen curves.
                 Pick one in the gallery’s easing control to see it on every effect.
@@ -206,7 +256,7 @@ export default function AosAnimationPage() {
               </ul>
             </Sec>
 
-            <Sec n={5} k="Next step" id="use" title="Use it in your project">
+            <Sec n={6} k="Next step" id="use" title="Use it in your project">
               <p className="stk-p">
                 Every specimen above runs on <C>svg-scroll-draw/aos</C>, not on AOS, which has not had a release since{' '}
                 {AOS.version}. The drop-in speaks the same API and the same markup, with the styles inside the module
@@ -231,7 +281,7 @@ export default function AosAnimationPage() {
               />
             </Sec>
 
-            <Sec n={6} k={`${FAQ.length} questions`} id="faq" title="AOS questions">
+            <Sec n={7} k={`${FAQ.length} questions`} id="faq" title="AOS questions">
               <div className="stk-faq">
                 {FAQ.map((f, i) => (
                   <div key={f.q} className="stk-q">

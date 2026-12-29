@@ -195,3 +195,9 @@
   .site .hwg-ref td:first-child { width: auto; }
   .site .hwg-ref td[data-k]::before { content: attr(data-k); margin-right: 8px; font: 500 10px/1.4 var(--mono); color: var(--fg-3); }
 }
+
+/* What each saved file is for: three words need no wide first column. */
+.site .hwg-files th:first-child, .site .hwg-files td:first-child { width: 84px; }
+.site .hwg-files th:nth-child(2) { width: 38%; }
+.site .hwg-link { color: var(--fg); text-decoration: underline; text-decoration-color: var(--line-2); text-underline-offset: 3px; }
+.site .hwg-link:hover { text-decoration-color: var(--fg); }

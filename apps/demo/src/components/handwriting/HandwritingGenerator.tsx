@@ -4,7 +4,9 @@ import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactN
 import Link from 'next/link';
 import type { ScrollDrawOptions } from 'svg-scroll-draw';
 import { CodeBox } from '@/components/site/CodeBox';
+import { SaveMotion } from '@/components/tool-kit/SaveMotion';
 import { ToolExport } from '@/components/tool-kit/ToolExport';
+import { svgSource } from '@/lib/animation-export';
 import { fmt, toDom, type Tree } from '@/components/linedraw/generate';
 import { downloadText } from '@/lib/tool-export';
 import {
@@ -123,7 +125,16 @@ export function HandwritingGenerator({ version }: { version: string }) {
         {empty ? (
           <p className="hwg-error" role="alert">{missingNote(laid) || 'Type some letters: there is nothing to write yet.'}</p>
         ) : (
-          <Preview out={out} loop={s.loop} reduced={reduced} />
+          <>
+            <Preview out={out} loop={s.loop} reduced={reduced} />
+            <SaveMotion
+              name="handwriting"
+              onSvg={download}
+              make={({ size, ink }) => svgSource(toDom(out.preview) as SVGSVGElement, {
+                size, ink, loop: s.loop, seconds: s.loop ? out.plan.cycle : out.plan.run,
+              })}
+            />
+          </>
         )}
       </div>
 

@@ -70,7 +70,7 @@ export function AosGallery({ version }: { version: string }) {
       {AOS_FAMILIES.map((f) => (
         <section key={f.key} className="aosg-family" aria-labelledby={`aos-${f.key}`}>
           <header className="aosg-family-head">
-            <h3 id={`aos-${f.key}`} className="aosg-family-t">{f.title} <span>· {f.effects.length}</span></h3>
+            <h3 id={`aos-${f.key}`} className="aosg-family-t">AOS {f.title.toLowerCase()} animations <span>· {f.effects.length}</span></h3>
             <p className="aosg-family-note">{f.note}</p>
           </header>
           <ul className="aosg-grid">

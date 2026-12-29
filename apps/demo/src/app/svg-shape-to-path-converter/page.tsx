@@ -21,7 +21,7 @@ import { withSource } from '@/lib/tool-export';
 // the converter's own functions, never typed by hand.
 const TITLE = 'SVG Shape to Path Converter: Circle, Rect & Ellipse to Path';
 const DESCRIPTION =
-  'Convert SVG rect, circle, ellipse, line, polyline and polygon to <path> with exact arcs. Paste an SVG, watch it draw, copy the result.';
+  'Convert an SVG to path data online: every rect, circle, ellipse, line, polyline and polygon becomes an exact path. Open a file, copy each d or all in one.';
 
 const SLUG = 'svg-shape-to-path-converter';
 
@@ -118,6 +118,14 @@ scrollDraw('#badge', {
 
 const FAQ: { q: string; a: string }[] = [
   {
+    q: 'How do I get the path data from an SVG?',
+    a: 'Open the file in the converter, or paste its markup, and choose the Path data tab. It lists the d value of every path in the drawing: those that were paths already, and each circle, rect, ellipse, line, polyline and polygon turned into one. The last entry joins them all into a single d, for an icon field or an API that takes one path. If a group or a shape has a transform, flatten it first with the SVG transform flattener, since d does not hold the transform.',
+  },
+  {
+    q: 'Can it convert text or a stroke to a path?',
+    a: 'No. Text becomes a path only with the font’s own outlines, and a stroke becomes a filled outline only by offsetting its line, and both are done best in a drawing program. In Inkscape use Path, Object to Path for text and Path, Stroke to Path for strokes; in Illustrator use Type, Create Outlines and Object, Path, Outline Stroke. Save as SVG, and open it here if you need the path data.',
+  },
+  {
     q: 'How do I convert an SVG circle to a path?',
     a: `Write it as two half arcs from its rightmost point: M cx+r cy A r r 0 1 1 cx−r cy A r r 0 1 1 cx+r cy Z. So <circle cx="50" cy="50" r="40"/> becomes <path d="${EX.circle}"/>. It takes two arcs because an arc that ends where it starts draws nothing. The converter above writes this for every circle you paste and keeps its other attributes.`,
   },
@@ -160,6 +168,7 @@ export const metadata: Metadata = {
   title: seoTitle(TITLE),
   description: DESCRIPTION,
   keywords: [
+    'svg to path converter', 'svg to path data', 'convert svg to path data online', 'svg to path',
     'svg shape to path', 'convert circle to path', 'svg rect to path', 'ellipse to path', 'svg circle to path',
     'rect to path rounded corners', 'polygon to path', 'polyline to path', 'convert svg shapes to paths', 'svg arc path',
   ],
@@ -206,9 +215,9 @@ export default function SvgShapeToPathPage() {
             </p>
             <h1 className="pg-title stk-title">SVG shape to path converter</h1>
             <p className="pg-lede">
-              Paste an SVG. Every rect, circle, ellipse, line, polyline and polygon becomes the{' '}
-              <C>{'<path>'}</C> it is equal to, with exact arcs and the same attributes. Watch both versions draw, see
-              what changed, and copy the converted SVG.
+              Convert an SVG to path data in your browser. Every rect, circle, ellipse, line, polyline and polygon
+              becomes the <C>{'<path>'}</C> it is equal to, with exact arcs and the same attributes. Copy the converted
+              SVG, each path’s <C>d</C>, or the whole drawing as one path.
             </p>
             <div className="pg-actions">
               <a href="#converter" className="btn btn-solid" data-magnetic>Open the converter ↓</a>
@@ -228,12 +237,16 @@ export default function SvgShapeToPathPage() {
           <Toc label="On this page" items={TOC} />
           <div className="stk-main">
 
-            <Sec n={1} k="The tool" id="converter" title="Convert shapes to paths">
+            <Sec n={1} k="The tool" id="converter" title="Convert an SVG to paths">
               <p className="stk-p">
                 The sample is a camera drawn from all six shapes and one path. On the left it is drawn as pasted, on the
                 right converted, both by scrollDraw with its default selector: watch the shutter button, an{' '}
                 <C>{'<ellipse>'}</C>, and the rounded body. Under the code, the JavaScript tab runs outside this page
                 too: download it as a page of its own, or open it in StackBlitz.
+              </p>
+              <p className="stk-p">
+                Only want the numbers? The Path data tab lists the <C>d</C> of every path in the result, the ones that
+                were paths already too, and all of them joined into one.
               </p>
               <ShapeToPath version={SELF.version} />
             </Sec>

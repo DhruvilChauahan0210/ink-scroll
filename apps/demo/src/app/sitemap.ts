@@ -165,7 +165,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     },
     {
       url: `${SITE_URL}/svg-shape-to-path-converter`,
-      lastModified: new Date("2026-11-12"),
+      lastModified: new Date("2026-12-29"),
       changeFrequency: "monthly",
       priority: 0.9,
     },
@@ -225,13 +225,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
     },
     {
       url: `${SITE_URL}/svg-line-drawing-generator`,
-      lastModified: new Date("2026-11-12"),
+      lastModified: new Date("2026-12-29"),
       changeFrequency: "monthly",
       priority: 0.9,
     },
     {
       url: `${SITE_URL}/handwriting-animation-generator`,
-      lastModified: new Date("2026-12-26"),
+      lastModified: new Date("2026-12-29"),
       changeFrequency: "monthly",
       priority: 0.9,
     },
@@ -297,7 +297,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     },
     {
       url: `${SITE_URL}/typewriter-effect-generator`,
-      lastModified: new Date("2026-11-12"),
+      lastModified: new Date("2026-12-29"),
       changeFrequency: "monthly",
       priority: 0.9,
     },
@@ -315,7 +315,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     },
     {
       url: `${SITE_URL}/aos-animation`,
-      lastModified: new Date("2026-11-12"),
+      lastModified: new Date("2026-12-29"),
       changeFrequency: "monthly",
       priority: 0.9,
     },

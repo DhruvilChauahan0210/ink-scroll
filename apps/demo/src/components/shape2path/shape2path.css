@@ -67,13 +67,14 @@
 .site .s2p-seg button[aria-checked='true'] { background: var(--fg); color: var(--bg); }
 .site .s2p-seg button:focus-visible { outline: 1px solid var(--fg); outline-offset: -3px; }
 
-.site .s2p-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.site .s2p-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .site .s2p-btn {
   padding: 8px 14px;
   border: 1px solid var(--line-2);
   border-radius: 0;
   background: transparent;
   font: 500 12px/1 var(--mono);
+  white-space: nowrap;
   color: var(--fg);
   cursor: pointer;
 }

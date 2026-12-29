@@ -10,7 +10,7 @@ import { CodeBox } from '@/components/site/CodeBox';
 import { HandwritingGenerator } from '@/components/handwriting/HandwritingGenerator';
 import { HandwritingFigure } from '@/components/handwriting/HandwritingFigure';
 import {
-  DEFAULTS, FADE, HOLD, OUTPUTS, SCROLL_END, SCROLL_START, SLUG, buildOutput, plan, writeCss, OUT_NAME, type Settings,
+  DEFAULTS, FADE, HOLD, SCROLL_END, SCROLL_START, SLUG, buildOutput, plan, writeCss, OUT_NAME, type Settings,
 } from '@/components/handwriting/code';
 import { HERSHEY } from '@/components/handwriting/hershey-data';
 import { FONTS } from '@/components/handwriting/layout';
@@ -21,10 +21,11 @@ import { withSource } from '@/lib/tool-export';
 // Searches this page is for: "handwriting animation", "signature animation
 // svg", "animated signature", "text drawing animation css", "handwritten text
 // animation". The CSS quoted below is written by the generator's own functions
-// (components/handwriting/code.ts), from the same layout as the tool.
-const TITLE = 'Handwriting Animation Generator: Animated Signature SVG';
+// (components/handwriting/code.ts), from the same layout as the tool. Google's
+// own suggestions add "free", "online", "cursive", "text" and "gif" to them.
+const TITLE = 'Handwriting Animation Generator: Signature GIF & SVG';
 const DESCRIPTION =
-  'Type a name and get an SVG that writes itself stroke by stroke in a single-stroke font: CSS only, on scroll, or React. Free, nothing to install.';
+  'Type your name and watch it write itself, then save the handwriting animation as a GIF, a video or an SVG. Free, no watermark, nothing uploaded.';
 
 const GLYPHS = HERSHEY.script.length;
 const DEFAULT_PLAN = plan(DEFAULTS);
@@ -47,7 +48,25 @@ const TIMING: { k: string; css: string; scroll: string }[] = [
   { k: 'pathLength', css: 'pathLength="1" on every stroke, so one rule fits them all.', scroll: 'Left off: scrollDraw measures each stroke itself.' },
 ];
 
+const SAVES: { k: string; use: string; know: string }[] = [
+  { k: 'GIF', use: 'An email signature, a chat, a slide, a document: anywhere that takes a picture.', know: 'It moves wherever pictures show. It has one size, so save it as large as you will show it. See-through GIFs have hard edges: pick the background they will sit on when you can.' },
+  { k: 'Video', use: 'A video editor, a reel, a presentation.', know: 'MP4 where your browser can write one (Chrome, Edge, Safari), WebM elsewhere. It is recorded as it plays, so it takes as long as the writing does.' },
+  { k: 'SVG', use: 'A website or an app.', know: 'Sharp at any size, usually the smallest, and it follows the reader’s reduced-motion setting. Gmail and many other mail programs do not show SVG pictures.' },
+];
+
 const FAQ: { q: string; a: string }[] = [
+  {
+    q: 'How do I make an animated signature GIF for my email?',
+    a: 'Type your name in the generator, choose the script font and an ink colour, tick “GIF opens finished, for email”, and press GIF. Then insert the file as a picture in your mail program’s signature settings; in Gmail that is Settings, Signature, Insert image. The tick matters because some older versions of Outlook on Windows show only a GIF’s first frame: with it on, that frame is the whole signature rather than a blank.',
+  },
+  {
+    q: 'How do I make a cursive text animation?',
+    a: 'Choose the script font: it is a joined-up hand, and each letter is written in the strokes a pen would make. Type the text, set the duration and the pauses, and save it as a GIF, a video or an SVG. It reads as writing because the font is a single line with no outline, so nothing is traced twice.',
+  },
+  {
+    q: 'Is the handwriting generator free, and is there a watermark?',
+    a: 'It is free, there is no account and no watermark, and what you save is yours to use, commercially too. The animation is made in your browser, so your text is never uploaded.',
+  },
   {
     q: 'How do I make a handwriting animation with CSS?',
     a: 'Write the text as SVG paths that follow the pen, not as a font’s outlines, and animate each path’s stroke-dashoffset from its length to 0, one path after another. With pathLength="1" on every path the dash values are all 1, so one @keyframes rule draws any stroke, and each path only needs its own animation-delay and animation-duration. The generator above writes those paths from a single-stroke font and works out every delay from the pen’s speed.',
@@ -80,6 +99,7 @@ const FAQ: { q: string; a: string }[] = [
 
 const TOC = [
   { id: 'generator', label: 'The generator' },
+  { id: 'save', label: 'GIF, video or SVG' },
   { id: 'single-stroke', label: 'Why a single-stroke font' },
   { id: 'timing', label: 'How the pen is timed' },
   { id: 'scroll', label: 'On time or on scroll' },
@@ -91,6 +111,8 @@ export const metadata: Metadata = {
   title: seoTitle(TITLE),
   description: DESCRIPTION,
   keywords: [
+    'handwriting animation generator', 'handwriting text animation generator', 'signature animation generator',
+    'animated signature gif', 'cursive text animation generator',
     'handwriting animation', 'signature animation svg', 'animated signature', 'text drawing animation css',
     'handwritten text animation', 'svg handwriting animation', 'signature animation css', 'single stroke font',
     'hershey font', 'write on text animation',
@@ -134,13 +156,13 @@ export default function HandwritingAnimationGeneratorPage() {
           <div>
             <p className="pg-kicker">
               <span>tool / handwriting</span>
-              <span>css · scroll · react</span>
+              <span>gif · video · svg</span>
             </p>
             <h1 className="pg-title stk-title">Handwriting animation generator</h1>
             <p className="pg-lede">
-              Type a name or a short line and get an SVG that writes itself, stroke by stroke, in the order a pen
-              would. The letters come from a single-stroke font, so every line is drawn once. Set the speed, the
-              pauses and a loop, then download the file, take the scroll version, or copy it as React.
+              Type a name or a short text and it writes itself, stroke by stroke, in the order a pen would. Save the
+              handwriting as a GIF for an email signature, a video, or an SVG for a website: free, with no watermark.
+              For developers there is a version that writes on scroll, and a React one.
             </p>
             <div className="pg-actions">
               <a href="#generator" className="btn btn-solid" data-magnetic>Open the generator ↓</a>
@@ -149,7 +171,7 @@ export default function HandwritingAnimationGeneratorPage() {
             <dl className="pg-facts">
               <div><dt>Fonts</dt><dd>{FONTS.length}</dd></div>
               <div><dt>Characters</dt><dd>{GLYPHS}</dd></div>
-              <div><dt>Outputs</dt><dd>{OUTPUTS.length}</dd></div>
+              <div><dt>Saves as</dt><dd>GIF, video, SVG</dd></div>
               <div><dt>Uploads</dt><dd>0</dd></div>
             </dl>
           </div>
@@ -169,7 +191,32 @@ export default function HandwritingAnimationGeneratorPage() {
               <HandwritingGenerator version={SELF.version} />
             </Sec>
 
-            <Sec n={2} k="The font" id="single-stroke" title="Why a single-stroke font">
+            <Sec n={2} k="Save it" id="save" title="GIF, video or SVG: which to save">
+              <p className="stk-p">
+                The three buttons under the preview save what you see at the size and on the background you pick. Which
+                one to use depends on where it is going.
+              </p>
+              <div className="hwg-ref-scroll" tabIndex={0} role="region" aria-label="What each file is for">
+                <table className="hwg-ref hwg-files">
+                  <thead><tr><th>File</th><th>Use it for</th><th>Good to know</th></tr></thead>
+                  <tbody>
+                    {SAVES.map((r) => (
+                      <tr key={r.k}><td>{r.k}</td><td data-k="use it for">{r.use}</td><td data-k="good to know">{r.know}</td></tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              <Note k="Email">
+                Tick <b>GIF opens finished</b> for a signature: a mail program that shows only the first frame then
+                shows your name, not a blank.
+              </Note>
+              <Note k="Marks">
+                To circle a word, underline it or point an arrow at it by hand on a web page, use{' '}
+                <a href="https://human-ink-ui.vercel.app" rel="noopener" className="hwg-link">Human Ink</a>, our library for hand-drawn marks.
+              </Note>
+            </Sec>
+
+            <Sec n={3} k="The font" id="single-stroke" title="Why a single-stroke font">
               <p className="stk-p">
                 A line-drawing animation draws a path’s stroke. A normal font’s letter is a filled shape, and its
                 path is the shape’s edge, so drawing the stroke traces round the outside of every line: the word
@@ -190,7 +237,7 @@ export default function HandwritingAnimationGeneratorPage() {
               </Note>
             </Sec>
 
-            <Sec n={3} k="The timing" id="timing" title="How the pen is timed">
+            <Sec n={4} k="The timing" id="timing" title="How the pen is timed">
               <p className="stk-p">
                 Every stroke has <C>{'pathLength="1"'}</C>, so its dash is 1 long whatever its real length, and one
                 rule draws them all: <C>stroke-dasharray: 1 2</C>, the offset from 1 to 0. What makes it handwriting is
@@ -208,7 +255,7 @@ export default function HandwritingAnimationGeneratorPage() {
               </Note>
             </Sec>
 
-            <Sec n={4} k="Time or scroll" id="scroll" title="On time or on scroll">
+            <Sec n={5} k="Time or scroll" id="scroll" title="On time or on scroll">
               <p className="stk-p">
                 The SVG file plays over time, when it loads. To write as the reader scrolls instead, the On scroll tab
                 gives the same strokes to <Link href="/docs#core-options">scrollDraw</Link>, and the React tab wraps
@@ -226,7 +273,7 @@ export default function HandwritingAnimationGeneratorPage() {
               </div>
             </Sec>
 
-            <Sec n={5} k="Next" id="use" title="Use it in your project">
+            <Sec n={6} k="Next" id="use" title="Use it in your project">
               <ToolNextStep
                 slug={SLUG}
                 api="scrollDraw"
@@ -238,7 +285,7 @@ export default function HandwritingAnimationGeneratorPage() {
               </Note>
             </Sec>
 
-            <Sec n={6} k={`${FAQ.length} questions`} id="faq" title="Handwriting animation questions">
+            <Sec n={7} k={`${FAQ.length} questions`} id="faq" title="Handwriting animation questions">
               <div className="stk-faq">
                 {FAQ.map((f, i) => (
                   <div key={f.q} className="stk-q">

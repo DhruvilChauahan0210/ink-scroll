@@ -72,6 +72,8 @@ let pages;
   await page.setContent('<!doctype html><html><body></body></html>');
   await page.addScriptTag({ content: bundle.outputFiles[0].text });
   ({ slugs, pages } = await page.evaluate((v) => ({ slugs: window.toolPages.slugs, pages: window.toolPages.build(v) }), version));
+  // The GIF and joined-path code runs only on a click, so no page below reaches it.
+  for (const msg of await page.evaluate(() => window.toolPages.checks())) fail('saved files', msg);
   // The frames the image sequence page's video variant asks for
   // (frames/frame_0001.webp …): 24 stills, each a different picture.
   const stills = await page.evaluate(async () => {
@@ -387,6 +389,17 @@ const CASES = {
     if (!typed.ok) t.fail(`the typer typed nothing (text stayed ${JSON.stringify(a)})`);
     const next = await until(t.page, text, (v) => v.startsWith('I type'), 8000);
     if (!next.ok) t.fail(`the typer never got to the second phrase (${JSON.stringify(next.v)})`);
+  },
+  'typewriter-effect-generator:lines': async (t) => {
+    const w = () => [...document.querySelectorAll('.typed-lines span')].map((el) => el.clientWidth);
+    const mid = await until(t.page, w, (v) => v[0] > 40 && v[1] === 0);
+    if (!mid.ok) t.fail(`the second line did not wait for the first (widths ${mid.v.join(' ')})`);
+    const end = await until(t.page, () => [...document.querySelectorAll('.typed-lines span')].map((el) => {
+      const r = document.createRange();
+      r.selectNodeContents(el);
+      return Math.abs(el.clientWidth - r.getBoundingClientRect().width);
+    }), (v) => v.every((d) => d < 2), 9000);
+    if (!end.ok) t.fail(`a line is not its text's width at the end (off by ${f2(end.v)}px)`);
   },
   'counter-animation-generator': async (t) => {
     const text = () => document.querySelector('#stat').textContent;

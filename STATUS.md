@@ -18,6 +18,14 @@
 
 ---
 
+## Tool pages for search (2026-12-29)
+
+- [x] GIF and video download on the handwriting, line drawing and typewriter tools (`components/tool-kit/SaveMotion.tsx`, `lib/gif.ts`), checked by `test:tools`
+- [x] Several-line CSS typewriter, all path data and one joined path, open a file, AOS timing and CDN sections
+- [ ] The video button in Firefox and in real Safari is not checked by hand
+
+---
+
 ## Icons (`packages/icons`, svg-scroll-draw-icons 0.5.1, tag `icons-v0.5.1`, 2026-12-27; 0.5.0, tag `icons-v0.5.0`; 0.4.1, tag `icons-v0.4.1`; 0.4.0 merged in PR #45; 0.3.0 merged in PR #43, tag `icons-v0.3.0`; 0.2.0 on npm with provenance since 2026-12-18)
 
 - [x] Pipeline: `scripts/generate.mjs` reads lucide-react / lucide-static 1.96.0 (pinned devDependencies) and writes 2,212 icon modules + React, Vue, Svelte modules + `meta.json`

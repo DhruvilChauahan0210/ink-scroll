@@ -10,7 +10,7 @@ import { CodeBox } from '@/components/site/CodeBox';
 import { LineDrawingGenerator } from '@/components/linedraw/LineDrawingGenerator';
 import { PathLengthFigure } from '@/components/linedraw/PathLengthFigure';
 import {
-  DEFAULTS, DRAWABLE, EASINGS, LOOPS, OUTPUTS, OUT_NAME, SCROLL_END, SCROLL_START, SLUG, fmt, plan, scrollPlan, timeline,
+  DEFAULTS, DRAWABLE, EASINGS, LOOPS, OUT_NAME, SCROLL_END, SCROLL_START, SLUG, fmt, plan, scrollPlan, timeline,
   writeCss, type Measured, type Settings,
 } from '@/components/linedraw/generate';
 import { SAMPLE } from '@/components/linedraw/sample';
@@ -22,9 +22,9 @@ import { withSource } from '@/lib/tool-export';
 // generator", "svg line animation css", "svg stroke animation". The CSS quoted
 // below is written by the generator's own functions (components/linedraw/
 // generate.ts), and every browser result was measured in Playwright.
-const TITLE = 'SVG Line Drawing Animation Generator: CSS Stroke Animation';
+const TITLE = 'SVG Line Drawing Animation Generator: CSS, GIF & Video';
 const DESCRIPTION =
-  'Turn any SVG into an animated line drawing: one self-contained SVG file that draws itself with CSS, no JavaScript. Set the timing, copy or download it.';
+  'Turn any SVG or logo into a line animation that draws itself: save it as one SVG with CSS and no JavaScript, a GIF or a video. Free, nothing uploaded.';
 
 const SAMPLE_TAGS = [...SAMPLE.matchAll(new RegExp(`<(?:${DRAWABLE.join('|')})\\b([^>]*)>`, 'g'))].map(([, attrs]) => attrs);
 const SAMPLE_SHAPES = SAMPLE_TAGS.length;
@@ -94,6 +94,14 @@ const SCROLL_MAP: { k: string; css: string; scroll: string }[] = [
 
 const FAQ: { q: string; a: string }[] = [
   {
+    q: 'How do I animate my logo as a line drawing?',
+    a: 'Open the logo’s SVG file in the generator. If its shapes are filled and have no outline, set the stroke to currentColor or a colour of your own, set a stroke width, and turn on the fill fade-in: each outline then draws first and its fill appears after it. Save it as an SVG for a website, or as a GIF or a video for everything else. A logo that is a PNG or a JPG has no lines to draw: trace it to an SVG first, in Inkscape or Illustrator.',
+  },
+  {
+    q: 'How do I turn an SVG animation into a GIF or a video?',
+    a: 'Press GIF or Video under the preview. The browser draws each moment of the animation at the size you pick, up to 1080 pixels on the longest side, on a white, dark or see-through background, and saves the file: nothing is uploaded and there is no watermark. The video is an MP4 where the browser can write one and a WebM elsewhere. On a website use the SVG instead, which stays sharp at every size.',
+  },
+  {
     q: 'How do I make an SVG line drawing animation?',
     a: 'Give every shape pathLength="1", set stroke-dasharray: 1 2 and animate stroke-dashoffset from 1 to 0, with an animation-delay on each shape so they draw one after another. pathLength makes every line 1 long in dash units, so one CSS rule draws them all. The generator above writes that CSS into the SVG itself, so the file draws itself with no JavaScript.',
   },
@@ -136,7 +144,8 @@ export const metadata: Metadata = {
   title: seoTitle(TITLE),
   description: DESCRIPTION,
   keywords: [
-    'svg line drawing animation', 'animated svg generator', 'svg line animation css', 'svg stroke animation',
+    'svg line drawing generator', 'svg line animation generator', 'svg path animation generator', 'svg to gif',
+    'svg logo animation', 'svg line drawing animation', 'animated svg generator', 'svg line animation css', 'svg stroke animation',
     'svg draw animation', 'stroke-dasharray animation', 'stroke-dashoffset', 'pathLength', 'animated svg',
     'svg animation without javascript',
   ],
@@ -179,13 +188,13 @@ export default function SvgLineDrawingGeneratorPage() {
           <div>
             <p className="pg-kicker">
               <span>tool / svg line drawing</span>
-              <span>css · no javascript</span>
+              <span>svg · gif · video</span>
             </p>
-            <h1 className="pg-title stk-title">SVG line drawing generator</h1>
+            <h1 className="pg-title stk-title">SVG line drawing animation generator</h1>
             <p className="pg-lede">
-              Paste any SVG and get it back as one self-contained file that draws itself, line by line, with CSS and no
-              JavaScript. Set the timing, the order, a loop and a hand-drawn feel, watch it play, then download the file,
-              copy the CSS for a page, or take the scroll version.
+              Open any SVG, a logo, an icon or a drawing, and watch it draw itself line by line. Set the timing, the
+              order, a loop and a hand-drawn feel, then save it as one animated SVG with CSS and no JavaScript, as a
+              GIF or as a video. The CSS for a page and a version that draws on scroll are there to copy.
             </p>
             <div className="pg-actions">
               <a href="#generator" className="btn btn-solid" data-magnetic>Open the generator ↓</a>
@@ -195,7 +204,7 @@ export default function SvgLineDrawingGeneratorPage() {
               <div><dt>Shapes</dt><dd>{DRAWABLE.length}</dd></div>
               <div><dt>Easings</dt><dd>{EASINGS.length}</dd></div>
               <div><dt>Loops</dt><dd>{LOOPS.length}</dd></div>
-              <div><dt>Outputs</dt><dd>{OUTPUTS.length}</dd></div>
+              <div><dt>Saves as</dt><dd>SVG, GIF, video</dd></div>
             </dl>
           </div>
           <PathLengthFigure />
@@ -209,7 +218,7 @@ export default function SvgLineDrawingGeneratorPage() {
               <p className="stk-p">
                 The sample is a house on a hill drawn for this page from all {DRAWABLE.length} shapes, {SAMPLE_SHAPES} of
                 them, with a door and a sun whose fills fade in once their lines are drawn. The preview is the file you
-                download, playing in this page. Nothing is uploaded: the SVG is read in your browser, and only its
+                download, playing in this page; the GIF and the video are drawn from it too. Nothing is uploaded: the SVG is read in your browser, and only its
                 drawing elements and attributes are kept.
               </p>
               <LineDrawingGenerator version={SELF.version} />
