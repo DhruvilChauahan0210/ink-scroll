@@ -107,7 +107,7 @@ export default function HomePage() {
             <span className="label"><b>01</b> / what people draw</span>
             <div>
               <h2 id="uc-title" className="h2">If it’s a line, it can follow the scroll</h2>
-              <p className="body">Signatures, maps, charts, product sketches, logos, diagrams — each one below is drawn by the library as you reach it.</p>
+              <p className="body">Signatures, maps, charts, product sketches, logos, diagrams — each one below is drawn by the library as you reach it. The ride between the chapters is custom code, made for this page only.</p>
             </div>
           </div>
           <UseCases />
