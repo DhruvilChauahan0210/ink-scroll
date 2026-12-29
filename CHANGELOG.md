@@ -16,6 +16,8 @@ All notable changes to `svg-scroll-draw` are documented here.
 
 ### Site
 
+- **The homepage says what the library draws and what it does not**: the ride between the
+  chapters is custom code, made for that page only.
 - **Save as a GIF or a video**, on the handwriting, line drawing and typewriter
   tools: up to 1080 px, on white, dark or see-through, looping or once, and with the
   finished picture first for mail programs that show only a GIF's first frame. Made in
