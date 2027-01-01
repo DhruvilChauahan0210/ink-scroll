@@ -14,6 +14,12 @@ All notable changes to `svg-scroll-draw` are documented here.
   a starter page, three finished ones (a door lock, a jet engine, git rebase) and `scripts/look.mjs`, which
   photographs every step on a laptop, a phone and in the dark and says what is wrong.
 
+### Repository
+
+- **Planning notes and launch drafts are no longer in the repository**: the old product plans,
+  `launch/` and `reports/`, except the GSAP benchmark's log and summary. Nothing in the package
+  or the site used them.
+
 ### Site
 
 - **The handwriting generator opens with the maker** (`/handwriting-animation-generator`): type a

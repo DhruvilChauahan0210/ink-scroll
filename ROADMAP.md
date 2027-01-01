@@ -212,7 +212,7 @@
 - Measure the tools before building more: `npm run report:numbers` weekly, Search Console per page after 2–3 weeks; improve the ones with impressions and few clicks.
 - GitHub Sponsors: the owner sets up the profile; the footer link and FUNDING.yml are on the branch. Ads: not at this traffic (see the 2026-11-11 discussion: about $1–5 a month, a consent banner, Vercel Hobby is non-commercial); revisit a single developer ad network (Carbon, EthicalAds) past ~10k views a month on a custom domain.
 - ~~Awesome-list PRs~~ — nine opened 2026-11-11 (see STATUS); follow up on review comments.
-- The JavaScript Weekly / React Status / Frontend Focus submission forms (text in `reports/link-submissions-2026-11-11.md`); Best of JS once the repo has more stars. Only 8 external links today, and 42 pages are never crawled.
+- The JavaScript Weekly / React Status / Frontend Focus submission forms; Best of JS once the repo has more stars. Only 8 external links today, and 42 pages are never crawled.
 - Request indexing for the 42 "Discovered – not indexed" pages, ~10 a day.
 - ~~README hero media and star calls to action~~ — five loops of the real site in `.github/media/`, both READMEs lead with the hero and a quick start, and a "Star on GitHub" closes every tool and blog post, 2026-11-13. Next: watch stars and installs over 2–3 weeks (`npm run report:numbers`) before adding more.
 - ~~Vercel Web Analytics~~ — component added 2026-11-11; the owner enables it in the Vercel dashboard.
@@ -251,7 +251,7 @@ demo site), horizontal scroll sections (`scrollHorizontal`), velocity detection
 (`velocityScale`), `scrollPin` ResizeObserver auto-refresh, and the
 scrollPin/scrollSnap demos and blog post.
 
-Work is now ordered by `PHASE-2-PLAN.md`, whose premise is that correctness comes
+Work is now ordered by the Phase 2 plan, whose premise is that correctness comes
 before reach: every bug found in Phase 1 was invisible to jsdom, and five came out
 of examining a single API in a real browser.
 
