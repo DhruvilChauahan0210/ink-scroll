@@ -2,6 +2,7 @@ import type { ScrollDrawOptions } from 'svg-scroll-draw';
 import { fmt, round, serialize, type Tree } from '@/components/linedraw/generate';
 import { cdnModule, htmlFile, withSource } from '@/lib/tool-export';
 import { layout, type FontKey, type Laid } from './layout';
+import { SWELL, layHand, pieceD, swell, type Hand, type Nib } from './pen';
 
 /**
  * The handwriting animation generator's output, written from data.
@@ -65,6 +66,10 @@ export type Settings = {
   /** Seconds the pen lifts at a space, instead of the stagger. */
   wordPause: number;
   loop: boolean;
+  /** Fountain: the line swells and thins (pen.ts). Even: one width. */
+  nib: Nib;
+  /** A signature drawn by hand, written instead of the text. */
+  hand: Hand | null;
 };
 
 export const DEFAULTS: Settings = {
@@ -78,6 +83,8 @@ export const DEFAULTS: Settings = {
   stagger: 0.05,
   wordPause: 0.35,
   loop: false,
+  nib: 'even',
+  hand: null,
 };
 
 export const LIMITS = {
@@ -100,11 +107,15 @@ export const SCROLL_END = 35;
 // ── The pen's timeline ──────────────────────────────────────────────────────
 
 export type Timing = { at: number; dur: number };
+/** One animated path: a whole stroke, or a piece of one with a width of its own. */
+export type Inked = Timing & { d: string; width?: number };
 
 export type Plan = {
   laid: Laid;
   /** Per stroke, in writing order. */
   timings: Timing[];
+  /** What the timed version draws, in order: the strokes, cut up when the pen swells. */
+  inked: Inked[];
   /** Seconds until the last stroke is drawn. */
   run: number;
   /** Seconds of one loop: run, hold, fade. Equal to run without a loop. */
@@ -114,11 +125,20 @@ export type Plan = {
 };
 
 export function plan(s: Settings): Plan {
-  const laid = layout(s.text, s.font, s.size);
+  const hand = s.hand ? layHand(s.hand) : null;
+  const laid = hand ? hand.laid : layout(s.text, s.font, s.size);
   const ink = laid.strokes.reduce((a, x) => a + x.len, 0) || 1;
   const timings: Timing[] = [];
   let t = 0;
+  // A hand is written at its own speed; the duration's default is that speed.
+  const pace = s.duration / DEFAULTS.duration;
   laid.strokes.forEach((x, k) => {
+    if (hand) {
+      const dur = hand.durs[k] * pace;
+      timings.push({ at: round(hand.starts[k] * pace), dur: Math.max(0.001, round(dur)) });
+      t = hand.starts[k] * pace + dur;
+      return;
+    }
     const prev = laid.strokes[k - 1];
     if (prev && x.word !== prev.word) t += s.wordPause;
     else if (prev && x.letter !== prev.letter) t += s.stagger;
@@ -127,14 +147,25 @@ export function plan(s: Settings): Plan {
     t += dur;
   });
   const run = round(t);
-  const pad = s.width / 2 + 2;
+  const pad = (s.width * (s.nib === 'fountain' ? SWELL : 1)) / 2 + 2;
   const frame = {
     w: Math.ceil(laid.box.w + pad * 2),
     h: Math.ceil(laid.box.h + pad * 2),
     dx: pad - laid.box.x,
     dy: pad - laid.box.y,
   };
-  return { laid, timings, run, cycle: s.loop ? round(run + HOLD + FADE) : run, frame };
+  const step = hand ? 1.8 : Math.max(0.8, s.size / 60);
+  const inked = laid.strokes.flatMap((x, k): Inked[] => {
+    const { at, dur } = timings[k];
+    if (s.nib === 'even') return [{ at, dur, d: strokeD(x.pts, frame.dx, frame.dy) }];
+    return swell(x.pts, s.width, step, s.hand?.strokes[k].at).map((q) => ({
+      at: round(at + q.from * dur),
+      dur: Math.max(0.001, round((q.to - q.from) * dur)),
+      d: pieceD(q, frame.dx, frame.dy),
+      width: round(q.width, 2),
+    }));
+  });
+  return { laid, timings, inked, run, cycle: s.loop ? round(run + HOLD + FADE) : run, frame };
 }
 
 /** Above this turn at a point (in degrees) the corner is kept; below it, the pen goes round it. */
@@ -238,7 +269,7 @@ export function writeCss(p: Plan, s: Settings, root: string, key: string): strin
     '  100% { opacity: 0; }',
     '}',
   ];
-  p.timings.forEach((t, k) => {
+  p.inked.forEach((t, k) => {
     const a = round((t.at / C) * 100, 2);
     const b = Math.max(round(((t.at + t.dur) / C) * 100, 2), round(a + 0.01, 2));
     out.push(`@keyframes ${key}-${k + 1} { ${a > 0 ? `0%, ${pct(a)}` : '0%'} { stroke-dashoffset: 1; } ${pct(b)}, 100% { stroke-dashoffset: 0; } }`);
@@ -277,12 +308,18 @@ export function svgTree(p: Plan, s: Settings, mode: Mode, opts: { css?: string; 
   if (mode === 'preview') attrs.push(['class', `${opts.name} hwg-svg`]);
   if (mode === 'preview-scroll') attrs.push(['class', 'hwg-svg']);
   attrs.push(['role', 'img'], ['aria-label', p.laid.text.trim() || 'Handwriting']);
-  const children: Tree[] = p.laid.strokes.map((x, k) => {
-    const a: [string, string][] = [];
-    if (animated) a.push(['pathLength', '1'], ['style', strokeStyle(p.timings[k], k, s, mode === 'preview' ? opts.name! : OUT_NAME)]);
-    a.push(['d', strokeD(x.pts, p.frame.dx, p.frame.dy)]);
-    return { tag: 'path', attrs: a, children: [] };
-  });
+  const children: Tree[] = animated
+    ? p.inked.map((x, k) => ({
+        tag: 'path',
+        attrs: [
+          ['pathLength', '1'],
+          ['style', strokeStyle(x, k, s, mode === 'preview' ? opts.name! : OUT_NAME)],
+          ...(x.width === undefined ? [] : [['stroke-width', fmt(x.width, 2)] as [string, string]]),
+          ['d', x.d],
+        ],
+        children: [],
+      }))
+    : p.laid.strokes.map((x) => ({ tag: 'path', attrs: [['d', strokeD(x.pts, p.frame.dx, p.frame.dy)]], children: [] }));
   if (animated) children.unshift({ tag: 'style', attrs: [], children: [], text: opts.css ?? '' });
   return { tag: 'svg', attrs, children };
 }

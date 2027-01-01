@@ -16,6 +16,10 @@ All notable changes to `svg-scroll-draw` are documented here.
 
 ### Site
 
+- **The handwriting generator opens with the maker** (`/handwriting-animation-generator`): type a
+  name, or sign the sheet with a finger or a mouse and it is written again at the speed and with the
+  swell of your hand. New: a signature font, a fountain pen, inks and papers, and a link that writes
+  a typed name for whoever opens it. A signature drawn by hand stays on the device.
 - **The homepage says what the library draws and what it does not**: the ride between the
   chapters is custom code, made for that page only.
 - **Save as a GIF or a video**, on the handwriting, line drawing and typewriter

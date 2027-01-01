@@ -231,7 +231,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     },
     {
       url: `${SITE_URL}/handwriting-animation-generator`,
-      lastModified: new Date("2026-12-29"),
+      lastModified: new Date("2027-01-01"),
       changeFrequency: "monthly",
       priority: 0.9,
     },

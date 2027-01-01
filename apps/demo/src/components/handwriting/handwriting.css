@@ -7,19 +7,53 @@
 .site .hwg [hidden] { display: none !important; }
 .site .hwg-panel { position: relative; border: 1px solid var(--line-2); min-width: 0; }
 
-.site .hwg-input { display: grid; gap: 6px; padding: 16px; border-bottom: 1px solid var(--line); }
-.site .hwg-input span,
+/* The maker opens the page: the title in one line, then the sheet. */
+.site .pg-head.hwg-open { padding-top: clamp(16px, 1.8vw, 28px); padding-bottom: clamp(40px, 5vw, 72px); }
+.site .hwg-open .pg-title { max-width: none; font-size: clamp(32px, 4.4vw, 64px); }
+.site .hwg-open .pg-lede { max-width: 72ch; margin: clamp(10px, 1.2vw, 16px) 0 clamp(18px, 2vw, 28px); }
+.site .hwg .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* How to write it, and the name. */
+.site .hwg-top { display: grid; gap: 12px; padding: 14px 16px; border-bottom: 1px solid var(--line); align-items: center; }
+@media (min-width: 800px) { .site .hwg-top { grid-template-columns: 340px minmax(0, 1fr); gap: 16px; } }
+.site .hwg-top .hwg-seg button { padding: 14px 10px; font-size: 12.5px; }
 .site .hwg-field-k { font: 500 10px/1.4 var(--mono); color: var(--fg-3); }
 .site .hwg-input input {
   width: 100%;
-  padding: 10px 12px;
+  height: 46px;
+  padding: 0 14px;
   border: 1px solid var(--line-2);
   border-radius: 0;
   background: transparent;
-  font: 400 16px/1.4 var(--sans);
+  font: 400 20px/1.2 var(--sans);
   color: var(--fg);
 }
 .site .hwg-input input:focus-visible { border-color: var(--fg); outline: 0; }
+.site .hwg-tip { margin: 0; font-size: 14.5px; line-height: 1.5; color: var(--fg-2); }
+.site .hwg-sent { margin: 0; padding: 10px 16px; border-bottom: 1px solid var(--line); font-size: 14.5px; color: var(--fg); background: var(--accent-2); }
+
+/* Pen, ink, paper, speed. */
+.site .hwg-quick { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 20px; padding: 12px 16px 14px; border-top: 1px solid var(--line-2); }
+@media (min-width: 1000px) { .site .hwg-quick { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (max-width: 479px) { .site .hwg-host { inset-inline: 14px; } .site .hwg-svg { max-width: 100%; } .site .hwg-quick { grid-template-columns: minmax(0, 1fr); } }
+.site .hwg-quick .hwg-seg button { padding: 10px 8px; }
+.site .hwg-inks { display: flex; align-items: center; gap: 10px; height: 36px; }
+.site .hwg-inks button { width: 28px; height: 28px; padding: 0; border: 1px solid var(--line-2); border-radius: 50%; cursor: pointer; outline-offset: 3px; }
+.site .hwg-inks button[aria-checked='true'] { outline: 2px solid var(--fg); }
+.site .hwg-inks button:focus-visible { outline: 2px dashed var(--fg); }
+.site .hwg-inks input { width: 40px; height: 30px; margin-left: 2px; padding: 2px; border: 1px solid var(--line-2); border-radius: 0; background: transparent; cursor: pointer; }
+
+.site .hwg-send { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding: 12px 16px; border-top: 1px solid var(--line); }
+.site .hwg-send span { min-width: 0; font-size: 13.5px; line-height: 1.5; color: var(--fg-2); overflow-wrap: anywhere; }
+.site .hwg-more { border-top: 1px solid var(--line); }
+.site .hwg-more > summary { padding: 13px 16px; font: 500 12px/1.4 var(--mono); color: var(--fg-2); cursor: pointer; }
+.site .hwg-more .hwg-grid { border: 0; border-top: 1px solid var(--line); }
+.site .hwg-dev { border: 1px solid var(--line-2); min-width: 0; }
+.site .hwg-dev > summary { padding: 16px; cursor: pointer; font-size: 15px; line-height: 1.5; color: var(--fg-2); }
+.site .hwg-dev > summary b { margin: 0 12px 0 6px; font-weight: 500; color: var(--fg); }
+.site .hwg-dev > .hwg-code { padding: 0 16px 16px; }
+.site .hwg summary:hover { color: var(--fg); }
+.site .hwg summary:focus-visible { outline: 1px solid var(--fg); outline-offset: -3px; }
 
 .site .hwg-controls {
   container-type: inline-size;
@@ -96,28 +130,38 @@
 
 .site .hwg-error { margin: 0; padding: 16px; border-left: 2px solid var(--accent); font-size: 13.5px; line-height: 1.6; color: var(--fg-2); }
 
-/* The line: the generated SVG, its own <style> and all. */
+/* The sheet: the paper it is saved on, whatever the page's theme. */
 .site .hwg-stage {
-  display: grid;
-  place-items: center;
-  min-height: clamp(200px, 30vw, 340px);
-  padding: clamp(16px, 3vw, 32px);
-  background: var(--panel);
+  --sheet: clamp(230px, 21vw, 420px);
+  position: relative;
+  container-type: inline-size;
+  height: var(--sheet);
+  overflow: hidden;
+  background: #fff;
 }
-.site .hwg-host { width: 100%; display: grid; place-items: center; color: var(--fg); }
-.site .hwg-svg { display: block; max-width: 100%; height: auto; overflow: visible; }
+.site .hwg-stage.is-dark { background: #111; }
+.site .hwg-stage.is-clear { background: #fff repeating-conic-gradient(#ececec 0 25%, #fff 0 50%) 0 0 / 20px 20px; }
+.site .hwg-host { position: absolute; inset: 18px 24px 58px; display: grid; place-items: center; }
+.site .hwg-svg { display: block; width: 100%; height: auto; max-width: 74cqw; max-height: calc(var(--sheet) - 76px); overflow: visible; }
+.site .hwg-host.is-placed { inset: auto; display: block; }
+.site .hwg-host.is-placed .hwg-svg { max-width: none; max-height: none; }
+.site .hwg-blank { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; padding: 24px; font-size: 15px; line-height: 1.6; text-align: center; color: #5d5d5d; }
+.site .is-dark .hwg-blank { color: #b9b9b2; }
 
-.site .hwg-transport {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 12px 20px;
-  padding: 12px 16px;
-  border-top: 1px solid var(--line);
-}
-.site .hwg-scrub { display: grid; gap: 4px; flex: 1 1 220px; min-width: 0; }
-.site .hwg-scrub span { font: 500 10px/1.4 var(--mono); color: var(--fg-3); font-variant-numeric: tabular-nums; }
-.site .hwg-count { margin: 0; font: 500 11px/1.4 var(--mono); color: var(--fg-3); }
+.site .hwg-transport { position: absolute; z-index: 2; inset: auto 16px 12px; display: flex; align-items: center; gap: 14px; pointer-events: none; }
+.site .hwg-transport > * { pointer-events: auto; }
+.site .hwg-stage .hwg-btn { flex: none; white-space: nowrap; border-color: currentColor; background: #fff; color: #222; }
+.site .hwg-stage.is-dark .hwg-btn { background: #111; color: #f5f5f0; }
+.site .hwg-stage .hwg-btn:hover, .site .hwg-stage .hwg-btn:focus-visible { outline: 1px solid currentColor; }
+.site .hwg-scrub { flex: 0 1 220px; min-width: 0; }
+.site .hwg-scrub span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* Signing by hand. */
+.site .hwg-pad { position: absolute; z-index: 1; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: crosshair; opacity: 0; }
+.site .hwg-pad.is-on { opacity: 1; }
+.site .hwg-sign-hint { position: absolute; inset: auto 12% 30%; display: grid; gap: 2px; margin: 0; padding-top: 12px; border-top: 1px solid currentColor; text-align: center; font-size: 14px; line-height: 1.5; opacity: 0.62; }
+.site .hwg-sign-hint b { font-weight: 500; font-size: 17px; }
+.site .hwg-sign-tools { position: absolute; z-index: 2; inset: 12px 16px auto auto; display: flex; gap: 8px; }
 
 /* What was left out of the text. */
 .site .hwg-notes { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }

@@ -68,10 +68,15 @@
   color: var(--fg);
 }
 .site .tk-save-f select:focus-visible { border-color: var(--fg); outline: 0; }
+.site .tk-save-more > summary { padding: 6px 0; font: 500 12px/1.4 var(--mono); color: var(--fg-2); cursor: pointer; }
+.site .tk-save-more > summary:hover { color: var(--fg); }
+.site .tk-save-more > summary:focus-visible { outline: 1px solid var(--fg); outline-offset: 3px; }
+.site .tk-save-more[open] { flex-basis: 100%; }
+.site .tk-save-more > .tk-save-row { padding-top: 8px; }
 .site .tk-save-c { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
 .site .tk-save-c input { margin: 0; accent-color: var(--fg); }
 .site .tk-save-c input:focus-visible { outline: 1px solid var(--fg); outline-offset: 3px; }
-.site .tk-save-s { display: flex; align-items: center; gap: 12px; min-height: 18px; margin: 0; font: 500 11px/1.5 var(--mono); color: var(--fg-3); font-variant-numeric: tabular-nums; }
+.site .tk-save-s { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; min-height: 18px; margin: 0; font: 500 11px/1.5 var(--mono); color: var(--fg-3); font-variant-numeric: tabular-nums; }
 .site .tk-save-bar { flex: 0 1 180px; height: 2px; background: var(--line-2); overflow: hidden; }
 .site .tk-save-bar i { display: block; height: 100%; background: var(--fg); transform-origin: 0 50%; }
 .site .tk-save-x { padding: 0; border: 0; background: transparent; font: inherit; color: var(--fg); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }

@@ -24,6 +24,7 @@
  *
  * Every slug in data/tools.ts must have a case here, so a new tool cannot be
  * skipped. Run `npm run build:lib` first: the pages load the built dist/.
+ * To run some of them, name them: `node scripts/test-tools.mjs handwriting`.
  */
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, resolve, sep } from 'node:path';
@@ -259,8 +260,11 @@ async function stackingCards(t) {
  *   finish drawn; with reduced motion asked for they are drawn at once.
  * - The scroll version draws on scroll, each stroke never ahead of the one
  *   before it.
+ *
+ * With the fountain pen (`cut`) a stroke is cut into pieces that meet end to
+ * end, so they do run along each other; they must differ in width instead.
  */
-async function handwriting(t) {
+async function handwriting(t, { cut = false, min = 8 } = {}) {
   const css = '.handwriting path';
   const shape = await t.page.evaluate((sel) => {
     const paths = [...document.querySelectorAll(sel)];
@@ -278,13 +282,15 @@ async function handwriting(t) {
       filled: paths.filter((p) => getComputedStyle(p).fill !== 'none').length,
       doubled,
       timing: paths.map((p) => { const cs = getComputedStyle(p); return [parseFloat(cs.animationDelay), parseFloat(cs.animationDuration)]; }),
+      widths: new Set(paths.map((p) => getComputedStyle(p).strokeWidth)).size,
       named: paths.every((p) => p.getAnimations().some((a) => a.animationName === 'handwriting-draw')),
     };
   }, css);
-  if (shape.n < 8) return t.fail(`expected the strokes, found ${shape.n}`);
+  if (shape.n < min) return t.fail(`expected the strokes, found ${shape.n}`);
   if (shape.closed || shape.filled) t.fail(`${shape.closed} closed and ${shape.filled} filled strokes: an outline, not a pen line`);
-  if (shape.doubled) t.fail(`${shape.doubled} strokes run along another one: a double line`);
+  if (!cut && shape.doubled) t.fail(`${shape.doubled} strokes run along another one: a double line`);
   if (!shape.named) t.fail('a stroke does not carry the handwriting-draw animation');
+  if (cut ? shape.widths < 5 : shape.widths !== 1) t.fail(`${shape.widths} stroke widths: ${cut ? 'the fountain pen does not swell' : 'one pen, one width'}`);
   const order = shape.timing.every(([at], i) => i === 0 || at >= shape.timing[i - 1][0] + shape.timing[i - 1][1] - 0.0015);
   if (!order) t.fail(`the strokes do not start one after another (${shape.timing.map(([a, d]) => `${a}+${d}`).join(' ')})`);
   // Stopped half way through the run.
@@ -311,9 +317,12 @@ async function handwriting(t) {
     `${p.getAnimations().length}/${getComputedStyle(p).strokeDasharray}`), css);
   if (!still.every((v) => v === '0/none')) t.fail(`under reduced motion the strokes still animate or keep a dash (${[...new Set(still)].join(' ')})`);
   await t.page.emulateMedia({ reducedMotion: 'no-preference' });
+  // A fresh page: scrollDraw finishes for good when reduced motion comes on
+  // (core/motion-live), so on this one it stays drawn if it saw the change.
+  await t.page.reload();
   // The scroll version, in writing order all the way down.
   const scroll = '#signature path';
-  await drawsOnScroll(t, scroll, { min: 8 });
+  await drawsOnScroll(t, scroll, { min: Math.min(8, min) });
   await scrollTo(t.page, 0);
   const seen = await walk(t.page, drawn(scroll), 24);
   const ahead = seen.find((v) => v.some((f, i) => i > 0 && f > v[i - 1] + 0.01));
@@ -540,6 +549,8 @@ const CASES = {
     await drawsOnScroll(t, '#drawing svg > *', { min: 10 });
   },
   'handwriting-animation-generator': async (t) => handwriting(t),
+  'handwriting-animation-generator:fountain': async (t) => handwriting(t, { cut: true, min: 60 }),
+  'handwriting-animation-generator:hand': async (t) => handwriting(t, { cut: true, min: 2 }),
   'svg-morph-generator': async (t) => {
     const d = () => getComputedStyle(document.querySelector('#morph path')).d;
     const seen = await movesOnScroll(t, d, 'the path’s shape');
@@ -741,10 +752,17 @@ if (unbuilt.length || unchecked.length) {
   process.exit(1);
 }
 
+const only = process.argv.slice(2);
+const keysToRun = Object.keys(CASES).filter((k) => !only.length || only.some((o) => k.includes(o)));
+if (!keysToRun.length) {
+  console.error(`✗ test-tools: no case matches ${only.join(' ')}`);
+  process.exit(1);
+}
+
 const ran = [];
 const known = [];
 await Promise.all(
-  chunk(Object.keys(CASES), 4).map(async (keys) => {
+  chunk(keysToRun, 4).map(async (keys) => {
     for (const key of keys) {
       const t0 = Date.now();
       const { page, problems, close } = await open(key, pages[key]);
@@ -785,4 +803,5 @@ if (failures.length) {
   console.error(`✗ ${failures.length} tool page check(s) failed (${secs}s):\n` + failures.map((f) => `  ${f}`).join('\n'));
   process.exit(1);
 }
-console.log(`✓ every tool's Run it page works in a browser: ${slugs.length} tools, ${Object.keys(CASES).length} pages (${secs}s)`);
+if (only.length) console.log(`✓ ${keysToRun.join(', ')} (${secs}s)`);
+else console.log(`✓ every tool's Run it page works in a browser: ${slugs.length} tools, ${Object.keys(CASES).length} pages (${secs}s)`);

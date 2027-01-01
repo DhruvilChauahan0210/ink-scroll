@@ -211,6 +211,16 @@ export function build(version: string): Record<string, string> {
   }
   // HandwritingGenerator.tsx: DEFAULTS, the CSS file on top and the scroll version below.
   out['handwriting-animation-generator'] = hwPage(hwOutput(HW_DEFAULTS, version), version);
+  // Its fountain pen, and a signature drawn by hand: a loop and an underline, the loop slowing down.
+  const pen = { ...HW_DEFAULTS, font: 'signature', nib: 'fountain', width: 3 } as const;
+  out['handwriting-animation-generator:fountain'] = hwPage(hwOutput(pen, version), version);
+  const pts = Array.from({ length: 90 }, (_, i) => [40 + i * 3 + 30 * Math.sin(i / 5), 90 - 50 * Math.sin(i / 5 + 1)] as const);
+  const line = Array.from({ length: 40 }, (_, i) => [300 - i * 6, 160 + 6 * Math.sin(i / 8)] as const);
+  const hand = {
+    sheet: 600,
+    strokes: [{ pts, at: pts.map((_, i) => (i / 90) ** 1.6) }, { pts: line, at: line.map((_, i) => 2.4 + i / 120) }],
+  };
+  out['handwriting-animation-generator:hand'] = hwPage(hwOutput({ ...pen, hand }, version), version);
   {
     // MorphGenerator.tsx: circle to star, automatic matching, 1 decimal, the whole outline.
     const read = (key: Parameters<typeof presetOf>[0]) => {

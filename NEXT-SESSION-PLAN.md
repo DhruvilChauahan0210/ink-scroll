@@ -10,6 +10,7 @@
 ## Five tool pages improved for search (2026-12-29) — branch `feat/tool-pages-search`
 
 - Chosen from Search Console (30 Nov to 27 Dec): handwriting, shape to path, AOS, line drawing and typewriter already get impressions, at positions 20 to 35. What people type ("gif", "free", "cursive", "path data", "multiple lines", "cdn", "delay") is now on the pages, with a tool behind each word.
+- January goes to one page, the signature maker (`/handwriting-animation-generator`, branch `feat/signature-maker`): no other new features until 31 January; count its visitors weekly.
 - `components/tool-kit/SaveMotion.tsx` is the Save it row. A tool gives it a `FrameSource` (`lib/animation-export.ts`): `svgSource()` for an SVG animated by its own CSS, or a `draw(ctx, t)` of its own (`components/typewriter/frames.ts`). `checks()` in `scripts/tool-pages.ts` decodes the GIFs in `test:tools`.
 - Next: compare the five pages in Search Console about four weeks after they are live.
 
