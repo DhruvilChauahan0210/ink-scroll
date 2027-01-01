@@ -52,5 +52,10 @@ packages/*/test-results/
 packages/*/playwright-report/
 packages/*/blob-report/
 
+# Working notes and launch drafts stay off GitHub; the benchmark's own log does not.
+/reports/*
+!/reports/bench-*
+/launch/
+
 # Local tool state
 .nebula/

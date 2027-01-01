@@ -18,7 +18,7 @@ const bare = (u) => u.replace('https://', '');
 // Not the CDN build's file name, svg-scroll-draw.dev.global.js: an address ending in .dev reads the same.
 const named = new RegExp(`${bare(from).replace(/[.]/g, '\\.')}(?!\\.global|['"]\\s*:)`, 'g');
 
-const paths = ['apps/demo', 'README.md', 'STATUS-DOC.md', 'packages', 'skills', 'examples', 'scripts', '.github'];
+const paths = ['apps/demo', 'README.md', 'packages', 'skills', 'examples', 'scripts', '.github'];
 const files = execFileSync('git', ['grep', '-lIF', bare(from), '--', ...paths], { cwd: root, encoding: 'utf8' }).trim().split('\n');
 let n = 0;
 for (const f of files) {

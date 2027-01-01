@@ -93,6 +93,7 @@ defensible number that needs no embellishment.
 > `PRD-v2.md`, `launch/devto-article.md` and `launch/instagram-carousel.md` all quoted
 > the subscription, and `launch/devto-article.md` leads with it. They are now correct
 > and covered by the guard, so `launch/devto-article.md` is safe to publish as-is.
+> (2027-01-01: these drafts are no longer kept in this repository.)
 
 Not true since GSAP 3.13 (Webflow made GSAP free in 2025). `DrawSVGPlugin.js`,
 `SplitText.js`, `MorphSVGPlugin.js` and `ScrollSmoother.js` are all in the public

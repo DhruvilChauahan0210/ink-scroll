@@ -104,7 +104,7 @@ test.describe('scrollHorizontal', () => {
   });
 
   /**
-   * The product decision from PHASE-2-PLAN.md open question 1.
+   * A product decision.
    *
    * This transform is scroll-linked scrubbing, not autonomous motion: it advances
    * only as the user scrolls, 1:1 with their input. Applying a final state under

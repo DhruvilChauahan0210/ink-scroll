@@ -308,7 +308,7 @@ at all.
 - [x] 2.29.0: `progressVar` option on every API; scrollReveal off by default (60-card reveal 76 → 41 ms main thread, Chromium 4× CPU)
 - [x] 2.28.0: `svg-scroll-draw/no-flash.css` — no finished drawing before the script runs (the benchmark's flash finding); browser test + mutation `engine/no-flash`
 - [x] GSAP benchmark: full run 2026-11-16 (9.7 h, three browsers), published at `/benchmarks/gsap-vs-svg-scroll-draw` with every result, GSAP's wins included (card reveals, pin and scrub unthrottled at slow scroll)
-- [ ] Request indexing for the new pages (queue in `reports/indexing-queue.md`; sitemap resubmitted 2026-11-14, 112 URLs read; Google's quota refused the first request that day); Search Console review in 2–3 weeks (snapshot: `reports/search-console-2026-11-13.md`)
+- [ ] Request indexing for the new pages (sitemap resubmitted 2026-11-14, 112 URLs read; Google's quota refused the first request that day); Search Console review in 2–3 weeks
 - [ ] shadcn directory listing: the one-colour SVG logo is at `apps/demo/public/logo.svg` (served at /logo.svg); still needs signed commits by the owner
 - [x] Awesome-list PRs opened 2026-11-13: awesome-shadcn-ui#762, awesome-web-components#166, awesome-ui-component-library#80 (waiting on maintainers)
 

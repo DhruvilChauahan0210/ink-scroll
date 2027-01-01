@@ -129,19 +129,8 @@ function check(file, base) {
 }
 
 walk(appDir, appDir, /\.tsx?$/);
-// Markdown too — the launch drafts carried the same retired claims for a year.
-for (const md of ['README.md', 'PRD-v2.md', 'plan2-authenticity.md']) {
-  try {
-    check(join(repoRoot, md), repoRoot);
-  } catch {
-    /* file may not exist in every checkout */
-  }
-}
-try {
-  walk(join(repoRoot, 'launch'), repoRoot, /\.md$/);
-} catch {
-  /* no launch dir */
-}
+// The READMEs too: they carried the same retired claims for a year.
+check(join(repoRoot, 'README.md'), repoRoot);
 try {
   check(join(repoRoot, 'packages/svg-scroll-draw/README.md'), repoRoot);
 } catch {
