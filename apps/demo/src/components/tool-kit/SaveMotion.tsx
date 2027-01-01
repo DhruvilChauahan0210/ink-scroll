@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import {
   BACKDROPS, Cancelled, PAINT, SIZES, downloadBlob, toGif, toVideo, videoType, type Backdrop, type FrameSource, type Size,
 } from '@/lib/animation-export';
@@ -15,15 +15,22 @@ export function SaveMotion({
   name,
   make,
   onSvg,
+  back: given,
+  after,
 }: {
   /** The file's name, without the extension. */
   name: string;
   make: (o: { size: Size; ink: string }) => FrameSource;
   /** Saves the SVG, for the tools that write one. */
   onSvg?: () => void;
+  /** The backdrop, when the tool has its own control for it: the other choices then fold away. */
+  back?: Backdrop;
+  /** Shown beside the file's name once something is saved. */
+  after?: ReactNode;
 }) {
   const [size, setSize] = useState<Size>(720);
-  const [back, setBack] = useState<Backdrop>('white');
+  const [picked, setBack] = useState<Backdrop>('white');
+  const back = given ?? picked;
   const [repeat, setRepeat] = useState(true);
   const [first, setFirst] = useState(false);
   const [busy, setBusy] = useState<{ kind: 'GIF' | 'video'; share: number } | null>(null);
@@ -70,6 +77,34 @@ export function SaveMotion({
     }
   }
 
+  const options = (
+    <>
+      <label className="tk-save-f">
+        <span>longest side</span>
+        <select value={size} disabled={!!busy} onChange={(e) => setSize(Number(e.target.value) as Size)}>
+          {SIZES.map((n) => <option key={n} value={n}>{n}px</option>)}
+        </select>
+      </label>
+      {given ? null : <label className="tk-save-f">
+        <span>background</span>
+        <select value={back} disabled={!!busy} onChange={(e) => setBack(e.target.value as Backdrop)}>
+          {BACKDROPS.map(([k, label]) => <option key={k} value={k}>{label}</option>)}
+        </select>
+      </label>}
+      <label className="tk-save-f">
+        <span>GIF plays</span>
+        <select value={repeat ? 'on' : 'once'} disabled={!!busy} onChange={(e) => setRepeat(e.target.value === 'on')}>
+          <option value="on">again and again</option>
+          <option value="once">once</option>
+        </select>
+      </label>
+      <label className="tk-save-c">
+        <input type="checkbox" checked={first} disabled={!!busy} onChange={(e) => setFirst(e.target.checked)} />
+        <span>GIF opens finished, for email</span>
+      </label>
+    </>
+  );
+
   return (
     <div className="tk-save" role="group" aria-label="Save the animation">
       <div className="tk-save-row">
@@ -82,29 +117,7 @@ export function SaveMotion({
           ↓ Video
         </button>
         {onSvg ? <button type="button" className="tk-btn tk-btn-solid" disabled={!!busy} onClick={onSvg}>↓ SVG</button> : null}
-        <label className="tk-save-f">
-          <span>longest side</span>
-          <select value={size} disabled={!!busy} onChange={(e) => setSize(Number(e.target.value) as Size)}>
-            {SIZES.map((n) => <option key={n} value={n}>{n}px</option>)}
-          </select>
-        </label>
-        <label className="tk-save-f">
-          <span>background</span>
-          <select value={back} disabled={!!busy} onChange={(e) => setBack(e.target.value as Backdrop)}>
-            {BACKDROPS.map(([k, label]) => <option key={k} value={k}>{label}</option>)}
-          </select>
-        </label>
-        <label className="tk-save-f">
-          <span>GIF plays</span>
-          <select value={repeat ? 'on' : 'once'} disabled={!!busy} onChange={(e) => setRepeat(e.target.value === 'on')}>
-            <option value="on">again and again</option>
-            <option value="once">once</option>
-          </select>
-        </label>
-        <label className="tk-save-c">
-          <input type="checkbox" checked={first} disabled={!!busy} onChange={(e) => setFirst(e.target.checked)} />
-          <span>GIF opens finished, for email</span>
-        </label>
+        {given ? <details className="tk-save-more"><summary>File options</summary><div className="tk-save-row">{options}</div></details> : options}
       </div>
       <p className="tk-save-s" role="status">
         {busy ? (
@@ -113,7 +126,7 @@ export function SaveMotion({
             <span>{busy.kind === 'GIF' ? 'Drawing the frames' : 'Recording it as it plays'}</span>
             <button type="button" className="tk-save-x" onClick={() => job.current?.abort()}>Stop</button>
           </>
-        ) : said || 'Made in your browser: nothing is uploaded, and there is no watermark.'}
+        ) : said ? <><span>{said}</span>{said.startsWith('Saved') ? after : null}</> : 'Made in your browser: nothing is uploaded, and there is no watermark.'}
       </p>
     </div>
   );

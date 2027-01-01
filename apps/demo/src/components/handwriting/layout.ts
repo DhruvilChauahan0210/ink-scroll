@@ -15,17 +15,23 @@ import { HERSHEY, type HersheyFont } from './hershey-data';
  */
 
 export const FONTS = [
+  ['signature', 'Signature'],
   ['script', 'Script'],
   ['roman', 'Roman'],
   ['italic', 'Roman italic'],
 ] as const;
 export type FontKey = (typeof FONTS)[number][0];
 
-/** The data each choice reads, and its slant (x moved right per unit up). */
-const FACE: Record<FontKey, { data: HersheyFont; slant: number }> = {
-  script: { data: 'script', slant: 0 },
-  roman: { data: 'roman', slant: 0 },
-  italic: { data: 'roman', slant: 0.21 },
+/**
+ * The data each choice reads, its slant (x moved right per unit up), how wide
+ * it is set, and how much of the font's space a space takes. The signature is
+ * the script as a hand hurries it: leaned over, narrower, the names closer.
+ */
+const FACE: Record<FontKey, { data: HersheyFont; slant: number; wide: number; space: number }> = {
+  signature: { data: 'script', slant: 0.3, wide: 0.86, space: 0.4 },
+  script: { data: 'script', slant: 0, wide: 1, space: 0.6 },
+  roman: { data: 'roman', slant: 0, wide: 1, space: 1 },
+  italic: { data: 'roman', slant: 0.21, wide: 1, space: 1 },
 };
 
 /** Hershey's em: 32 units, y from −16 to 16. A size of 64 px makes a unit 2 px. */
@@ -105,7 +111,7 @@ export function missingNote({ text, missing }: Pick<Laid, 'text' | 'missing'>): 
       ? `Not drawn: ${list}. The font has no such ${missing.length === 1 ? 'character' : 'characters'}, so the line reads “${text.trim()}”.`
       : `Nothing to draw: the font has no ${list}.`,
     swaps.length ? `Type ${swaps.join(', ')} instead.` : '',
-    'These fonts have only the English letters, digits and common punctuation; an accent is dropped (é is written e).',
+    'These fonts have only the English letters, digits and common punctuation; an accent is dropped (é is written e). To write any other script, choose “Sign it yourself”.',
   ].filter(Boolean).join(' ');
 }
 
@@ -152,10 +158,10 @@ export function layout(input: string, font: FontKey, size: number): Laid {
     }
     const ox = x - g.left;
     for (const s of g.strokes) {
-      const pts = s.map(([gx, gy]): Point => [(ox + gx + (BASELINE - gy) * face.slant) * k, gy * k]);
+      const pts = s.map(([gx, gy]): Point => [((ox + gx) * face.wide + (BASELINE - gy) * face.slant) * k, gy * k]);
       strokes.push({ pts, len: lengthOf(pts), letter, word });
     }
-    x += g.right - g.left;
+    x += (g.right - g.left) * (ch === ' ' ? face.space : 1);
   }
   // A trailing space counted a word that never came.
   const words = strokes.length ? strokes[strokes.length - 1].word + 1 : 0;

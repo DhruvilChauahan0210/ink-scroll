@@ -321,6 +321,7 @@ at all.
 ### Handwriting animation generator (2026-11-13; branch `feat/tool-handwriting`)
 
 - [x] `/handwriting-animation-generator` (29th tool): text in a Hershey single-stroke font (Script, Roman, Roman italic; public domain, `components/handwriting/hershey-data.ts`), strokes timed in pen order; CSS-only SVG file, `scrollDraw` with `stagger: 1`, React `<ScrollDraw>`; Run it page in `test:tools` (29 tools, 43 pages); checked in Chromium, Firefox and WebKit (file, `<img>`, loop, Run it page at 375 px in both themes, reduced motion)
+- [x] The page opens with the maker (2026-12-31, branch `feat/signature-maker`): sign by finger or mouse (`SignPad.tsx`), a fountain pen (`pen.ts`), a signature font, inks and papers, a link that writes a typed name (`share.ts`). `test:tools` runs the fountain pen and a hand signature; `node apps/demo/scripts/test-tools.mjs handwriting` runs only these
 - [x] Linked from `/examples/signature` and `/blog/svg-line-drawing-animation-css`
 - [ ] Request indexing; Search Console review in 2–3 weeks
 - [x] (fixed in 2.26.0, core/dash.ts) Library: scrollDraw's dash (`stroke-dasharray: <length>`, an equal gap) lets WebKit paint a dot at the end of every round-capped path not yet drawn; a gap of twice the length (as the CSS tools write) would fix it. The handwriting scroll version uses butt caps until then.
